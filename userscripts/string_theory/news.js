@@ -7,7 +7,7 @@
 // the viewer reads further back, page by page, as its list is scrolled to the end.
 var ST_NEWS_KEY = 'stNews', ST_NEWS_MAX = 20, ST_NEWS_DAY = 864e5, ST_NEWS_FIRST = 14 * ST_NEWS_DAY, ST_NEWS_EVERY = 36e5;
 var ST_NEWS_FILE = 'https://milic.info/musicbrainz-userscripts/news.json';
-var ST_NEWS_ALL = 'https://milic.info/musicbrainz-userscripts/news.html';   // every announcement, on the project site
+var ST_NEWS_ALL = 'https://milic.info/musicbrainz-userscripts/news';   // every announcement, on the project site; a post's own page is news/<id>
 var ST_NEWS_LOG = 'https://github.com/' + ST_REPO + '/blob/main/userscripts/string_theory/CHANGELOG.md';
 var ST_NEWS_API = 'https://api.github.com/repos/' + ST_REPO + '/discussions?per_page=100', ST_NEWS_FULL = 'application/vnd.github.full+json';
 var stNewsOv = null;
@@ -28,7 +28,7 @@ var ST_NEWS_CSS = ''
   + '#st-news-list .s{display:block;color:var(--mbu-text-weak);font-size:12px}'
   + '#st-news-view{flex:1 1 auto;min-width:0;overflow:auto;padding:12px 16px}'
   + '#st-news-view h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;padding:0;border:0;background:none;color:var(--mbu-text);font:600 16px/1.3 var(--mbu-font)}'
-  + '#st-news-view h3 .n{flex:1 1 auto;min-width:0}#st-news-view h3 a{flex:0 0 auto;font:400 14px/1.3 var(--mbu-font)}#st-news a{color:var(--mbu-accent-text)!important;text-decoration:underline!important;text-underline-offset:2px}#st-news a:hover{text-decoration-thickness:2px!important}'
+  + '#st-news-view h3 a{flex:0 0 auto;font:400 14px/1.3 var(--mbu-font)}#st-news-view h3 a.n{flex:1 1 auto;min-width:0;font:inherit;color:var(--mbu-text)!important;text-decoration:none!important}#st-news-view h3 a.n:hover{text-decoration:underline!important}#st-news a{color:var(--mbu-accent-text)!important;text-decoration:underline!important;text-underline-offset:2px}#st-news a:hover{text-decoration-thickness:2px!important}'
   + '#st-news-view .m{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--mbu-text-weak);font-size:13px}'
   + '#st-news-view .c{padding:0 6px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius)}'
   + '#st-news-view .b img{max-width:100%;height:auto}#st-news-view .b{overflow-wrap:anywhere}'
@@ -330,7 +330,7 @@ function stNewsOpen() {
     draw();
     panel.classList.add('reading');
     view.innerHTML = '<div id="st-news-nav"><button type="button" id="st-news-back">‹ All posts</button><span class="sp"></span>'
-      + '<button type="button" id="st-news-prev"' + (n > 0 ? '' : ' disabled') + '>‹ Prev</button><button type="button" id="st-news-next"' + (n < items.length - 1 ? '' : ' disabled') + '>Next ›</button></div><h3>' + stNewsIcon(i) + '<span class="n">' + stEsc(i.title) + '</span>'
+      + '<button type="button" id="st-news-prev"' + (n > 0 ? '' : ' disabled') + '>‹ Prev</button><button type="button" id="st-news-next"' + (n < items.length - 1 ? '' : ' disabled') + '>Next ›</button></div><h3>' + stNewsIcon(i) + '<a class="n" href="' + ST_NEWS_ALL + '/' + i.id + '" target="_blank" rel="noopener" data-tip="Open this post on the news page">' + stEsc(i.title) + '</a>'
       + (i.issue ? '<a href="https://github.com/' + ST_REPO + '/issues/' + i.issue + '" target="_blank" rel="noopener">Issue #' + i.issue + '</a>' : '')
       + '<a href="' + stEsc(i.url) + '" target="_blank" rel="noopener">Discuss</a></h3><div class="m"><span>' + stEsc(i.script) + '</span><span>' + stEsc(stNewsDate(i.at)) + '</span>'
       + (i.channel ? '<span class="c">' + i.channel + '</span>' : '') + '</div><div class="b">' + stNewsClean(i.html) + '</div>';
