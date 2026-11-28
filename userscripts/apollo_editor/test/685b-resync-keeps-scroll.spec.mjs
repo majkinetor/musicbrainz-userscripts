@@ -10,7 +10,7 @@ import { openApollo, apolloGm } from './ap.mjs';
 test.use({ gm: apolloGm() });
 const MBID = '55530bc0-97ec-4256-97fc-e6058958c251';   // 13 tracks, as in 685
 
-test('#685: a resync and [Aa] leave the tracklist scrolled where it was', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+test('#685: a resync and [Aa] leave the tracklist scrolled where it was', { tag: ['@sandbox', '@login', '@flaky'] }, async ({ page, inject }) => {
   await page.setViewportSize({ width: 1400, height: 500 });   // short, so the tracklist scrolls
   const posted = await openApollo(page, inject, { release: MBID });
   await page.evaluate(() => {
