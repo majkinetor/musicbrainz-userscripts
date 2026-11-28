@@ -34,6 +34,6 @@ test('a type letter before the words picks that type, and the type list shows th
   await page.locator('.hm-srch input[name=query]').fill('w yesterday');
   await page.locator('.hm-srch input[name=query]').press('Enter');
   check(await until(() => page.url(), h => /type=work/.test(h) && /query=yesterday(&|$)/.test(h)), 'w yesterday searches works for yesterday');
-  // the address changes a moment before the new page's box shows its type
-  check(await until(() => page.locator('.hm-srch select[name=type]').inputValue().catch(() => ''), v => v === 'work') === 'work', 'the type shows Work');
+  // the address changes a moment before the new page's box shows its type, and production's search page can take over 20 s to load
+  check(await until(() => page.locator('.hm-srch select[name=type]').inputValue().catch(() => ''), v => v === 'work', 45000) === 'work', 'the type shows Work');
 });
