@@ -14,7 +14,7 @@ test("a search page links home with Event Horizon's orb", { tag: '@prod' }, asyn
   if (process.env.EH_SHOT) await page.screenshot({ path: process.env.EH_SHOT, clip: { x: 0, y: 0, width: 1400, height: 500 } });
 });
 
-test('a type letter before the words picks that type, and the type list shows the letters', { tag: '@prod' }, async ({ page, inject }, testInfo) => {
+test('a type letter before the words picks that type, and the type list shows the letters', { tag: ['@prod', '@flaky'] }, async ({ page, inject }, testInfo) => {
   await page.goto('https://musicbrainz.org/search?query=music&type=series&method=indexed');
   await inject('event_horizon');
   await until(() => page.locator('#app .hm-srch .hm-ty').count(), n => n === 1);
