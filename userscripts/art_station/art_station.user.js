@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.28.135046
+// @version      2026.11.28.133006
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -5486,7 +5486,7 @@
   // #678 a cover rotated from an existing one records, in its own add edit note, that it
   // replaces the original (the angle stays accurate through repeated rotations — see _rotDeg)
   // #1121 a trimmed copy (_trim) says so too, alone or after the rotation.
-  const xformDesc = (it, tail) => [(it._rotDeg || !it._trim) ? `rotated ${it._rotDeg || 90}°` : '', it._trim ? tail : ''].filter(Boolean).join(' and ');
+  const xformDesc = (it, tail) => [(it._rotDeg || !(it._trim || it._crop)) ? `rotated ${it._rotDeg || 90}°` : '', it._trim ? tail : '', it._crop ? 'cropped' : ''].filter(Boolean).join(' and ');
   const rotLine = it => (it && it._rotatedFrom) ? `${xformDesc(it, 'margins trimmed').replace(/^./, c => c.toUpperCase())} from this release's existing image ${it._rotatedFrom} (which this edit replaces)` : '';
   const editNoteFor = (m, it) => [m.note && m.note.trim(), sourceLine(it), bestLine(it), rotLine(it), ATTRIBUTION].filter(Boolean).join('\n\n');
   // #819 the new cover that takes a removed one's place: its rotated copy (#678), or the best front Mission Control
@@ -6356,7 +6356,9 @@
           <div class="as-lb-dlwrap"><button class="as-lb-dl" data-tip="Download original">⬇ Download</button><button class="as-lb-dlcaret" data-tip="Other sizes">▾</button>
             <div class="as-lb-dlmenu"><button data-sz="original">Original</button><button data-sz="1200">1200 px</button><button data-sz="500">500 px</button><button data-sz="250">250 px</button></div></div>
           <div class="as-lb-rotwrap"><button class="as-lb-rot" data-deg="-90" data-tip="Rotate left 90°">↶</button><button class="as-lb-rot" data-deg="90" data-tip="Rotate right 90°">↷</button><button class="as-lb-rot as-lb-trim" data-tip="Trim margins
-Crops the plain border around the cover, such as a photo's white background">✂ Trim</button></div></div>
+Crops the plain border around the cover, such as a photo's white background">✂ Trim</button><button class="as-lb-rot as-lb-crop" data-tip="Crop
+Drag a rectangle over the image; what is inside it is kept">⬚ Crop</button></div>
+          <div class="as-lb-cropwrap"><button class="as-lb-rot as-lb-cropok" data-tip="Keep the selection (Enter)">✓ Keep</button><button class="as-lb-rot as-lb-cropno" data-tip="Cancel (Esc)">Cancel</button></div></div>
           <div class="as-lb-cmtarea"></div></div>`;
       document.body.appendChild(ov);
       ov.querySelector('.as-lb-x').onclick = closeLightbox;
@@ -6368,6 +6370,9 @@ Crops the plain border around the cover, such as a photo's white background">✂
       dlMenu.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); dlMenu.classList.remove('open'); const it = byId(_lb); if (it) dlOne(it, b.dataset.sz); });
       ov.querySelectorAll('.as-lb-rot[data-deg]').forEach(b => b.onclick = e => { e.stopPropagation(); rotateLbCover(+b.dataset.deg); });
       ov.querySelector('.as-lb-trim').onclick = e => { e.stopPropagation(); rotateLbCover(0, true); };
+      ov.querySelector('.as-lb-crop').onclick = e => { e.stopPropagation(); cropStart(); };
+      ov.querySelector('.as-lb-cropok').onclick = e => { e.stopPropagation(); cropApply(); };
+      ov.querySelector('.as-lb-cropno').onclick = e => { e.stopPropagation(); cropEnd(); };
       // click anywhere outside the Download control closes its size menu (capture so it
       // fires regardless of stopPropagation). _dlJustClosed bridges the mousedown→click
       // gap so a backdrop click that dismisses the menu doesn't also close the viewer.
@@ -6564,7 +6569,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   }
   let _lbDirty = false, _gvRestore = null;   // #1116 the group viewer puts the gallery back on close
   function closeLightbox() {
-    stopPlay(); resetZoom(); _lb = null;
+    cropEnd(); stopPlay(); resetZoom(); _lb = null;
     const ov = document.getElementById('as-lb'); if (ov) ov.style.display = 'none';
     const lim = ov && ov.querySelector('.as-lb-img'); if (lim) { lim._tok = null; lim.removeAttribute('src'); lim.classList.remove('pending'); }   // the next open doesn't start on this image
     document.body.classList.remove('as-lb-open');
@@ -6578,6 +6583,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   function stopPlay() { if (_play) { clearInterval(_play); _play = null; updatePlayBtn(); } }
   function togglePlay() { if (_play) stopPlay(); else { _play = setInterval(() => lbNav(1), 3000); updatePlayBtn(); } }
   function lbNav(d, keepEdit) {
+    cropEnd();
     document.querySelectorAll('.as-pop').forEach(p => p.remove());   // a dangling type pop must not survive a cover change (incl. slideshow)
     const seq = lbSeq();
     if (!seq.length) return;
@@ -6666,6 +6672,78 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
       return b ? { blob: b, type: b.type || type, w, h } : null;
     } finally { bmp.close && bmp.close(); }
   }
+  // crop to a rectangle given in fractions of the image (x, y, w, h in 0..1)
+  async function cropImageBlob(blob, f) {
+    const bmp = await createImageBitmap(blob);
+    try {
+      const W = bmp.width, H = bmp.height;
+      const left = Math.max(0, Math.round(f.x * W)), top = Math.max(0, Math.round(f.y * H));
+      const w = Math.min(W - left, Math.round(f.w * W)), h = Math.min(H - top, Math.round(f.h * H));
+      if (w < 8 || h < 8 || (w === W && h === H)) return { none: true };
+      const out = document.createElement('canvas'); out.width = w; out.height = h;
+      out.getContext('2d').drawImage(bmp, left, top, w, h, 0, 0, w, h);
+      const type = blob.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+      const b = await new Promise(res => out.toBlob(res, type, type === 'image/jpeg' ? 0.95 : undefined));
+      return b ? { blob: b, type: b.type || type, w, h } : null;
+    } finally { bmp.close && bmp.close(); }
+  }
+  // crop mode: a layer over the lightbox image with a selection box. Drag outside the box draws
+  // a new one, drag inside moves it, a corner handle resizes it. _crop.r is in fractions of the image.
+  let _crop = null;
+  function cropStart() {
+    if (VIEW_ONLY || _rotBusy || _crop) return;
+    const it = byId(_lb), ov = document.getElementById('as-lb'), img = ov && ov.querySelector('.as-lb-img');
+    if (!it || it._pdf || it._sourcing || !img || !img.naturalWidth) return;
+    stopPlay(); resetZoom();
+    const lay = document.createElement('div'); lay.className = 'as-crop';
+    lay.innerHTML = '<div class="as-crop-box"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div>';
+    ov.appendChild(lay); ov.classList.add('as-lb-cropping');
+    _crop = { lay, img, r: { x: 0.05, y: 0.05, w: 0.9, h: 0.9 } };
+    const place = () => {
+      if (!_crop) return;
+      const b = img.getBoundingClientRect(), r = _crop.r, box = lay.firstChild;
+      Object.assign(lay.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px' });
+      Object.assign(box.style, { left: r.x * 100 + '%', top: r.y * 100 + '%', width: r.w * 100 + '%', height: r.h * 100 + '%' });
+    };
+    _crop.place = place; place();
+    _crop.onResize = () => place(); window.addEventListener('resize', _crop.onResize);
+    const cl = v => Math.max(0, Math.min(1, v));
+    lay.addEventListener('wheel', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+    ['click', 'mouseup'].forEach(n => lay.addEventListener(n, e => e.stopPropagation()));
+    lay.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      const b = lay.getBoundingClientRect(), at = ev => [cl((ev.clientX - b.left) / b.width), cl((ev.clientY - b.top) / b.height)];
+      const [px, py] = at(e), r0 = Object.assign({}, _crop.r), h = e.target.dataset && e.target.dataset.h;
+      const inBox = px > r0.x && px < r0.x + r0.w && py > r0.y && py < r0.y + r0.h;
+      const mode = h || (inBox ? 'move' : 'new');
+      // the fixed corner while resizing or drawing
+      const ax = mode === 'new' ? px : /w/.test(mode) ? r0.x + r0.w : r0.x, ay = mode === 'new' ? py : /n/.test(mode) ? r0.y + r0.h : r0.y;
+      lay.setPointerCapture(e.pointerId);
+      const mv = ev => {
+        const [x, y] = at(ev);
+        if (mode === 'move') {
+          _crop.r = { x: cl(Math.min(r0.x + x - px, 1 - r0.w)), y: cl(Math.min(r0.y + y - py, 1 - r0.h)), w: r0.w, h: r0.h };
+        } else {
+          _crop.r = { x: Math.min(ax, x), y: Math.min(ay, y), w: Math.abs(x - ax), h: Math.abs(y - ay) };
+        }
+        place();
+      };
+      const up = () => { lay.removeEventListener('pointermove', mv); lay.removeEventListener('pointerup', up); lay.removeEventListener('pointercancel', up); };
+      lay.addEventListener('pointermove', mv); lay.addEventListener('pointerup', up); lay.addEventListener('pointercancel', up);
+    });
+  }
+  function cropEnd() {
+    if (!_crop) return;
+    window.removeEventListener('resize', _crop.onResize);
+    _crop.lay.remove(); _crop = null;
+    const ov = document.getElementById('as-lb'); if (ov) ov.classList.remove('as-lb-cropping');
+  }
+  function cropApply() {
+    if (!_crop) return;
+    const r = _crop.r; cropEnd();
+    if (r.w < 0.01 || r.h < 0.01) { toast('Drag a rectangle over the part to keep'); return; }
+    rotateLbCover(0, false, r);
+  }
   let _rotBusy = false;
   // trim: crop the margins (trimImageBlob) instead of rotating by deg
   // an archive image the page's fetch can't read: the extension follows the redirect; where it ends on this site
@@ -6685,14 +6763,14 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
       },
       onerror: () => no(new Error('network error')), ontimeout: () => no(new Error('timed out')) }));
   }
-  async function rotateLbCover(deg, trim) {
-    const what = trim ? 'Trim' : 'Rotate';
+  async function rotateLbCover(deg, trim, crop) {
+    const what = crop ? 'Crop' : trim ? 'Trim' : 'Rotate';
     if (VIEW_ONLY) return;
     if (_rotBusy) return;
     const it = byId(_lb); if (!it || it._pdf || it._sourcing) return;
     const ov = document.getElementById('as-lb');
     _rotBusy = true; if (ov) ov.classList.add('as-lb-rotbusy');
-    asLog.info(`${what}: ${it._new ? 'new' : 'existing #' + it.id}${trim ? '' : ` by ${deg}°`} (${it._new ? 'in place' : 'replace'})`);
+    asLog.info(`${what}: ${it._new ? 'new' : 'existing #' + it.id}${trim || crop ? '' : ` by ${deg}°`} (${it._new ? 'in place' : 'replace'})`);
     try {
       // source pixels: a staged new cover already holds its blob; an existing cover is
       // fetched full-resolution from CAA (same CORS path Download uses)
@@ -6702,11 +6780,11 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
         : await mbnLog(srcUrl).then(r => { if (!r.ok) throw new Error('fetch ' + r.status); return r.blob(); })
           // the archive's redirect to archive.org can lack CORS for a page's fetch (an <img> needs none): the extension's request then
           .catch(e => { asLog('warn', `${what}: ${srcUrl} not read by the page (${(e && e.message) || e}), reading it through the extension`); return artBlob(srcUrl); });
-      const r = trim ? await trimImageBlob(srcBlob) : await rotateImageBlob(srcBlob, deg);
+      const r = crop ? await cropImageBlob(srcBlob, crop) : trim ? await trimImageBlob(srcBlob) : await rotateImageBlob(srcBlob, deg);
       if (!r) { toast(`${what} failed — the image could not be re-encoded`); return; }
-      if (r.none) { toast('No plain margin to trim'); return; }
+      if (r.none) { toast(crop ? 'The selection is the whole image' : 'No plain margin to trim'); return; }
       // the new size: the trimmed one, or the old one turned
-      const dims = (ow, oh) => trim ? [r.w, r.h] : (ow && oh) ? (r.swap ? [oh, ow] : [ow, oh]) : null;
+      const dims = (ow, oh) => (trim || crop) ? [r.w, r.h] : (ow && oh) ? (r.swap ? [oh, ow] : [ow, oh]) : null;
       const ow = it.w, oh = it.h, ext = r.type === 'image/png' ? 'png' : 'jpg';
       if (it._new) {
         // #678 rotate the staged blob in place — nothing was ever on the release, so no replace
@@ -6717,7 +6795,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
         it.bytes = r.blob.size; it.fmt = fileFormat(r.type) || it.fmt;
         it._contentKey = await fileKey(it._fileObj);
         if (it._rotatedFrom) {   // #678 further changes to a staged replacement keep its note accurate
-          if (trim) it._trim = true; else it._rotDeg = (((it._rotDeg || 0) + deg) % 360 + 360) % 360;
+          if (crop) it._crop = true; else if (trim) it._trim = true; else it._rotDeg = (((it._rotDeg || 0) + deg) % 360 + 360) % 360;
         }
         const nd = dims(ow, oh);
         if (nd) { it.w = nd[0]; it.h = nd[1]; } else { it.w = 0; it.h = 0; measure(it); }
@@ -6726,10 +6804,10 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
       } else {
         // #678 existing published cover: CAA images are immutable, so stage the rotated copy
         // as a NEW cover in the same slot (keeping its types + comment) and mark the original removed
-        const file = new File([r.blob], `${it.id}-${trim ? 'trim' : 'rot'}.${ext}`, { type: r.type });
+        const file = new File([r.blob], `${it.id}-${crop ? 'crop' : trim ? 'trim' : 'rot'}.${ext}`, { type: r.type });
         const nu = newItem(file, { types: it.types.slice(), comment: it.comment, exactName: true });
         nu._contentKey = await fileKey(file);
-        nu._rotatedFrom = it.id; nu._rotDeg = ((deg % 360) + 360) % 360; if (trim) nu._trim = true;
+        nu._rotatedFrom = it.id; nu._rotDeg = ((deg % 360) + 360) % 360; if (trim) nu._trim = true; if (crop) nu._crop = true;
         const nd = dims(ow, oh);
         if (nd) { nu.w = nd[0]; nu.h = nd[1]; }
         it._del = true; it._sel = false;
@@ -6738,7 +6816,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
         MODEL = rest; MODEL.forEach((m, i) => m.order = i);
         if (!nd) measure(nu);
         _lb = nu.id; _cursorId = nu.id; resetZoom(); paintLightbox();
-        toast(`${trim ? 'Trimmed' : 'Rotated'} — staged as a replacement; the original is marked for removal`);
+        toast(`${crop ? 'Cropped' : trim ? 'Trimmed' : 'Rotated'} — staged as a replacement; the original is marked for removal`);
       }
       render();
     } catch (e) {
@@ -6813,6 +6891,11 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
       return;
     }
     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    if (_lb && _crop) {   // crop mode: Enter keeps the selection, Esc cancels, other keys do nothing
+      e.preventDefault();
+      if (e.key === 'Escape') cropEnd(); else if (e.key === 'Enter') cropApply();
+      return;
+    }
     if (_lb) {
       if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); lbNav(-1); }
@@ -9952,7 +10035,17 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-lb-rot:hover{background:rgba(255,255,255,.25)}
   .as-lb-rotwrap:hover .as-lb-rot{border-color:rgba(255,255,255,.28)}
   .as-lb-rotbusy .as-lb-rot{pointer-events:none;opacity:.45}
-  .as-lb-rot.as-lb-trim{font-size:13px;padding:0 10px}
+  .as-lb-rot.as-lb-trim,.as-lb-rot.as-lb-crop,.as-lb-cropwrap .as-lb-rot{font-size:13px;padding:0 10px}
+  .as-lb-cropwrap{display:none;align-items:center;gap:1px}
+  .as-lb-cropwrap .as-lb-rot:first-child{border-radius:8px 0 0 8px;background:var(--mbu-accent,#3b82f6)}
+  .as-lb-cropwrap .as-lb-rot:last-child{border-radius:0 8px 8px 0}
+  #as-lb.as-lb-cropping .as-lb-cropwrap{display:inline-flex}
+  #as-lb.as-lb-cropping :is(.as-lb-rotwrap,.as-lb-dlwrap,.as-lb-nav,.as-lb-del,.as-lb-play){display:none}
+  .as-crop{position:fixed;z-index:5;cursor:crosshair;overflow:hidden;touch-action:none}
+  .as-crop-box{position:absolute;outline:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+  .as-crop-box i{position:absolute;width:14px;height:14px;background:#fff;border:1px solid rgba(0,0,0,.6);border-radius:2px}
+  .as-crop-box i[data-h=nw]{left:-7px;top:-7px;cursor:nwse-resize}.as-crop-box i[data-h=se]{right:-7px;bottom:-7px;cursor:nwse-resize}
+  .as-crop-box i[data-h=ne]{right:-7px;top:-7px;cursor:nesw-resize}.as-crop-box i[data-h=sw]{left:-7px;bottom:-7px;cursor:nesw-resize}
   /* z-index:2 keeps the footer above a ZOOMED image — the image's transform makes a
      stacking context that would otherwise paint over the bar (it sits below in flow). */
   .as-lb-bar{margin-top:3px;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;min-width:min(560px,84vw);max-width:84vw;position:relative;z-index:2;padding:11px 16px;border-radius:13px;box-sizing:content-box}   /* the focused bar's padding always: focusing it (the type picker, the comment) must not move the cover */
