@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.193247
+// @version      2026.11.29.193936
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8567,6 +8567,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
     .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
+    .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{margin-right:auto;min-width:64px}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
     .tc-sb-row{display:flex;align-items:baseline;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px;cursor:pointer}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
     .tc-sb-row.off .tc-sb-l,.tc-sb-row.off .tc-sb-v{opacity:.45;text-decoration:line-through}.tc-sb-all{border-bottom:1px solid var(--mbu-divider);margin-bottom:2px}.tc-sb-ck{margin:0;flex:0 0 auto}
@@ -11397,7 +11398,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const reflbl = s => { const r = (s || '').match(/^\[((?:\\.|[^\]])*)\]$/); return r ? sbU(r[1]) : (s || '').trim() ? sbU(s.trim()) : null; };
     let sec = '', med = null;
     for (let k = 0; k < lines.length; k++) {
-      const ln = lines[k];
+      const ln = lines[k].replace(/(^|[^\\]) -- /g, '$1 — ').replace(/(^|[^\\]) -> /g, '$1 → ');
       if (/^# /.test(ln)) { m.h1 = sbU(ln.slice(2)); continue; }
       const mh = ln.match(/^### Medium (\d+)(?: — (.*))?$/); if (mh) { const rest = mh[2] || '', dash = rest.indexOf(' — '); med = { position: +mh[1], format: dash >= 0 ? sbU(rest.slice(0, dash)) : sbU(rest), title: dash >= 0 ? sbU(rest.slice(dash + 3)) : '', tracks: [] }; m.media.push(med); m.sections.add('Tracklist'); continue; }
       const h = ln.match(/^#{2,3} (.+)/); if (h) { sec = h[1].trim(); med = null; m.sections.add(sec); if (sec === 'Annotation') { const body = []; k++; while (k < lines.length && lines[k].trim() !== '<!-- /end -->') body.push(lines[k++]); m.annotation = body.join('\n').replace(/^\n+|\n+$/g, ''); } continue; }
@@ -11647,10 +11648,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
     const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
     p.innerHTML = `
-      <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
+      <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span>
+        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-lp-err" style="display:none"></span>
         <button type="button" class="tc-sb-btn tc-sb-ins" data-ins="—" data-tip="Insert the delimiter before the artist ( — )\nAlt+-">— Artist</button>
         <button type="button" class="tc-sb-btn tc-sb-ins" data-ins="→" data-tip="Insert the delimiter before the recording ( → )\nAlt+.">→ Recording</button>
-        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
         <button type="button" class="tc-tpp-max tc-sb-pane" data-tip="Show or hide the changes">◨</button>

@@ -75,3 +75,16 @@ test('Scribe tool: a linked artist that is not on this server stays unlinked', {
     return { name: c.name, gid: (c.artist && c.artist.gid) || null, id: (c.artist && c.artist.id) || null }; });
   check(n.name === 'Ghost Artist' && !n.gid, `the track's artist is the name alone, no link with no id (${JSON.stringify(n)})`);
 });
+
+test('Scribe tool: -- and -> read as the delimiters', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const n = await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); let n = 0;
+    ta.value = ta.value.replace(/^(\d+\. .*)$/gm, l => { n++; return l.replace(/ — /g, ' -- ').replace(/ → /g, ' -> '); }); ta.dispatchEvent(new Event('input')); return n; });
+  await page.waitForTimeout(1500);
+  check(n > 0 && await page.locator('#tc-sbpop .tc-sb-none').count() === 1, `${n} track lines with -- and -> give no changes (${(await page.textContent('#tc-sbpop .tc-sb-list')).slice(0, 200)})`);
+  const x = await page.evaluate(() => { const r = e => e.getBoundingClientRect().x; const p = document.querySelector('#tc-sbpop');
+    return { prev: r(p.querySelector('.tc-sb-prevbtn')), ins: r(p.querySelector('.tc-sb-ins')) }; });
+  check(x.prev < x.ins - 40, `Preview sits on the left (${JSON.stringify(x)})`);
+});
