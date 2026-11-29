@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.190106
+// @version      2026.11.29.190521
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8563,8 +8563,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
-    .tc-sb-row{display:flex;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
-    .tc-sb-l{flex:0 0 38%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mbu-text-dim)}
+    .tc-sb-row{display:flex;align-items:baseline;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px;cursor:pointer}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
+    .tc-sb-row.off .tc-sb-l,.tc-sb-row.off .tc-sb-v{opacity:.45;text-decoration:line-through}.tc-sb-all{border-bottom:1px solid var(--mbu-divider);margin-bottom:2px}.tc-sb-ck{margin:0;flex:0 0 auto}
+    .tc-sb-l{flex:0 0 34%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mbu-text-dim)}
     .tc-sb-v{flex:1;min-width:0;overflow-wrap:anywhere}.tc-sb-from{color:var(--mbu-text-weak)}.tc-sb-to{color:var(--mbu-ok)}
     .tc-sb-prob .tc-sb-v{color:var(--mbu-warn)}
     .tc-sb-none{padding:8px;color:var(--mbu-text-weak);font:italic 12px Arial}
@@ -11412,13 +11413,19 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // else the track in its place (unless another line names that one), else a new track. Tracks no line
   // takes are removed; mediums past the text's last are removed. A disc ID or a medium MusicBrainz did
   // not load keeps its tracks, and its lines go to the tracks in their places.
-  function sbPlan(parsed) {
+  function sbPlan(parsed, skip) {
+    skip = skip || new Set();
     const live = mediums(), changes = [], problems = [], meds = [];
+    let addOff = false;   // an unticked new medium: it and the ones after it are not added
     if (!parsed.media.length) return { meds: null, changes, problems };   // no tracklist in the text: the shape stays
     const recGid = t => { const r = t.recording && parsed.refs.get(t.recording); return r ? sbMbid(r.url) : null; };
     parsed.media.forEach((pm, k) => {
       const lm = live[k] || null;
-      if (!lm) { meds.push({ lm: null, picks: pm.tracks.map(() => null), drop: [], changed: true }); changes.push({ label: `medium ${k + 1} (add)`, from: '(none)', to: `${pm.tracks.length} track${pm.tracks.length !== 1 ? 's' : ''}` }); return; }
+      if (!lm) {
+        const label = `medium ${k + 1} (add)`; if (skip.has(label)) addOff = true;
+        changes.push({ label, from: '(none)', to: `${pm.tracks.length} track${pm.tracks.length !== 1 ? 's' : ''}`, shape: true });
+        meds.push(addOff ? { lm: null, off: true, picks: [], drop: [], changed: false } : { lm: null, picks: pm.tracks.map(() => null), drop: [], changed: true }); return;
+      }
       const lts = u(lm.tracks) || [];
       const fixed = why => { if (pm.tracks.length !== lts.length) problems.push({ field: `medium ${k + 1}`, value: `${why}: its ${lts.length} track${lts.length !== 1 ? 's' : ''} stay, lines past them are left out` }); meds.push({ lm, picks: pm.tracks.map((_, j) => lts[j]), drop: [], changed: false }); };
       if (!medLoaded(lm)) return fixed('did not load');
@@ -11433,21 +11440,26 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const drop = lts.filter(t => !used.has(t));
       const changed = !!drop.length || picks.length !== lts.length || picks.some((t, j) => t !== lts[j]);
       if (changed && medHasToc(lm)) return fixed('has a disc ID, so MusicBrainz locks its tracklist');
-      picks.forEach((t, j) => { if (!t) changes.push({ label: `track ${k + 1}.${j + 1} (add)`, from: '(none)', to: pm.tracks[j].title || '(no title)' }); });
-      drop.forEach(t => changes.push({ label: `track ${k + 1}.${lts.indexOf(t) + 1} (remove)`, from: u(t.name) || '(no title)', to: '(removed)' }));
-      const keptOrder = picks.filter(Boolean), liveOrder = lts.filter(t => used.has(t));
-      if (keptOrder.some((t, j) => t !== liveOrder[j])) changes.push({ label: `medium ${k + 1} track order`, from: 'as it was', to: 'as in the text' });
-      meds.push({ lm, picks, drop, changed });
+      if (!changed) { meds.push({ lm, picks, drop, changed }); return; }
+      const added = picks.filter(t => !t), keptOrder = picks.filter(Boolean), liveOrder = lts.filter(t => used.has(t));
+      const what = [added.length && `${added.length} new: ${picks.map((t, j) => t ? null : pm.tracks[j].title || '(no title)').filter(x => x != null).join(', ')}`,
+        drop.length && `${drop.length} removed: ${drop.map(t => u(t.name) || '(no title)').join(', ')}`,
+        keptOrder.some((t, j) => t !== liveOrder[j]) && 'moved as in the text'].filter(Boolean).join(' · ');
+      const label = `medium ${k + 1} tracklist`;
+      changes.push({ label, from: `${lts.length} track${lts.length !== 1 ? 's' : ''}`, to: `${picks.length} track${picks.length !== 1 ? 's' : ''}: ${what}`, shape: true });
+      meds.push(skip.has(label) ? { lm, picks: pm.tracks.map((_, j) => lts[j]), drop: [], changed: false } : { lm, picks, drop, changed });
     });
-    for (let k = parsed.media.length; k < live.length; k++) changes.push({ label: `medium ${k + 1} (remove)`, from: `${(u(live[k].tracks) || []).length} track(s)`, to: '(removed)' });
-    return { meds, changes, problems, keep: parsed.media.length };
+    const drop = [];
+    for (let k = parsed.media.length; k < live.length; k++) { const label = `medium ${k + 1} (remove)`; changes.push({ label, from: `${(u(live[k].tracks) || []).length} track(s)`, to: '(removed)', shape: true }); if (!skip.has(label)) drop.push(live[k]); }
+    return { meds, changes, problems, drop };
   }
   function sbApplyStructure(plan, parsed) {
     if (!plan.meds) return;
     const ed = getEditor(), rel = release(), F = W.MB.releaseEditor.fields;
     const live = mediums().slice();
-    for (let k = live.length - 1; k >= plan.keep; k--) { ed.removeMedium(live[k]); Log.cat('Tool').info('scribe: removed medium', k + 1); }
+    for (const m of plan.drop.slice().reverse()) { Log.cat('Tool').info('scribe: removed medium', u(m.position)); ed.removeMedium(m); }
     plan.meds.forEach((pm, k) => {
+      if (pm.off) return;
       let lm = pm.lm;
       if (!lm) {
         lm = new F.Medium({ position: k + 1, name: '', tracks: [] }, rel); rel.mediums.push(lm);
@@ -11506,35 +11518,38 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   }
   // Scribe's diff: the changes the text makes, as [{label, from, to}]. dry: only list them.
   // Dry, the tracks are the plan's (the shape is not changed yet); else the shape is already the text's.
-  function sbDiff(parsed, dry, plan) {
+  function sbDiff(parsed, dryAll, plan, skip) {
+    skip = skip || new Set();
     const ed = getEditor(), rel = release(), changes = [], problems = [];
-    const setObs = (label, obs, val) => { if (typeof obs !== 'function') return; const f = String(u(obs) == null ? '' : u(obs)), t = String(val == null ? '' : val); if (f !== t) { changes.push({ label, from: f || '(empty)', to: t || '(empty)' }); if (!dry) try { obs(val); } catch (e) {} } };
+    const wr = label => !dryAll && !skip.has(label);   // write this one
+    const setObs = (label, obs, val) => { if (typeof obs !== 'function') return; const f = String(u(obs) == null ? '' : u(obs)), t = String(val == null ? '' : val); if (f !== t) { changes.push({ label, from: f || '(empty)', to: t || '(empty)' }); if (wr(label)) try { obs(val); } catch (e) {} } };
     const optText = (s, val) => { const o = [...s.options].find(o => o.value === String(val)); return o ? o.textContent.trim() : String(val); };
     const i = parsed.info || {};
     if (i.title != null) setObs('release title', rel.name, i.title);
     if (i.disambiguation != null) setObs('disambiguation', rel.comment, i.disambiguation);
-    if (i.barcode != null && rel.barcode && typeof rel.barcode.value === 'function') { const bv = i.barcode === 'none' ? '' : i.barcode, f = String(u(rel.barcode.value) || ''); if (f !== bv) { changes.push({ label: 'barcode', from: f || '(none)', to: bv || '(none)' }); if (!dry) try { rel.barcode.value(bv); } catch (e) {} } }
+    if (i.barcode != null && rel.barcode && typeof rel.barcode.value === 'function') { const bv = i.barcode === 'none' ? '' : i.barcode, f = String(u(rel.barcode.value) || ''); if (f !== bv) { changes.push({ label: 'barcode', from: f || '(none)', to: bv || '(none)' }); if (wr('barcode')) try { rel.barcode.value(bv); } catch (e) {} } }
     if (parsed.annotation != null) setObs('annotation', rel.annotation, parsed.annotation);
-    if (i.artist) sbApplyCredit(rel.artistCredit, i.artist, parsed.refs, changes, 'release artist', dry, problems);
+    if (i.artist) sbApplyCredit(rel.artistCredit, i.artist, parsed.refs, changes, 'release artist', !wr('release artist'), problems);
     const fsel = sbSel('formatID');
     parsed.media.forEach((med, k) => {
       const pm = plan.meds && plan.meds[k];
-      const lm = dry ? (pm ? pm.lm : mediums()[k]) : mediums()[k]; if (!lm) return;
+      if (pm && pm.off) return;
+      const lm = dryAll ? (pm ? pm.lm : mediums()[k]) : mediums()[k]; if (!lm) return;
       let medTitle = med.title;
       if (med.format && typeof lm.formatID === 'function') {
         const opt = fsel && [...fsel.options].find(o => sbCi(o.textContent) === sbCi(med.format));
-        if (opt) { const cur = String(u(lm.formatID) == null ? '' : u(lm.formatID)); if (cur !== String(opt.value)) { const co = [...fsel.options].find(o => String(o.value) === cur); changes.push({ label: `medium ${k + 1} format`, from: (co ? co.textContent.trim() : '') || '(none)', to: opt.textContent.trim() }); if (!dry) try { lm.formatID(opt.value); } catch (e) {} } }
+        if (opt) { const cur = String(u(lm.formatID) == null ? '' : u(lm.formatID)); if (cur !== String(opt.value)) { const co = [...fsel.options].find(o => String(o.value) === cur); changes.push({ label: `medium ${k + 1} format`, from: (co ? co.textContent.trim() : '') || '(none)', to: opt.textContent.trim() }); if (wr(`medium ${k + 1} format`)) try { lm.formatID(opt.value); } catch (e) {} } }
         else if (fsel && !med.title) medTitle = med.format;   // one part, not a known format: it is the title
         else if (fsel) problems.push({ field: `medium ${k + 1} format`, value: med.format });
       }
       setObs(`medium ${k + 1} title`, lm.name, medTitle || '');
       const lts = u(lm.tracks) || [];
       med.tracks.forEach((t, j) => {
-        const lt = dry && pm ? pm.picks[j] : lts[j]; if (!lt) return;   // a new track: listed as added
+        const lt = dryAll && pm ? pm.picks[j] : lts[j]; if (!lt) return;   // a new track: in its medium's tracklist row
         const tag = `track ${k + 1}.${j + 1}`;
         setObs(`${tag} title`, lt.name, t.title);
         if (t.length != null) setObs(`${tag} length`, lt.formattedLength, t.length);
-        sbApplyCredit(lt.artistCredit, t.credit, parsed.refs, changes, `${tag} artist`, dry, problems);
+        sbApplyCredit(lt.artistCredit, t.credit, parsed.refs, changes, `${tag} artist`, !wr(`${tag} artist`), problems);
       });
     });
     const setEnum = (label, obs, fid, name) => {
@@ -11542,7 +11557,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const s = sbSel(fid); if (!s) return;
       const opt = name === '' ? [...s.options].find(o => o.value === '') : [...s.options].find(o => sbCi(o.textContent) === sbCi(name));
       if (!opt) { problems.push({ field: label, value: name }); return; }
-      const cur = String(u(obs) == null ? '' : u(obs)); if (cur !== String(opt.value)) { changes.push({ label, from: optText(s, cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (!dry) try { obs(opt.value); } catch (e) {} }
+      const cur = String(u(obs) == null ? '' : u(obs)); if (cur !== String(opt.value)) { changes.push({ label, from: optText(s, cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (wr(label)) try { obs(opt.value); } catch (e) {} }
     };
     setEnum('status', rel.statusID, 'statusID', i.status);
     setEnum('packaging', rel.packagingID, 'packagingID', i.packaging);
@@ -11552,21 +11567,23 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (parsed.sections.has('Release events')) {
       const pevents = parsed.events, evArr = () => (typeof rel.events === 'function' && rel.events()) || [], ev0 = evArr().length;
       for (let idx = pevents.length; idx < ev0; idx++) { const le = evArr()[idx]; changes.push({ label: `event ${idx + 1} (remove)`, from: (le && le.date ? fmtd(u(le.date.year), u(le.date.month), u(le.date.day)) : '') || '(event)', to: '(removed)' }); }
-      if (!dry) { const cur = evArr().slice(); for (let idx = cur.length - 1; idx >= pevents.length; idx--) try { rel.events.remove(cur[idx]); } catch (e) {} }
-      for (let idx = ev0; idx < pevents.length; idx++) { const pe = pevents[idx]; changes.push({ label: `event ${idx + 1} (add)`, from: '(none)', to: [pe.date, pe.country].filter(Boolean).join(', ') || '(event)' }); if (!dry) try { rel.events.push(new ed.fields.ReleaseEvent({}, rel)); } catch (e) {} }
+      { const cur = evArr().slice(); for (let idx = cur.length - 1; idx >= pevents.length; idx--) if (wr(`event ${idx + 1} (remove)`)) try { rel.events.remove(cur[idx]); } catch (e) {} }
+      const evNew = new Map();   // text index → the event added for it (an unticked add is not added, the ones after it still are)
+      for (let idx = ev0; idx < pevents.length; idx++) { const pe = pevents[idx], label = `event ${idx + 1} (add)`; changes.push({ label, from: '(none)', to: [pe.date, pe.country].filter(Boolean).join(', ') || '(event)' }); if (wr(label)) try { const ne = new ed.fields.ReleaseEvent({}, rel); rel.events.push(ne); evNew.set(idx, ne); } catch (e) {} }
       pevents.forEach((pe, idx) => {
-        const le = evArr()[idx]; if (!le) return;
+        const added = idx >= ev0, le = added ? evNew.get(idx) : evArr()[idx]; if (!le) return;
+        const w = l => added ? !dryAll : wr(l);   // an added event takes its date and country with it
         if (le.date && typeof le.date.year === 'function') {
           const m = (pe.date || '').match(/^(\d{4})?(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/) || [];
           const ny = m[1] || '', nmo = m[2] || '', nd = m[3] || '';   // strings: a numeric year trips MusicBrainz's four-digit check
           const cy = u(le.date.year), cmo = u(le.date.month), cd = u(le.date.day);
           const same = (a, b) => String(a == null || a === '' ? '' : +a) === String(b == null || b === '' ? '' : +b);
-          if (!same(cy, ny) || !same(cmo, nmo) || !same(cd, nd)) { changes.push({ label: `event ${idx + 1} date`, from: fmtd(cy, cmo, cd) || '(none)', to: fmtd(ny, nmo, nd) || '(none)' }); if (!dry) try { le.date.year(ny); le.date.month(nmo); le.date.day(nd); } catch (e) {} }
+          if (!same(cy, ny) || !same(cmo, nmo) || !same(cd, nd)) { if (!added) changes.push({ label: `event ${idx + 1} date`, from: fmtd(cy, cmo, cd) || '(none)', to: fmtd(ny, nmo, nd) || '(none)' }); if (w(`event ${idx + 1} date`)) try { le.date.year(ny); le.date.month(nmo); le.date.day(nd); } catch (e) {} }
         }
         if (pe.country != null && typeof le.countryID === 'function') {
           const s = sbSel('countryID'), opt = s && (pe.country === '' ? [...s.options].find(o => o.value === '') : [...s.options].find(o => sbCi(o.textContent) === sbCi(pe.country)));
-          if (opt) { const cur = String(u(le.countryID) == null ? '' : u(le.countryID)); if (cur !== String(opt.value)) { changes.push({ label: `event ${idx + 1} country`, from: (s ? optText(s, cur) : cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (!dry) try { le.countryID(opt.value); } catch (e) {} } }
-          else if (s || dry) problems.push({ field: `event ${idx + 1} country`, value: pe.country });
+          if (opt) { const cur = String(u(le.countryID) == null ? '' : u(le.countryID)); if (cur !== String(opt.value)) { if (!added) changes.push({ label: `event ${idx + 1} country`, from: (s ? optText(s, cur) : cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (w(`event ${idx + 1} country`)) try { le.countryID(opt.value); } catch (e) {} } }
+          else if (s || dryAll) problems.push({ field: `event ${idx + 1} country`, value: pe.country });
         }
       });
     }
@@ -11574,17 +11591,17 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const plabels = parsed.labels, labArr = () => (typeof rel.labels === 'function' && rel.labels()) || [], lab0 = labArr().length;
       const labEnt = pl => { if (!pl.label) return null; const ref = parsed.refs.get(pl.label), gid = ref && sbMbid(ref.url); return gid ? { gid, name: ref.main || pl.label } : { name: pl.label }; };
       for (let idx = plabels.length; idx < lab0; idx++) { const ll = labArr()[idx], nm = ll && u(ll.label) && u(u(ll.label).name); changes.push({ label: `label ${idx + 1} (remove)`, from: nm || (ll && u(ll.catalogNumber)) || '(label)', to: '(removed)' }); }
-      if (!dry) { const cur = labArr().slice(); for (let idx = cur.length - 1; idx >= plabels.length; idx--) try { rel.labels.remove(cur[idx]); } catch (e) {} }
-      for (let idx = lab0; idx < plabels.length; idx++) { const pl = plabels[idx], e = labEnt(pl); changes.push({ label: `label ${idx + 1} (add)`, from: '(none)', to: (pl.label || '(label)') + (pl.catno ? ' — ' + pl.catno : '') }); if (!dry) try { rel.labels.push(new ed.fields.ReleaseLabel({ label: e ? W.MB.entity(e, 'label') : null, catalogNumber: pl.catno || '' }, rel)); } catch (e2) {} }
+      { const cur = labArr().slice(); for (let idx = cur.length - 1; idx >= plabels.length; idx--) if (wr(`label ${idx + 1} (remove)`)) try { rel.labels.remove(cur[idx]); } catch (e) {} }
+      for (let idx = lab0; idx < plabels.length; idx++) { const pl = plabels[idx], e = labEnt(pl); changes.push({ label: `label ${idx + 1} (add)`, from: '(none)', to: (pl.label || '(label)') + (pl.catno ? ' — ' + pl.catno : '') }); if (wr(`label ${idx + 1} (add)`)) try { rel.labels.push(new ed.fields.ReleaseLabel({ label: e ? W.MB.entity(e, 'label') : null, catalogNumber: pl.catno || '' }, rel)); } catch (e2) {} }
       plabels.forEach((pl, idx) => {
         if (idx >= lab0) return;   // added above, whole
         const ll = labArr()[idx]; if (!ll) return;
         const e = labEnt(pl);
         if (e && typeof ll.label === 'function') {
           const curL = u(ll.label), curGid = sbGid(curL), curName = curL ? u(curL.name) : '';
-          if (e.gid ? curGid !== e.gid : curName !== e.name) { changes.push({ label: `label ${idx + 1}`, from: curName || '(none)', to: e.name }); if (!dry) try { ll.label(W.MB.entity(e, 'label')); } catch (e2) {} }
+          if (e.gid ? curGid !== e.gid : curName !== e.name) { changes.push({ label: `label ${idx + 1}`, from: curName || '(none)', to: e.name }); if (wr(`label ${idx + 1}`)) try { ll.label(W.MB.entity(e, 'label')); } catch (e2) {} }
         }
-        if (typeof ll.catalogNumber === 'function') { const f = String(u(ll.catalogNumber) || ''), t = String(pl.catno || ''); if (f !== t) { changes.push({ label: `label ${idx + 1} cat#`, from: f || '(none)', to: t || '(none)' }); if (!dry) try { ll.catalogNumber(t); } catch (e2) {} } }
+        if (typeof ll.catalogNumber === 'function') { const f = String(u(ll.catalogNumber) || ''), t = String(pl.catno || ''); if (f !== t) { changes.push({ label: `label ${idx + 1} cat#`, from: f || '(none)', to: t || '(none)' }); if (wr(`label ${idx + 1} cat#`)) try { ll.catalogNumber(t); } catch (e2) {} } }
       });
     }
     return { changes, problems };
@@ -11632,22 +11649,38 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
     const seedText = () => { try { return sbEmit(sbModel()); } catch (e) { Log.cat('Tool').error('scribe: reading the release failed', e && e.stack || e); return ''; } };
     ta.value = seedText();
-    let parsed = null, plan = null, n = 0, timer = null, applying = false;
+    let parsed = null, plan = null, n = 0, timer = null, applying = false, shown = [];
+    const skip = new Set();   // the labels of the unticked changes (kept while you edit the text)
     function preview() {
       timer = null;
       let res;
-      try { parsed = sbParse(ta.value); plan = sbPlan(parsed); res = sbDiff(parsed, true, plan); }
+      try { parsed = sbParse(ta.value); plan = sbPlan(parsed, skip); res = sbDiff(parsed, true, plan); }
       catch (e) { Log.cat('Tool').warn('scribe: reading the text failed', e && e.stack || e); listEl.innerHTML = `<div class="tc-sb-none">The text could not be read: ${esc(e.message)}</div>`; okBtn.disabled = true; return; }
       const changes = [...plan.changes, ...res.changes], problems = [...plan.problems, ...res.problems];
       const rid = (location.pathname.match(/release\/([0-9a-f-]{36})/i) || [])[1] || null;
       const other = parsed.mbid && rid && parsed.mbid !== rid;
-      n = changes.length;
-      listEl.innerHTML = (problems.map(x => `<div class="tc-sb-row tc-sb-prob"><span class="tc-sb-l">${esc(x.field)}</span><span class="tc-sb-v">${esc(x.value)}${/ID|load/.test(x.value) ? '' : ': not known, left as it is'}</span></div>`).join(''))
-        + (changes.length ? changes.map(c => `<div class="tc-sb-row"><span class="tc-sb-l">${esc(c.label)}</span><span class="tc-sb-v"><span class="tc-sb-from">${esc(c.from)}</span> → <span class="tc-sb-to">${esc(c.to)}</span></span></div>`).join('')
+      shown = changes;
+      listEl.innerHTML = (changes.length > 1 ? '<label class="tc-sb-row tc-sb-all"><input type="checkbox" class="tc-sb-ck"><span class="tc-sb-l">All changes</span></label>' : '') + (problems.map(x => `<div class="tc-sb-row tc-sb-prob"><span class="tc-sb-l">${esc(x.field)}</span><span class="tc-sb-v">${esc(x.value)}${/ID|load/.test(x.value) ? '' : ': not known, left as it is'}</span></div>`).join(''))
+        + (changes.length ? changes.map((c, x) => `<label class="tc-sb-row${skip.has(c.label) ? ' off' : ''}"><input type="checkbox" class="tc-sb-ck" data-x="${x}"${skip.has(c.label) ? '' : ' checked'}><span class="tc-sb-l">${esc(c.label)}</span><span class="tc-sb-v"><span class="tc-sb-from">${esc(c.from)}</span> → <span class="tc-sb-to">${esc(c.to)}</span></span></label>`).join('')
           : `<div class="tc-sb-none">No changes: the text matches the release</div>`);
-      cnt.className = 'tc-lp-cnt' + (problems.length ? ' warn' : n ? ' ok' : '');
-      cnt.textContent = `${n} change${n !== 1 ? 's' : ''}` + (problems.length ? ` · ${problems.length} left as is` : '') + (other ? ' · the text is from another release' : '');
       errBadge.style.display = other ? '' : 'none'; errBadge.textContent = other ? 'Another release' : '';
+      listEl.querySelectorAll('.tc-sb-ck[data-x]').forEach(ck => ck.onchange = () => {
+        const c = shown[+ck.dataset.x]; if (ck.checked) skip.delete(c.label); else skip.add(c.label);
+        if (c.shape) preview(); else counts();   // a tracklist row changes which tracks the other rows land on
+      });
+      const all = listEl.querySelector('.tc-sb-all input');
+      if (all) all.onchange = () => { shown.forEach(c => all.checked ? skip.delete(c.label) : skip.add(c.label)); preview(); };
+      counts(problems.length, other);
+    }
+    let _pc = 0, _other = false;
+    function counts(pc, other) {
+      if (pc != null) { _pc = pc; _other = other; }
+      listEl.querySelectorAll('.tc-sb-ck[data-x]').forEach(ck => ck.closest('.tc-sb-row').classList.toggle('off', !ck.checked));
+      n = shown.filter(c => !skip.has(c.label)).length;
+      const all = listEl.querySelector('.tc-sb-all input'); if (all) { all.checked = n === shown.length; all.indeterminate = n > 0 && n < shown.length; }
+      const off = shown.length - n;
+      cnt.className = 'tc-lp-cnt' + (_pc ? ' warn' : n ? ' ok' : '');
+      cnt.textContent = `${n} change${n !== 1 ? 's' : ''}` + (off ? ` · ${off} unticked` : '') + (_pc ? ` · ${_pc} left as is` : '') + (_other ? ' · the text is from another release' : '');
       okBtn.disabled = !n || applying; okBtn.textContent = n ? `Apply ${n} change${n !== 1 ? 's' : ''}` : 'Apply';
     }
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); };
@@ -11660,12 +11693,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       applying = true; okBtn.disabled = true; okBtn.textContent = 'Applying…';
       try {
         await sbResolve(parsed);
-        const pl = sbPlan(parsed);
+        const pl = sbPlan(parsed, skip);
         _selfEdit = true;
         let res;
-        try { sbApplyStructure(pl, parsed); res = sbDiff(parsed, false, pl); }
+        try { sbApplyStructure(pl, parsed); res = sbDiff(parsed, false, pl, skip); }
         finally { _selfEdit = false; }
-        const all = [...pl.changes, ...res.changes];
+        const all = [...pl.changes, ...res.changes].filter(c => !skip.has(c.label));
         all.forEach(c => _sbChanged.set(c.label, c));
         _apolloUsed = true; ensureApolloEditNote(); sbNote();
         Log.cat('Tool').ok('scribe: applied', all.length, 'change(s)');

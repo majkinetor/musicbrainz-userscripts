@@ -13,7 +13,7 @@ const state = page => page.evaluate(() => { const r = window.MB.releaseEditor.ro
 const setText = (page, fn, arg) => page.evaluate(([src, a]) => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
   ta.value = new Function('t', 'a', src)(ta.value, a); ta.dispatchEvent(new Event('input')); }, [fn, arg]);
 
-test('Scribe tool: the text round-trips, and Apply sets fields and adds and removes tracks and mediums', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+test('Scribe tool: the text round-trips, and Apply sets the ticked fields and adds and removes tracks and mediums', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
   await openApollo(page, inject, { release: REL, tab: 'tracklist' });
   const before = await state(page);
   await page.evaluate(() => window.__apolloEditor.openScribe());
@@ -33,13 +33,17 @@ test('Scribe tool: the text round-trips, and Apply sets fields and adds and remo
     return L.join('\\n') + '\\n[The Floyd]: https://musicbrainz.org/artist/' + a + ' (Pink Floyd)';`, PF);
   await until(() => page.textContent('#tc-sbpop .tc-lp-cnt'), t => /^[1-9]\d* change/.test(t));
   const list = await page.textContent('#tc-sbpop .tc-sb-list');
-  check(/medium 2 \(add\)/.test(list) && /\(remove\)/.test(list) && /\(add\)/.test(list) && /release title/.test(list), `the preview lists the changes (${list.slice(0, 400)})`);
+  check(/medium 2 \(add\)/.test(list) && /medium 1 tracklist.*1 removed/.test(list) && /release title/.test(list), `the preview lists the changes (${list.slice(0, 400)})`);
+  // untick the title: Apply leaves it as it was
+  const n0 = +(await page.textContent('#tc-sbpop .tc-lp-cnt')).match(/^\d+/)[0];
+  await page.locator('#tc-sbpop .tc-sb-row', { hasText: 'release title' }).locator('input').uncheck();
+  await until(() => page.textContent('#tc-sbpop .tc-lp-cnt'), t => t.startsWith(`${n0 - 1} change`) && /1 unticked/.test(t));
   await page.click('#tc-sbpop .tc-lp-ok');
   await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
   await page.waitForTimeout(2500);
   const after = await state(page);
   const m1 = after.mediums[0], b1 = before.mediums[0];
-  check(after.title === 'Scribe Test', `the release title is set (${after.title})`);
+  check(after.title === before.title, `the unticked title is left as it was (${after.title})`);
   check(m1.tracks.length === b1.tracks.length - 1, `medium 1 lost its last track (${m1.tracks.length} of ${b1.tracks.length})`);
   for (let i = 0; i < b1.tracks.length - 1; i++) check(JSON.stringify(m1.tracks[i]) === JSON.stringify(b1.tracks[i]), `track ${i + 1} is unchanged`);
   const m2 = after.mediums[1];
