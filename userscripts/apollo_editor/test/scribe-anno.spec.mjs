@@ -229,3 +229,11 @@ test('Scribe tool: the signature ends the text, is not read, and the preview col
   await page.waitForTimeout(700);
   check(/^1 change/.test(await page.textContent('#tc-sbpop .tc-lp-cnt')), 'only the title changes: the signature is not read');
 });
+
+test('Scribe tool: spaces at the end of an event line are not read as a country', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const ev = await page.evaluate(() => window.__apolloEditor.sbParse(['### Release events', '', '- 2021-12-30   ', '- 2020 ,  Germany  '].join(String.fromCharCode(10))).events);
+  check(ev[0].date === '2021-12-30' && ev[0].country === '' && ev[1].date === '2020' && ev[1].country === 'Germany', `the events read clean (${JSON.stringify(ev)})`);
+});
