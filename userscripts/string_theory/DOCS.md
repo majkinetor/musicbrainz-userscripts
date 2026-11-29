@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-29 18:26 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-29 18:34 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -342,6 +342,15 @@ For fixed-width text a token takes a range: `T[6-]`, `T[6-20]`, `T[-5]`, `T[~3-]
 Each line's dot shows whether it matched (amber: by its own pattern). Edit a row's raw text in place, give it its own pattern, or bind a selected part of it to a field. **🔒 Freeze matched** keeps the current pattern on the rows it matches, so you can change it for the rest. **Apply** writes the pattern's fields and sizes the medium to the non-empty lines; its ▾ applies one field and keeps the track count.
 
 Linked artists are kept. The artist text is split on the names the release already links: a known name keeps its artist and the text between names is the join phrase, so `Pépé Kallé & Empire Bakuba` keeps both links after you change `et` to `&`. A new name stays plain text. In the preview, a linked name shows the person icon and green.
+
+**links: on** writes the artists as Markdown links, like [Scribe](../scribe/RELEASE_MD_SPEC.md): `[Name]` in the line and its link at the foot. A link line is no track, and it is read whatever the toggle says, so you can paste a tracklist with links. A `[Name]` with no link line is a new artist, as plain text. An artist that is not on the release is loaded when you apply.
+
+```
+1. Article 15 beta libanga - [Pépé Kallé] et [l'Empire Bakuba] (10:00)
+
+
+
+```
 
 #### Length parser
 
