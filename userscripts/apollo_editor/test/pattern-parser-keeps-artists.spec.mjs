@@ -1,0 +1,38 @@
+// The pattern parser keeps linked artists: Apply splits the artist text on the names the release
+// already links, so a known name keeps its artist (MBID) and a new name stays plain text.
+import { test, check, until } from '../../../dev/test/harness.mjs';
+import { openApollo, apolloGm } from './ap.mjs';
+
+test.use({ gm: apolloGm({ autoMatch: false }) });
+const REL = '51bdb849-5dfc-40c0-9fcb-f49fe7395cc7';
+
+const credits = page => page.evaluate(() => window.MB.releaseEditor.rootField.release().mediums()[0].tracks().map(t =>
+  (t.artistCredit().names || []).map(n => ({ name: n.name, join: n.joinPhrase || '', gid: (n.artist && n.artist.gid) || null }))));
+
+test('Apply keeps linked artists, and a new name next to one stays plain text', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  const before = await credits(page);
+  check(before.length > 0 && before[0].some(n => n.gid), `the release's first track has a linked artist (${JSON.stringify(before[0])})`);
+
+  await page.evaluate(() => window.__apolloEditor.openTrackPatternParser(0));
+  await page.waitForSelector('#tc-tpppop .tc-tpp-tbl tbody tr');
+  const linked = await page.locator('#tc-tpppop .tc-tpp-al').count();
+  check(linked >= before.length, `the preview marks the linked artists (${linked} for ${before.length} tracks)`);
+
+  // the first line gets a new artist after its own: "<artist> & Nobody Here"
+  await page.evaluate(() => {
+    const ta = document.querySelector('#tc-tpppop .tc-tpp-ta'), lines = ta.value.split('\n');
+    lines[0] = lines[0].replace(/ \(([^()]*)\)$/, ' & Nobody Here ($1)');
+    ta.value = lines.join('\n'); ta.dispatchEvent(new Event('input'));
+  });
+  await page.click('#tc-tpppop .tc-tpp-ok');
+  await until(() => page.locator('#tc-tpppop').count(), n => n === 0);
+
+  const after = await credits(page);
+  const first = after[0];
+  check(first.length === before[0].length + 1 && first.at(-1).name === 'Nobody Here' && !first.at(-1).gid && first.at(-2).join === ' & ',
+    `track 1: the new name is plain text after " & " (${JSON.stringify(first)})`);
+  check(before[0].every((n, k) => first[k].gid === n.gid), `track 1 keeps its linked artists (${JSON.stringify(before[0])} → ${JSON.stringify(first)})`);
+  for (let i = 1; i < before.length; i++)
+    check(JSON.stringify(after[i]) === JSON.stringify(before[i]), `track ${i + 1} is unchanged (${JSON.stringify(before[i])} → ${JSON.stringify(after[i])})`);
+});
