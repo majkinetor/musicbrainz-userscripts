@@ -60,3 +60,24 @@ test('recordings of other releases are pasted, checked and submitted with the re
   check(!posted.includes(HAS) && !posted.includes('XX123'), 'nothing for the present and the invalid ones');
   check(/recordings of other releases/.test(posted), 'the edit note says so');
 });
+
+test('an ISRC goes on one recording only', { tag: ['@sandbox'] }, async ({ page, context, inject }) => {
+  test.setTimeout(180000);
+  answerGm(context, ({ url }) => (/api\.deezer\.com|tidal\.com/.test(url) ? { status: 404, body: '{}' } : null));
+  await openScout(page, inject);
+  const onTrack = await page.evaluate(() => document.querySelector('#ii-tbody tr[data-idx="0"] .ii-existing samp').textContent.replace(/[\s-]/g, ''));
+  await page.evaluate(() => document.getElementById('ii-bulk-toggle').click());
+  await page.fill('#ii-bulk-text', [`${GOOD}=USAAA2600001`, `${WRONG}=USAAA2600001`, `${HAS}=${onTrack}`, `${HAS}=USAAA2600002`].join('\n'));
+  await page.click('#ii-bulk-apply');
+  const rows = await until(() => page.evaluate(() => [...document.querySelectorAll('#ii-recs .ii-rec')].map(r => ({
+    isrc: r.querySelector('.ii-rec-isrc').textContent, rid: r.querySelector('.ii-rec-meta a').href.split('/').pop(), on: r.querySelector('input').checked, off: r.querySelector('input').disabled, chk: r.querySelector('.ii-rec-chk').textContent,
+  }))), rs => rs.length === 4 && rs.every(r => !/reading/.test(r.chk)), { timeout: 60000 });
+  const twice = rows.filter(r => r.isrc === 'USAAA2600001');
+  check(twice.length === 2 && twice.every(r => r.off && !r.on && /also pasted for another recording/.test(r.chk)), `one ISRC pasted for two recordings: neither can be selected (${JSON.stringify(twice)})`);
+  const track = rows.find(r => r.isrc === onTrack) || {};
+  check(track.off && !track.on && /on track 1 of this release/.test(track.chk), `an ISRC a track of the release has: can't be selected (${JSON.stringify(track)})`);
+  const free = rows.find(r => r.isrc === 'USAAA2600002') || {};
+  check(free.on && !free.off, `the recording's other ISRC is still selected (${JSON.stringify(free)})`);
+  const btn = await page.locator('#ii-submit').textContent();
+  check(/\(1 ISRC\)/.test(btn), `Submit counts only that one (${btn})`);
+});

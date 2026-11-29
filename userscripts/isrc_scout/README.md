@@ -98,7 +98,7 @@ The header lists the row's ISRCs first, then any other ISRC a provider named, ea
 ### Paste, export, delete
 
 - **Paste** one ISRC per line in track order (an empty line skips a track), or address tracks: `3=USABC1234567`, `USABC1234567 | 1.3`, `1.3 USABC1234567`. Then *Apply to empty fields* or *Apply (overwrite)*. A line no track matches is counted in the message.
-- **Paste for any release**: a recording's MBID or link in place of the track number (`<recording MBID>=USABC1234567`), or the exported JSON. Recordings that aren't on this release are listed under the box with their title, artist, length and release, and checked on Deezer and Tidal: ✓ their song for the ISRC is the recording, ⚠ it is another song, and such a row is left out until you select it. **Submit** sends the selected ones with the release's own. An ISRC the recording already has, or an invalid one, can't be selected.
+- **Paste for any release**: a recording's MBID or link in place of the track number (`<recording MBID>=USABC1234567`), or the exported JSON. Recordings that aren't on this release are listed under the box with their title, artist, length and release, and checked on Deezer and Tidal: ✓ their song for the ISRC is the recording, ⚠ it is another song, and such a row is left out until you select it. **Submit** sends the selected ones with the release's own. An ISRC goes on one recording only: one pasted for two recordings, or one another track of this release has, can't be selected, and neither can an invalid one or one the recording already has.
 - **Export** as text or JSON (`{ recordingMBID: "ISRC" }`), to the clipboard.
 - Tick existing ISRCs and **🗑 Delete checked**: one *Remove ISRC* edit each, through your logged-in session.
 

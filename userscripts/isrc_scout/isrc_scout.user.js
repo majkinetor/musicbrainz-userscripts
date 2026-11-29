@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.124823
+// @version      2026.11.29.125454
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -9464,6 +9464,7 @@ async function tidalTokenFetch() {
       (seq ? ' <span class="ii-seq-badge" data-tip="Every track\'s ISRC is the previous one + 1\n' +
         esc(seq.from) + ' → ' + esc(seq.to) + '">⛓</span>' : '');
     _validIsrcCount = valid;
+    Recs.render();   // #1132: a table change can make (or end) a duplicate there
     refreshSubmitBtn();   // #406: label/enable reflect ISRCs + resolved links together
   }
 
@@ -9523,6 +9524,7 @@ async function tidalTokenFetch() {
       const pv = normalizeIsrc(t.pending); if (pv && isValidIsrc(pv)) add(pv);
       t.existing.forEach(add);
     });
+    Recs.all().forEach(x => { if (isValidIsrc(x.isrc)) (recsByIsrc[x.isrc] = recsByIsrc[x.isrc] || new Set()).add(x.rid); });   // #1132
     const dupSet = new Set(Object.keys(recsByIsrc).filter(v => recsByIsrc[v].size > 1));
     RELEASE.tracks.forEach((t, i) => {
       const tr = tbody.querySelector('tr[data-idx="' + i + '"]'); if (!tr) return;
@@ -9723,6 +9725,7 @@ async function tidalTokenFetch() {
       else if (x.err) status = '<span class="ii-rec-c bad">' + esc(x.err) + '</span>';
       else if (!inf) status = '<span class="ii-rec-c none">⏳ reading…</span>';
       else if (inf.existing.includes(x.isrc)) status = '<span class="ii-rec-c ok">already on the recording</span>';
+      else if (dupWith(x)) status = '<span class="ii-rec-c bad">' + esc(dupWith(x)) + '</span>';
       else status = Object.entries(x.checks).map(([k, c]) => {
         const f = c.f;
         const tip = TRACK_PROV[k].name + ': ' + SAYS[c.state] + (f ? '\n' + [f.title, f.artist, f.dur].filter(Boolean).join(' · ') : '') + (c.note ? '\n' + c.note : '');
@@ -9736,7 +9739,7 @@ async function tidalTokenFetch() {
           (rel ? ' <span class="ii-rec-dim">·</span> ' + rel : '') +
           (inf.existing.length ? ' <span class="ii-rec-dim" data-tip="ISRCs the recording already has\n' + esc(inf.existing.join('\n')) + '">· has ' + inf.existing.length + '</span>' : '')
         : '<a href="' + MB_ROOT + '/recording/' + x.rid + '" target="_blank" class="ii-rec-dim">' + x.rid + '</a>';
-      return '<label class="ii-rec' + (x.on ? '' : ' off') + '"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + (submittable(x, true) ? '' : ' disabled') + '>' +
+      return '<label class="ii-rec' + (submittable(x) ? '' : ' off') + '"><input type="checkbox" data-i="' + i + '"' + (submittable(x) ? ' checked' : '') + (submittable(x, true) ? '' : ' disabled') + '>' +
         '<span class="ii-rec-isrc">' + esc(x.isrc) + '</span><span class="ii-rec-meta">' + meta + '</span><span class="ii-rec-chk">' + status + '</span></label>';
     }
     function render() {
@@ -9754,14 +9757,21 @@ async function tidalTokenFetch() {
       }));
     }
     // read and not already on the recording; `any` ignores the selection
-    function submittable(x, any) { return (any || x.on) && isValidIsrc(x.isrc) && x.info && !x.info.existing.includes(x.isrc); }
+    // an ISRC goes on one recording only: not one also pasted for another recording, nor one another track of this release has or is given
+    function dupWith(x) {
+      if (!isValidIsrc(x.isrc)) return '';
+      if (items.some(y => y.rid !== x.rid && y.isrc === x.isrc)) return 'also pasted for another recording';
+      const t = RELEASE && RELEASE.tracks.find(t => t.recId !== x.rid && ((t.existing || []).includes(x.isrc) || normalizeIsrc(t.pending) === x.isrc));
+      return t ? 'on track ' + (t.number || t.trackPos) + ' of this release' : '';
+    }
+    function submittable(x, any) { return (any || x.on) && isValidIsrc(x.isrc) && x.info && !x.info.existing.includes(x.isrc) && !dupWith(x); }
     function selected() { return items.filter(x => submittable(x)); }
     // after a submit: what went in is on the recording now
     function submitted(map) {
       items.forEach(x => { if (x.info && map[x.rid] && map[x.rid].includes(x.isrc)) { x.info.existing.push(x.isrc); x.on = false; } });
       render();
     }
-    return { add, clear, selected, submitted, render, count: () => selected().length };
+    return { add, clear, selected, submitted, render, all: () => items, count: () => selected().length };
   })();
   // #340: a recording can carry MORE THAN ONE ISRC — collect them all (existing + the pending one),
   // deduped + validated, so the export never drops the 2nd/3rd ISRC of a track.
