@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.191437
+// @version      2026.11.29.192103
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8565,6 +8565,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     html.tc-sb-lock,html.tc-sb-lock body{overflow:hidden!important}   /* the page behind the Scribe tool does not scroll */
     .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
+    .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
+    .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
     .tc-sb-row{display:flex;align-items:baseline;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px;cursor:pointer}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
     .tc-sb-row.off .tc-sb-l,.tc-sb-row.off .tc-sb-v{opacity:.45;text-decoration:line-through}.tc-sb-all{border-bottom:1px solid var(--mbu-divider);margin-bottom:2px}.tc-sb-ck{margin:0;flex:0 0 auto}
@@ -11626,19 +11628,29 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     setEditNote(ta, kept ? kept + '\n' + line : line);
   }
 
+  // the text rendered: references become links, comments and reference lines go, then Markdown → MB markup → HTML
+  function sbPreviewHtml(md) {
+    const refs = new Map();
+    const body = String(md).replace(/\r/g, '').split('\n').filter(l => {
+      const r = l.match(/^\[((?:\\.|[^\]])*)\]:\s+(\S+)/); if (r) { refs.set(r[1], r[2]); return false; }
+      return !/^\s*<!--.*-->\s*$/.test(l);
+    }).join('\n').replace(/\[((?:\\.|[^\]])+)\](?!\()/g, (m, l) => refs.has(l) ? '[' + l + '](' + refs.get(l) + ')' : m);
+    return annoToHtml(mdToAnno(body));
+  }
   async function openScribe() {
     document.getElementById('tc-sbpop')?.remove(); document.documentElement.classList.remove('tc-sb-lock');
     if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
     const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
     p.innerHTML = `
       <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
+        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
         <button type="button" class="tc-tpp-max tc-sb-pane" data-tip="Show or hide the changes">◨</button>
         <button type="button" class="tc-tpp-max tc-sb-fs" data-tip="Maximize or restore">⛶</button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
-        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea></div>
+        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-md" style="display:none"></div></div>
         <div class="tc-lp-list tc-sb-list"></div>
       </div>
       <div class="tc-lp-ft"><span class="tc-lp-cnt"></span><span class="tc-lp-acts"><button type="button" class="tc-lp-ok" disabled>Apply</button></span></div>`;
@@ -11657,6 +11669,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     $('.tc-sb-pane').onclick = () => setPane(p.classList.contains('tc-sb-nolist'));
     document.documentElement.classList.add('tc-sb-lock');
     const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
+    const mdEl = $('.tc-sb-md'), pvBtn = $('.tc-sb-prevbtn');
+    pvBtn.onclick = () => {
+      const on = mdEl.style.display === 'none';
+      if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }
+      ta.style.display = on ? 'none' : ''; mdEl.style.display = on ? '' : 'none';
+      pvBtn.textContent = on ? 'Edit' : 'Preview'; pvBtn.dataset.tip = on ? 'Back to the text' : 'Show the text rendered';
+      if (!on) ta.focus();
+    };
     const seedText = () => { try { return sbEmit(sbModel()); } catch (e) { Log.cat('Tool').error('scribe: reading the release failed', e && e.stack || e); return ''; } };
     ta.value = seedText();
     let parsed = null, plan = null, n = 0, timer = null, applying = false, shown = [];
@@ -11717,6 +11737,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         let res;
         try { sbApplyStructure(pl, parsed); res = sbDiff(parsed, false, pl, skip); }
         finally { _selfEdit = false; }
+        try { const at = document.getElementById('annotation'), rel = release(); if (at && rel && typeof rel.annotation === 'function') { if (at.value !== (u(rel.annotation) || '')) at.value = u(rel.annotation) || ''; if (at._tcAnnoReload) at._tcAnnoReload(at.value); } } catch (e) {}
         const all = [...pl.changes, ...res.changes].filter(c => !skip.has(c.label));
         all.forEach(c => _sbChanged.set(c.label, c));
         _apolloUsed = true; ensureApolloEditNote(); sbNote();
@@ -18451,18 +18472,18 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     // reflect EXTERNAL changes to the annotation (Scribe, scripts, revert) in the Markdown surface.
     // ko's `value` binding sets the textarea WITHOUT firing input, so a DOM listener can't see it —
     // subscribe to the observable. Our own md→field writes round-trip equal, so they're ignored (no loop).
+    const reload = v => {
+      const nv = v || '';
+      if (mdToAnno(md.value) === nv) return;   // our own write / already in sync
+      md.value = annoToMd(nv);
+      // render the preview from nv directly — ta.value may not be updated yet (ko subscriber
+      // order isn't guaranteed), which would leave the split preview showing the OLD annotation.
+      if (previewing && view === 'edit') prev.innerHTML = annoToHtml(nv);
+    };
+    ta._tcAnnoReload = reload;   // the Scribe tool calls it after it sets the annotation (the subscription can be missing on a new release)
     try {
       const annoObs = getEditor().rootField.release().annotation;
-      if (annoObs && typeof annoObs.subscribe === 'function' && !ta._tcAnnoSub) {
-        ta._tcAnnoSub = annoObs.subscribe(v => {
-          const nv = v || '';
-          if (mdToAnno(md.value) === nv) return;   // our own write / already in sync
-          md.value = annoToMd(nv);
-          // render the preview from nv directly — ta.value may not be updated yet (ko subscriber
-          // order isn't guaranteed), which would leave the split preview showing the OLD annotation.
-          if (previewing && view === 'edit') prev.innerHTML = annoToHtml(nv);
-        });
-      }
+      if (annoObs && typeof annoObs.subscribe === 'function' && !ta._tcAnnoSub) ta._tcAnnoSub = annoObs.subscribe(reload);
     } catch (e) {}
     setTimeout(() => autoResolve(activeEl()), 400);   // name any unnamed links already in the annotation
   }
@@ -19875,6 +19896,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     } catch (e) { Log.cat('Disc IDs').info(`could not sign the edit note — ${e.message}`); }
   }
 
+  try {
+    (window.__mbuPalette = window.__mbuPalette || {})['Apollo Editor'] = () => {
+      if (!apolloOn() || !getEditor() || !release()) return [];   // the release editor, with Apollo on
+      return [{ id: 'scribe', label: 'Scribe: edit the release as Markdown', hint: 'Apollo tool', run: () => runAction('scribe') }];
+    };
+  } catch (e) { /* no palette */ }
   W.__apolloEditor = { lsDetectScript, lsByScript, lsCandidates, lsDetectLanguage, LS_LANDE, lsClean, detectLangScript, matchCardHtml, readTracklist, buildModel, commitTrack, resetTrack, revertTrack, trackChanged, removeTrack, moveTrack, addTracks, searchArtist, fetchEntity, createArtist, openPanel, showMirror, hideMirror, revertAll, revertSlot, pickArtist, addSlot, removeSlot, splitSlot, matchSlot, snapshotOriginals, readRecordings, showRecMirror, hideRecMirror, recordingsVisible, recConfidence, applyView, applyNav, applyReleaseInfo, releaseInfoVisible, ensureApolloEditNote, checkAllLinks, checkUrl, linkRows, alExtractUrls, alAddUrls, installMultiLinkPaste, alApplyHint, AL_HINT, discogsReleaseUrlFromPage, loadDiscogsMap, resolveByDiscogsUrl, discogsFeatUrlFor, tagDiscogsAddable, tagDiscogsForAll, addOrCreateDiscogsLink, reTagAfterDiscogsLink, artistDiscogsUrls, platformOf, platformUrlForms, resolvePlatformUrls, resolveByPlatformUrl, fcHandoff, fcPlatformUrl, tagPlatformAddable, tagPlatformForAll, addOrCreatePlatformLink, matchReleaseArtist, matchReleaseLabels, searchLabel, createLabel, riPickLabel, riEditionArtists, riPick, get riArt() { return _riArt; }, get rgAuto() { return _rgAuto; }, autoSelectReleaseGroup, dhRun, acLinksDiff, fetchRgPositionIndex, fetchDuplicatePositionIndex, recSimilar, recComboLevel, recPickBest, recSharesArtist, pickSibArtist, loadSiblingMap, autoMatchRecordings, setDataBoundary, videoBlockedHere, NON_VIDEO_FORMAT_IDS, trackRecIsVideo, newRecordingFor, logMarkdown, openLengthParser, lpParse, lpValid, lpExtractFromHtml, lpNoteSource, openTrackPatternParser, tpCompile, openScribe, sbParse, sbEmit, sbModel, resolveByExactAlias, wsJson, stopMatching, lenShadeAlpha, lenShade, dupLenShade, mergeMediums, splitMedium, runMediumTool, pickTool, runAction, slotContextGids, releaseArtistGids, positionArtists, posNameMatch, tallyPosArtists, artistPosRgIndex, artistPosDupIndex, rgReleases, duplicateReleases, enteredTracklist, buildDupDetail, get apolloOn() { return apolloOn(); }, get model() { return MODEL; }, get settings() { return SETTINGS; } };
   Object.assign(W.__apolloEditor, {   // #591 #808 disc IDs from a rip log
     parseRipLog, parseEacLog, parseWhipperLog, parseDbPowerampLog, parseCyanripLog,

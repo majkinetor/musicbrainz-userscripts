@@ -1,0 +1,36 @@
+// The Scribe tool: its preview renders the text, and Apply sets the annotation, which Apollo's
+// Markdown annotation editor then shows.
+import { test, check, until } from '../../../dev/test/harness.mjs';
+import { openApollo, apolloGm } from './ap.mjs';
+
+test.use({ gm: apolloGm({ autoMatch: false }) });
+const REL = '51bdb849-5dfc-40c0-9fcb-f49fe7395cc7';
+
+test('Scribe tool: the preview renders the text, and Apply sets the annotation', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+
+  // the preview: headings, and the references as links
+  await page.click('#tc-sbpop .tc-sb-prevbtn');
+  const pv = await page.evaluate(() => { const d = document.querySelector('#tc-sbpop .tc-sb-md');
+    return { shown: d.offsetParent !== null, h: [...d.querySelectorAll('h2,h3')].map(h => h.textContent), links: d.querySelectorAll('a[href*="/artist/"]').length, text: d.textContent }; });
+  check(pv.shown && pv.h.includes('Release information') && pv.h.includes('Tracklist'), `the preview shows the headings (${JSON.stringify(pv.h)})`);
+  check(pv.links > 0 && !/<!--|\]: http/.test(pv.text), `the preview links the artists and hides comments and references (${pv.links} links)`);
+  if (process.env.SB_SHOT) await page.locator('#tc-sbpop').screenshot({ path: process.env.SB_SHOT });
+  await page.click('#tc-sbpop .tc-sb-prevbtn');
+  check(await page.locator('#tc-sbpop .tc-sb-ta').isVisible(), 'Edit brings the text back');
+
+  const anno = `Scribe annotation ${Date.now()}\n\nSecond [https://example.org|paragraph] with '''bold'''.`;
+  await page.evaluate(a => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    ta.value = ta.value.replace(/(### Annotation\n\n)[\s\S]*?(<!-- \/end -->)/, `$1${a}\n$2`); ta.dispatchEvent(new Event('input')); }, anno);
+  const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /annotation/.test(t));
+  check(/annotation/.test(list), `the changes list the annotation (${list.slice(0, 200)})`);
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  const st = await until(() => page.evaluate(() => ({ obs: window.MB.releaseEditor.rootField.release().annotation(),
+    field: document.getElementById('annotation')?.value, md: document.querySelector('#tc-anno-wrap textarea:not(#annotation)')?.value })), s => s.obs === s.field);
+  check(st.obs === anno, `the release's annotation is set (${JSON.stringify(st)})`);
+  check(st.field === anno, `the annotation field holds it (${JSON.stringify(st.field)})`);
+  check(!st.md || /^Scribe annotation \d+\n\nSecond \[paragraph\]\(https:\/\/example\.org\) with \*\*bold\*\*\.$/.test(st.md.trim()), `Apollo's Markdown editor shows it (${JSON.stringify(st.md)})`);
+});
