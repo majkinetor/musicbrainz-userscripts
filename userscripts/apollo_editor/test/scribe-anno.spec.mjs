@@ -218,7 +218,7 @@ test('Scribe tool: the signature ends the text, is not read, and the preview col
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
   const last = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.trim().split('\n').pop());
-  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/github\.com\/.*string_theory\)\*<\/sub>$/.test(last), `the last line is the signature (${last})`);
+  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/milic\.info\/musicbrainz-userscripts\)\*<\/sub>$/.test(last), `the last line is the signature (${last})`);
   await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = ta.value.replace(/^(- \*\*Title\*\*: .*)$/m, '$1 X'); ta.dispatchEvent(new Event('input')); });
   await page.click('#tc-sbpop .tc-sb-prevbtn');
   const pv = await page.evaluate(() => { const md = document.querySelector('#tc-sbpop .tc-sb-md');
