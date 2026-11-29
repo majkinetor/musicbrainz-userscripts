@@ -45,3 +45,16 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   check(st.field === anno, `the annotation field holds it (${JSON.stringify(st.field)})`);
   check(!st.md || /^Scribe annotation \d+\n\nSecond \[paragraph\]\(https:\/\/example\.org\) with \*\*bold\*\*\.$/.test(st.md.trim()), `Apollo's Markdown editor shows it (${JSON.stringify(st.md)})`);
 });
+
+test('Scribe tool: a release artist the text leaves unlinked is matched by Apollo', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    ta.value = ta.value.replace(/^- \*\*Artist\*\*: .*$/m, '- **Artist**: Wolfgang Amadeus Mozart'); ta.dispatchEvent(new Event('input')); });
+  await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /release artist/.test(t));
+  await page.click('#tc-sbpop .tc-lp-ok');
+  const names = await until(() => page.evaluate(() => (window.MB.releaseEditor.rootField.release().artistCredit().names || [])
+    .map(n => ({ name: n.name, gid: (n.artist && n.artist.gid) || null }))), ns => ns.length === 1 && !!ns[0].gid, { timeout: 30000 });
+  check(names.length === 1 && names[0].gid === 'b972f589-fb0e-474e-b64a-803b0364fa75', `the release artist is matched to Mozart (${JSON.stringify(names)})`);
+});
