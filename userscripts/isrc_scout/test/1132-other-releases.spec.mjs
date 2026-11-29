@@ -20,7 +20,7 @@ const otherRows = page => page.evaluate(() => {
     heads: [...document.querySelectorAll('#ii-tbody .ii-medrow')].map(r => r.textContent),
     rows: own.filter(r => {
       let p = r.previousElementSibling; while (p && !p.classList.contains('ii-medrow')) p = p.previousElementSibling;
-      return p && /^Release:|^No release/.test(p.textContent);
+      return p && !!p.querySelector('.ii-med-x');
     }).map(r => ({ rid: r.querySelector('.ii-track-title a').href.split('/').pop(), title: r.querySelector('.ii-track-title').textContent, isrc: r.querySelector('.ii-input').value, cls: r.querySelector('.ii-input').className })),
   };
 });
@@ -45,7 +45,7 @@ test('recordings of other releases become rows of the table and are submitted wi
   const got = await until(() => otherRows(page), g => g.rows.length === 3, { timeout: 60000 });
   check(got.rows.length === 3, `three rows for the other releases' recordings (${JSON.stringify(got)})`);
   check(await page.locator('#ii-tbody tr[data-idx]').count() === ownN + 3, 'below the release\'s own tracks');
-  check(got.heads.some(h => /^Release:/.test(h)), `grouped under their release (${got.heads.join(' | ')})`);
+  check(got.heads.filter(h => /^Release:/.test(h)).length >= 2, `grouped under their release, and this release's own header names it too (${got.heads.join(' | ')})`);
   const by = rid => got.rows.find(r => r.rid === rid) || {};
   check(/Yesterday/.test(by(GOOD).title) && by(GOOD).isrc === 'GBAYE6500360', `the recording's title from MusicBrainz, the ISRC in its input (${JSON.stringify(by(GOOD))})`);
   const btn = () => page.locator('#ii-submit').textContent();
