@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.28
+// @version      2026.11.29
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -10870,17 +10870,23 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     // added, and that editor writes its initial (empty) credit back into the track: an artist
     // written before then is lost in MB while Apollo still shows it, until the next re-read
     // (Reset #, a resync) blanks every unmatched artist. Wait for the rows first.
+    // A frame is a requestAnimationFrame OR 100 ms, whichever comes first: Firefox can hold rAF
+    // back for a long time on a throttled page (the log's "timer is … late"), and a wait on rAF
+    // alone left Apply hanging after its add step, the window open and the new track blank.
     async function newRowsMounted() {
       const want = mediums().reduce((n, m) => n + (u(m.tracks) || []).length, 0), t0 = Date.now();
-      const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 30)));
+      const frame = () => new Promise(r => { let done = false; const go = () => { if (!done) { done = true; setTimeout(r, 30); } }; try { requestAnimationFrame(go); } catch (e) {} setTimeout(go, 100); });
       while (Date.now() - t0 < 3000 && document.querySelectorAll('tr.track').length < want) await frame();
       await frame(); await frame();
+      Log.cat('Tool').debug('track parser: MusicBrainz rows', document.querySelectorAll('tr.track').length, 'of', want, 'after', Date.now() - t0, 'ms');
     }
     // An error in the add step (MB's rows, the re-render) used to end Apply silently: the new tracks
     // stayed blank and the window open. Log it and go on; the writes below don't need the re-render.
     let _applying = false;
     async function apply(which) {
-      if (_applying) return; _applying = true;
+      if (_applying) { Log.cat('Tool').debug('track parser: Apply', which, 'ignored, the last one is still running'); return; }
+      _applying = true;
+      Log.cat('Tool').debug('track parser: Apply', which, 'started');
       try { await applyNow(which); }
       catch (e) { Log.cat('Tool').error('track parser: apply failed', e && e.stack || e); toast('⚠ Apply failed, see the log'); }
       finally { _applying = false; }
