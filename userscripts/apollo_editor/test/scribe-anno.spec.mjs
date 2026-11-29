@@ -128,3 +128,21 @@ test('Scribe tool: a recording link sets the track recording', { tag: ['@sandbox
     return { n: ts.length, gid: r && r.gid, name: r && r.name }; });
   check(st.n === before && st.gid === REC, `the last track has the recording (${JSON.stringify(st)})`);
 });
+
+test('Scribe tool: the external links are in the text, and a new one is added', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  const URL1 = 'https://www.discogs.com/release/249504';
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const st = await page.evaluate(() => { const v = document.querySelector('#tc-sbpop .tc-sb-ta').value, sec = (v.match(/### External links\n\n([\s\S]*?)\n\n## Tracklist/) || [])[1];
+    return { has: /### External links/.test(v), lines: sec ? sec.split('\n').filter(l => /^- \[.*\]\(https?:/.test(l)).length : 0, rows: window.__apolloEditor.linkRows().length }; });
+  check(st.has && st.lines === st.rows, `the text lists the release's ${st.rows} link(s) (${JSON.stringify(st)})`);
+  await page.evaluate(u => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    ta.value = ta.value.replace(/(### External links\n\n)/, `$1${u}\n`); ta.dispatchEvent(new Event('input')); }, URL1);
+  const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /link 1 \(add\)/.test(t));
+  check(list.includes(URL1), `the changes list the new link (${list.slice(0, 200)})`);
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  const has = await until(() => page.evaluate(u => [...document.querySelectorAll('#external-links-editor input[type=url], #external-links-editor a.url')].some(e => (e.value || e.href || '').includes('discogs.com/release/249504')), URL1), x => x, { timeout: 15000 });
+  check(has, 'the link is in the editor');
+});

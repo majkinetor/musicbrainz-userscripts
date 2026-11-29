@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.194950
+// @version      2026.11.29.200010
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11318,7 +11318,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
    * Unlike Scribe, the tracklist's shape follows the text too, like the pattern parser: a line more adds a
    * track, a line less removes one, a medium more or less adds or removes it, and lines moved around
    * move their tracks when they carry the track's "→ [Recording]" link. A medium with a disc ID keeps
-   * its tracks, as MusicBrainz locks them. External links round-trip but are not written.
+   * its tracks, as MusicBrainz locks them. External links: a link the text has and the release does not
+   * is added, as Apollo's multi-link paste adds it; a link the text leaves out stays.
    * The only requests are /ws/js/entity for an artist that is not on the release yet (fetchEntity). */
   const sbE = s => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/[\[\]]/g, '\\$&');
   const sbT = s => sbE(s).replace(/ — /g, ' \\— ');
@@ -11359,12 +11360,13 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       events: ((typeof rel.events === 'function' && rel.events()) || []).map(ev => ({ date: fmtDate(u(ev.date)), country: linked('area', u(ev.countryID)) })),
       labels: ((typeof rel.labels === 'function' && rel.labels()) || []).map(li => { const lab = u(li.label), g = sbGid(lab); return { label: g ? R.ref(u(lab.name) || '', `${ORIGIN}/label/${g}`, u(lab.name) || '') : (lab && u(lab.name)) || null, catno: u(li.catalogNumber) || '' }; }),
       annotation: (u(rel.annotation) || '').trim(),
+      links: linkRows().map(r => { let host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {} return { label: host || r.url, url: r.url }; }),
       media: mediums().map(med => ({ position: u(med.position), format: fmtText(u(med.formatID)), title: u(med.name) || '',
         tracks: (u(med.tracks) || []).map(t => ({ position: u(t.position), title: u(t.name) || '', credit: cred(t.artistCredit), length: u(t.formattedLength) || '', recording: recRef(u(t.recording)) })) })),
       refs: R.map,
     };
   }
-  // Scribe's emit, without the External links section: the editor's links are not read here
+  // Scribe's emit; its External links section has each link as [host](url)
   function sbEmit(m) {
     const L = [], P = (...x) => L.push(...x), i = m.info;
     P(`# ${sbE(m.h1)}`, '', `<!-- release ${m.mbid} · format v1 · DO NOT EDIT THIS LINE -->`, '');
@@ -11373,7 +11375,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     P(`- **Status**: ${i.status}`, `- **Language**: ${i.language}`, `- **Script**: ${i.script}`, `- **Barcode**: ${i.barcode}`, `- **Packaging**: ${i.packaging}`, `- **Disambiguation**: ${sbE(i.disambiguation)}`);
     P('', '### Release events', ''); for (const e of m.events) P(`- ${[e.date, sbE(e.country)].filter(Boolean).join(', ')}`);
     P('', '### Labels', ''); for (const l of m.labels) P(`- ${l.label ? `[${sbE(l.label)}]` : ''}${l.catno ? ' — ' + sbE(l.catno) : ''}`);
-    P('', '### Annotation', '', m.annotation, '<!-- /end -->', '', '## Tracklist', '');
+    P('', '### Annotation', '', m.annotation, '<!-- /end -->', '', '### External links', '');
+    for (const lk of m.links || []) P(`- [${sbE(lk.label)}](${lk.url})`);
+    P('', '## Tracklist', '');
     for (const med of m.media) {
       P(`### Medium ${med.position}${med.format ? ' — ' + sbE(med.format) : ''}${med.title ? ' — ' + sbE(med.title) : ''}`, '');
       for (const t of med.tracks) { const tail = [sbEmitCredit(t.credit), t.length ? `(${t.length})` : ''].filter(Boolean).join(' '); const rec = t.recording ? ' → [' + sbE(t.recording) + ']' : ''; P(`${t.position}. ${sbT(t.title)}${(tail || rec) ? ' — ' + tail + rec : ''}`); }
@@ -11409,6 +11413,11 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         else if (key === 'Packaging') m.info.packaging = sbU(v); else if (key === 'Barcode') m.info.barcode = v; else if (key === 'Language') m.info.language = sbU(v);
         else if (key === 'Script') m.info.script = sbU(v); else if (key === 'Artist') m.info.artist = sbParseCredit(v);
       } else if (sec === 'Release events') { const r = ln.match(/^- (.*)$/); if (r) m.events.push(sbParseEvent(r[1])); }
+      else if (sec === 'External links') {
+        const r = ln.match(/^\s*[-*] \[((?:\\.|[^\]])*)\]\((\S+)\)\s*$/);   // the URL to the last ")": a Wikipedia URL can hold brackets
+        if (r) m.links.push({ label: sbU(r[1]), url: r[2] });
+        else if (!/^\s*<!--/.test(ln)) for (const url of alExtractUrls(ln)) m.links.push({ label: '', url });
+      }
       else if (sec === 'Labels') { const r = ln.match(/^- (.*)$/); if (r) { const sp = sbSplit(r[1]); m.labels.push({ label: reflbl(sp[0]), catno: sp[1] ? sbU(sp[1]) : '' }); } }
       else if (med && /^\d+\. /.test(ln)) {
         const r = ln.match(/^(\d+)\. (.*)$/); let [titlePart, rest] = sbSplit(r[2]);
@@ -11638,17 +11647,28 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         if (typeof ll.catalogNumber === 'function') { const f = String(u(ll.catalogNumber) || ''), t = String(pl.catno || ''); if (f !== t) { changes.push({ label: `label ${idx + 1} cat#`, from: f || '(none)', to: t || '(none)' }); if (wr(`label ${idx + 1} cat#`)) try { ll.catalogNumber(t); } catch (e2) {} } }
       });
     }
-    return { changes, problems };
+    const addLinks = [];
+    if (parsed.sections.has('External links')) {
+      const key = x => String(x || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+      const have = new Set(linkRows().map(r => key(r.url))), seen = new Set();
+      for (const lk of parsed.links) {
+        const k = key(lk.url); if (!/^https?:\/\/\S+\.\S/i.test(lk.url)) { problems.push({ field: 'link', value: lk.url || lk.label }); continue; }
+        if (have.has(k) || seen.has(k)) continue;
+        seen.add(k); const label = `link ${seen.size} (add)`;
+        changes.push({ label, from: '(none)', to: lk.url }); if (wr(label)) addLinks.push(lk.url);
+      }
+    }
+    return { changes, problems, addLinks };
   }
   // the edit note: Apollo's line, then one summary of what the Scribe tool set (replaced on each Apply)
   const _sbChanged = new Map();
   const SB_NOTE = 'Edited via Markdown (Apollo Scribe) — ';
   function sbNote() {
     const ta = document.getElementById('edit-note-text'); if (!ta || !_sbChanged.size) return;
-    const rel = [], b = { track: 0, medium: 0, event: 0, label: 0 };
-    for (const l of _sbChanged.keys()) { const m = l.match(/^(track|medium|event|label) /); if (m) b[m[1]]++; else rel.push(l); }
+    const rel = [], b = { track: 0, medium: 0, event: 0, label: 0, link: 0 };
+    for (const l of _sbChanged.keys()) { const m = l.match(/^(track|medium|event|label|link) /); if (m) b[m[1]]++; else rel.push(l); }
     const pl = (n, w) => n + ' ' + w + (n !== 1 ? 's' : '');
-    const parts = [rel.join(', '), b.track && pl(b.track, 'track field'), b.medium && pl(b.medium, 'medium field'), b.event && pl(b.event, 'event field'), b.label && pl(b.label, 'label field')].filter(Boolean);
+    const parts = [rel.join(', '), b.track && pl(b.track, 'track field'), b.medium && pl(b.medium, 'medium field'), b.event && pl(b.event, 'event field'), b.label && pl(b.label, 'label field'), b.link && pl(b.link, 'link')].filter(Boolean);
     const line = SB_NOTE + `set ${pl(_sbChanged.size, 'field')}: ${parts.join(' · ')}`;
     const kept = (ta.value || '').split('\n').filter(l => !l.startsWith(SB_NOTE)).join('\n').replace(/\s+$/, '');
     setEditNote(ta, kept ? kept + '\n' + line : line);
@@ -11793,6 +11813,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         try { const at = document.getElementById('annotation'), rel = release(); if (at && rel && typeof rel.annotation === 'function') { if (at.value !== (u(rel.annotation) || '')) at.value = u(rel.annotation) || ''; if (at._tcAnnoReload) at._tcAnnoReload(at.value); } } catch (e) {}
         const all = [...pl.changes, ...res.changes].filter(c => !skip.has(c.label));
         all.forEach(c => _sbChanged.set(c.label, c));
+        if (res.addLinks && res.addLinks.length) alAddUrls(res.addLinks).then(rs => { const bad = rs.filter(r => !r.ok); if (bad.length) toast(`${bad.length} link${bad.length !== 1 ? "s were" : " was"} not added, see the log`); }).catch(e => Log.cat('Links').warn('scribe: links not added', e.message));
         _apolloUsed = true; ensureApolloEditNote(); sbNote();
         Log.cat('Tool').ok('scribe: applied', all.length, 'change(s)');
         all.forEach(c => Log.cat('Tool').debug('scribe:', c.label, JSON.stringify(c.from), '→', JSON.stringify(c.to)));
