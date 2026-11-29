@@ -146,3 +146,20 @@ test('Scribe tool: the external links are in the text, and a new one is added', 
   const has = await until(() => page.evaluate(u => [...document.querySelectorAll('#external-links-editor input[type=url], #external-links-editor a.url')].some(e => (e.value || e.href || '').includes('discogs.com/release/249504')), URL1), x => x, { timeout: 15000 });
   check(has, 'the link is in the editor');
 });
+
+test('Scribe tool: the release group is in the text, and a new link sets it', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  const RG = '879a86ff-9795-3ebe-9ec0-50dc31650e62';
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const line = await page.evaluate(() => (document.querySelector('#tc-sbpop .tc-sb-ta').value.match(/^- \*\*Release group\*\*: \[.+\]$/m) || [])[0]);
+  check(!!line, `the text names the release group (${line})`);
+  await page.evaluate(rg => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    ta.value = ta.value.replace(/^- \*\*Release group\*\*: .*$/m, '- **Release group**: [Requiem RG]') + `\n[Requiem RG]: https://test.musicbrainz.org/release-group/${rg}`; ta.dispatchEvent(new Event('input')); }, RG);
+  const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /release group/.test(t) && /Requiem/.test(t), { timeout: 20000 });
+  check(/release group/.test(list), `the changes list the release group (${list.slice(0, 200)})`);
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  const g = await until(() => page.evaluate(() => { const r = window.MB.releaseEditor.rootField.release().releaseGroup(); return r && r.gid; }), x => x === RG, { timeout: 10000 });
+  check(g === RG, `the release group is set (${g})`);
+});

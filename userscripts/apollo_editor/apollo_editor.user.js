@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.200821
+// @version      2026.11.29.201208
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11356,7 +11356,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       mbid: (location.pathname.match(/release\/([0-9a-f-]{36})/i) || [])[1] || null, h1: `${artistNames} — ${title}`,
       info: { title, disambiguation: u(rel.comment) || '', status: selText('statusID'), packaging: selText('packagingID'),
         barcode: (rel.barcode && typeof rel.barcode.value === 'function' ? (u(rel.barcode.value) || '') : '') || 'none',
-        language: selText('languageID'), script: selText('scriptID'), artist: cred(rel.artistCredit) },
+        language: selText('languageID'), script: selText('scriptID'), artist: cred(rel.artistCredit),
+        releaseGroup: (() => { const rg = u(rel.releaseGroup), g = sbGid(rg); return g ? R.ref(u(rg.name) || '', `${ORIGIN}/release-group/${g}`, u(rg.name) || '') : ''; })() },
       events: ((typeof rel.events === 'function' && rel.events()) || []).map(ev => ({ date: fmtDate(u(ev.date)), country: linked('area', u(ev.countryID)) })),
       labels: ((typeof rel.labels === 'function' && rel.labels()) || []).map(li => { const lab = u(li.label), g = sbGid(lab); return { label: g ? R.ref(u(lab.name) || '', `${ORIGIN}/label/${g}`, u(lab.name) || '') : (lab && u(lab.name)) || null, catno: u(li.catalogNumber) || '' }; }),
       annotation: (u(rel.annotation) || '').trim(),
@@ -11371,7 +11372,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const L = [], P = (...x) => L.push(...x), i = m.info;
     P(`# ${sbE(m.h1)}`, '', `<!-- release ${m.mbid} · format v1 · DO NOT EDIT THIS LINE -->`, '');
     P('## Release information', '');
-    P(`- **Title**: ${sbE(i.title)}`, `- **Artist**: ${sbEmitCredit(i.artist)}`);
+    P(`- **Title**: ${sbE(i.title)}`, `- **Artist**: ${sbEmitCredit(i.artist)}`, `- **Release group**: ${i.releaseGroup ? `[${sbE(i.releaseGroup)}]` : ''}`);
     P(`- **Status**: ${i.status}`, `- **Language**: ${i.language}`, `- **Script**: ${i.script}`, `- **Barcode**: ${i.barcode}`, `- **Packaging**: ${i.packaging}`, `- **Disambiguation**: ${sbE(i.disambiguation)}`);
     P('', '### Release events', ''); for (const e of m.events) P(`- ${[e.date, sbE(e.country)].filter(Boolean).join(', ')}`);
     P('', '### Labels', ''); for (const l of m.labels) P(`- ${l.label ? `[${sbE(l.label)}]` : ''}${l.catno ? ' — ' + sbE(l.catno) : ''}`);
@@ -11412,6 +11413,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         if (key === 'Title') m.info.title = sbU(v); else if (key === 'Disambiguation') m.info.disambiguation = sbU(v); else if (key === 'Status') m.info.status = sbU(v);
         else if (key === 'Packaging') m.info.packaging = sbU(v); else if (key === 'Barcode') m.info.barcode = v; else if (key === 'Language') m.info.language = sbU(v);
         else if (key === 'Script') m.info.script = sbU(v); else if (key === 'Artist') m.info.artist = sbParseCredit(v);
+        else if (key === 'Release group') m.info.releaseGroup = reflbl(v);
       } else if (sec === 'Release events') { const r = ln.match(/^- (.*)$/); if (r) m.events.push(sbParseEvent(r[1])); }
       else if (sec === 'External links') {
         const r = ln.match(/^\s*[-*] \[((?:\\.|[^\]])*)\]\((\S+)\)\s*$/);   // the URL to the last ")": a Wikipedia URL can hold brackets
@@ -11500,6 +11502,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // An artist that does not load (not on this server: a production link on test) stays unlinked, by its name:
   // a link with no id is posted as "id": null, and MusicBrainz then fails the whole save.
   const _sbArtists = new Map(), _sbMissing = new Set(), _sbRecs = new Map(), _sbRecMissing = new Set();
+  const sbRgGid = parsed => { const l = parsed.info.releaseGroup, r = l && parsed.refs.get(l); return r && /\/release-group\//.test(r.url) ? sbMbid(r.url) : null; };
   const sbHasId = a => { const v = a && u(a.id); return v != null && v !== '' && +v > 0; };
   async function sbResolve(parsed) {
     const on = new Set(); const add = ac => ((u(ac) || {}).names || []).forEach(n => { const a = u(n.artist), g = sbGid(a); if (g && sbHasId(a)) on.add(g); });
@@ -11507,6 +11510,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const gids = new Set();
     const collect = pc => { for (const p of ((pc && pc.parts) || [])) { const ref = parsed.refs.get(p.label), g = ref && sbMbid(ref.url); if (g && /\/artist\//.test(ref.url) && !on.has(g) && !_sbArtists.has(g)) gids.add(g); } };
     collect(parsed.info.artist); parsed.media.forEach(m => m.tracks.forEach(t => collect(t.credit)));
+    { const g = sbRgGid(parsed), cur = sbGid(u(release().releaseGroup));
+      if (g && g !== cur && !_sbRecs.has(g) && !_sbRecMissing.has(g)) { const d = await fetchEntity(g, 'release_group'); if (d && d.id != null) { try { _sbRecs.set(g, W.MB.entity(d, 'release_group')); } catch (e) { _sbRecMissing.add(g); } } else { _sbRecMissing.add(g); Log.cat('Tool').warn('scribe: release group', g, 'did not load'); } } }
     const onRec = new Set(); mediums().forEach(m => (u(m.tracks) || []).forEach(t => { const g = sbGid(u(t.recording)); if (g) onRec.add(g); }));
     const recs = new Set(); parsed.media.forEach(m => m.tracks.forEach(t => { const r = t.recording && parsed.refs.get(t.recording), g = r && /\/recording\//.test(r.url) && sbMbid(r.url); if (g && !onRec.has(g) && !_sbRecs.has(g) && !_sbRecMissing.has(g)) recs.add(g); }));
     if (recs.size) {
@@ -11602,6 +11607,15 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (!opt) { problems.push({ field: label, value: name }); return; }
       const cur = String(u(obs) == null ? '' : u(obs)); if (cur !== String(opt.value)) { changes.push({ label, from: optText(s, cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (wr(label)) try { obs(opt.value); } catch (e) {} }
     };
+    if (i.releaseGroup) {
+      const g = sbRgGid(parsed), cur = u(rel.releaseGroup), cg = sbGid(cur);
+      if (!g) problems.push({ field: 'release group', value: i.releaseGroup + ': no release group link' });
+      else if (g !== cg) {
+        if (_sbRecMissing.has(g)) problems.push({ field: 'release group', value: i.releaseGroup + ' is not on this server: the release keeps its group' });
+        else { const ent = _sbRecs.get(g); changes.push({ label: 'release group', from: (cg && u(cur.name)) || '(new)', to: (ent && u(ent.name)) || i.releaseGroup });
+          if (wr('release group') && ent) try { rel.releaseGroup(ent); } catch (e) { Log.cat('Tool').warn('scribe: release group not set', e.message); } }
+      }
+    }
     setEnum('status', rel.statusID, 'statusID', i.status);
     setEnum('packaging', rel.packagingID, 'packagingID', i.packaging);
     setEnum('language', rel.languageID, 'languageID', i.language);
