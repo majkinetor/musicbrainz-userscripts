@@ -87,7 +87,7 @@ The _Check MusicBrainz_ [setting](#settings) says when the album is looked up:
 | On page load      | as the page opens, so the light shows at once; the import uses that read |
 | Off               | never                                                                    |
 
-To import without the check once, right-click **Import to MusicBrainz**.
+To import without the check once, middle-click **Import to MusicBrainz**.
 
 ### Found releases
 
@@ -438,7 +438,7 @@ Drag the buttons anywhere; each platform remembers its place, and **⚙︎ → R
 
 ## Settings
 
-**⚙︎**, or a right-click on any of the buttons but **Import to MusicBrainz**, which imports without the MusicBrainz check. When it is the only button left, its right-click opens the settings.
+**⚙︎**, or a right-click on any of the buttons.
 
 ### Import
 

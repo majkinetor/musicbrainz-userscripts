@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-29 12:04 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-29 12:07 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1391,7 +1391,7 @@ The _Check MusicBrainz_ [setting](#settings-3) says when the album is looked up:
 | On page load      | as the page opens, so the light shows at once; the import uses that read |
 | Off               | never                                                                    |
 
-To import without the check once, right-click **Import to MusicBrainz**.
+To import without the check once, middle-click **Import to MusicBrainz**.
 
 #### Found releases
 
@@ -1742,7 +1742,7 @@ Drag the buttons anywhere; each platform remembers its place, and **⚙︎ → R
 
 ### Settings
 
-**⚙︎**, or a right-click on any of the buttons but **Import to MusicBrainz**, which imports without the MusicBrainz check. When it is the only button left, its right-click opens the settings.
+**⚙︎**, or a right-click on any of the buttons.
 
 #### Import
 
