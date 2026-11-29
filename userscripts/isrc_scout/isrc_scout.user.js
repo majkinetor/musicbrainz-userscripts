@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.160656
+// @version      2026.11.29.161614
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -6233,16 +6233,27 @@ async function tidalTokenFetch() {
     const s = m ? parseFloat(m[1]) : NaN;
     return (s > 0) ? Math.min(s * 1000, 30000) : fallback;
   }
+  // every Tidal request takes a start slot: at most one each TIDAL_GAP ms, and after a 429 none until it
+  // clears, so the lookups in flight wait together instead of each running into the limit (#1132:
+  // Find links on 1500 tracks drew a 429 every second or two)
+  const TIDAL_GAP = 250;
+  let _tidalNext = 0;
+  async function tidalSlot() {
+    const now = Date.now(), at = Math.max(now, _tidalNext);
+    _tidalNext = at + TIDAL_GAP;
+    if (at > now) await sleep(at - now);
+  }
   async function tidalGet(url, headers) {
     const id = mbnRid();   // one Gate log row for the request and its retries
     for (let attempt = 0; ; attempt++) {
+      await tidalSlot();
       const r = await gmGet(url, headers, undefined, id);
       if (r.status !== 429) return r;
       if (attempt >= TIDAL_MAX_RETRY) { extRetry(url, id, { giveup: true, st: 429, n: attempt + 1 }); const e = new Error('Tidal rate limit (HTTP 429)'); e.rateLimited = true; throw e; }
       const wait = retryAfterMs(r, Math.min(800 * Math.pow(2, attempt), 8000));
       Log.warn('Tidal 429 — backing off ' + wait + 'ms (retry ' + (attempt + 1) + '/' + TIDAL_MAX_RETRY + ')');
       extRetry(url, id, { wait });
-      await sleep(wait);
+      _tidalNext = Math.max(_tidalNext, Date.now() + wait);   // everyone waits it out; the next slot is after it
     }
   }
   async function fetchTidal(albumId, onProgress, onIsrc) {
@@ -9828,7 +9839,9 @@ async function tidalTokenFetch() {
       const show = () => { relayout(); if (modal && RELEASE) { renderTracks(); updateSummary(); } };
       try {
         while (queue.length) {
-          // 1) the releases, four at a time (a busy reply is asked again); their groups in the order given
+          // 1) the releases, two at a time (a busy reply is asked again); their groups in the order given.
+          // MusicBrainz serves about one a second per IP: four at a time loaded no faster and drew
+          // rate-limit replies that held every script for seconds (#1132, 102 releases)
           const relIds = [];
           for (let i = 0; i < queue.length; ) {
             const [id, , , kind] = queue[i];
@@ -9840,7 +9853,7 @@ async function tidalTokenFetch() {
             const got = new Array(relIds.length);
             let next = 0, done = 0;
             busyMsg('Loading release' + (relIds.length === 1 ? '' : 's 0 of ' + relIds.length));
-            await Promise.all(Array.from({ length: Math.min(4, relIds.length) }, async () => {
+            await Promise.all(Array.from({ length: Math.min(2, relIds.length) }, async () => {
               while (next < relIds.length) {
                 const k = next++;
                 got[k] = await loadRelease(relIds[k]);
@@ -9860,13 +9873,25 @@ async function tidalTokenFetch() {
             const size = Math.min(100, Math.max(25, Math.ceil(ids.length / 4))), chunks = [];
             for (let i = 0; i < ids.length; i += size) chunks.push(ids.slice(i, i + size));
             const found = [];
+            const search = async c => {
+              const data = await mbGet(MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + c.join(' OR ') + ')') + '&limit=100&fmt=json');
+              found.push(...((data && data.recordings) || []));
+            };
+            // bare MBIDs (no ISRC beside them) may all be releases: the first chunk is searched alone, and
+            // if none of it is a recording, the other bare ones go to the release reads unsearched
+            // (#1132: 103 release MBIDs spent 10 s searched as recordings first, to find none)
+            const bare = new Set(queue.filter(q => q[3] === 'any' && !q[1]).map(q => q[0]));
+            if (chunks.length > 1 && chunks[0].every(id => bare.has(id))) {
+              await search(chunks.shift());
+              if (!found.length) {
+                chunks.forEach((c, k) => { chunks[k] = c.filter(id => !bare.has(id)); });
+                chunks.splice(0, chunks.length, ...chunks.filter(c => c.length));
+                Log.info('No recording among the first ' + size + ' MBIDs: the rest are read as releases');
+              }
+            }
             let next = 0;
             await Promise.all(Array.from({ length: Math.min(4, chunks.length) }, async () => {
-              while (next < chunks.length) {
-                const c = chunks[next++];
-                const data = await mbGet(MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + c.join(' OR ') + ')') + '&limit=100&fmt=json');
-                found.push(...((data && data.recordings) || []));
-              }
+              while (next < chunks.length) await search(chunks[next++]);
             }));
             found.forEach(rec => {
               const rl = rec.releases || [];
