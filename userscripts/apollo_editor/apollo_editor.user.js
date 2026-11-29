@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.183414
+// @version      2026.11.29.184305
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -10777,6 +10777,18 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     // `[Credited]: <origin>/artist/<mbid> (Main Name)` line per artist at the foot. A name not linked is
     // `[Name]` with no link line (a new artist); two artists credited alike get `[Name][Name (2)]`.
     let _md = !!GM_getValue(TP_MD_KEY, false);
+    // the medium's format by name, like Scribe: the options of MusicBrainz's own format list
+    const fmtOpts = () => { const sel = [...document.querySelectorAll('select')].find(x => (x.getAttribute('data-bind') || '').includes('value: formatID')); return sel ? [...sel.options].filter(o => o.value !== '') : []; };
+    const fmtName = id => { if (id == null || id === '') return ''; const o = fmtOpts().find(x => String(x.value) === String(id)); return o ? o.textContent.trim() : ''; };
+    const fmtByName = name => { const n = (name || '').trim().toLowerCase(); return n ? fmtOpts().find(o => o.textContent.trim().toLowerCase() === n) || null : null; };
+    // "### Medium N — format — title": the first part is the format when MusicBrainz knows it, else all of it is the title
+    const MED_HDR = /^\s*#{1,6}\s*Medium\s+(\d+)\s*(?:[—–-]\s+(.*?))?\s*$/i;
+    let medHead = [];   // the heading lines read: [{ format: option|null, title }]
+    const readHead = rest => {
+      rest = (rest || '').trim(); if (!rest) return { format: null, title: '' };
+      const cut = rest.search(/\s[—–-]\s/), first = cut >= 0 ? rest.slice(0, cut) : rest, o = fmtByName(first);
+      return o ? { format: o, title: cut >= 0 ? rest.slice(cut).replace(/^\s[—–-]\s+/, '').trim() : '' } : { format: null, title: rest };
+    };
     const mdEsc = t => String(t).replace(/[\\[\]]/g, '\\$&');
     const currentText = () => {
       const labels = new Map(), byLabel = new Map(), defs = [];
@@ -10794,7 +10806,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         return '[' + mdEsc(name) + ']' + (l !== name ? '[' + mdEsc(l) + ']' : '') + (u(n.joinPhrase) || '');
       }).join('').trim();
       const lines = tracks().map((t, i) => { const num = u(t.number) || (i + 1); const title = u(t.name) || ''; const artist = _md ? mdCred(t) : acStr(t); const len = u(t.formattedLength) || ''; return `${num}. ${title}` + (artist ? ` - ${artist}` : '') + (len ? ` (${len})` : ''); });
-      return lines.join('\n') + (defs.length ? '\n\n' + defs.join('\n') : '');
+      const m = mediums()[curMi], fmt = fmtName(u(m.formatID)), mt = u(m.name) || '';
+      const head = _md ? [`### Medium ${curMi + 1}` + (fmt ? ' — ' + fmt : '') + (mt ? ' — ' + mt : '')] : [];
+      return [...head, ...lines].join('\n') + (defs.length ? '\n\n' + defs.join('\n') : '');
     };
     const compiled = new Map();   // pattern+mode → compiled (cached)
     const compileFor = ov => { const key = (_splitLast ? 'L\x01' : 'F\x01') + (ov || _tpPattern); if (!compiled.has(key)) { try { compiled.set(key, tpCompile(ov || _tpPattern, { separators: TP_SEPS, splitLast: _splitLast })); } catch (e) { compiled.set(key, null); } } return compiled.get(key); };
@@ -10930,8 +10944,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       // keep overrides aligned to line index across edits
       rows = lines.map((raw, i) => ({ raw, override: (rows[i] && rows[i].override) || '' }))
         .filter((r, i) => !(i === lines.length - 1 && r.raw.trim() === '' && lines.length > 1));
-      mdDefs = new Map();
-      rows.forEach(r => { const m = r.raw.match(MD_DEF); r.def = false; if (!m) return;
+      mdDefs = new Map(); medHead = [];
+      rows.forEach(r => { r.def = false; const h = r.raw.match(MED_HDR); if (h) { r.def = true; medHead.push(readHead(h[2])); } });
+      rows.forEach(r => { if (r.def) return; const m = r.raw.match(MD_DEF); if (!m) return;
         const g = m[2].match(/\/artist\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
         r.def = true; mdDefs.set(mdUnesc(m[1]).trim().toLowerCase(), { gid: g ? g[1].toLowerCase() : null, title: m[3] || '' }); });
     }
@@ -10943,7 +10958,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       tbody.innerHTML = '';
       let k = 0;   // track index of the next non-empty row
       rows.forEach((r, i) => {
-        if (r.def) return;   // a Markdown link line: no track
+        if (r.def) return;   // a Markdown link line or medium heading: no track
         const parsed = parseRow(r);
         const state = !parsed ? 'none' : (r.override && r.override.trim() ? 'over' : 'exact');
         const ti = r.raw.trim() === '' ? -1 : k++;
@@ -10993,7 +11008,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       // #733: Apply makes the medium as long as the line count — say what that adds or removes
       const delta = s.n === s.nT ? '' : s.locked ? ` (disc ID: stays ${tk(s.nT)})` : s.n > s.nT ? ` (+${s.n - s.nT} new)` : ` (−${s.nT - s.n} removed from the end)`;
       cnt.textContent = !s.n ? `${tk(s.nT)} in Medium ${curMi + 1} — paste a tracklist`
-        : `${s.matched} matched · ${s.unmatched} unmatched  →  ${tk(s.locked ? s.nT : s.n)}${delta}` + (mdDefs.size ? ` · ${mdDefs.size} artist link${mdDefs.size !== 1 ? 's' : ''}` : '');
+        : `${s.matched} matched · ${s.unmatched} unmatched  →  ${tk(s.locked ? s.nT : s.n)}${delta}` + (mdDefs.size ? ` · ${mdDefs.size} artist link${mdDefs.size !== 1 ? 's' : ''}` : '')
+        + (medHead.length ? ' · medium: ' + ([medHead[0].format && medHead[0].format.textContent.trim(), medHead[0].title && '“' + medHead[0].title + '”'].filter(Boolean).join(' ') || 'no format, no title') + (medHead.length > 1 ? ` (the first of ${medHead.length} headings)` : '') : '');
       ok.disabled = menu.disabled = !s.matched;
       ok.textContent = `Apply ${s.locked ? Math.min(s.n, s.nT) : s.n} → Medium ${curMi + 1}`;
     }
@@ -11061,6 +11077,11 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
           if ((which === 'all' || which === 'pos') && pr.pos != null && pr.pos !== '') setNumber(entry, pr.pos);
           wrote++;
         } catch (e) { Log.cat('Tool').warn('track parser: row', i + 1, 'failed', e && e.message); } });
+        if (which === 'all' && medHead.length) {
+          const h = medHead[0], m = mediums()[curMi];
+          if (h.format && String(u(m.formatID)) !== String(h.format.value)) { try { m.formatID(h.format.value); Log.cat('Tool').info('track parser: medium', curMi + 1, 'format →', h.format.textContent.trim()); } catch (e) { Log.cat('Tool').warn('track parser: medium format failed', e.message); } }
+          if ((u(m.name) || '') !== h.title) { try { m.name(h.title); Log.cat('Tool').info('track parser: medium', curMi + 1, 'title →', JSON.stringify(h.title)); } catch (e) { Log.cat('Tool').warn('track parser: medium title failed', e.message); } }
+        }
       } finally { _selfEdit = false; }
       rebuild(true);
       tpPatKeep(_tpPattern);

@@ -323,7 +323,10 @@ Linked artists are kept. The artist text is split on the names the release alrea
 
 **links: on** writes the artists as Markdown links, like [Scribe](../scribe/RELEASE_MD_SPEC.md): `[Name]` in the line and its link at the foot. A link line is no track, and it is read whatever the toggle says, so you can paste a tracklist with links. A `[Name]` with no link line is a new artist, as plain text. An artist that is not on the release is loaded when you apply.
 
+The box then opens with the medium's heading, also as in Scribe: `### Medium 1 — Vinyl — Side A` is the format, then the title. The format is a name from MusicBrainz's format list. If the first part is not a format, all of it is the title. **Apply** sets the medium's format and title from the heading. A heading is no track.
+
 ```
+### Medium 1 — Vinyl
 1. Article 15 beta libanga - [Pépé Kallé] et [l'Empire Bakuba] (10:00)
 
 [Pépé Kallé]: https://musicbrainz.org/artist/<mbid>

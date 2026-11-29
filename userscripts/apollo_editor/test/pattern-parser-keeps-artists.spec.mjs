@@ -54,7 +54,8 @@ test('Markdown links: the toggle seeds them, and Apply reads them, loading an ar
   const PF = '83d91898-7763-47d7-b03b-b92132375c47';
   await page.evaluate(pf => {
     const ta = document.querySelector('#tc-tpppop .tc-tpp-ta'), lines = ta.value.split('\n');
-    lines[0] = lines[0].replace(/ \(([^()]*)\)$/, ' & [The Floyd] ($1)');
+    const t1 = lines.findIndex(l => /^1\. /.test(l));   // the medium heading comes first
+    lines[t1] = lines[t1].replace(/ \(([^()]*)\)$/, ' & [The Floyd] ($1)');
     ta.value = lines.join('\n') + `\n[The Floyd]: https://musicbrainz.org/artist/${pf} (Pink Floyd)`; ta.dispatchEvent(new Event('input'));
   }, PF);
   await page.click('#tc-tpppop .tc-tpp-ok');
@@ -65,4 +66,31 @@ test('Markdown links: the toggle seeds them, and Apply reads them, loading an ar
   check(before[0].every((n, k) => after[0][k].gid === n.gid), 'track 1 keeps its own linked artists');
   for (let i = 1; i < before.length; i++)
     check(JSON.stringify(after[i]) === JSON.stringify(before[i]), `track ${i + 1} is unchanged (${JSON.stringify(before[i])} → ${JSON.stringify(after[i])})`);
+});
+
+test('Markdown links: the medium heading sets the format and the title, like Scribe', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  const before = await credits(page);
+  await page.evaluate(() => window.__apolloEditor.openTrackPatternParser(0));
+  await page.waitForSelector('#tc-tpppop .tc-tpp-tbl tbody tr');
+  if ((await page.textContent('#tc-tpppop .tc-tpp-md')).includes('off')) await page.click('#tc-tpppop .tc-tpp-md');
+  const md = await page.inputValue('#tc-tpppop .tc-tpp-ta');
+  check(/^### Medium 1\b/.test(md), `the box opens with the medium heading (${JSON.stringify(md.split('\n')[0])})`);
+  await page.evaluate(() => {
+    const ta = document.querySelector('#tc-tpppop .tc-tpp-ta'), lines = ta.value.split('\n');
+    lines[0] = '### Medium 1 — Vinyl — Side A'; ta.value = lines.join('\n'); ta.dispatchEvent(new Event('input'));
+  });
+  const foot = await page.textContent('#tc-tpppop .tc-tpp-cnt');
+  check(/medium: Vinyl “Side A”/.test(foot), `the footer names what the heading sets (${foot})`);
+  const rowsShown = await page.locator('#tc-tpppop .tc-tpp-tbl tbody td.tc-tpp-raw:not(:empty)').count();
+  check(rowsShown === before.length, `the heading is no row (${rowsShown} filled rows for ${before.length} tracks)`);
+  await page.click('#tc-tpppop .tc-tpp-ok');
+  await until(() => page.locator('#tc-tpppop').count(), n => n === 0, { timeout: 15000 });
+  const med = await page.evaluate(() => { const m = window.MB.releaseEditor.rootField.release().mediums()[0];
+    const sel = [...document.querySelectorAll('select')].find(x => (x.getAttribute('data-bind') || '').includes('value: formatID'));
+    const o = sel && [...sel.options].find(x => String(x.value) === String(m.formatID()));
+    return { format: o ? o.textContent.trim() : String(m.formatID()), title: m.name() }; });
+  check(med.format === 'Vinyl' && med.title === 'Side A', `the medium is Vinyl, titled Side A (${JSON.stringify(med)})`);
+  const after = await credits(page);
+  check(JSON.stringify(after) === JSON.stringify(before), 'the artists are unchanged');
 });
