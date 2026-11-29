@@ -73,3 +73,33 @@ test('an ISRC goes on one recording only', { tag: ['@sandbox'] }, async ({ page,
   const btn = await page.locator('#ii-submit').textContent();
   check(/\(1 ISRC\)/.test(btn), `Submit counts only the free one (${btn})`);
 });
+
+test('releases and bare MBIDs pasted in Bulk or into the window add their tracks to the table', { tag: ['@sandbox'] }, async ({ page, inject }) => {
+  test.setTimeout(180000);
+  await openScout(page, inject);
+  // another release of the sandbox's: the first release of GOOD's that isn't this one
+  const rel = await page.evaluate(async ([rid, here]) => {
+    const d = await (await fetch(`/ws/2/recording/${rid}?inc=releases&fmt=json`)).json();
+    return (d.releases || []).map(r => r.id).find(id => !location.pathname.includes(id)) || '';
+  }, [GOOD]);
+  check(!!rel, 'the sandbox has another release to add');
+  const ownN = await page.locator('#ii-tbody tr[data-idx]').count();
+  await page.evaluate(() => document.getElementById('ii-bulk-toggle').click());
+  // a bare release MBID (found out on MusicBrainz) and a bare recording MBID without an ISRC
+  await page.fill('#ii-bulk-text', [rel, WRONG].join('\n'));
+  await page.click('#ii-bulk-apply');
+  const got = await until(() => otherRows(page), g => g.rows.some(r => r.rid === WRONG) && g.heads.length >= 3, { timeout: 90000 });   // the recording comes first: a bare MBID is tried as a recording, then as a release
+  check(got.rows.some(r => r.rid === WRONG && r.isrc === ''), `the bare recording is a row with an empty input (${JSON.stringify(got.rows.filter(r => r.rid === WRONG))})`);
+  const relRows = await page.evaluate(id => document.querySelector(`#ii-tbody .ii-medrow a[href$="/release/${id}"]`)?.closest('tr').textContent || '', rel);
+  check(/^Release:/.test(relRows), `the bare release MBID loads the release as a group (${relRows})`);
+  const n1 = await page.locator('#ii-tbody tr[data-idx]').count();
+  check(n1 > ownN + 1, `with its tracks (${n1 - ownN} rows added)`);
+  // the same release again, pasted as a link into the window: skipped, nothing doubles
+  await page.locator('#ii-modal .ii-zen').click();
+  await page.evaluate(id => {
+    const dt = new DataTransfer(); dt.setData('text/plain', `https://test.musicbrainz.org/release/${id}`);
+    document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  }, rel);
+  await page.waitForTimeout(3000);
+  check(await page.locator('#ii-tbody tr[data-idx]').count() === n1, 'a release already in the table is not added twice');
+});
