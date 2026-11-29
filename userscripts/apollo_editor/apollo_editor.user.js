@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.194310
+// @version      2026.11.29.194950
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -10383,7 +10383,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       tbody.appendChild(tr);
     });
   }
-  async function loadAndRender(onProgress) {
+  async function loadAndRender(onProgress, noMatch) {
     // #685: a resync (a tracklist change the table didn't make itself: MB's guess case
     // behind [Aa], a bookmarklet, MB's own inputs) re-mounts it too — keep the scroll
     const restore = keepScroll();
@@ -10401,7 +10401,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     // the release artist picked there. It used to start only once this whole pass had ended, so on
     // a slow MusicBrainz its badges dropped in up to half a minute later, out of nowhere
     await matchReleaseInfo();
-    if (SETTINGS.autoMatch !== false) { await matchModel(onProgress); restore(true); riRematchWithTracks(); } else { tagDiscogsForAll(); tagPlatformForAll(); refreshStatus(); }   // #227: tag 'set' artists even when not matching
+    if (noMatch) { tagDiscogsForAll(); tagPlatformForAll(); refreshStatus(); }
+    else if (SETTINGS.autoMatch !== false) { await matchModel(onProgress); restore(true); riRematchWithTracks(); } else { tagDiscogsForAll(); tagPlatformForAll(); refreshStatus(); }   // #227: tag 'set' artists even when not matching
     enrichResolvedAliasesSoon();   // batch-fetch aliases for resolved artists (existing releases too) — coalesced, see #575
     gcApplyDefaultOnStart();   // #803: the default guess case first, so the default S&R can fix what it gets wrong
     srApplyDefaultOnStart();   // #410: run the marked default S&R once, now the tracklist is rendered
@@ -11419,7 +11420,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     return m;
   }
   // The tracklist's shape. Each line of a medium gets a track: the one its "→ [Recording]" link names,
-  // else the track in its place (unless another line names that one), else a new track. Tracks no line
+  // else the track in its place (unless another line names that one, or the line names a recording and
+  // that track has another one: it is a different track), else a new track. Tracks no line
   // takes are removed; mediums past the text's last are removed. A disc ID or a medium MusicBrainz did
   // not load keeps its tracks, and its lines go to the tracks in their places.
   function sbPlan(parsed, skip) {
@@ -11443,7 +11445,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const used = new Set();
       const picks = pm.tracks.map((t, j) => {
         const g = recGid(t), r = g && byRec.get(g); if (r && !used.has(r)) { used.add(r); return r; }
-        const p = lts[j]; if (p && !used.has(p) && !claimed.has(p)) { used.add(p); return p; }
+        const p = lts[j]; if (p && !used.has(p) && !claimed.has(p) && !(g && sbGid(u(p.recording)))) { used.add(p); return p; }
         return null;
       });
       const drop = lts.filter(t => !used.has(t));
@@ -11488,7 +11490,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // A new linked artist must be a whole entity (with MusicBrainz's numeric id), or the credit drops it
   // An artist that does not load (not on this server: a production link on test) stays unlinked, by its name:
   // a link with no id is posted as "id": null, and MusicBrainz then fails the whole save.
-  const _sbArtists = new Map(), _sbMissing = new Set();
+  const _sbArtists = new Map(), _sbMissing = new Set(), _sbRecs = new Map(), _sbRecMissing = new Set();
   const sbHasId = a => { const v = a && u(a.id); return v != null && v !== '' && +v > 0; };
   async function sbResolve(parsed) {
     const on = new Set(); const add = ac => ((u(ac) || {}).names || []).forEach(n => { const a = u(n.artist), g = sbGid(a); if (g && sbHasId(a)) on.add(g); });
@@ -11496,6 +11498,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const gids = new Set();
     const collect = pc => { for (const p of ((pc && pc.parts) || [])) { const ref = parsed.refs.get(p.label), g = ref && sbMbid(ref.url); if (g && /\/artist\//.test(ref.url) && !on.has(g) && !_sbArtists.has(g)) gids.add(g); } };
     collect(parsed.info.artist); parsed.media.forEach(m => m.tracks.forEach(t => collect(t.credit)));
+    const onRec = new Set(); mediums().forEach(m => (u(m.tracks) || []).forEach(t => { const g = sbGid(u(t.recording)); if (g) onRec.add(g); }));
+    const recs = new Set(); parsed.media.forEach(m => m.tracks.forEach(t => { const r = t.recording && parsed.refs.get(t.recording), g = r && /\/recording\//.test(r.url) && sbMbid(r.url); if (g && !onRec.has(g) && !_sbRecs.has(g) && !_sbRecMissing.has(g)) recs.add(g); }));
+    if (recs.size) {
+      Log.cat('Tool').info('scribe: loading', recs.size, 'linked recording(s) not on the release');
+      await Promise.all([...recs].map(async g => { const d = await fetchEntity(g, 'recording'); if (d && d.id != null) { try { _sbRecs.set(g, W.MB.entity(d, 'recording')); } catch (e) { _sbRecMissing.add(g); } } else { _sbRecMissing.add(g); Log.cat('Tool').warn('scribe: recording', g, 'did not load: the track keeps its own'); } }));
+    }
     if (!gids.size) return;
     Log.cat('Tool').info('scribe: loading', gids.size, 'linked artist(s) not on the release');
     await Promise.all([...gids].map(async g => { const d = await fetchEntity(g); if (d && d.id != null) { try { _sbArtists.set(g, W.MB.entity(d, 'artist')); } catch (e) { _sbArtists.set(g, d); } } else { _sbMissing.add(g); Log.cat('Tool').warn('scribe: artist', g, 'did not load: it stays unlinked'); } }));
@@ -11564,6 +11572,18 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         setObs(`${tag} title`, lt.name, t.title);
         if (t.length != null) setObs(`${tag} length`, lt.formattedLength, t.length);
         sbApplyCredit(lt.artistCredit, t.credit, parsed.refs, changes, `${tag} artist`, !wr(`${tag} artist`), problems);
+        const rr = t.recording && parsed.refs.get(t.recording), rg = rr && /\/recording\//.test(rr.url) ? sbMbid(rr.url) : null;
+        if (rg) {
+          const cur = u(lt.recording), cg = sbGid(cur);
+          if (cg !== rg) {
+            const ent = _sbRecs.get(rg), lbl = `${tag} recording`;
+            if (_sbRecMissing.has(rg)) problems.push({ field: lbl, value: t.recording + ' is not on this server: the track keeps its own' });
+            else {
+              changes.push({ label: lbl, from: (cur && cg && u(cur.name)) || '(none)', to: (ent && u(ent.name)) || t.recording });
+              if (wr(lbl) && ent) try { lt.setRecordingValue(ent); } catch (e) { Log.cat('Tool').warn('scribe: setRecordingValue failed', e.message); }
+            }
+          }
+        }
       });
     });
     const setEnum = (label, obs, fid, name) => {
@@ -11728,8 +11748,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (all) all.onchange = () => { shown.forEach(c => all.checked ? skip.delete(c.label) : skip.add(c.label)); preview(); };
       counts(problems.length, other);
       // load the linked artists the text names, so one that is not on this server shows before Apply
-      const known = _sbArtists.size + _sbMissing.size, text = ta.value;
-      sbResolve(parsed).then(() => { if (_sbArtists.size + _sbMissing.size !== known && ta.value === text && p.isConnected && !applying) preview(); }).catch(() => {});
+      const known = _sbArtists.size + _sbMissing.size + _sbRecs.size + _sbRecMissing.size, text = ta.value;
+      sbResolve(parsed).then(() => { if (_sbArtists.size + _sbMissing.size + _sbRecs.size + _sbRecMissing.size !== known && ta.value === text && p.isConnected && !applying) preview(); }).catch(() => {});
     }
     let _pc = 0, _other = false;
     function counts(pc, other) {
@@ -11778,12 +11798,16 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         all.forEach(c => Log.cat('Tool').debug('scribe:', c.label, JSON.stringify(c.from), '→', JSON.stringify(c.to)));
         toast(`Applied ${all.length} change${all.length !== 1 ? 's' : ''}`);
         close();
-        if (pl.meds && pl.meds.some(m => m.changed || !m.lm) || pl.changes.length) await loadAndRender(); else rebuild(true);
+        // the text is the user's: Apollo does not match the tracklist or the recordings over it
+        const noRecMatch = () => { try { _recAutoKey = recAutoKey(); } catch (e) {} };
+        noRecMatch();
+        if (pl.meds && pl.meds.some(m => m.changed || !m.lm) || pl.changes.length) await loadAndRender(null, true); else rebuild(true);
+        noRecMatch();
         // after the artist credits are written again (see sbApplyCredit): rebuild, then match what the text
         // left unlinked in Release information (a name with no reference), as Apollo does on load
         const riArt = all.some(c => c.label === 'release artist'), riLab = all.some(c => /^label \d+(?: \(add\))?$/.test(c.label));
         setTimeout(async () => {
-          try { await rebuild(true); } catch (e) {}
+          noRecMatch(); try { await rebuild(true); } catch (e) {}
           if (riArt) matchReleaseArtist().catch(e => Log.cat('Artist').warn('scribe: artist match failed', e.message));
           if (riLab) matchReleaseLabels().catch(e => Log.cat('Label').warn('scribe: label match failed', e.message));
         }, 2000);

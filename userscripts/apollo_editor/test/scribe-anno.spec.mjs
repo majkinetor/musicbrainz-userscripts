@@ -107,3 +107,24 @@ test('Scribe tool: the cursor stays where it was after Apply', { tag: ['@sandbox
     return { ln: b.length - 1, col: b[b.length - 1].length, focus: document.activeElement === ta }; });
   check(got.ln === want.ln && got.col === want.col && got.focus, `the cursor is back on line ${want.ln}, column ${want.col} (${JSON.stringify(got)})`);
 });
+
+test('Scribe tool: a recording link sets the track recording', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  const REC = 'e6e02d44-dcad-4bc3-899e-925e8f838b88';
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const before = await page.evaluate(() => window.MB.releaseEditor.rootField.release().mediums()[0].tracks().length);
+  // the last track: its line names another recording
+  await page.evaluate(rec => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'), lines = ta.value.split('\n');
+    let last = -1; lines.forEach((l, i) => { if (/^\d+\. /.test(l)) last = i; });
+    lines[last] = lines[last].replace(/ ?→ \[.*\]\s*$/, '') + ' -> [Dies irae]';
+    ta.value = lines.join('\n') + `\n[Dies irae]: https://test.musicbrainz.org/recording/${rec}`; ta.dispatchEvent(new Event('input')); }, REC);
+  const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /recording/.test(t) && /Dies irae/.test(t), { timeout: 20000 });
+  check(/1 new/.test(list) && /1 removed/.test(list), `the line with another recording gets a new track, the old one goes (${list.slice(0, 300)})`);
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  await page.waitForTimeout(3000);
+  const st = await page.evaluate(() => { const ts = window.MB.releaseEditor.rootField.release().mediums()[0].tracks(), t = ts[ts.length - 1], r = t.recording();
+    return { n: ts.length, gid: r && r.gid, name: r && r.name }; });
+  check(st.n === before && st.gid === REC, `the last track has the recording (${JSON.stringify(st)})`);
+});
