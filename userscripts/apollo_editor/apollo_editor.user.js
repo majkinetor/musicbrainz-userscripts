@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.202957
+// @version      2026.11.29.203358
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8567,7 +8567,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto;line-height:16px}
     .tc-sb-marks{position:absolute;inset:1px;overflow:hidden;pointer-events:none;border-radius:4px}.tc-sb-marks>div{position:absolute;left:0;right:0;top:0}
     .tc-sb-mk{position:absolute;left:0;right:0;height:16px;background:color-mix(in srgb,var(--mbu-accent) 14%,transparent);border-left:3px solid var(--mbu-accent)}
-    .tc-sb-md .tc-sb-chg{background:color-mix(in srgb,var(--mbu-accent) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--mbu-accent) 14%,transparent),-9px 0 0 var(--mbu-accent)}
+    .tc-sb-md .tc-sb-chg{background:color-mix(in srgb,var(--mbu-accent) 22%,transparent);border-radius:3px;padding:0 4px;margin:0 -4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
     .tc-sb-md .tc-sb-sig{font-size:10px;opacity:.75;margin-top:10px}
     .tc-sb-mk.del{height:0;border-left:0;border-top:2px solid var(--mbu-accent);background:none}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
@@ -11721,9 +11721,16 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     let html = annoToHtml(mdToAnno(body));
     if (html.includes('')) {
       const d = document.createElement('div'); d.innerHTML = html;
-      const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), hit = [];
+      const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), hit = [], blocks = new Set();
       while (w.nextNode()) if (w.currentNode.nodeValue.includes('')) hit.push(w.currentNode);
-      for (const t of hit) { t.nodeValue = t.nodeValue.replace(//g, ''); const b = t.parentElement && t.parentElement.closest('li,p,h1,h2,h3,h4,h5,h6,div'); if (b && b !== d) b.classList.add('tc-sb-chg'); }
+      for (const t of hit) { t.nodeValue = t.nodeValue.replace(//g, ''); const b = t.parentElement && t.parentElement.closest('li,p,h1,h2,h3,h4,h5,h6,div'); if (b && b !== d) blocks.add(b); }
+      // the block's own text goes in a highlight span (a nested list stays out of it), so the bullet and
+      // the block's width are left as they are
+      for (const b of blocks) { if (b.querySelector(':scope > .tc-sb-chg')) continue;
+        const sp = document.createElement('span'); sp.className = 'tc-sb-chg';
+        const first = [...b.childNodes].find(n => !(n.nodeType === 1 && /^(UL|OL|P|DIV)$/.test(n.tagName)));
+        if (!first) continue; b.insertBefore(sp, first);
+        while (sp.nextSibling && !(sp.nextSibling.nodeType === 1 && /^(UL|OL|P|DIV)$/.test(sp.nextSibling.tagName))) sp.appendChild(sp.nextSibling); }
       html = d.innerHTML.replace(//g, '');
     }
     return html + (sig ? `<div class="tc-sb-sig"><i>Written with <a href="${SB_ST_URL}" target="_blank" rel="noopener">Apollo Editor</a></i></div>` : '');
