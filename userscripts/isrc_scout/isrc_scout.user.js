@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.141013
+// @version      2026.11.29.150351
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -8646,16 +8646,24 @@ async function tidalTokenFetch() {
 
     // Same shape as ISRC Scout's standard edit note (noteHeader + Release line +
     // an "Added …" summary), so link edits read like the script's ISRC edits.
-    function noteFor(provs, urls) {
+    // #1132: a batch's note is copied onto each of its edits, so with tracks of more than one
+    // release in it, no release line (it would be wrong on some), "on N releases" instead
+    function relsOf(idxs) {
+      const ids = new Set((idxs || []).map(i => { const t = RELEASE && RELEASE.tracks[i]; return t && t.other ? t.other.id || '-' : mbid; }));
+      if (!ids.size) ids.add(mbid);
+      return ids.size > 1 ? { line: [], on: ' on ' + ids.size + ' releases' } : { line: ['Release: ' + MB_ROOT + '/release/' + [...ids][0]], on: '' };
+    }
+    function noteFor(provs, urls, idxs) {
       const own = handNote(); if (own) return own;   // #1030
       const counts = {};
       provs.forEach(p => { counts[p.name] = (counts[p.name] || 0) + 1; });
       const breakdown = Object.keys(counts).sort().map(n => n + ' (' + counts[n] + ')').join(', ');
+      const r = relsOf(idxs);
       return [
         noteHeader(),
         '',
-        'Release: ' + MB_ROOT + '/release/' + mbid,
-        'Added ' + provs.length + ' streaming link' + (provs.length === 1 ? '' : 's') + (breakdown ? ': ' + breakdown : ''),
+        ...r.line,
+        'Added ' + provs.length + ' streaming link' + (provs.length === 1 ? '' : 's') + r.on + (breakdown ? ': ' + breakdown : ''),
         // #640 (rinsuki): once a song is delisted or geo-blocked, its URL no longer says which
         // album it was — so a YouTube Music link names it, and how it was found. Only for a
         // single link (#737): MB copies a batch's note onto each of its edits, so a list of
@@ -8712,7 +8720,7 @@ async function tidalTokenFetch() {
       items.forEach(it => { const el = cell(it.idx, it.p.code); if (el) { el.className = 'ii-tl spin'; el.dataset.code = it.p.code; } });
       let ok = 0, fail = 0;
       try {
-        await submitRels(items.map(it => ({ recGid: RELEASE.tracks[it.idx].recId, url: it.url, linkTypeID: it.p.linkTypeID })), noteFor(items.map(it => it.p), items.map(it => it.url)));
+        await submitRels(items.map(it => ({ recGid: RELEASE.tracks[it.idx].recId, url: it.url, linkTypeID: it.p.linkTypeID })), noteFor(items.map(it => it.p), items.map(it => it.url), items.map(it => it.idx)));
         items.forEach(it => markLinked(it.idx, it.p, it.url));
         ok = items.length;
         Log.info('Linked ' + items.length + ' track-link' + (items.length === 1 ? '' : 's') + ' on MusicBrainz');
@@ -8777,12 +8785,13 @@ async function tidalTokenFetch() {
       const j = await r.json();
       return (_relCache[recGid] = (j.relationships || []).filter(x => x.target_type === 'url'));
     }
-    function delNote(provs) {
+    function delNote(provs, idxs) {
       const own = handNote(); if (own) return own;   // #1030
       const counts = {}; provs.forEach(p => { counts[p.name] = (counts[p.name] || 0) + 1; });
       const breakdown = Object.keys(counts).sort().map(n => n + ' (' + counts[n] + ')').join(', ');
-      return [noteHeader(), '', 'Release: ' + MB_ROOT + '/release/' + mbid,
-        'Removed ' + provs.length + ' streaming link' + (provs.length === 1 ? '' : 's') + (breakdown ? ': ' + breakdown : '')].join('\n');
+      const r = relsOf(idxs);
+      return [noteHeader(), '', ...r.line,
+        'Removed ' + provs.length + ' streaming link' + (provs.length === 1 ? '' : 's') + r.on + (breakdown ? ': ' + breakdown : '')].join('\n');
     }
     async function postEdits(edits, note) {
       LogAll.keep();
@@ -8821,7 +8830,7 @@ async function tidalTokenFetch() {
           used.push(ic);
         }
         if (!edits.length) { icons.forEach(ic => ic.el.classList.remove('removing')); return; }
-        await postEdits(edits, delNote(used.map(ic => ic.p)));
+        await postEdits(edits, delNote(used.map(ic => ic.p), used.map(ic => ic.idx)));
         used.forEach(ic => {
           const t = RELEASE.tracks[ic.idx];
           if (t) {
@@ -8844,11 +8853,12 @@ async function tidalTokenFetch() {
     // #341: toggle the "ended" flag on a link's relationship (EDIT_RELATIONSHIP, edit_type 91) —
     // e.g. a release taken down so its streaming links no longer resolve. Reversible. Verified: MB
     // applies `ended` via edit_type 91 with no end_date required.
-    function endNote(provs, ended) {
+    function endNote(provs, ended, idxs) {
       const counts = {}; provs.forEach(p => { counts[p.name] = (counts[p.name] || 0) + 1; });
       const breakdown = Object.keys(counts).sort().map(n => n + ' (' + counts[n] + ')').join(', ');
-      return [noteHeader(), '', 'Release: ' + MB_ROOT + '/release/' + mbid,
-        (ended ? 'Marked ' : 'Un-ended ') + provs.length + ' streaming link' + (provs.length === 1 ? '' : 's') + (ended ? ' as ended' : '') + (breakdown ? ': ' + breakdown : '')].join('\n');
+      const r = relsOf(idxs);
+      return [noteHeader(), '', ...r.line,
+        (ended ? 'Marked ' : 'Un-ended ') + provs.length + ' streaming link' + (provs.length === 1 ? '' : 's') + r.on + (ended ? ' as ended' : '') + (breakdown ? ': ' + breakdown : '')].join('\n');
     }
     async function endBatch(icons, ended) {
       if (!icons.length) return;
@@ -8865,7 +8875,7 @@ async function tidalTokenFetch() {
           used.push(ic);
         }
         if (!edits.length) return;
-        await postEdits(edits, endNote(used.map(ic => ic.p), ended));
+        await postEdits(edits, endNote(used.map(ic => ic.p), ended, used.map(ic => ic.idx)));
         used.forEach(ic => {
           const t = RELEASE.tracks[ic.idx];
           if (t) { t.endedUrls = t.endedUrls || new Set(); if (ended) t.endedUrls.add(ic.url); else t.endedUrls.delete(ic.url); delete _relCache[t.recId]; }
