@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.192711
+// @version      2026.11.29.193247
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11485,16 +11485,19 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     });
   }
   // A new linked artist must be a whole entity (with MusicBrainz's numeric id), or the credit drops it
-  const _sbArtists = new Map();
+  // An artist that does not load (not on this server: a production link on test) stays unlinked, by its name:
+  // a link with no id is posted as "id": null, and MusicBrainz then fails the whole save.
+  const _sbArtists = new Map(), _sbMissing = new Set();
+  const sbHasId = a => { const v = a && u(a.id); return v != null && v !== '' && +v > 0; };
   async function sbResolve(parsed) {
-    const on = new Set(); const add = ac => ((u(ac) || {}).names || []).forEach(n => { const g = sbGid(u(n.artist)); if (g) on.add(g); });
+    const on = new Set(); const add = ac => ((u(ac) || {}).names || []).forEach(n => { const a = u(n.artist), g = sbGid(a); if (g && sbHasId(a)) on.add(g); });
     add(release().artistCredit); mediums().forEach(m => (u(m.tracks) || []).forEach(t => add(t.artistCredit)));
     const gids = new Set();
     const collect = pc => { for (const p of ((pc && pc.parts) || [])) { const ref = parsed.refs.get(p.label), g = ref && sbMbid(ref.url); if (g && /\/artist\//.test(ref.url) && !on.has(g) && !_sbArtists.has(g)) gids.add(g); } };
     collect(parsed.info.artist); parsed.media.forEach(m => m.tracks.forEach(t => collect(t.credit)));
     if (!gids.size) return;
     Log.cat('Tool').info('scribe: loading', gids.size, 'linked artist(s) not on the release');
-    await Promise.all([...gids].map(async g => { const d = await fetchEntity(g); if (d && d.id != null) { try { _sbArtists.set(g, W.MB.entity(d, 'artist')); } catch (e) { _sbArtists.set(g, d); } } else Log.cat('Tool').warn('scribe: artist', g, 'did not load'); }));
+    await Promise.all([...gids].map(async g => { const d = await fetchEntity(g); if (d && d.id != null) { try { _sbArtists.set(g, W.MB.entity(d, 'artist')); } catch (e) { _sbArtists.set(g, d); } } else { _sbMissing.add(g); Log.cat('Tool').warn('scribe: artist', g, 'did not load: it stays unlinked'); } }));
   }
   const sbCreditStr = names => (names || []).map(n => (u(n.name) || '') + (u(n.joinPhrase) || '')).join('') || '(none)';
   function sbApplyCredit(acObs, pc, refs, changes, label, dry, problems) {
@@ -11512,8 +11515,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const desired = [];
     for (const p of parts) {
       const r = refs.get(p.label), gid = r && /\/artist\//.test(r.url) ? sbMbid(r.url) : null;
-      let artist = gid ? (byGid.get(gid) || _sbArtists.get(gid)) : null;
-      if (!artist) { try { artist = gid ? W.MB.entity({ gid, name: r.main || p.label }, 'artist') : W.MB.entity({ name: p.label }, 'artist'); } catch (e) { problems.push({ field: label, value: p.label }); return; } }
+      let artist = gid ? [byGid.get(gid), _sbArtists.get(gid)].find(sbHasId) || null : null;
+      const lost = gid && !artist && (!dry || _sbMissing.has(gid));   // applying, or known not to load: unlinked
+      if (lost) problems.push({ field: label, value: p.label + ' is not on this server: it stays unlinked for Apollo to match' });
+      if (!artist) { try { artist = gid && !lost ? W.MB.entity({ gid, name: r.main || p.label }, 'artist') : W.MB.entity({ name: p.label }, 'artist'); } catch (e) { problems.push({ field: label, value: p.label }); return; } }
       desired.push({ name: p.label, artist, joinPhrase: p.join || '' });
     }
     const sig = arr => arr.map(n => `${sbGid(u(n.artist)) || ''}|${u(n.name) || ''}|${u(n.joinPhrase) || ''}`).join('§');
@@ -11707,7 +11712,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const rid = (location.pathname.match(/release\/([0-9a-f-]{36})/i) || [])[1] || null;
       const other = parsed.mbid && rid && parsed.mbid !== rid;
       shown = changes;
-      listEl.innerHTML = (changes.length > 1 ? '<label class="tc-sb-row tc-sb-all"><input type="checkbox" class="tc-sb-ck"><span class="tc-sb-l">All changes</span></label>' : '') + (problems.map(x => `<div class="tc-sb-row tc-sb-prob"><span class="tc-sb-l">${esc(x.field)}</span><span class="tc-sb-v">${esc(x.value)}${/ID|load/.test(x.value) ? '' : ': not known, left as it is'}</span></div>`).join(''))
+      listEl.innerHTML = (changes.length > 1 ? '<label class="tc-sb-row tc-sb-all"><input type="checkbox" class="tc-sb-ck"><span class="tc-sb-l">All changes</span></label>' : '') + (problems.map(x => `<div class="tc-sb-row tc-sb-prob"><span class="tc-sb-l">${esc(x.field)}</span><span class="tc-sb-v">${esc(x.value)}${/ID|load|server/.test(x.value) ? '' : ': not known, left as it is'}</span></div>`).join(''))
         + (changes.length ? changes.map((c, x) => `<label class="tc-sb-row${skip.has(c.label) ? ' off' : ''}"><input type="checkbox" class="tc-sb-ck" data-x="${x}"${skip.has(c.label) ? '' : ' checked'}><span class="tc-sb-l">${esc(c.label)}</span><span class="tc-sb-v"><span class="tc-sb-from">${esc(c.from)}</span> → <span class="tc-sb-to">${esc(c.to)}</span></span></label>`).join('')
           : `<div class="tc-sb-none">No changes: the text matches the release</div>`);
       errBadge.style.display = other ? '' : 'none'; errBadge.textContent = other ? 'Another release' : '';
@@ -11718,6 +11723,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const all = listEl.querySelector('.tc-sb-all input');
       if (all) all.onchange = () => { shown.forEach(c => all.checked ? skip.delete(c.label) : skip.add(c.label)); preview(); };
       counts(problems.length, other);
+      // load the linked artists the text names, so one that is not on this server shows before Apply
+      const known = _sbArtists.size + _sbMissing.size, text = ta.value;
+      sbResolve(parsed).then(() => { if (_sbArtists.size + _sbMissing.size !== known && ta.value === text && p.isConnected && !applying) preview(); }).catch(() => {});
     }
     let _pc = 0, _other = false;
     function counts(pc, other) {

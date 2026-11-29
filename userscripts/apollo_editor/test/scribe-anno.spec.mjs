@@ -58,3 +58,20 @@ test('Scribe tool: a release artist the text leaves unlinked is matched by Apoll
     .map(n => ({ name: n.name, gid: (n.artist && n.artist.gid) || null }))), ns => ns.length === 1 && !!ns[0].gid, { timeout: 30000 });
   check(names.length === 1 && names[0].gid === 'b972f589-fb0e-474e-b64a-803b0364fa75', `the release artist is matched to Mozart (${JSON.stringify(names)})`);
 });
+
+test('Scribe tool: a linked artist that is not on this server stays unlinked', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    ta.value = ta.value.replace(/^(1\. .*? — ).*?( \(\d+:\d\d\))/m, '$1[Ghost Artist]$2') + '\n[Ghost Artist]: https://musicbrainz.org/artist/00000000-0000-4000-8000-0000000000a1';
+    ta.dispatchEvent(new Event('input')); });
+  const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /Ghost Artist is not on this server/.test(t), { timeout: 20000 });
+  check(/not on this server/.test(list), `the preview says the artist does not load (${list.slice(0, 300)})`);
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  await page.waitForTimeout(2500);
+  const n = await page.evaluate(() => { const c = window.MB.releaseEditor.rootField.release().mediums()[0].tracks()[0].artistCredit().names[0];
+    return { name: c.name, gid: (c.artist && c.artist.gid) || null, id: (c.artist && c.artist.id) || null }; });
+  check(n.name === 'Ghost Artist' && !n.gid, `the track's artist is the name alone, no link with no id (${JSON.stringify(n)})`);
+});
