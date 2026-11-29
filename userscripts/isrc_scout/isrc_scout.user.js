@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.132306
+// @version      2026.11.29.134215
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -4288,6 +4288,14 @@
     .ii-medrow .ii-med-dim { font-weight: 400; color: var(--mbu-text-weak); }
     .ii-medrow .ii-med-x { float: right; width: auto; margin: -2px 0; padding: 0 6px; border: 0; background: none; color: var(--mbu-text-weak); font: inherit; cursor: pointer; }
     .ii-medrow .ii-med-x:hover { color: var(--mbu-text); }
+    #ii-tbody tr.ii-coll { display: none !important; }
+    .ii-medrow.ii-relhead { cursor: pointer; user-select: none; }
+    .ii-medrow.ii-relhead:hover td { color: var(--mbu-text); }
+    .ii-med-car { display: inline-block; width: 14px; margin-right: 4px; text-align: center; }
+    .ii-med-car::before { content: '▾'; }
+    .ii-closed .ii-med-car::before { content: '▸'; }
+    .ii-med-n { font-weight: 400; color: var(--mbu-text-weak); display: none; }
+    .ii-closed .ii-med-n { display: inline; }
     .ii-cand-src { margin-left: auto; font-size: 9px; text-transform: uppercase; color: var(--mbu-text-weak); flex-shrink: 0; }
     .ii-cand-note { font-size: 11px; color: var(--mbu-text-weak); font-style: italic; padding: 2px 7px; }
     .ii-row-fill { animation: ii-flash 1s ease-out; }
@@ -9081,6 +9089,23 @@ async function tidalTokenFetch() {
       allBtn.dataset.tip = 'Check every track’s ISRC on every provider at once\n' + allProviders().map(k => TRACK_PROV[k].name).join(', ') + '\nA verdict per row, the comparison on its chip'; }
   }
   var _bgIsrcsSeeded = false;
+  // #1132: collapsed releases (this one is 'own'), kept across re-renders while the editor lives
+  const _collapsed = new Set();
+  function paintCollapsed() {
+    if (!tbody) return;
+    const live = new Set([...tbody.querySelectorAll('tr[data-grp-head]')].map(r => r.dataset.grpHead));
+    [..._collapsed].forEach(g => { if (!live.has(g)) _collapsed.delete(g); });
+    tbody.querySelectorAll('tr[data-grp]').forEach(r => r.classList.toggle('ii-coll', live.has(r.dataset.grp) && _collapsed.has(r.dataset.grp)));
+    tbody.querySelectorAll('tr[data-grp-head]').forEach(r => r.classList.toggle('ii-closed', _collapsed.has(r.dataset.grpHead)));
+  }
+  function toggleRelease(grp) {
+    const all = [...tbody.querySelectorAll('tr[data-grp-head]')].map(r => r.dataset.grpHead);
+    if (grp) { _collapsed.has(grp) ? _collapsed.delete(grp) : _collapsed.add(grp); }
+    else if (all.some(g => !_collapsed.has(g))) all.forEach(g => _collapsed.add(g));   // any open: close them all
+    else _collapsed.clear();
+    Log.debug('Releases collapsed: ' + _collapsed.size + ' of ' + all.length);
+    paintCollapsed();
+  }
   function renderTracks() {
     // #301: release title centered (Zen), artist + year on the line below
     modal.querySelector('#ii-rel-title').textContent = RELEASE.title || '';
@@ -9109,10 +9134,22 @@ async function tidalTokenFetch() {
           : '<td colspan="7">' + (ownHead && idx === 0 ? ownHead + (multiDisc ? ' <span class="ii-med-dim">·</span> ' : '') : '') +
             (ownHead && idx === 0 && !multiDisc ? '' : 'Medium ' + t.mediumPos + (t.mediumTitle ? ': ' + esc(t.mediumTitle) : '')) + '</td>';
         if (t.other) { const key = t.mediumPos; mr.querySelector('.ii-med-x').addEventListener('click', () => Others.remove(key)); }
+        // #1132: a release's header collapses its rows; right-click: all the releases
+        const grp = t.other ? t.mediumPos : 'own';
+        if (ownHead && (t.other || idx === 0)) {
+          mr.classList.add('ii-relhead'); mr.dataset.grpHead = grp;
+          const td = mr.firstElementChild;
+          td.insertAdjacentHTML('afterbegin', '<span class="ii-med-car" aria-hidden="true"></span>');
+          td.insertAdjacentHTML('beforeend', '<span class="ii-med-n"> · ' + RELEASE.tracks.filter(x => (x.other ? x.mediumPos : 'own') === grp).length + ' tracks</span>');
+          mr.dataset.tip = 'Click: collapse or expand this release\nRight-click: all the releases';
+          mr.addEventListener('click', e => { if (!e.target.closest('a, button')) toggleRelease(grp); });
+          mr.addEventListener('contextmenu', e => { if (e.target.closest('a')) return; e.preventDefault(); toggleRelease(null); });
+        } else if (!t.other) mr.dataset.grp = 'own';
         tbody.appendChild(mr);
       }
       const tr = document.createElement('tr');
       tr.dataset.idx = idx;
+      tr.dataset.grp = t.other ? t.mediumPos : 'own';
       tr.innerHTML =
         '<td class="ii-pos">' + esc(t.number || t.trackPos) + '</td>' +
         '<td><div class="ii-track-title">' +
@@ -9209,6 +9246,7 @@ async function tidalTokenFetch() {
       tbody.appendChild(tr);
       validateInput(input, t);
     });
+    paintCollapsed();   // #1132
     // #643: the rows are built with SoundExchange's label; the picked provider (kept while the
     // page is open) re-skins them, or SoundExchange when this release doesn't offer it
     setTrackProvider(trackProvAvailable(trackProv) ? trackProv : TRACK_PROV_ORDER.find(k => k !== 'all' && trackProvAvailable(k)) || 'sx', { quiet: true });

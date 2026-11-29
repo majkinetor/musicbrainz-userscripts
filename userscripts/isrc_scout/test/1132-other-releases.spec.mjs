@@ -79,7 +79,11 @@ test('releases and bare MBIDs pasted in Bulk or into the window add their tracks
   await openScout(page, inject);
   // another release of the sandbox's: the first release of GOOD's that isn't this one
   const rel = await page.evaluate(async ([rid, here]) => {
-    const d = await (await fetch(`/ws/2/recording/${rid}?inc=releases&fmt=json`)).json();
+    let d = {};
+    for (let i = 0; i < 5 && !d.releases; i++) {   // ws/2 answers a burst with 503
+      if (i) await new Promise(r => setTimeout(r, 2000));
+      try { d = await (await fetch(`/ws/2/recording/${rid}?inc=releases&fmt=json`)).json(); } catch { d = {}; }
+    }
     return (d.releases || []).map(r => r.id).find(id => !location.pathname.includes(id)) || '';
   }, [GOOD]);
   check(!!rel, 'the sandbox has another release to add');
@@ -102,4 +106,14 @@ test('releases and bare MBIDs pasted in Bulk or into the window add their tracks
   }, rel);
   await page.waitForTimeout(3000);
   check(await page.locator('#ii-tbody tr[data-idx]').count() === n1, 'a release already in the table is not added twice');
+  // a release's header collapses it; right-click collapses all, and again expands all
+  const shown = () => page.locator('#ii-tbody tr[data-idx]:visible').count();
+  const head = page.locator(`#ii-tbody tr.ii-relhead:has(a[href$="/release/${rel}"])`);
+  await head.click({ position: { x: 5, y: 5 } });
+  const after1 = await shown();
+  check(after1 < n1 && after1 >= ownN, `clicking a release's header hides its rows (${after1} of ${n1} shown)`);
+  await head.click({ button: 'right', position: { x: 5, y: 5 } });
+  check(await shown() === 0, `right-click collapses every release, this one too (${await shown()} shown)`);
+  await head.click({ button: 'right', position: { x: 5, y: 5 } });
+  check(await shown() === n1, `right-click again expands them all (${await shown()} of ${n1})`);
 });
