@@ -87,6 +87,8 @@ The _Check MusicBrainz_ [setting](#settings) says when the album is looked up:
 | On page load      | as the page opens, so the light shows at once; the import uses that read |
 | Off               | never                                                                    |
 
+To import without the check once, right-click **Import to MusicBrainz**.
+
 ### Found releases
 
 With _On page load_, the releases that count as this album show beside the button as the page opens, above or below it, wherever there is room, up to two: each with its light and its title, and +N for the other editions, which opens the panel. While the pointer is on a release, it shows as the panel shows it, with its icons and **Update this release**; a click opens it. While the button shows its text, they are no wider than the button.
@@ -436,7 +438,7 @@ Drag the buttons anywhere; each platform remembers its place, and **⚙︎ → R
 
 ## Settings
 
-**⚙︎**, or a right-click on any of the buttons.
+**⚙︎**, or a right-click on any of the buttons but **Import to MusicBrainz**, which imports without the MusicBrainz check. When it is the only button left, its right-click opens the settings.
 
 ### Import
 
