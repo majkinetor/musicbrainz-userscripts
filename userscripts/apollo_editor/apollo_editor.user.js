@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.193936
+// @version      2026.11.29.194310
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11643,6 +11643,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }).join('\n').replace(/\[((?:\\.|[^\]])+)\](?!\()/g, (m, l) => refs.has(l) ? '[' + l + '](' + refs.get(l) + ')' : m);
     return annoToHtml(mdToAnno(body));
   }
+  // where the cursor was when the tool closed (Apply too), by line and column: the text is made again
+  // on the next open, so the same line is the same place even when the lengths above it changed
+  let _sbCaret = null;
   async function openScribe() {
     document.getElementById('tc-sbpop')?.remove(); document.documentElement.classList.remove('tc-sb-lock');
     if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
@@ -11749,7 +11752,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (!document.execCommand('insertText', false, t)) { ta.value = t; later(); }   // insertText keeps Ctrl+Z
       ta.setSelectionRange(0, 0); ta.scrollTop = 0; toast('The pasted release replaced the text (Ctrl+Z brings it back)');
     });
-    const close = () => { if (timer) clearTimeout(timer); p.remove(); document.documentElement.classList.remove('tc-sb-lock'); };
+    const close = () => {
+      if (timer) clearTimeout(timer);
+      try { const before = ta.value.slice(0, ta.selectionStart).split('\n');
+        _sbCaret = { rel: location.pathname, line: before.length - 1, col: before[before.length - 1].length, top: ta.scrollTop }; } catch (e) {}
+      p.remove(); document.documentElement.classList.remove('tc-sb-lock');
+    };
     async function apply() {
       if (applying) return;
       if (timer) { clearTimeout(timer); preview(); }
@@ -11795,7 +11803,11 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
       document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
     };
-    preview(); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0;
+    preview(); ta.focus();
+    const c = _sbCaret && _sbCaret.rel === location.pathname ? _sbCaret : null, lines = ta.value.split('\n');
+    if (c) { const ln = Math.min(c.line, lines.length - 1), at = lines.slice(0, ln).reduce((a, l) => a + l.length + 1, 0) + Math.min(c.col, lines[ln].length);
+      ta.setSelectionRange(at, at); ta.scrollTop = c.top; }
+    else { ta.setSelectionRange(0, 0); ta.scrollTop = 0; }
   }
 
   function openLengthParser(mi) {

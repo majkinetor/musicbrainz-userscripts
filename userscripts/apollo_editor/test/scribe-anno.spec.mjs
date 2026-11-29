@@ -88,3 +88,22 @@ test('Scribe tool: -- and -> read as the delimiters', { tag: ['@sandbox', '@logi
     return { prev: r(p.querySelector('.tc-sb-prevbtn')), ins: r(p.querySelector('.tc-sb-ins')) }; });
   check(x.prev < x.ins - 40, `Preview sits on the left (${JSON.stringify(x)})`);
 });
+
+test('Scribe tool: the cursor stays where it was after Apply', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const want = await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'), lines = ta.value.split('\n');
+    const ln = lines.findIndex(l => /^2\. /.test(l)); lines[ln] = lines[ln].replace(/^2\. /, '2. Moved ');
+    ta.value = lines.join('\n'); ta.dispatchEvent(new Event('input'));
+    const at = lines.slice(0, ln).reduce((a, l) => a + l.length + 1, 0) + 5; ta.focus(); ta.setSelectionRange(at, at); return { ln, col: 5 }; });
+  await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /title/.test(t));
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-ta');
+  const got = await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'), b = ta.value.slice(0, ta.selectionStart).split('\n');
+    return { ln: b.length - 1, col: b[b.length - 1].length, focus: document.activeElement === ta }; });
+  check(got.ln === want.ln && got.col === want.col && got.focus, `the cursor is back on line ${want.ln}, column ${want.col} (${JSON.stringify(got)})`);
+});
