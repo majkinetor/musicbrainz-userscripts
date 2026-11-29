@@ -78,15 +78,15 @@ test('releases and bare MBIDs pasted in Bulk or into the window add their tracks
   test.setTimeout(180000);
   await openScout(page, inject);
   // another release of the sandbox's: the first release of GOOD's that isn't this one
-  const rel = await page.evaluate(async ([rid, here]) => {
-    let d = {};
-    for (let i = 0; i < 5 && !d.releases; i++) {   // ws/2 answers a burst with 503
-      if (i) await new Promise(r => setTimeout(r, 2000));
-      try { d = await (await fetch(`/ws/2/recording/${rid}?inc=releases&fmt=json`)).json(); } catch { d = {}; }
+  const { rel, why } = await page.evaluate(async ([rid]) => {
+    let d = {}, why = '';
+    for (let i = 0; i < 8 && !d.releases; i++) {   // ws/2 answers a burst with 503
+      if (i) await new Promise(r => setTimeout(r, 2500));
+      try { const r = await fetch(`/ws/2/recording/${rid}?inc=releases&fmt=json`); const t = await r.text(); why = r.status + ' ' + t.slice(0, 80); d = JSON.parse(t); } catch { d = {}; }
     }
-    return (d.releases || []).map(r => r.id).find(id => !location.pathname.includes(id)) || '';
+    return { rel: (d.releases || []).map(r => r.id).find(id => !location.pathname.includes(id)) || '', why };
   }, [GOOD]);
-  check(!!rel, 'the sandbox has another release to add');
+  check(!!rel, `the sandbox has another release to add (${why})`);
   const ownN = await page.locator('#ii-tbody tr[data-idx]').count();
   await page.evaluate(() => document.getElementById('ii-bulk-toggle').click());
   // a bare release MBID (found out on MusicBrainz) and a bare recording MBID without an ISRC

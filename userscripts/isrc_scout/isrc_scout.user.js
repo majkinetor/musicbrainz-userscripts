@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.150351
+// @version      2026.11.29.154039
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -9752,7 +9752,7 @@ async function tidalTokenFetch() {
       let r;
       for (let a = 1; ; a++) {   // a busy server (503, 429) is asked again, a little later each time
         r = await gmGet(url, { 'Accept': 'application/json', 'User-Agent': UA });
-        if (!(r.status === 503 || r.status === 429) || a >= 4) break;
+        if (!(r.status === 503 || r.status === 429) || a >= 6) break;
         Log.warn('MusicBrainz is busy (' + r.status + '): asking again in ' + (2 * a) + ' s');
         await sleep(2000 * a);
       }
@@ -9760,20 +9760,18 @@ async function tidalTokenFetch() {
       if (r.status !== 200) throw new Error('MB ' + r.status);
       return JSON.parse(r.responseText);
     }
-    let lastRel = 0;
-    // a whole release, as one group: every track, numbered as on the release
+    // a whole release, as one group: every track, numbered as on the release; its rows (null: not found), added by the caller
     async function loadRelease(id) {
-      if (hasRelease(id)) return 0;
-      const wait = lastRel + 1000 - Date.now(); if (wait > 0) await sleep(wait);   // one release a second
-      lastRel = Date.now();
+      if (hasRelease(id)) return [];
       Log.info('Reading release ' + id + ' from MusicBrainz');
       const data = await mbGet(MB_WS2 + 'release/' + id + '?inc=recordings+artist-credits+isrcs+url-rels+recording-level-rels&fmt=json');
-      if (!data) return -1;
+      if (!data) return null;
+      const rows = [];
       const media = data.media || [], multi = media.length > 1, rel = { id, title: data.title || '', more: 0 };
       let n = 0;
       media.forEach(med => (med.tracks || []).forEach(trk => {
         const rec = trk.recording || {};
-        _otherTracks.push({
+        rows.push({
           recId: rec.id || '', trackId: trk.id || '', title: trk.title || rec.title || '', artist: acName(trk['artist-credit'] || rec['artist-credit']),
           dur: msToMmSs(trk.length || rec.length) || '', mediumPos: 'rel:' + id, mediumTitle: rel.title, other: rel, relLoad: true,
           trackPos: '', number: (multi ? med.position + '.' : '') + (trk.number || trk.position),
@@ -9786,7 +9784,7 @@ async function tidalTokenFetch() {
         n++;
       }));
       Log.info('Release "' + rel.title + '": ' + n + ' track(s) added to the table');
-      return n;
+      return rows;
     }
     function add(pairs, overwrite) {
       pairs.forEach(([rid, raw, kind]) => queue.push([rid.toLowerCase(), normalizeIsrc(raw || ''), !!overwrite, kind || 'rec']));
@@ -9796,27 +9794,52 @@ async function tidalTokenFetch() {
       if (loading) return;
       loading = true;
       beginCollect();
-      let placed = 0, rels = 0, relTracks = 0, missing = 0, failed = '', relDone = 0;
+      let placed = 0, rels = 0, relTracks = 0, missing = 0, failed = '';
       const busyMsg = m => { _othersBusy = m; refreshSubmitBtn(); };
       const show = () => { relayout(); if (modal && RELEASE) { renderTracks(); updateSummary(); } };
       try {
         while (queue.length) {
-          // 1) the releases, one a second
+          // 1) the releases, four at a time (a busy reply is asked again); their groups in the order given
+          const relIds = [];
           for (let i = 0; i < queue.length; ) {
             const [id, , , kind] = queue[i];
             if (kind !== 'rel') { i++; continue; }
             queue.splice(i, 1);
-            busyMsg('Loading release ' + (++relDone) + ' of ' + (relDone + queue.filter(q => q[3] === 'rel').length));
-            const n = await loadRelease(id);
-            if (n < 0) { missing++; Log.warn('Release ' + id + ' not found on MusicBrainz'); } else if (n) { rels++; relTracks += n; }   // drawn once at the end: a redraw per release flickers
+            if (!relIds.includes(id)) relIds.push(id);
           }
-          // 2) the recordings: one search per 100; a bare MBID that isn't one is tried as a release
-          const ids = [...new Set(queue.filter(q => q[3] !== 'rel' && !info[q[0]] && !hasRow(q[0])).map(q => q[0]))].slice(0, 100);
+          if (relIds.length) {
+            const got = new Array(relIds.length);
+            let next = 0, done = 0;
+            busyMsg('Loading release' + (relIds.length === 1 ? '' : 's 0 of ' + relIds.length));
+            await Promise.all(Array.from({ length: Math.min(4, relIds.length) }, async () => {
+              while (next < relIds.length) {
+                const k = next++;
+                got[k] = await loadRelease(relIds[k]);
+                done++; if (relIds.length > 1) busyMsg('Loading releases ' + done + ' of ' + relIds.length);
+              }
+            }));
+            got.forEach((rows, k) => {   // drawn once at the end: a redraw per release flickers
+              if (rows === null) { missing++; Log.warn('Release ' + relIds[k] + ' not found on MusicBrainz'); }
+              else if (rows.length) { _otherTracks.push(...rows); rels++; relTracks += rows.length; }
+            });
+          }
+          // 2) the recordings: searches of up to 100, four at a time; a bare MBID that isn't one is tried as a release
+          const ids = [...new Set(queue.filter(q => q[3] !== 'rel' && !info[q[0]] && !hasRow(q[0])).map(q => q[0]))];
           if (ids.length) {
             busyMsg('Loading ' + ids.length + ' recording' + (ids.length === 1 ? '' : 's'));
             Log.info('Reading ' + ids.length + ' recording' + (ids.length === 1 ? '' : 's') + ' of other releases from MusicBrainz');
-            const data = await mbGet(MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + ids.join(' OR ') + ')') + '&limit=100&fmt=json');
-            ((data && data.recordings) || []).forEach(rec => {
+            const size = Math.min(100, Math.max(25, Math.ceil(ids.length / 4))), chunks = [];
+            for (let i = 0; i < ids.length; i += size) chunks.push(ids.slice(i, i + size));
+            const found = [];
+            let next = 0;
+            await Promise.all(Array.from({ length: Math.min(4, chunks.length) }, async () => {
+              while (next < chunks.length) {
+                const c = chunks[next++];
+                const data = await mbGet(MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + c.join(' OR ') + ')') + '&limit=100&fmt=json');
+                found.push(...((data && data.recordings) || []));
+              }
+            }));
+            found.forEach(rec => {
               const rl = rec.releases || [];
               info[rec.id] = {
                 title: rec.title || '', artist: acName(rec['artist-credit']), dur: msToMmSs(rec.length) || '',
