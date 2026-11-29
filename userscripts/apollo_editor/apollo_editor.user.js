@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.184305
+// @version      2026.11.29.185751
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -15829,6 +15829,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-nav-wbtn.tc-wiz-enter.tc-nav-blocked{opacity:.55}
     .tc-addmed{font:13px Arial;padding:4px 12px;border:1px solid var(--mbu-accent);background:var(--mbu-bg);color:var(--mbu-accent-text);border-radius:5px;cursor:pointer;margin-left:auto}
     .tc-addmed:hover{background:var(--mbu-bg-raised)}
+    .tc-addmed-empty{display:flex;justify-content:flex-start;padding:16px 0}.tc-addmed-empty .tc-addmed{margin-left:0;font-size:14px;padding:6px 16px}
     /* #140 — full-width nav bar: step switcher + Finish on the left, Cancel/Prev/Next paginators on the right */
     #tc-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20;background:var(--mbu-bg);padding:5px 2px 6px;border-bottom:1px solid var(--mbu-accent);margin-bottom:6px}
     #tc-nav-left{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
@@ -16124,12 +16125,19 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const nat = nativeAddMediumBtn();
     const want = navOn() && document.getElementById('tc-mirror-wrap') && nat;
     if (!want) { const p = document.getElementById('tc-addmed'); if (p) p.remove(); return; }
-    if (document.getElementById('tc-addmed')) return;          // proxy already placed (the add-row may rebuild → re-add then)
-    const btn = document.createElement('button'); btn.id = 'tc-addmed'; btn.className = 'tc-addmed'; btn.dataset.tip = 'Add a new medium'; btn.textContent = '＋ Add medium';
+    const secs = document.querySelectorAll('.tc-medsec');
+    let btn = document.getElementById('tc-addmed');
+    // no medium at all (none yet, or every one removed): the button gets its own row under the toolbar
+    const empty = !secs.length;
+    if (btn && !!btn.closest('.tc-addmed-empty') === empty) return;   // proxy already placed in the right spot (the add-row may rebuild → re-add then)
+    if (btn) { const r = btn.closest('.tc-addmed-empty'); (r || btn).remove(); }
+    document.querySelectorAll('.tc-addmed-empty').forEach(r => r.remove());
+    btn = document.createElement('button'); btn.id = 'tc-addmed'; btn.className = 'tc-addmed'; btn.dataset.tip = 'Add a new medium'; btn.textContent = '＋ Add medium';
     btn.onclick = () => { const n = nativeAddMediumBtn(); if (n) n.click(); };
+    if (empty) { const row = document.createElement('div'); row.className = 'tc-addrow tc-addmed-empty'; row.appendChild(btn); document.getElementById('tc-mirror-wrap').appendChild(row); return; }
     const rows = document.querySelectorAll('.tc-medsec .tc-addrow'); const host = rows[rows.length - 1];
     if (host) host.appendChild(btn);                            // far right of the last medium's add-tracks row
-    else { const secs = document.querySelectorAll('.tc-medsec'); const last = secs[secs.length - 1]; if (last) { const row = document.createElement('div'); row.className = 'tc-addrow'; row.appendChild(btn); last.appendChild(row); } }   // locked last medium → own right-aligned row
+    else { const last = secs[secs.length - 1]; const row = document.createElement('div'); row.className = 'tc-addrow'; row.appendChild(btn); last.appendChild(row); }   // locked last medium → own right-aligned row
   }
   function applyNav() {
     if (!editorEl()) return;
