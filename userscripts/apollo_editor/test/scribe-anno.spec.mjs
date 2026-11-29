@@ -145,6 +145,12 @@ test('Scribe tool: the external links are in the text, and a new one is added', 
   await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
   const has = await until(() => page.evaluate(u => [...document.querySelectorAll('#external-links-editor input[type=url], #external-links-editor a.url')].some(e => (e.value || e.href || '').includes('discogs.com/release/249504')), URL1), x => x, { timeout: 15000 });
   check(has, 'the link is in the editor');
+  // opened again: the added link is in the text, and it is no change
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-ta');
+  await page.waitForTimeout(1500);
+  const again = await page.evaluate(() => ({ text: document.querySelector('#tc-sbpop .tc-sb-ta').value.includes('discogs.com/release/249504'), none: !!document.querySelector('#tc-sbpop .tc-sb-none'), list: document.querySelector('#tc-sbpop .tc-sb-list').textContent.slice(0, 200) }));
+  check(again.text && again.none, `opened again, Scribe has the link and no changes (${JSON.stringify(again)})`);
 });
 
 test('Scribe tool: the release group is in the text, and a new link sets it', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
@@ -162,4 +168,21 @@ test('Scribe tool: the release group is in the text, and a new link sets it', { 
   await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
   const g = await until(() => page.evaluate(() => { const r = window.MB.releaseEditor.rootField.release().releaseGroup(); return r && r.gid; }), x => x === RG, { timeout: 10000 });
   check(g === RG, `the release group is set (${g})`);
+});
+
+test('Scribe tool: an event country is in the text', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    ta.value = ta.value.replace(/(### Release events\n\n)(?:- .*\n)*/, '$1- 2020-01-02, Germany\n'); ta.dispatchEvent(new Event('input')); });
+  await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /event/.test(t));
+  await page.click('#tc-sbpop .tc-lp-ok');
+  await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
+  await page.waitForTimeout(1000);
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-ta');
+  await page.waitForTimeout(1000);
+  const st = await page.evaluate(() => ({ ev: (document.querySelector('#tc-sbpop .tc-sb-ta').value.match(/### Release events\n\n(- .*)/) || [])[1], none: !!document.querySelector('#tc-sbpop .tc-sb-none') }));
+  check(st.ev === '- 2020-01-02, Germany' && st.none, `the event line has its country, and opened again it is no change (${JSON.stringify(st)})`);
 });

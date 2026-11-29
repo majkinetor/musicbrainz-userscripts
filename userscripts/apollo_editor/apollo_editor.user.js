@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.201208
+// @version      2026.11.29.202139
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11340,6 +11340,13 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (parts.length) parts[parts.length - 1].join = str.slice(last); else lead = str;
     return { lead, parts };
   }
+  // the release's links, the ones still in their input box too (added, and not shown as a link yet)
+  function sbLinkUrls() {
+    const ext = document.getElementById('external-links-editor'); if (!ext) return [];
+    const out = [];
+    ext.querySelectorAll('tr.external-link-item').forEach(r => { const a = r.querySelector('a.url'), i = r.querySelector('input[type=url]'); const v = a ? a.href : i && i.value.trim(); if (v && !out.includes(v)) out.push(v); });
+    return out;
+  }
   // the model Scribe builds from the live editor (its modelFromEditor), with this server's links
   function sbModel() {
     const rel = release(), R = sbRefs();
@@ -11358,10 +11365,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         barcode: (rel.barcode && typeof rel.barcode.value === 'function' ? (u(rel.barcode.value) || '') : '') || 'none',
         language: selText('languageID'), script: selText('scriptID'), artist: cred(rel.artistCredit),
         releaseGroup: (() => { const rg = u(rel.releaseGroup), g = sbGid(rg); return g ? R.ref(u(rg.name) || '', `${ORIGIN}/release-group/${g}`, u(rg.name) || '') : ''; })() },
-      events: ((typeof rel.events === 'function' && rel.events()) || []).map(ev => ({ date: fmtDate(u(ev.date)), country: linked('area', u(ev.countryID)) })),
+      events: ((typeof rel.events === 'function' && rel.events()) || []).map(ev => ({ date: fmtDate(u(ev.date)), country: (() => { const id = u(ev.countryID); if (id == null || id === '') return ''; const sel = sbSel('countryID'), o = sel && [...sel.options].find(x => String(x.value) === String(id)); return o ? o.textContent.trim() : linked('area', id); })() })),
       labels: ((typeof rel.labels === 'function' && rel.labels()) || []).map(li => { const lab = u(li.label), g = sbGid(lab); return { label: g ? R.ref(u(lab.name) || '', `${ORIGIN}/label/${g}`, u(lab.name) || '') : (lab && u(lab.name)) || null, catno: u(li.catalogNumber) || '' }; }),
       annotation: (u(rel.annotation) || '').trim(),
-      links: linkRows().map(r => { let host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {} return { label: host || r.url, url: r.url }; }),
+      links: sbLinkUrls().map(url => { let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) {} return { label: host || url, url }; }),
       media: mediums().map(med => ({ position: u(med.position), format: fmtText(u(med.formatID)), title: u(med.name) || '',
         tracks: (u(med.tracks) || []).map(t => ({ position: u(t.position), title: u(t.name) || '', credit: cred(t.artistCredit), length: u(t.formattedLength) || '', recording: recRef(u(t.recording)) })) })),
       refs: R.map,
@@ -11664,7 +11671,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const addLinks = [];
     if (parsed.sections.has('External links')) {
       const key = x => String(x || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
-      const have = new Set(linkRows().map(r => key(r.url))), seen = new Set();
+      const have = new Set(sbLinkUrls().map(key)), seen = new Set();
       for (const lk of parsed.links) {
         const k = key(lk.url); if (!/^https?:\/\/\S+\.\S/i.test(lk.url)) { problems.push({ field: 'link', value: lk.url || lk.label }); continue; }
         if (have.has(k) || seen.has(k)) continue;
