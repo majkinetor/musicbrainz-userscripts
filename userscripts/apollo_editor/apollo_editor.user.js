@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.174335
+// @version      2026.11.29.182528
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8608,6 +8608,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-tpp-tbl td.tc-tpp-raw:focus{color:var(--mbu-text);background:var(--mbu-bg-sunken);box-shadow:inset 0 0 0 1px var(--mbu-accent)}
     .tc-tpp-tbl td.tc-tpp-raw:empty::before{content:'(empty)';color:var(--mbu-text-weak);font-style:italic}
     .tc-tpp-c{color:var(--mbu-text)}
+    .tc-tpp-al{color:var(--mbu-ok)}.tc-tpp-al svg{width:12px;height:12px;vertical-align:-1px;margin-right:2px}.tc-tpp-aj{color:var(--mbu-text-dim);white-space:pre}
     .tc-tpp-ft{display:flex;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--mbu-accent)}
     .tc-tpp-cnt{flex:1;font:11px Arial;color:var(--mbu-text-dim)}.tc-tpp-cnt.ok{color:var(--mbu-ok)}.tc-tpp-cnt.warn{color:var(--mbu-warn)}
     .tc-tpp-acts{display:flex;gap:0;position:relative}
@@ -10775,6 +10776,73 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const compiled = new Map();   // pattern+mode → compiled (cached)
     const compileFor = ov => { const key = (_splitLast ? 'L\x01' : 'F\x01') + (ov || _tpPattern); if (!compiled.has(key)) { try { compiled.set(key, tpCompile(ov || _tpPattern, { separators: TP_SEPS, splitLast: _splitLast })); } catch (e) { compiled.set(key, null); } } return compiled.get(key); };
     const parseRow = r => { const c = compileFor(r.override && r.override.trim()); try { return c ? c.exec(r.raw) : null; } catch (e) { return null; } };
+    // Linked artists survive Apply: the parsed artist text is split on the names the release already
+    // links (this track's first, then any track's or the release's, longest first). A known name keeps
+    // its artist, the text between names is the join phrase, a new name stays plain text. Taken once
+    // when the window opens, because Apply rewrites the tracks one by one.
+    const known = { byTrack: new Map(), all: [] };
+    (() => {
+      const seen = new Set();
+      const add = (list, names) => (names || []).forEach(n => {
+        const a = u(n.artist), gid = a && u(a.gid); if (!gid) return;
+        [u(n.name), u(a.name)].forEach(text => { text = (text || '').trim(); if (!text) return; list.push({ text, artist: a });
+          const k = text.toLowerCase() + '\x01' + gid; if (!seen.has(k)) { seen.add(k); known.all.push({ text, artist: a }); } });
+      });
+      mediums().forEach((m, mi) => (u(m.tracks) || []).forEach((t, ti) => {
+        const own = []; add(own, liveNames(t)); known.byTrack.set(mi + ':' + ti, { own, text: acStr(t), names: liveNames(t).map(n => ({ artist: u(n.artist) || null, name: u(n.name) || '', joinPhrase: u(n.joinPhrase) || '' })) });
+      }));
+      try { add([], u(u(release().artistCredit).names)); } catch (e) {}
+    })();
+    const JOIN = '\\s*[,&+/;×]\\s*|\\s+(?:and|et|e|y|und|i|og|en|feat\\.?|ft\\.?|featuring|with|vs\\.?|x|presents|pres\\.|meets|avec|con|mit)\\s+';
+    const JOIN_LEAD = new RegExp('^(?:' + JOIN + ')', 'i'), JOIN_TAIL = new RegExp('(?:' + JOIN + ')$', 'i');
+    const isWordCh = c => !!c && /[\p{L}\p{N}]/u.test(c);
+    // → [{ artist|null, name, joinPhrase }], or null when nothing is known in the text (written as one plain name)
+    function relinkArtist(text, mi, ti) {
+      text = (text || '').trim(); if (!text) return null;
+      const tk = known.byTrack.get(mi + ':' + ti);
+      if (tk && tk.text === text && tk.names.some(n => n.artist)) return tk.names.map(n => ({ ...n }));   // unchanged: the credit as it was
+      const cands = [...((tk && tk.own) || []), ...known.all].map((c, k) => ({ ...c, k })).sort((a, b) => b.text.length - a.text.length || a.k - b.k);
+      const low = text.toLowerCase(), hits = [];
+      for (const c of cands) {
+        const needle = c.text.toLowerCase(); let from = 0, at;
+        while ((at = low.indexOf(needle, from)) >= 0) {
+          const end = at + needle.length; from = at + 1;
+          if (isWordCh(text[at - 1]) || isWordCh(text[end])) continue;
+          if (hits.some(h => at < h.end && end > h.at)) continue;
+          hits.push({ at, end, artist: c.artist });
+        }
+      }
+      if (!hits.length) return null;
+      hits.sort((a, b) => a.at - b.at);
+      const out = [];
+      // a gap's text: a join phrase next to each known name, anything left between them one plain name
+      const gap = (s, prev, next) => {
+        let lead = '', tail = '', mid = s;
+        if (prev) { const m = mid.match(JOIN_LEAD); if (m) { lead = m[0]; mid = mid.slice(lead.length); } }
+        if (next && mid) { const m = mid.match(JOIN_TAIL); if (m && m.index > 0) { tail = m[0]; mid = mid.slice(0, m.index); } }
+        if (!mid.trim()) { if (prev) prev.joinPhrase = next ? s : ''; return true; }
+        if ((prev && !lead) || (next && !tail)) return false;   // a name glued to a known one ("Pépé Kallé Jr"): not a split
+        if (prev) prev.joinPhrase = lead;
+        out.push({ artist: null, name: mid.trim(), joinPhrase: next ? tail : '' });
+        return true;
+      };
+      let pos = 0, prev = null;
+      for (const h of hits) {
+        if (!gap(text.slice(pos, h.at), prev, true)) return null;
+        prev = { artist: h.artist, name: text.slice(h.at, h.end), joinPhrase: '' }; out.push(prev); pos = h.end;
+      }
+      if (!gap(text.slice(pos), prev, false)) return null;
+      return out;
+    }
+    const PLAIN = s => [{ artist: null, name: s, joinPhrase: '' }];
+    // the preview's artist cell: linked parts marked, with the artist they keep
+    const artistHtml = (text, mi, ti) => {
+      const names = ti >= 0 && relinkArtist(text, mi, ti);
+      if (!names) return esc(text || '');
+      return names.map(n => (n.artist
+        ? `<span class="tc-tpp-al" data-tip="Linked: ${esc(u(n.artist.name) || '')}${u(n.artist.comment) ? ' (' + esc(u(n.artist.comment)) + ')' : ''}\nKept when you apply">${PERSON_SVG}${esc(n.name)}</span>`
+        : `<span class="tc-tpp-au" data-tip="Not linked\nApply writes it as plain text">${esc(n.name)}</span>`) + (n.joinPhrase ? `<span class="tc-tpp-aj">${esc(n.joinPhrase)}</span>` : '')).join('');
+    };
 
     const p = document.createElement('div'); p.id = 'tc-tpppop'; p.className = 'tc-tpppop';
     const medSel = mediums().length > 1
@@ -10829,10 +10897,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         tr.innerHTML = `<td class="tc-tpp-dot"><span style="background:${DOT[state]}" data-tip="${state === 'none' ? 'No match: adjust the pattern' : state === 'over' ? 'Matched by its own pattern' : 'Matched'}"></span></td>`
           + `<td class="tc-tpp-pcell"><span class="tc-tpp-ovwrap${r.override ? ' has' : ''}"><input class="tc-tpp-ov" ${NOPW_ATTRS} spellcheck="false" placeholder="«default»" value="${esc(r.override || '')}"><button type="button" class="tc-tpp-ovclr" data-tip="Clear this row’s pattern" tabindex="-1">✕</button></span></td>`
           + `<td class="tc-tpp-raw" contenteditable="plaintext-only" spellcheck="false" data-tip="Click: edit this line\nThe change goes back into the pasted text.">${esc(r.raw)}</td>`
-          + cell(parsed && parsed.pos) + cell(parsed && parsed.artist) + cell(parsed && parsed.title) + cell(parsed && parsed.length);
+          + cell(parsed && parsed.pos) + `<td class="tc-tpp-c tc-tpp-ac">${artistHtml(parsed && parsed.artist, curMi, ti)}</td>` + cell(parsed && parsed.title) + cell(parsed && parsed.length);
         const ov = tr.querySelector('.tc-tpp-ov'), ovwrap = tr.querySelector('.tc-tpp-ovwrap');
         // re-parse just this row in place (a full render() would steal the focus from the cell being typed in)
-        const refreshRow = () => { const pr = parseRow(r); const st = !pr ? 'none' : (r.override && r.override.trim() ? 'over' : 'exact'); tr.querySelector('.tc-tpp-dot span').style.background = DOT[st]; const cells = tr.querySelectorAll('.tc-tpp-c'); [pr && pr.pos, pr && pr.artist, pr && pr.title, pr && pr.length].forEach((v, k) => { cells[k].textContent = v || ''; cells[k].dataset.tip = v || ''; }); refreshFoot(); };
+        const refreshRow = () => { const pr = parseRow(r); const st = !pr ? 'none' : (r.override && r.override.trim() ? 'over' : 'exact'); tr.querySelector('.tc-tpp-dot span').style.background = DOT[st]; const cells = tr.querySelectorAll('.tc-tpp-c'); [pr && pr.pos, pr && pr.artist, pr && pr.title, pr && pr.length].forEach((v, k) => { if (k === 1) { cells[k].innerHTML = artistHtml(v, curMi, ti); return; } cells[k].textContent = v || ''; cells[k].dataset.tip = v || ''; }); refreshFoot(); };
         ov.oninput = () => { r.override = ov.value; ovwrap.classList.toggle('has', !!ov.value); refreshRow(); };
         // #732: edit the raw line in place; it's written back to the same line of the paste box
         const rawTd = tr.querySelector('.tc-tpp-raw');
@@ -10913,14 +10981,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
           Log.cat('Tool').info('track parser: removed', s.nT - s.n, 'track(s) from the end of medium', curMi + 1, 'to match', s.n, 'line(s)');
         }
       }
-      const nT = tracks().length; let wrote = 0;
+      const nT = tracks().length; let wrote = 0, relinked = 0;
       _selfEdit = true;   // #483: bulk-apply is our own write, and rebuild(true) below already does the one resync it needs
       try {
         filled().forEach((r, i) => { try {
           if (i >= nT) return; const pr = parseRow(r); if (!pr) return;
           const entry = { mi: curMi, ti: i };
           if ((which === 'all' || which === 'title') && pr.title != null && pr.title !== '') setTitle(entry, pr.title);
-          if ((which === 'all' || which === 'artist') && pr.artist != null && pr.artist !== '') { try { koTrack(curMi, i).artistCredit({ names: [{ artist: null, name: pr.artist, joinPhrase: '' }] }); } catch (e) { Log.cat('Tool').warn('set artist failed', e.message); } }
+          if ((which === 'all' || which === 'artist') && pr.artist != null && pr.artist !== '') { try { const names = relinkArtist(pr.artist, curMi, i) || PLAIN(pr.artist); koTrack(curMi, i).artistCredit({ names }); relinked += names.filter(n => n.artist).length; } catch (e) { Log.cat('Tool').warn('set artist failed', e.message); } }
           if ((which === 'all' || which === 'length') && pr.length && lpValid(pr.length)) setLength(entry, pr.length);
           if ((which === 'all' || which === 'pos') && pr.pos != null && pr.pos !== '') setNumber(entry, pr.pos);
           wrote++;
@@ -10928,7 +10996,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       } finally { _selfEdit = false; }
       rebuild(true);
       tpPatKeep(_tpPattern);
-      Log.cat('Tool').info('track parser: applied', which, 'from pattern', JSON.stringify(_tpPattern), 'to', wrote, 'row(s) on medium', curMi + 1);
+      Log.cat('Tool').info('track parser: applied', which, 'from pattern', JSON.stringify(_tpPattern), 'to', wrote, 'row(s) on medium', curMi + 1, '·', relinked, 'linked artist(s) kept');
       toast(`Applied ${wrote} row${wrote !== 1 ? 's' : ''} to Medium ${curMi + 1}`);
       close();
     }

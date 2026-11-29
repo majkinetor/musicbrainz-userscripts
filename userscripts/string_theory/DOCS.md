@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-29 17:44 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-29 18:26 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -340,6 +340,8 @@ Anything else is literal and whitespace is elastic. A capital is a token only st
 For fixed-width text a token takes a range: `T[6-]`, `T[6-20]`, `T[-5]`, `T[~3-]` (last 3), or `[from:to]` up to a character, such as `#[1:.]` or `L[(:)]`. `~` before a character means its last occurrence: `L[~(:)]`.
 
 Each line's dot shows whether it matched (amber: by its own pattern). Edit a row's raw text in place, give it its own pattern, or bind a selected part of it to a field. **🔒 Freeze matched** keeps the current pattern on the rows it matches, so you can change it for the rest. **Apply** writes the pattern's fields and sizes the medium to the non-empty lines; its ▾ applies one field and keeps the track count.
+
+Linked artists are kept. The artist text is split on the names the release already links: a known name keeps its artist and the text between names is the join phrase, so `Pépé Kallé & Empire Bakuba` keeps both links after you change `et` to `&`. A new name stays plain text. In the preview, a linked name shows the person icon and green.
 
 #### Length parser
 
