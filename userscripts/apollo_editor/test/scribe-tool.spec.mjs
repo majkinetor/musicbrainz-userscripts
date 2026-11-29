@@ -38,13 +38,13 @@ test('Scribe tool: the text round-trips, and Apply sets the ticked fields and ad
     const ref = L.indexOf('<!-- references -->');
     L.splice(ref, 0, '### Medium 2 — CD — Bonus', '', '1. Floyd Song — [The Floyd] (2:34)', '2. Brand New Track — [Nobody Here] (1:23)', '');
     return L.join('\\n') + '\\n[The Floyd]: https://musicbrainz.org/artist/' + a + ' (Pink Floyd)';`, PF);
-  await until(() => page.textContent('#tc-sbpop .tc-lp-cnt'), t => /^[1-9]\d* change/.test(t));
+  await until(() => page.textContent('#tc-sbpop .tc-sb-n'), t => /^[1-9]\d*$/.test(t));
   const list = await page.textContent('#tc-sbpop .tc-sb-list');
   check(/medium 2 \(add\)/.test(list) && /medium 1 tracklist.*1 removed/.test(list) && /release title/.test(list), `the preview lists the changes (${list.slice(0, 400)})`);
   // untick the title: Apply leaves it as it was
-  const n0 = +(await page.textContent('#tc-sbpop .tc-lp-cnt')).match(/^\d+/)[0];
+  const n0 = +(await page.textContent('#tc-sbpop .tc-sb-n'));
   await page.locator('#tc-sbpop .tc-sb-row', { hasText: 'release title' }).locator('input').uncheck();
-  await until(() => page.textContent('#tc-sbpop .tc-lp-cnt'), t => t.startsWith(`${n0 - 1} change`) && /1 unticked/.test(t));
+  await until(async () => (await page.textContent('#tc-sbpop .tc-sb-n')) + '|' + (await page.textContent('#tc-sbpop .tc-lp-cnt')), t => t.startsWith(`${n0 - 1}|`) && /1 unticked/.test(t));
   await page.click('#tc-sbpop .tc-lp-ok');
   await until(() => page.locator('#tc-sbpop').count(), n => n === 0, { timeout: 15000 });
   await page.waitForTimeout(2500);

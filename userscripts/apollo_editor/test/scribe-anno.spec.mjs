@@ -227,7 +227,7 @@ test('Scribe tool: the signature ends the text, is not read, and the preview col
   check(pv.sig === 'Written with Apollo Editor' && !pv.raw, `the signature shows small, not as markup (${JSON.stringify(pv)})`);
   await page.click('#tc-sbpop .tc-sb-prevbtn');
   await page.waitForTimeout(700);
-  check(/^1 change/.test(await page.textContent('#tc-sbpop .tc-lp-cnt')), 'only the title changes: the signature is not read');
+  check(await page.textContent('#tc-sbpop .tc-sb-n') === '1', 'only the title changes: the signature is not read');
 });
 
 test('Scribe tool: spaces at the end of an event line are not read as a country', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {

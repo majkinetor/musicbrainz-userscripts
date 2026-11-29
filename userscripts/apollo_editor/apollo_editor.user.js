@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.204017
+// @version      2026.11.29.204747
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8561,7 +8561,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-lp-ok{cursor:pointer;border:1px solid var(--mbu-ok);background:var(--mbu-bg-raised);color:var(--mbu-ok);font:bold 12px Arial;border-radius:4px;padding:4px 12px}.tc-lp-ok:hover:not(:disabled){background:var(--mbu-ok-bg)}.tc-lp-ok:disabled{opacity:.5;cursor:not-allowed}
     .tc-lppop.tc-sbpop.tc-sb-full{inset:0!important;width:auto;height:auto;max-width:none;max-height:none;border:0;border-radius:0;resize:none}.tc-sb-full .tc-lp-hd{cursor:default}
     .tc-sbpop .tc-sb-left{flex:0 0 58%}
-    .tc-sbpop.tc-sb-nolist .tc-sb-list{display:none}.tc-sbpop.tc-sb-nolist .tc-sb-left{flex:1}.tc-sb-pane.on{color:var(--mbu-accent-text)}
+    .tc-sbpop.tc-sb-nolist .tc-sb-list{display:none}.tc-sbpop.tc-sb-nolist .tc-sb-left{flex:1}.tc-sbpop .tc-sb-pane{position:absolute;top:5px;right:16px;z-index:2;font-size:15px;line-height:1;background:var(--mbu-bg)!important;border-radius:4px;padding:2px 4px}
     html.tc-sb-lock,html.tc-sb-lock body{overflow:hidden!important}   /* the page behind the Scribe tool does not scroll */
     .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto;line-height:16px}
@@ -8572,8 +8572,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sb-mk.del{height:0;border-left:0;border-top:2px solid var(--mbu-accent);background:none}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
     .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
-    .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{margin-right:auto;min-width:64px}
-    .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
+    .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{min-width:64px}.tc-sbpop .tc-lp-cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .tc-sbpop .tc-lp-hd .tc-lp-ok{display:inline-flex;align-items:center}.tc-sb-n{display:inline-block;min-width:16px;margin-left:6px;border-radius:8px;background:var(--mbu-ok);color:var(--mbu-bg);padding:0 5px;font:bold 11px/16px Arial;text-align:center}
+    .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none!important;filter:none!important;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover)!important;border-color:var(--mbu-accent)}
     .tc-sb-row{display:flex;align-items:baseline;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px;cursor:pointer}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
     .tc-sb-row.off .tc-sb-l,.tc-sb-row.off .tc-sb-v{opacity:.45;text-decoration:line-through}.tc-sb-all{border-bottom:1px solid var(--mbu-divider);margin-bottom:2px}.tc-sb-ck{margin:0;flex:0 0 auto}
     .tc-sb-l{flex:0 0 34%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mbu-text-dim)}
@@ -11744,18 +11745,17 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
     p.innerHTML = `
       <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span>
-        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-lp-err" style="display:none"></span>
+        <button type="button" class="tc-lp-ok" disabled>Apply<span class="tc-sb-n" style="display:none"></span></button>
+        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-lp-err" style="display:none"></span><span class="tc-lp-cnt"></span>
         <button type="button" class="tc-sb-btn tc-sb-delims" data-tip="Insert a delimiter at the cursor">Delimiters ▾</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
-        <button type="button" class="tc-tpp-max tc-sb-pane" data-tip="Show or hide the changes">◨</button>
         <button type="button" class="tc-tpp-max tc-sb-fs" data-tip="Maximize or restore">⛶</button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
-        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-marks"><div></div></div><div class="tc-sb-md" style="display:none"></div></div>
+        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-marks"><div></div></div><button type="button" class="tc-tpp-max tc-sb-pane"></button><div class="tc-sb-md" style="display:none"></div></div>
         <div class="tc-lp-list tc-sb-list"></div>
-      </div>
-      <div class="tc-lp-ft"><span class="tc-lp-cnt"></span><span class="tc-lp-acts"><button type="button" class="tc-lp-ok" disabled>Apply</button></span></div>`;
+      </div>`;
     document.body.appendChild(p);
     const cw = p.offsetWidth || 832, ch = p.offsetHeight || 460;
     p.style.left = Math.max(8, Math.round((innerWidth - cw) / 2)) + 'px';
@@ -11766,11 +11766,13 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     };
     setFull(GM_getValue('ae-sb-full', true) !== false);
     $('.tc-sb-fs').onclick = () => setFull(!p.classList.contains('tc-sb-full'));
-    const setPane = on => { p.classList.toggle('tc-sb-nolist', !on); $('.tc-sb-pane').classList.toggle('on', on); GM_setValue('ae-sb-list', on); };
+    // the editor's corner toggle: the editor takes the whole width (the changes hidden), or not
+    const setPane = on => { p.classList.toggle('tc-sb-nolist', !on); const b = $('.tc-sb-pane'); b.textContent = on ? '⤢' : '⤡';
+      b.dataset.tip = on ? 'Maximize the editor\nThe changes are hidden' : 'Restore the editor\nThe changes show beside it'; GM_setValue('ae-sb-list', on); };
     setPane(GM_getValue('ae-sb-list', true) !== false);
     $('.tc-sb-pane').onclick = () => setPane(p.classList.contains('tc-sb-nolist'));
     document.documentElement.classList.add('tc-sb-lock');
-    const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
+    const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), nBadge = $('.tc-sb-n'), errBadge = $('.tc-lp-err');
     const mdEl = $('.tc-sb-md'), pvBtn = $('.tc-sb-prevbtn');
     // a delimiter at the cursor, with one space each side (no doubled spaces), kept in Ctrl+Z
     const insDelim = d => {
@@ -11871,8 +11873,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const all = listEl.querySelector('.tc-sb-all input'); if (all) { all.checked = n === shown.length; all.indeterminate = n > 0 && n < shown.length; }
       const off = shown.length - n;
       cnt.className = 'tc-lp-cnt' + (_pc ? ' warn' : n ? ' ok' : '');
-      cnt.textContent = `${n} change${n !== 1 ? 's' : ''}` + (off ? ` · ${off} unticked` : '') + (_pc ? ` · ${_pc} left as is` : '') + (_other ? ' · the text is from another release' : '');
-      okBtn.disabled = !n || applying; okBtn.textContent = n ? `Apply ${n} change${n !== 1 ? 's' : ''}` : 'Apply';
+      // the count of changes is Apply's badge; the text beside it says only what is unticked or left
+      cnt.textContent = [off && `${off} unticked`, _pc && `${_pc} left as is`, _other && 'the text is from another release'].filter(Boolean).join(' · ');
+      okBtn.disabled = !n || applying; nBadge.textContent = n; nBadge.style.display = n ? '' : 'none';
+      okBtn.dataset.tip = n ? `Apply ${n} change${n !== 1 ? 's' : ''} to the editor` : 'No changes to apply';
     }
     let mkRaf = 0;
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); if (!mkRaf) mkRaf = requestAnimationFrame(() => { mkRaf = 0; markLines(); }); };
@@ -11895,7 +11899,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (applying) return;
       if (timer) { clearTimeout(timer); preview(); }
       if (!n) return;
-      applying = true; okBtn.disabled = true; okBtn.textContent = 'Applying…';
+      applying = true; okBtn.disabled = true; okBtn.firstChild.nodeValue = 'Applying…'; nBadge.style.display = 'none';
       try {
         await sbResolve(parsed);
         const pl = sbPlan(parsed, skip);
