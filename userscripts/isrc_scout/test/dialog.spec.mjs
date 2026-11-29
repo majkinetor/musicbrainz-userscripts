@@ -13,13 +13,15 @@ test('#484: a maximized window reopens maximized, and Restore restores it', { ta
   const box = () => page.evaluate(() => { const m = document.getElementById('ii-modal'); return { width: m.style.width, title: document.getElementById('ii-maximize-toggle').dataset.tip, px: m.getBoundingClientRect().width, vw: window.innerWidth }; });
   await page.click('#ii-maximize-toggle');
   const max = await box();
-  check(max.width === '96vw' && max.title === 'Restore', `maximized (${JSON.stringify(max)})`);
+  check(max.width === '100%' && max.title === 'Restore', `maximized (${JSON.stringify(max)})`);
+  const edge = await page.evaluate(() => { const r = document.getElementById('ii-modal').getBoundingClientRect(); return [r.left, r.top, Math.round(document.documentElement.clientWidth - r.right), Math.round(window.innerHeight - r.bottom)]; });
+  check(edge.every(v => Math.abs(v) < 1), `no gap at any edge (${edge})`);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.getElementById('ii-modal').classList.contains('open'), null, { timeout: 5000 });
   await page.evaluate(() => document.getElementById('ii-btn').click());
   await page.waitForSelector('#ii-modal.open', { timeout: 10000 });
   const reopened = await box();
-  check(reopened.title === 'Restore' && reopened.width === '96vw', `reopened still maximized (${JSON.stringify(reopened)})`);
+  check(reopened.title === 'Restore' && reopened.width === '100%', `reopened still maximized (${JSON.stringify(reopened)})`);
   check(reopened.px > reopened.vw * 0.9, `…and drawn near full width (${reopened.px} of ${reopened.vw} px)`);
   await page.click('#ii-maximize-toggle');
   const restored = await box();
