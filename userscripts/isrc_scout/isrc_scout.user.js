@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.155056
+// @version      2026.11.29.160656
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -6842,6 +6842,20 @@ async function tidalTokenFetch() {
      EDITOR MODAL — DOM
   ═══════════════════════════════════════════════════════════════════════ */
   let overlay, modal, tbody, summaryEl, progEl, submitBtn;
+  // #1132: a track's row without a search of the whole table: tbody.querySelector by data-idx walks
+  // every row, and the loops over every track (duplicates, summary, a link submit) made that
+  // quadratic on a table of 1000+ rows. Rebuilt when a row it holds is gone or rows were added.
+  let _rows = null, _rowsOf = null, _rowsN = -1, _rowsAny = null;
+  function rowAt(i) {
+    if (!tbody) return null;
+    const k = String(i);
+    let tr = _rowsOf === tbody && _rows ? _rows.get(k) : null;
+    if (tr && tr.isConnected && tr.parentNode === tbody && tr.dataset.idx === k) return tr;
+    if (!tr && _rowsOf === tbody && _rows && _rowsN === tbody.childElementCount && (!_rowsAny || _rowsAny.isConnected)) return null;
+    _rows = new Map(); _rowsOf = tbody; _rowsN = tbody.childElementCount; _rowsAny = null;
+    tbody.querySelectorAll('tr[data-idx]').forEach(r => { if (!_rows.has(r.dataset.idx)) { _rows.set(r.dataset.idx, r); _rowsAny = _rowsAny || r; } });
+    return _rows.get(k) || null;
+  }
   let _removalBusy = false;   // #587: a Remove-ISRC batch is in flight
   let built = false;
   let noteEdited = false;                 // has the user hand-edited the edit note?
@@ -8606,8 +8620,8 @@ async function tidalTokenFetch() {
       return '<div class="ii-tl-add" data-rec="' + esc(t.recId || '') + '">' + cells + '</div>';
     }
 
-    const addBox = idx => { const tr = tbody.querySelector('tr[data-idx="' + idx + '"]'); return tr ? tr.querySelector('.ii-tl-add') : null; };
-    const linkedBox = idx => { const tr = tbody.querySelector('tr[data-idx="' + idx + '"]'); return tr ? tr.querySelector('.ii-tl-linked') : null; };
+    const addBox = idx => { const tr = rowAt(idx); return tr ? tr.querySelector('.ii-tl-add') : null; };
+    const linkedBox = idx => { const tr = rowAt(idx); return tr ? tr.querySelector('.ii-tl-linked') : null; };
     function cell(idx, code) { const c = addBox(idx); return c ? c.querySelector('.ii-tl[data-code="' + code + '"]') : null; }
 
     // Replace a row's ADD-column slot with a coloured "add" candidate: a link to the
@@ -9046,7 +9060,7 @@ async function tidalTokenFetch() {
         if (!t.recId) return;
         const seen = new Set();
         (t.recUrls || []).forEach(u => { const p = PROV.find(x => x.test(u)); if (p && !seen.has(u)) { seen.add(u); rows.push({ recording: t.recId, track: t.title || '', provider: p.name, url: u, status: 'linked' }); } });
-        const tr = tbody.querySelector('tr[data-idx="' + idx + '"]');
+        const tr = rowAt(idx);
         if (tr) tr.querySelectorAll('.ii-tl-add .ii-tl.new').forEach(a => { const p = PROV.find(x => x.code === a.dataset.code); const u = a.getAttribute('href'); if (p && u && !seen.has(u)) { seen.add(u); rows.push({ recording: t.recId, track: t.title || '', provider: p.name, url: u, status: 'to add' }); } });
       });
       return rows;
@@ -9306,15 +9320,15 @@ async function tidalTokenFetch() {
     }).join('');
   }
   function rowInput(idx) {
-    const tr = tbody.querySelector('tr[data-idx="' + idx + '"]');
+    const tr = rowAt(idx);
     return tr ? tr.querySelector('.ii-input') : null;
   }
   function rowCands(idx) {
-    const tr = tbody.querySelector('tr[data-idx="' + idx + '"]');
+    const tr = rowAt(idx);
     return tr ? tr.querySelector('.ii-cands') : null;
   }
   function rowLookup(idx) {
-    const tr = tbody.querySelector('tr[data-idx="' + idx + '"]');
+    const tr = rowAt(idx);
     return tr ? tr.querySelector('.ii-lookup') : null;
   }
 
@@ -9519,7 +9533,7 @@ async function tidalTokenFetch() {
     RELEASE.tracks.forEach((t, i) => {
       const rowMissing = !t.existing.length && !t.pending;
       if (rowMissing) missing++;
-      const row = tbody && tbody.querySelector('tr[data-idx="' + i + '"]');   // #159: flag still-missing rows
+      const row = tbody && rowAt(i);   // #159: flag still-missing rows
       if (row) { row.classList.toggle('ii-row-missing', rowMissing); row.classList.toggle('ii-row-pending', !!t.pending); }
       if (!t.pending) return;
       const v = normalizeIsrc(t.pending);
@@ -9609,7 +9623,7 @@ async function tidalTokenFetch() {
     });
     const dupSet = new Set(Object.keys(recsByIsrc).filter(v => recsByIsrc[v].size > 1));
     RELEASE.tracks.forEach((t, i) => {
-      const tr = tbody.querySelector('tr[data-idx="' + i + '"]'); if (!tr) return;
+      const tr = rowAt(i); if (!tr) return;
       const inp = tr.querySelector('.ii-input');
       const pv = normalizeIsrc(t.pending);
       inp.classList.toggle('dupother', !!(pv && isValidIsrc(pv) && !t.existing.includes(pv) && dupSet.has(pv)));
@@ -11051,7 +11065,7 @@ async function tidalTokenFetch() {
      doing a whole renderTracks() mid-batch would rebuild every row and throw
      away the checkboxes still waiting their turn. */
   function refreshExistingCell(idx) {
-    const tr = tbody && tbody.querySelector('tr[data-idx="' + idx + '"]');
+    const tr = tbody && rowAt(idx);
     const box = tr && tr.querySelector('.ii-existing');
     const t = RELEASE && RELEASE.tracks[idx];
     if (!box || !t) return;
