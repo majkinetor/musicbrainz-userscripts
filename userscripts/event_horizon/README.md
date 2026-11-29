@@ -37,6 +37,7 @@ On a page Event Horizon can show, its dock button replaces MusicBrainz's page. L
 - **Relate**, the relationship editor, takes Event Horizon's look, with folding cards.
 - **Search**: a type's letter and a space search that type, e.g. `w yesterday` searches works.
 - **Logged out**: the corner logo turns grey with an amber dot; click it to log in and come back.
+- **Copy menu**: click the entity icon in the header to copy its MBID or "Artist - Title - Year". It also copies, one per line, the MBIDs of what the page has loaded: a release's recordings, or the releases of a release group, artist, label, series or collection, and a collection's recordings.
 - **Pinned header**: once the header scrolls away, a bar keeps the cover, title, artist and actions in reach.
 
 ## Header menu

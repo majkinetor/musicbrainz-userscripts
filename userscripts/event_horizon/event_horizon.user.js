@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.29
+// @version      2026.11.29.140240
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6173,6 +6173,7 @@ function kickerMark(el) {
     k.outerHTML = `<span class="popwrap kmkw"><button type="button" class="kmk" data-pop="kmk${n}" aria-expanded="false" data-copy="${id}" data-copylabel="the MBID"${pc ? ` data-picard="${pc}?id=${id}"` : ''} data-tip="Copy menu${pc ? '&#10;Right-click: send to Picard' : ''}" aria-label="Copy menu">${k.outerHTML}</button>`
         + `<div class="pop kmkm" id="pop-kmk${n}" hidden><button type="button" class="opt" data-copy="${id}" data-copylabel="the MBID"><span>Copy the MBID<small>${id}</small></span></button>`
         + `<button type="button" class="opt" data-kmkname hidden><span>Copy "Artist - Title - Year"<small></small></span></button>`
+        + (KMK_IDS[pm[1].toLowerCase()] || []).map(t => `<button type="button" class="opt" data-kmkids="${t}" hidden><span>Copy the ${t} MBIDs<small></small></span></button>`).join('')
         + (pm[1].toLowerCase() === 'collection' ? kmkShare(el, id) : '')
         + (pc ? `<button type="button" class="opt" data-picardgo="${pc}?id=${id}">${PICARD_IC}<span>Send to Picard</span></button>` : '') + '</div></span>';
 }
@@ -6247,6 +6248,30 @@ function kmkName(b) {
 function kmkFill(b) {
     const o = b.parentElement.querySelector('[data-kmkname]'); if (!o) return;
     const t = kmkName(b); o.hidden = !t; o.dataset.copy = t; o.dataset.copylabel = t; o.querySelector('small').textContent = t;
+    b.parentElement.querySelectorAll('[data-kmkids]').forEach(x => {
+        const ty = x.dataset.kmkids, ids = kmkIds(ty, b.dataset.copy), n = ids.length, what = `${n} ${ty} MBID${n === 1 ? '' : 's'}`;
+        LOG.debug(`Copy menu: ${what} loaded on the page`);
+        x.hidden = !n; x.dataset.copy = ids.join('\n'); x.dataset.copylabel = what;
+        x.querySelector('span').firstChild.textContent = 'Copy the ' + what; x.querySelector('small').textContent = 'Only what is loaded, one per line';
+    });
+}
+// #1134: the MBIDs of what a page holds, its releases or its recordings, each once: only those loaded, never more asked for.
+// The page's own links in order, then the loaded releases that sit folded away: a label's or a group's releases,
+// an artist's groups' releases and a group series' releases, which load as their rows first open
+const KMK_IDS = { 'release-group': ['release'], artist: ['release'], label: ['release'], series: ['release'], collection: ['release', 'recording'], release: ['recording'] };
+function kmkIds(ty, own) {
+    const re = new RegExp(`/${ty}/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/?(?:[?#]|$)`, 'i'), out = new Set();
+    const add = id => { id = String(id || '').toLowerCase(); if (/^[0-9a-f-]{36}$/.test(id) && id !== own) out.add(id); };
+    for (const a of document.querySelectorAll('#app a[href]')) {
+        if (a.closest('section.hero, .pop, .tip')) continue;
+        const m = re.exec(a.getAttribute('href')); if (m) add(m[1]);
+    }
+    if (ty === 'release' && data) {
+        if (data.kind === 'label' || data.kind === 'rg') (data.editions || []).forEach(e => add(e.id));
+        if (data.kind === 'artist' && data.dgRel) for (const l of data.dgRel.values()) l.forEach(e => add(e.id));
+        if (data.kind === 'series') document.querySelectorAll('#app [data-srx]').forEach(b => { const l = SRX.get(b.dataset.srx); if (Array.isArray(l)) l.forEach(e => add(e.id)); });
+    }
+    return [...out];
 }
 const kmkClose = b => { const p = b.closest('.kmkm'); if (!p) return; p.hidden = true; p.parentElement.querySelector('[data-pop]')?.setAttribute('aria-expanded', 'false'); };
 // the hero's facts take their final shape in the markup, before the redraw, so the redraw finds them as they are
