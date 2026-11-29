@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.185751
+// @version      2026.11.29.190106
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8558,7 +8558,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-lp-acts{display:flex;gap:8px}
     .tc-lp-cancel{cursor:pointer;border:1px solid var(--mbu-border);background:var(--mbu-bg);font:12px Arial;border-radius:4px;padding:4px 12px}
     .tc-lp-ok{cursor:pointer;border:1px solid var(--mbu-ok);background:var(--mbu-bg-raised);color:var(--mbu-ok);font:bold 12px Arial;border-radius:4px;padding:4px 12px}.tc-lp-ok:hover:not(:disabled){background:var(--mbu-ok-bg)}.tc-lp-ok:disabled{opacity:.5;cursor:not-allowed}
+    .tc-lppop.tc-sbpop.tc-sb-full{inset:0!important;width:auto;height:auto;max-width:none;max-height:none;border:0;border-radius:0;resize:none}.tc-sb-full .tc-lp-hd{cursor:default}
     .tc-sbpop .tc-sb-left{flex:0 0 58%}
+    .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
     .tc-sb-row{display:flex;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
@@ -11606,9 +11608,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
     const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
     p.innerHTML = `
-      <div class="tc-lp-hd"><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
+      <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
+        <button type="button" class="tc-sb-btn tc-sb-fs"></button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
         <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea></div>
@@ -11620,6 +11623,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     p.style.left = Math.max(8, Math.round((innerWidth - cw) / 2)) + 'px';
     p.style.top = Math.max(8, Math.round((innerHeight - ch) / 2)) + 'px';
     const $ = s => p.querySelector(s);
+    const setFull = on => {
+      p.classList.toggle('tc-sb-full', on); GM_setValue('ae-sb-full', on);
+      const b = $('.tc-sb-fs'); b.textContent = on ? 'Window' : 'Full screen'; b.dataset.tip = on ? 'Show it as a window' : 'Fill the screen';
+    };
+    setFull(GM_getValue('ae-sb-full', true) !== false);
+    $('.tc-sb-fs').onclick = () => setFull(!p.classList.contains('tc-sb-full'));
     const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
     const seedText = () => { try { return sbEmit(sbModel()); } catch (e) { Log.cat('Tool').error('scribe: reading the release failed', e && e.stack || e); return ''; } };
     ta.value = seedText();
@@ -11674,7 +11683,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     $('.tc-sb-copy').onclick = () => { try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('The clipboard is blocked')); } catch (e) { toast('The clipboard is blocked'); } };
     p.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } };
     $('.tc-lp-hd').onmousedown = e => {
-      if (e.target.closest('button, select')) return;
+      if (e.target.closest('button, select') || p.classList.contains('tc-sb-full')) return;
       e.preventDefault();
       const r = p.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
       const mv = ev => { p.style.left = Math.max(0, Math.min(ev.clientX - ox, innerWidth - p.offsetWidth)) + 'px'; p.style.top = Math.max(0, Math.min(ev.clientY - oy, innerHeight - p.offsetHeight)) + 'px'; };
@@ -11933,11 +11942,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
      params render inline, right after the buttons; tools you "pin" keep their
      params on a 2nd row. Click the "Tools" label to customise (visibility, order,
      per-tool icon/text, pinning). ── */
+  const SB_ICON = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBkPSJNNDYgMjQgTDI2IDI0IEwyNiAxMDQgTDQ2IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY2ZjU0IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04MiAyNCBMMTAyIDI0IEwxMDIgMTA0IEw4MiAxMDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmNmY1NCIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjQgNDAgTDUxIDY2IEw2NCA5NCBMNzcgNjYgWiIgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMmY2ZjU0IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48bGluZSB4MT0iNjQiIHkxPSI3NCIgeDI9IjY0IiB5Mj0iOTIiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==';   // Scribe's @icon
   const MENU = [
     { act: 'parser',    label: 'Track parser',       icon: '☰' },           // ☰ native MB parser
     { act: 'patternparser', label: 'Pattern parser',  icon: '▦' },           // ▦ #456 our pattern-based parser
     { act: 'lengthparser', label: 'Length parser',     icon: '⏱' },         // ⏱ #455
-    { act: 'scribe',    label: 'Scribe',             icon: 'M↓' },          // the whole release as Markdown, Scribe's format
+    { act: 'scribe',    label: 'Scribe',             icon: SB_ICON },       // the whole release as Markdown, Scribe's format; Scribe's own icon
     { act: 'swap',      label: 'Swap',               icon: '⇅' },           // ⇅
     { act: 'resetnum',  label: 'Reset #',            icon: '#' },
     { act: 'mergemed',  label: 'Merge mediums',      icon: '⊕', params: true },   // #615
