@@ -1,9 +1,11 @@
-import { test, check, functionSource } from '../../../dev/test/harness.mjs';
+import { test, check, functionSource, answerGm } from '../../../dev/test/harness.mjs';
 import { openScout } from './is.mjs';
 
 test.use({ gm: { name: 'ISRC Scout' } });
 
-test('background findings reach an already open editor', { tag: '@sandbox' }, async ({ page, inject }) => {
+test('background findings reach an already open editor', { tag: '@sandbox' }, async ({ page, context, inject }) => {
+  // the providers find nothing: only the cached findings fill slots (a live Find links filled them all, racing the checks)
+  answerGm(context, ({ url }) => /musicbrainz\.org/.test(url) ? null : { status: 404, body: '' });
   await openScout(page, inject, { edit: j => {
     for (const m of j.media || []) for (const t of m.tracks || []) t.recording.relations = [];
   } });
@@ -25,6 +27,7 @@ test('background findings reach an already open editor', { tag: '@sandbox' }, as
   await page.waitForSelector('#ii-tbody .ii-tl-add .ii-tl.new');
   await page.waitForFunction(() => document.querySelector('#ii-dock')?.dataset.mbCornerStatus === '0,1');
   check(await page.locator('#ii-tbody .ii-tl-add .ii-tl.new').count() === 1, 'late findings populate one provider slot');
+  await page.waitForFunction(() => /1 to add/.test(document.querySelector('#ii-summary-links')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});   // the footer recounts once per burst
   check(/1 to add/.test(await page.locator('#ii-summary-links').textContent()), 'footer counts the finding');
   check(/1|…/.test(await page.locator('#ii-btn-links').textContent()), 'launcher counts the finding or shows that Match is still running');
   check(await page.locator('#ii-dock').getAttribute('data-mb-corner-status') === '0,1', 'dock separates new ISRCs and links');

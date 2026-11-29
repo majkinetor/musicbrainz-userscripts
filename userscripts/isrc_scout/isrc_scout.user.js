@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.154039
+// @version      2026.11.29.155056
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -1232,10 +1232,11 @@
   // `get`: if the new prefixed key is empty but the old bare one has a value,
   // adopt it (and write it through under the new name); the old key is left
   // in place, unused.
+  let _platCache = null, _platAt = 0;   // platformOn's, dropped on any write
   const store = {
     get:  (k, d) => { try { const v = GM_getValue('ii:' + k, undefined); if (v !== undefined) return v; const old = GM_getValue(k, undefined); if (old !== undefined) { GM_setValue('ii:' + k, old); return old; } return d; } catch (e) { return d; } },
-    set:  (k, v) => { try { GM_setValue('ii:' + k, v); } catch (e) {} },
-    del:  (k)    => { try { GM_deleteValue('ii:' + k); } catch (e) {} },
+    set:  (k, v) => { _platCache = null; try { GM_setValue('ii:' + k, v); } catch (e) {} },
+    del:  (k)    => { _platCache = null; try { GM_deleteValue('ii:' + k); } catch (e) {} },
   };
   // majkinetor: "Tokens should go into GM storage, so that we don't have to
   // initialize plugins on every place" — auth tokens, INCLUDING the
@@ -5318,7 +5319,13 @@
     ['beatport', 'Beatport'], ['volumo', 'Volumo'], ['hdtracks', 'HDtracks'], ['presto', 'Presto Music'], ['sevendigital', '7digital'], ['bandcamp', 'Bandcamp'],
     ['soundcloud', 'SoundCloud'], ['audiomack', 'Audiomack'], ['ytmusic', 'YouTube Music'], ['amazonmusic', 'Amazon Music'], ['archive', 'Internet Archive'], ['soundexchange', 'SoundExchange'],
   ];
-  const platformOn = key => store.get('platform_' + key, true) !== false;
+  // read once a second at most: providersFor asks for every track and platform, and a GM read each time
+  // was a sixth of Find links' time on a table of 1000+ tracks (#1132)
+  const platformOn = key => {
+    const now = Date.now();
+    if (!_platCache || now - _platAt > 1000) { _platCache = {}; _platAt = now; }
+    return key in _platCache ? _platCache[key] : (_platCache[key] = store.get('platform_' + key, true) !== false);
+  };
   // the two-letter codes the buttons and Find links use, and the import buttons' source names
   const CODE_PLATFORM = { dz: 'deezer', td: 'tidal', sp: 'spotify', am: 'apple', qz: 'qobuz', bp: 'beatport', vo: 'volumo', hd: 'hdtracks', pm: 'presto',
     sd: 'sevendigital', bc: 'bandcamp', sc: 'soundcloud', ak: 'audiomack', yt: 'ytmusic', az: 'amazonmusic', ia: 'archive', id: 'archive', sx: 'soundexchange' };
@@ -8755,8 +8762,10 @@ async function tidalTokenFetch() {
     // relationships (the LINKED column) are untouched.
     // links the background check already found show in the editor without a Find links
     function seedCached() {
-      bgLinksToAdd().forEach(l => {
-        const idx = RELEASE.tracks.findIndex(t => t.recId === l.rec), p = PROV.find(x => x.code === l.code);
+      const links = bgLinksToAdd(); if (!links.length) return;
+      const at = new Map(); RELEASE.tracks.forEach((t, i) => { if (t.recId && !at.has(t.recId)) at.set(t.recId, i); });
+      links.forEach(l => {
+        const idx = at.has(l.rec) ? at.get(l.rec) : -1, p = PROV.find(x => x.code === l.code);
         const el = p && idx >= 0 ? cell(idx, p.code) : null;
         if (el && el.classList.contains('cand')) makeNew(idx, p, l.url, true);
       });
@@ -8898,7 +8907,13 @@ async function tidalTokenFetch() {
       (RELEASE ? RELEASE.tracks : []).forEach(t => { if (t.recId && !providersFor(t).some(p => linkedUrl(t, p))) n++; });
       return n;
     }
+    // a burst of resolves (hundreds on a big table) recounts once: the count walks every track and provider
+    let _addBtnTimer = 0;
     function updateAddBtn() {
+      if (_addBtnTimer) return;
+      _addBtnTimer = setTimeout(() => { _addBtnTimer = 0; if (modal) updateAddBtnNow(); }, 150);
+    }
+    function updateAddBtnNow() {
       const m = missingCount();
       const n = modal.querySelectorAll('.ii-tl-add .ii-tl.new').length;   // resolved + addable now
       let linked = 0;   // links, not icons: a grouped icon stands for several
@@ -11336,8 +11351,12 @@ async function tidalTokenFetch() {
       item.card(scoutCard);
       updateBtnLinks();
     };
-    new MutationObserver(mirror).observe(btn, { childList: true, subtree: true, characterData: true });
-    document.addEventListener('is:counts-changed', mirror);
+    // once per burst: each run seeds, counts, and a changed count restacks the dock, which lays out the
+    // whole page, a table of 1000+ rows included (#1132: most of Find links' time on 103 releases)
+    let mirrorTimer = 0;
+    const mirrorSoon = () => { if (!mirrorTimer) mirrorTimer = setTimeout(() => { mirrorTimer = 0; mirror(); }, 250); };
+    new MutationObserver(mirrorSoon).observe(btn, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('is:counts-changed', mirrorSoon);
     mirror();
   }
   whenDomReady(() => {
