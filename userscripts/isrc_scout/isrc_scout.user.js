@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.134215
+// @version      2026.11.29.141013
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -9531,6 +9531,7 @@ async function tidalTokenFetch() {
   }
   // Count of in-flight collections (ISRC imports + Find links). >0 ⇒ keep Submit live.
   let _collecting = 0;
+  let _othersBusy = '';   // #1132: other releases or recordings loading: Submit says so and waits
   const beginCollect = () => { _collecting++; refreshSubmitBtn(); };
   const endCollect   = () => { if (_collecting > 0) _collecting--; refreshSubmitBtn(); };
   function collecting() { return _collecting > 0 || _sxRunning; }
@@ -9544,6 +9545,13 @@ async function tidalTokenFetch() {
     // #406: while a collection (ISRC import / Find links / SoundExchange) is running, show it ON the
     // button — a trailing "…" plus a fading pulse — so a stuck-but-ongoing item is visibly in progress.
     const busy = collecting();
+    if (_othersBusy) {
+      submitBtn.innerHTML = esc(_othersBusy) + ' …';
+      submitBtn.classList.add('ii-collecting');
+      submitBtn.disabled = true;
+      notifyMatchCounts();
+      return;
+    }
     submitBtn.innerHTML = 'Submit<span class="ii-mlabel"> to MusicBrainz</span>' + (parts.length ? ' (' + parts.join(' · ') + ')' : '') + (busy ? ' …' : '');   // the phone hides "to MusicBrainz"
     submitBtn.classList.toggle('ii-collecting', busy);
     // Enabled when there's something to submit OR a collection is still running (so it's
@@ -9778,7 +9786,8 @@ async function tidalTokenFetch() {
       if (loading) return;
       loading = true;
       beginCollect();
-      let placed = 0, rels = 0, relTracks = 0, missing = 0, failed = '';
+      let placed = 0, rels = 0, relTracks = 0, missing = 0, failed = '', relDone = 0;
+      const busyMsg = m => { _othersBusy = m; refreshSubmitBtn(); };
       const show = () => { relayout(); if (modal && RELEASE) { renderTracks(); updateSummary(); } };
       try {
         while (queue.length) {
@@ -9787,12 +9796,14 @@ async function tidalTokenFetch() {
             const [id, , , kind] = queue[i];
             if (kind !== 'rel') { i++; continue; }
             queue.splice(i, 1);
+            busyMsg('Loading release ' + (++relDone) + ' of ' + (relDone + queue.filter(q => q[3] === 'rel').length));
             const n = await loadRelease(id);
-            if (n < 0) { missing++; Log.warn('Release ' + id + ' not found on MusicBrainz'); } else if (n) { rels++; relTracks += n; show(); }
+            if (n < 0) { missing++; Log.warn('Release ' + id + ' not found on MusicBrainz'); } else if (n) { rels++; relTracks += n; }   // drawn once at the end: a redraw per release flickers
           }
           // 2) the recordings: one search per 100; a bare MBID that isn't one is tried as a release
           const ids = [...new Set(queue.filter(q => q[3] !== 'rel' && !info[q[0]] && !hasRow(q[0])).map(q => q[0]))].slice(0, 100);
           if (ids.length) {
+            busyMsg('Loading ' + ids.length + ' recording' + (ids.length === 1 ? '' : 's'));
             Log.info('Reading ' + ids.length + ' recording' + (ids.length === 1 ? '' : 's') + ' of other releases from MusicBrainz');
             const data = await mbGet(MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + ids.join(' OR ') + ')') + '&limit=100&fmt=json');
             ((data && data.recordings) || []).forEach(rec => {
@@ -9816,7 +9827,7 @@ async function tidalTokenFetch() {
           if (!ids.length && !queue.some(q => q[3] === 'rel')) break;
         }
       } catch (e) { failed = errText(e); }
-      finally { loading = false; endCollect(); }
+      finally { loading = false; _othersBusy = ''; endCollect(); }
       if (failed) { Log.err('Reading from MusicBrainz failed (' + failed + ')'); queue.length = 0; }
       show();
       const parts = [];

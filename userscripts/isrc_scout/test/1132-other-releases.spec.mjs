@@ -92,6 +92,8 @@ test('releases and bare MBIDs pasted in Bulk or into the window add their tracks
   // a bare release MBID (found out on MusicBrainz) and a bare recording MBID without an ISRC
   await page.fill('#ii-bulk-text', [rel, WRONG].join('\n'));
   await page.click('#ii-bulk-apply');
+  const busy = await until(() => page.evaluate(() => { const b = document.getElementById('ii-submit'); return { t: b.textContent, d: b.disabled }; }), b => /Loading/.test(b.t), { timeout: 15000 });
+  check(/^Loading (release|\d+ recording)/.test(busy.t) && busy.d, `while they load, Submit says so and can't be clicked (${JSON.stringify(busy)})`);
   const got = await until(() => otherRows(page), g => g.rows.some(r => r.rid === WRONG) && g.heads.length >= 3, { timeout: 90000 });   // the recording comes first: a bare MBID is tried as a recording, then as a release
   check(got.rows.some(r => r.rid === WRONG && r.isrc === ''), `the bare recording is a row with an empty input (${JSON.stringify(got.rows.filter(r => r.rid === WRONG))})`);
   const relRows = await page.evaluate(id => document.querySelector(`#ii-tbody .ii-medrow a[href$="/release/${id}"]`)?.closest('tr').textContent || '', rel);
@@ -106,6 +108,7 @@ test('releases and bare MBIDs pasted in Bulk or into the window add their tracks
   }, rel);
   await page.waitForTimeout(3000);
   check(await page.locator('#ii-tbody tr[data-idx]').count() === n1, 'a release already in the table is not added twice');
+  check(/^Submit/.test(await page.locator('#ii-submit').textContent()), 'and Submit is back once they are in');
   // a release's header collapses it; right-click collapses all, and again expands all
   const shown = () => page.locator('#ii-tbody tr[data-idx]:visible').count();
   const head = page.locator(`#ii-tbody tr.ii-relhead:has(a[href$="/release/${rel}"])`);
