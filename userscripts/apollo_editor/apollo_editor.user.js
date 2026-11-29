@@ -8558,6 +8558,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-lp-acts{display:flex;gap:8px}
     .tc-lp-cancel{cursor:pointer;border:1px solid var(--mbu-border);background:var(--mbu-bg);font:12px Arial;border-radius:4px;padding:4px 12px}
     .tc-lp-ok{cursor:pointer;border:1px solid var(--mbu-ok);background:var(--mbu-bg-raised);color:var(--mbu-ok);font:bold 12px Arial;border-radius:4px;padding:4px 12px}.tc-lp-ok:hover:not(:disabled){background:var(--mbu-ok-bg)}.tc-lp-ok:disabled{opacity:.5;cursor:not-allowed}
+    .tc-sbpop .tc-sb-left{flex:0 0 58%}
+    .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
+    .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
+    .tc-sb-row{display:flex;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
+    .tc-sb-l{flex:0 0 38%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mbu-text-dim)}
+    .tc-sb-v{flex:1;min-width:0;overflow-wrap:anywhere}.tc-sb-from{color:var(--mbu-text-weak)}.tc-sb-to{color:var(--mbu-ok)}
+    .tc-sb-prob .tc-sb-v{color:var(--mbu-warn)}
+    .tc-sb-none{padding:8px;color:var(--mbu-text-weak);font:italic 12px Arial}
     /* #456 pattern Track parser */
     .tc-tpppop{position:fixed;top:9vh;left:50%;transform:translateX(-50%);z-index:100003;background:var(--mbu-bg);border:1px solid var(--mbu-accent);border-radius:7px;box-shadow:0 8px 26px rgba(40,20,80,.28);font:12px Arial;color:var(--mbu-text);width:920px;height:70vh;min-width:640px;min-height:340px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;resize:both;overflow:hidden}
     .tc-tpp-hd{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--mbu-accent);cursor:move;user-select:none}
@@ -11292,6 +11300,390 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     ta.dispatchEvent(new Event('input', { bubbles: true })); ta.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  /* ── Scribe tool: the whole release as Markdown, in Scribe's format ─────────
+   * The same text Scribe reads and writes (userscripts/scribe/RELEASE_MD_SPEC.md). It opens with the
+   * release as the editor has it; edit it, or paste a whole release in its place, and Apply sets what the
+   * text names, as a Scribe save does: release information, events, labels, annotation, each medium's
+   * format and title, and each track's title, length and artists (Markdown links to their MBIDs).
+   * Unlike Scribe, the tracklist's shape follows the text too, like the pattern parser: a line more adds a
+   * track, a line less removes one, a medium more or less adds or removes it, and lines moved around
+   * move their tracks when they carry the track's "→ [Recording]" link. A medium with a disc ID keeps
+   * its tracks, as MusicBrainz locks them. External links round-trip but are not written.
+   * The only requests are /ws/js/entity for an artist that is not on the release yet (fetchEntity). */
+  const sbE = s => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/[\[\]]/g, '\\$&');
+  const sbT = s => sbE(s).replace(/ — /g, ' \\— ');
+  const sbU = s => String(s == null ? '' : s).replace(/\\(.)/g, '$1');
+  const sbMbid = x => (String(x).match(/\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/i) || [])[1] || null;
+  const sbGid = a => { try { return a ? (typeof a.gid === 'function' ? a.gid() : a.gid) || null : null; } catch (e) { return null; } };
+  const sbSel = fid => [...document.querySelectorAll('select')].find(s => (s.getAttribute('data-bind') || '').includes('value: ' + fid));
+  const sbCi = x => String(x).trim().toLowerCase();
+  function sbRefs() {
+    const map = new Map();
+    function ref(display, url, main) { let key = display || main || url, n = 1; while (map.has(key) && map.get(key).url !== url) { n++; key = `${display}·${n}`; } map.set(key, { url, main: main || display }); return key; }
+    return { map, ref };
+  }
+  const sbEmitCredit = c => (c.lead || '') + (c.parts || []).map(p => `[${sbE(p.label)}]${p.join}`).join('');
+  function sbParseCredit(str) {
+    const parts = []; let lead = '', last = 0; const re = /\[((?:\\.|[^\]])*)\]/g; let m, first = true;
+    while ((m = re.exec(str))) { const between = str.slice(last, m.index); if (first) { lead = between; first = false; } else if (parts.length) parts[parts.length - 1].join = between; parts.push({ label: sbU(m[1]), join: '' }); last = re.lastIndex; }
+    if (parts.length) parts[parts.length - 1].join = str.slice(last); else lead = str;
+    return { lead, parts };
+  }
+  // the model Scribe builds from the live editor (its modelFromEditor), with this server's links
+  function sbModel() {
+    const rel = release(), R = sbRefs();
+    const selText = fid => { const s = sbSel(fid); return s && s.selectedIndex >= 0 ? (s.options[s.selectedIndex].textContent || '').trim() : ''; };
+    const linked = (kind, id) => { try { return (W.MB.linkedEntities[kind][id] || {}).name || ''; } catch (e) { return ''; } };
+    const fmtText = id => { const s = sbSel('formatID'), o = s && id != null && id !== '' && [...s.options].find(x => String(x.value) === String(id)); return o ? o.textContent.trim() : linked('medium_format', id); };
+    const fmtDate = d => { if (!d) return ''; const y = u(d.year), mo = u(d.month), da = u(d.day); return (y ? '' + y : '') + (mo ? '-' + String(mo).padStart(2, '0') : '') + (da ? '-' + String(da).padStart(2, '0') : ''); };
+    const cred = acObs => { const ac = u(acObs) || {}; return { lead: '', parts: (ac.names || []).map(n => { const a = u(n.artist), g = sbGid(a), an = a ? (u(a.name) || '') : '', cr = u(n.name) || an; if (!cr && !g) return null; return { label: g ? R.ref(cr, `${ORIGIN}/artist/${g}`, an) : cr, join: u(n.joinPhrase) || '' }; }).filter(Boolean) }; };
+    const recRef = rec => { const g = sbGid(rec); return g ? R.ref(u(rec.name) || '', `${ORIGIN}/recording/${g}`, u(rec.name) || '') : null; };
+    const names = ((u(rel.artistCredit) || {}).names) || [];
+    const artistNames = names.map(n => (u(n.name) || (n.artist && u(u(n.artist).name)) || '') + (u(n.joinPhrase) || '')).join('').trim();
+    const title = u(rel.name) || '';
+    return {
+      mbid: (location.pathname.match(/release\/([0-9a-f-]{36})/i) || [])[1] || null, h1: `${artistNames} — ${title}`,
+      info: { title, disambiguation: u(rel.comment) || '', status: selText('statusID'), packaging: selText('packagingID'),
+        barcode: (rel.barcode && typeof rel.barcode.value === 'function' ? (u(rel.barcode.value) || '') : '') || 'none',
+        language: selText('languageID'), script: selText('scriptID'), artist: cred(rel.artistCredit) },
+      events: ((typeof rel.events === 'function' && rel.events()) || []).map(ev => ({ date: fmtDate(u(ev.date)), country: linked('area', u(ev.countryID)) })),
+      labels: ((typeof rel.labels === 'function' && rel.labels()) || []).map(li => { const lab = u(li.label), g = sbGid(lab); return { label: g ? R.ref(u(lab.name) || '', `${ORIGIN}/label/${g}`, u(lab.name) || '') : (lab && u(lab.name)) || null, catno: u(li.catalogNumber) || '' }; }),
+      annotation: (u(rel.annotation) || '').trim(),
+      media: mediums().map(med => ({ position: u(med.position), format: fmtText(u(med.formatID)), title: u(med.name) || '',
+        tracks: (u(med.tracks) || []).map(t => ({ position: u(t.position), title: u(t.name) || '', credit: cred(t.artistCredit), length: u(t.formattedLength) || '', recording: recRef(u(t.recording)) })) })),
+      refs: R.map,
+    };
+  }
+  // Scribe's emit, without the External links section: the editor's links are not read here
+  function sbEmit(m) {
+    const L = [], P = (...x) => L.push(...x), i = m.info;
+    P(`# ${sbE(m.h1)}`, '', `<!-- release ${m.mbid} · format v1 · DO NOT EDIT THIS LINE -->`, '');
+    P('## Release information', '');
+    P(`- **Title**: ${sbE(i.title)}`, `- **Artist**: ${sbEmitCredit(i.artist)}`);
+    P(`- **Status**: ${i.status}`, `- **Language**: ${i.language}`, `- **Script**: ${i.script}`, `- **Barcode**: ${i.barcode}`, `- **Packaging**: ${i.packaging}`, `- **Disambiguation**: ${sbE(i.disambiguation)}`);
+    P('', '### Release events', ''); for (const e of m.events) P(`- ${[e.date, sbE(e.country)].filter(Boolean).join(', ')}`);
+    P('', '### Labels', ''); for (const l of m.labels) P(`- ${l.label ? `[${sbE(l.label)}]` : ''}${l.catno ? ' — ' + sbE(l.catno) : ''}`);
+    P('', '### Annotation', '', m.annotation, '<!-- /end -->', '', '## Tracklist', '');
+    for (const med of m.media) {
+      P(`### Medium ${med.position}${med.format ? ' — ' + sbE(med.format) : ''}${med.title ? ' — ' + sbE(med.title) : ''}`, '');
+      for (const t of med.tracks) { const tail = [sbEmitCredit(t.credit), t.length ? `(${t.length})` : ''].filter(Boolean).join(' '); const rec = t.recording ? ' → [' + sbE(t.recording) + ']' : ''; P(`${t.position}. ${sbT(t.title)}${(tail || rec) ? ' — ' + tail + rec : ''}`); }
+      P('');
+    }
+    P('<!-- references -->'); for (const [lbl, v] of m.refs) P(`[${sbE(lbl)}]: ${v.url}${v.main && v.main !== lbl ? ' (' + v.main + ')' : ''}`);
+    return L.join('\n');
+  }
+  const sbSplit = s => { const m = s.match(/(^|[^\\]) — /); if (!m) return [s, null]; const at = m.index + m[1].length; return [s.slice(0, at), s.slice(at + 3)]; };
+  function sbParseEvent(s) {
+    const m = String(s).match(/^(\d{4}(?:-\d{1,2}){0,2}|(?:-\d{1,2}){1,2})(?:, (.*))?$/);
+    return m ? { date: m[1], country: sbU(m[2] || '') } : { date: '', country: sbU(s) };
+  }
+  // Scribe's parse: the same text, read the same way
+  function sbParse(md) {
+    const lines = String(md).replace(/\r/g, '').split('\n'); const m = { mbid: null, h1: '', info: {}, events: [], labels: [], annotation: null, links: [], media: [], refs: new Map(), sections: new Set() };
+    const idm = md.match(/<!-- release (\S+) · format/); if (idm) m.mbid = idm[1] === 'null' ? null : idm[1];
+    for (const ln of lines) { const r = ln.match(/^\[((?:\\.|[^\]])*)\]:\s+(\S+)(?:\s+\((.*)\))?\s*$/); if (r) m.refs.set(sbU(r[1]), { url: r[2], main: r[3] != null ? r[3] : sbU(r[1]) }); }
+    const field = s => { const r = s.match(/^- \*\*[^*]+\*\*:\s?(.*)$/); return r ? r[1] : null; };
+    const reflbl = s => { const r = (s || '').match(/^\[((?:\\.|[^\]])*)\]$/); return r ? sbU(r[1]) : (s || '').trim() ? sbU(s.trim()) : null; };
+    let sec = '', med = null;
+    for (let k = 0; k < lines.length; k++) {
+      const ln = lines[k];
+      if (/^# /.test(ln)) { m.h1 = sbU(ln.slice(2)); continue; }
+      const mh = ln.match(/^### Medium (\d+)(?: — (.*))?$/); if (mh) { const rest = mh[2] || '', dash = rest.indexOf(' — '); med = { position: +mh[1], format: dash >= 0 ? sbU(rest.slice(0, dash)) : sbU(rest), title: dash >= 0 ? sbU(rest.slice(dash + 3)) : '', tracks: [] }; m.media.push(med); m.sections.add('Tracklist'); continue; }
+      const h = ln.match(/^#{2,3} (.+)/); if (h) { sec = h[1].trim(); med = null; m.sections.add(sec); if (sec === 'Annotation') { const body = []; k++; while (k < lines.length && lines[k].trim() !== '<!-- /end -->') body.push(lines[k++]); m.annotation = body.join('\n').replace(/^\n+|\n+$/g, ''); } continue; }
+      if (sec === 'Release information') {
+        const v = field(ln); if (v == null) continue; const key = (ln.match(/\*\*([^*]+)\*\*/) || [])[1];
+        if (key === 'Title') m.info.title = sbU(v); else if (key === 'Disambiguation') m.info.disambiguation = sbU(v); else if (key === 'Status') m.info.status = sbU(v);
+        else if (key === 'Packaging') m.info.packaging = sbU(v); else if (key === 'Barcode') m.info.barcode = v; else if (key === 'Language') m.info.language = sbU(v);
+        else if (key === 'Script') m.info.script = sbU(v); else if (key === 'Artist') m.info.artist = sbParseCredit(v);
+      } else if (sec === 'Release events') { const r = ln.match(/^- (.*)$/); if (r) m.events.push(sbParseEvent(r[1])); }
+      else if (sec === 'Labels') { const r = ln.match(/^- (.*)$/); if (r) { const sp = sbSplit(r[1]); m.labels.push({ label: reflbl(sp[0]), catno: sp[1] ? sbU(sp[1]) : '' }); } }
+      else if (med && /^\d+\. /.test(ln)) {
+        const r = ln.match(/^(\d+)\. (.*)$/); let [titlePart, rest] = sbSplit(r[2]);
+        const t = { position: +r[1], title: sbU(titlePart.replace(/\s+$/, '')), credit: { lead: '', parts: [] }, length: '', recording: null };
+        if (rest != null) { const recM = rest.match(/ ?→ \[((?:\\.|[^\]])*)\]\s*$/); if (recM) { t.recording = sbU(recM[1]); rest = rest.slice(0, recM.index); } const lenM = rest.match(/\((\d?\d:\d\d(?::\d\d)?)\)\s*$/); if (lenM) { t.length = lenM[1]; rest = rest.slice(0, lenM.index); } t.credit = sbParseCredit(rest.replace(/\s+$/, '')); }
+        med.tracks.push(t);
+      }
+    }
+    return m;
+  }
+  // The tracklist's shape. Each line of a medium gets a track: the one its "→ [Recording]" link names,
+  // else the track in its place (unless another line names that one), else a new track. Tracks no line
+  // takes are removed; mediums past the text's last are removed. A disc ID or a medium MusicBrainz did
+  // not load keeps its tracks, and its lines go to the tracks in their places.
+  function sbPlan(parsed) {
+    const live = mediums(), changes = [], problems = [], meds = [];
+    if (!parsed.media.length) return { meds: null, changes, problems };   // no tracklist in the text: the shape stays
+    const recGid = t => { const r = t.recording && parsed.refs.get(t.recording); return r ? sbMbid(r.url) : null; };
+    parsed.media.forEach((pm, k) => {
+      const lm = live[k] || null;
+      if (!lm) { meds.push({ lm: null, picks: pm.tracks.map(() => null), drop: [], changed: true }); changes.push({ label: `medium ${k + 1} (add)`, from: '(none)', to: `${pm.tracks.length} track${pm.tracks.length !== 1 ? 's' : ''}` }); return; }
+      const lts = u(lm.tracks) || [];
+      const fixed = why => { if (pm.tracks.length !== lts.length) problems.push({ field: `medium ${k + 1}`, value: `${why}: its ${lts.length} track${lts.length !== 1 ? 's' : ''} stay, lines past them are left out` }); meds.push({ lm, picks: pm.tracks.map((_, j) => lts[j]), drop: [], changed: false }); };
+      if (!medLoaded(lm)) return fixed('did not load');
+      const byRec = new Map(); lts.forEach(t => { const g = sbGid(u(t.recording)); if (g && !byRec.has(g)) byRec.set(g, t); });
+      const claimed = new Set(pm.tracks.map(recGid).filter(g => g && byRec.has(g)).map(g => byRec.get(g)));
+      const used = new Set();
+      const picks = pm.tracks.map((t, j) => {
+        const g = recGid(t), r = g && byRec.get(g); if (r && !used.has(r)) { used.add(r); return r; }
+        const p = lts[j]; if (p && !used.has(p) && !claimed.has(p)) { used.add(p); return p; }
+        return null;
+      });
+      const drop = lts.filter(t => !used.has(t));
+      const changed = !!drop.length || picks.length !== lts.length || picks.some((t, j) => t !== lts[j]);
+      if (changed && medHasToc(lm)) return fixed('has a disc ID, so MusicBrainz locks its tracklist');
+      picks.forEach((t, j) => { if (!t) changes.push({ label: `track ${k + 1}.${j + 1} (add)`, from: '(none)', to: pm.tracks[j].title || '(no title)' }); });
+      drop.forEach(t => changes.push({ label: `track ${k + 1}.${lts.indexOf(t) + 1} (remove)`, from: u(t.name) || '(no title)', to: '(removed)' }));
+      const keptOrder = picks.filter(Boolean), liveOrder = lts.filter(t => used.has(t));
+      if (keptOrder.some((t, j) => t !== liveOrder[j])) changes.push({ label: `medium ${k + 1} track order`, from: 'as it was', to: 'as in the text' });
+      meds.push({ lm, picks, drop, changed });
+    });
+    for (let k = parsed.media.length; k < live.length; k++) changes.push({ label: `medium ${k + 1} (remove)`, from: `${(u(live[k].tracks) || []).length} track(s)`, to: '(removed)' });
+    return { meds, changes, problems, keep: parsed.media.length };
+  }
+  function sbApplyStructure(plan, parsed) {
+    if (!plan.meds) return;
+    const ed = getEditor(), rel = release(), F = W.MB.releaseEditor.fields;
+    const live = mediums().slice();
+    for (let k = live.length - 1; k >= plan.keep; k--) { ed.removeMedium(live[k]); Log.cat('Tool').info('scribe: removed medium', k + 1); }
+    plan.meds.forEach((pm, k) => {
+      let lm = pm.lm;
+      if (!lm) {
+        lm = new F.Medium({ position: k + 1, name: '', tracks: [] }, rel); rel.mediums.push(lm);
+        try { if (typeof lm.loaded === 'function') lm.loaded(true); if (typeof lm.collapsed === 'function') lm.collapsed(false); } catch (e) {}
+        Log.cat('Tool').info('scribe: added medium', k + 1);
+      }
+      if (!pm.changed) return;
+      const lines = parsed.media[k].tracks;
+      const arr = pm.picks.map((t, j) => t || new F.Track({ name: lines[j].title || '', position: j + 1, number: String(j + 1), artistCredit: { names: [] } }, lm));
+      const keepNums = arr.some(t => !/^\d+$/.test(String(u(t.number) || '').trim()));   // side numbers (A1, B2) stay as they are
+      lm.tracks(arr);
+      arr.forEach((t, j) => { try { t.position(j + 1); if (!keepNums) t.number(String(j + 1)); } catch (e) {} });
+      try { lm.toc(null); } catch (e) {}
+      Log.cat('Tool').info('scribe: medium', k + 1, '→', arr.length, 'track(s):', pm.picks.filter(x => !x).length, 'new ·', pm.drop.length, 'removed');
+    });
+  }
+  // A new linked artist must be a whole entity (with MusicBrainz's numeric id), or the credit drops it
+  const _sbArtists = new Map();
+  async function sbResolve(parsed) {
+    const on = new Set(); const add = ac => ((u(ac) || {}).names || []).forEach(n => { const g = sbGid(u(n.artist)); if (g) on.add(g); });
+    add(release().artistCredit); mediums().forEach(m => (u(m.tracks) || []).forEach(t => add(t.artistCredit)));
+    const gids = new Set();
+    const collect = pc => { for (const p of ((pc && pc.parts) || [])) { const ref = parsed.refs.get(p.label), g = ref && sbMbid(ref.url); if (g && /\/artist\//.test(ref.url) && !on.has(g) && !_sbArtists.has(g)) gids.add(g); } };
+    collect(parsed.info.artist); parsed.media.forEach(m => m.tracks.forEach(t => collect(t.credit)));
+    if (!gids.size) return;
+    Log.cat('Tool').info('scribe: loading', gids.size, 'linked artist(s) not on the release');
+    await Promise.all([...gids].map(async g => { const d = await fetchEntity(g); if (d && d.id != null) { try { _sbArtists.set(g, W.MB.entity(d, 'artist')); } catch (e) { _sbArtists.set(g, d); } } else Log.cat('Tool').warn('scribe: artist', g, 'did not load'); }));
+  }
+  const sbCreditStr = names => (names || []).map(n => (u(n.name) || '') + (u(n.joinPhrase) || '')).join('') || '(none)';
+  function sbApplyCredit(acObs, pc, refs, changes, label, dry, problems) {
+    if (!pc || typeof acObs !== 'function') return;
+    const ac = acObs() || { names: [] }; const curNames = Array.isArray(ac.names) ? ac.names : [], parts = pc.parts || [];
+    if (!parts.length) {
+      if (pc.lead && pc.lead.trim()) parts.push({ label: pc.lead.trim(), join: '' });   // a plain name, no brackets
+      else {
+        const empty = !curNames.length || (curNames.length === 1 && !u(curNames[0].name) && !u(curNames[0].artist));
+        if (!empty) { changes.push({ label, from: sbCreditStr(curNames), to: '(unset)' }); if (!dry) try { acObs(Object.assign({}, ac, { names: [{ name: '', artist: null, joinPhrase: '' }] })); } catch (e) {} }
+        return;
+      }
+    }
+    const byGid = new Map(); curNames.forEach(n => { const a = u(n.artist), g = sbGid(a); if (g) byGid.set(g, a); });
+    const desired = [];
+    for (const p of parts) {
+      const r = refs.get(p.label), gid = r && /\/artist\//.test(r.url) ? sbMbid(r.url) : null;
+      let artist = gid ? (byGid.get(gid) || _sbArtists.get(gid)) : null;
+      if (!artist) { try { artist = gid ? W.MB.entity({ gid, name: r.main || p.label }, 'artist') : W.MB.entity({ name: p.label }, 'artist'); } catch (e) { problems.push({ field: label, value: p.label }); return; } }
+      desired.push({ name: p.label, artist, joinPhrase: p.join || '' });
+    }
+    const sig = arr => arr.map(n => `${sbGid(u(n.artist)) || ''}|${u(n.name) || ''}|${u(n.joinPhrase) || ''}`).join('§');
+    if (sig(curNames) === sig(desired)) return;
+    changes.push({ label, from: sbCreditStr(curNames), to: sbCreditStr(desired) });
+    if (!dry) {
+      const write = () => { try { const cur = acObs(); acObs(Object.assign({}, cur || ac, { names: desired })); } catch (e) {} };
+      write(); setTimeout(write, 800); setTimeout(write, 1800);   // MusicBrainz's artist widget re-syncs a moment later and can drop a new linked artist
+    }
+  }
+  // Scribe's diff: the changes the text makes, as [{label, from, to}]. dry: only list them.
+  // Dry, the tracks are the plan's (the shape is not changed yet); else the shape is already the text's.
+  function sbDiff(parsed, dry, plan) {
+    const ed = getEditor(), rel = release(), changes = [], problems = [];
+    const setObs = (label, obs, val) => { if (typeof obs !== 'function') return; const f = String(u(obs) == null ? '' : u(obs)), t = String(val == null ? '' : val); if (f !== t) { changes.push({ label, from: f || '(empty)', to: t || '(empty)' }); if (!dry) try { obs(val); } catch (e) {} } };
+    const optText = (s, val) => { const o = [...s.options].find(o => o.value === String(val)); return o ? o.textContent.trim() : String(val); };
+    const i = parsed.info || {};
+    if (i.title != null) setObs('release title', rel.name, i.title);
+    if (i.disambiguation != null) setObs('disambiguation', rel.comment, i.disambiguation);
+    if (i.barcode != null && rel.barcode && typeof rel.barcode.value === 'function') { const bv = i.barcode === 'none' ? '' : i.barcode, f = String(u(rel.barcode.value) || ''); if (f !== bv) { changes.push({ label: 'barcode', from: f || '(none)', to: bv || '(none)' }); if (!dry) try { rel.barcode.value(bv); } catch (e) {} } }
+    if (parsed.annotation != null) setObs('annotation', rel.annotation, parsed.annotation);
+    if (i.artist) sbApplyCredit(rel.artistCredit, i.artist, parsed.refs, changes, 'release artist', dry, problems);
+    const fsel = sbSel('formatID');
+    parsed.media.forEach((med, k) => {
+      const pm = plan.meds && plan.meds[k];
+      const lm = dry ? (pm ? pm.lm : mediums()[k]) : mediums()[k]; if (!lm) return;
+      let medTitle = med.title;
+      if (med.format && typeof lm.formatID === 'function') {
+        const opt = fsel && [...fsel.options].find(o => sbCi(o.textContent) === sbCi(med.format));
+        if (opt) { const cur = String(u(lm.formatID) == null ? '' : u(lm.formatID)); if (cur !== String(opt.value)) { const co = [...fsel.options].find(o => String(o.value) === cur); changes.push({ label: `medium ${k + 1} format`, from: (co ? co.textContent.trim() : '') || '(none)', to: opt.textContent.trim() }); if (!dry) try { lm.formatID(opt.value); } catch (e) {} } }
+        else if (fsel && !med.title) medTitle = med.format;   // one part, not a known format: it is the title
+        else if (fsel) problems.push({ field: `medium ${k + 1} format`, value: med.format });
+      }
+      setObs(`medium ${k + 1} title`, lm.name, medTitle || '');
+      const lts = u(lm.tracks) || [];
+      med.tracks.forEach((t, j) => {
+        const lt = dry && pm ? pm.picks[j] : lts[j]; if (!lt) return;   // a new track: listed as added
+        const tag = `track ${k + 1}.${j + 1}`;
+        setObs(`${tag} title`, lt.name, t.title);
+        if (t.length != null) setObs(`${tag} length`, lt.formattedLength, t.length);
+        sbApplyCredit(lt.artistCredit, t.credit, parsed.refs, changes, `${tag} artist`, dry, problems);
+      });
+    });
+    const setEnum = (label, obs, fid, name) => {
+      if (name == null || typeof obs !== 'function') return;
+      const s = sbSel(fid); if (!s) return;
+      const opt = name === '' ? [...s.options].find(o => o.value === '') : [...s.options].find(o => sbCi(o.textContent) === sbCi(name));
+      if (!opt) { problems.push({ field: label, value: name }); return; }
+      const cur = String(u(obs) == null ? '' : u(obs)); if (cur !== String(opt.value)) { changes.push({ label, from: optText(s, cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (!dry) try { obs(opt.value); } catch (e) {} }
+    };
+    setEnum('status', rel.statusID, 'statusID', i.status);
+    setEnum('packaging', rel.packagingID, 'packagingID', i.packaging);
+    setEnum('language', rel.languageID, 'languageID', i.language);
+    setEnum('script', rel.scriptID, 'scriptID', i.script);
+    const fmtd = (y, mo, d) => (y ? '' + y : '') + (mo ? '-' + String(mo).padStart(2, '0') : '') + (d ? '-' + String(d).padStart(2, '0') : '');
+    if (parsed.sections.has('Release events')) {
+      const pevents = parsed.events, evArr = () => (typeof rel.events === 'function' && rel.events()) || [], ev0 = evArr().length;
+      for (let idx = pevents.length; idx < ev0; idx++) { const le = evArr()[idx]; changes.push({ label: `event ${idx + 1} (remove)`, from: (le && le.date ? fmtd(u(le.date.year), u(le.date.month), u(le.date.day)) : '') || '(event)', to: '(removed)' }); }
+      if (!dry) { const cur = evArr().slice(); for (let idx = cur.length - 1; idx >= pevents.length; idx--) try { rel.events.remove(cur[idx]); } catch (e) {} }
+      for (let idx = ev0; idx < pevents.length; idx++) { const pe = pevents[idx]; changes.push({ label: `event ${idx + 1} (add)`, from: '(none)', to: [pe.date, pe.country].filter(Boolean).join(', ') || '(event)' }); if (!dry) try { rel.events.push(new ed.fields.ReleaseEvent({}, rel)); } catch (e) {} }
+      pevents.forEach((pe, idx) => {
+        const le = evArr()[idx]; if (!le) return;
+        if (le.date && typeof le.date.year === 'function') {
+          const m = (pe.date || '').match(/^(\d{4})?(?:-(\d{1,2}))?(?:-(\d{1,2}))?$/) || [];
+          const ny = m[1] || '', nmo = m[2] || '', nd = m[3] || '';   // strings: a numeric year trips MusicBrainz's four-digit check
+          const cy = u(le.date.year), cmo = u(le.date.month), cd = u(le.date.day);
+          const same = (a, b) => String(a == null || a === '' ? '' : +a) === String(b == null || b === '' ? '' : +b);
+          if (!same(cy, ny) || !same(cmo, nmo) || !same(cd, nd)) { changes.push({ label: `event ${idx + 1} date`, from: fmtd(cy, cmo, cd) || '(none)', to: fmtd(ny, nmo, nd) || '(none)' }); if (!dry) try { le.date.year(ny); le.date.month(nmo); le.date.day(nd); } catch (e) {} }
+        }
+        if (pe.country != null && typeof le.countryID === 'function') {
+          const s = sbSel('countryID'), opt = s && (pe.country === '' ? [...s.options].find(o => o.value === '') : [...s.options].find(o => sbCi(o.textContent) === sbCi(pe.country)));
+          if (opt) { const cur = String(u(le.countryID) == null ? '' : u(le.countryID)); if (cur !== String(opt.value)) { changes.push({ label: `event ${idx + 1} country`, from: (s ? optText(s, cur) : cur) || '(none)', to: opt.value === '' ? '(none)' : opt.textContent.trim() }); if (!dry) try { le.countryID(opt.value); } catch (e) {} } }
+          else if (s || dry) problems.push({ field: `event ${idx + 1} country`, value: pe.country });
+        }
+      });
+    }
+    if (parsed.sections.has('Labels')) {
+      const plabels = parsed.labels, labArr = () => (typeof rel.labels === 'function' && rel.labels()) || [], lab0 = labArr().length;
+      const labEnt = pl => { if (!pl.label) return null; const ref = parsed.refs.get(pl.label), gid = ref && sbMbid(ref.url); return gid ? { gid, name: ref.main || pl.label } : { name: pl.label }; };
+      for (let idx = plabels.length; idx < lab0; idx++) { const ll = labArr()[idx], nm = ll && u(ll.label) && u(u(ll.label).name); changes.push({ label: `label ${idx + 1} (remove)`, from: nm || (ll && u(ll.catalogNumber)) || '(label)', to: '(removed)' }); }
+      if (!dry) { const cur = labArr().slice(); for (let idx = cur.length - 1; idx >= plabels.length; idx--) try { rel.labels.remove(cur[idx]); } catch (e) {} }
+      for (let idx = lab0; idx < plabels.length; idx++) { const pl = plabels[idx], e = labEnt(pl); changes.push({ label: `label ${idx + 1} (add)`, from: '(none)', to: (pl.label || '(label)') + (pl.catno ? ' — ' + pl.catno : '') }); if (!dry) try { rel.labels.push(new ed.fields.ReleaseLabel({ label: e ? W.MB.entity(e, 'label') : null, catalogNumber: pl.catno || '' }, rel)); } catch (e2) {} }
+      plabels.forEach((pl, idx) => {
+        if (idx >= lab0) return;   // added above, whole
+        const ll = labArr()[idx]; if (!ll) return;
+        const e = labEnt(pl);
+        if (e && typeof ll.label === 'function') {
+          const curL = u(ll.label), curGid = sbGid(curL), curName = curL ? u(curL.name) : '';
+          if (e.gid ? curGid !== e.gid : curName !== e.name) { changes.push({ label: `label ${idx + 1}`, from: curName || '(none)', to: e.name }); if (!dry) try { ll.label(W.MB.entity(e, 'label')); } catch (e2) {} }
+        }
+        if (typeof ll.catalogNumber === 'function') { const f = String(u(ll.catalogNumber) || ''), t = String(pl.catno || ''); if (f !== t) { changes.push({ label: `label ${idx + 1} cat#`, from: f || '(none)', to: t || '(none)' }); if (!dry) try { ll.catalogNumber(t); } catch (e2) {} } }
+      });
+    }
+    return { changes, problems };
+  }
+  // the edit note: Apollo's line, then one summary of what the Scribe tool set (replaced on each Apply)
+  const _sbChanged = new Map();
+  const SB_NOTE = 'Edited via Markdown (Apollo Scribe) — ';
+  function sbNote() {
+    const ta = document.getElementById('edit-note-text'); if (!ta || !_sbChanged.size) return;
+    const rel = [], b = { track: 0, medium: 0, event: 0, label: 0 };
+    for (const l of _sbChanged.keys()) { const m = l.match(/^(track|medium|event|label) /); if (m) b[m[1]]++; else rel.push(l); }
+    const pl = (n, w) => n + ' ' + w + (n !== 1 ? 's' : '');
+    const parts = [rel.join(', '), b.track && pl(b.track, 'track field'), b.medium && pl(b.medium, 'medium field'), b.event && pl(b.event, 'event field'), b.label && pl(b.label, 'label field')].filter(Boolean);
+    const line = SB_NOTE + `set ${pl(_sbChanged.size, 'field')}: ${parts.join(' · ')}`;
+    const kept = (ta.value || '').split('\n').filter(l => !l.startsWith(SB_NOTE)).join('\n').replace(/\s+$/, '');
+    setEditNote(ta, kept ? kept + '\n' + line : line);
+  }
+
+  async function openScribe() {
+    document.getElementById('tc-sbpop')?.remove();
+    if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
+    const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
+    p.innerHTML = `
+      <div class="tc-lp-hd"><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
+        <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
+        <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
+        <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
+      <div class="tc-lp-body">
+        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea></div>
+        <div class="tc-lp-list tc-sb-list"></div>
+      </div>
+      <div class="tc-lp-ft"><span class="tc-lp-cnt"></span><span class="tc-lp-acts"><button type="button" class="tc-lp-ok" disabled>Apply</button></span></div>`;
+    document.body.appendChild(p);
+    const cw = p.offsetWidth || 832, ch = p.offsetHeight || 460;
+    p.style.left = Math.max(8, Math.round((innerWidth - cw) / 2)) + 'px';
+    p.style.top = Math.max(8, Math.round((innerHeight - ch) / 2)) + 'px';
+    const $ = s => p.querySelector(s);
+    const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
+    const seedText = () => { try { return sbEmit(sbModel()); } catch (e) { Log.cat('Tool').error('scribe: reading the release failed', e && e.stack || e); return ''; } };
+    ta.value = seedText();
+    let parsed = null, plan = null, n = 0, timer = null, applying = false;
+    function preview() {
+      timer = null;
+      let res;
+      try { parsed = sbParse(ta.value); plan = sbPlan(parsed); res = sbDiff(parsed, true, plan); }
+      catch (e) { Log.cat('Tool').warn('scribe: reading the text failed', e && e.stack || e); listEl.innerHTML = `<div class="tc-sb-none">The text could not be read: ${esc(e.message)}</div>`; okBtn.disabled = true; return; }
+      const changes = [...plan.changes, ...res.changes], problems = [...plan.problems, ...res.problems];
+      const rid = (location.pathname.match(/release\/([0-9a-f-]{36})/i) || [])[1] || null;
+      const other = parsed.mbid && rid && parsed.mbid !== rid;
+      n = changes.length;
+      listEl.innerHTML = (problems.map(x => `<div class="tc-sb-row tc-sb-prob"><span class="tc-sb-l">${esc(x.field)}</span><span class="tc-sb-v">${esc(x.value)}${/ID|load/.test(x.value) ? '' : ': not known, left as it is'}</span></div>`).join(''))
+        + (changes.length ? changes.map(c => `<div class="tc-sb-row"><span class="tc-sb-l">${esc(c.label)}</span><span class="tc-sb-v"><span class="tc-sb-from">${esc(c.from)}</span> → <span class="tc-sb-to">${esc(c.to)}</span></span></div>`).join('')
+          : `<div class="tc-sb-none">No changes: the text matches the release</div>`);
+      cnt.className = 'tc-lp-cnt' + (problems.length ? ' warn' : n ? ' ok' : '');
+      cnt.textContent = `${n} change${n !== 1 ? 's' : ''}` + (problems.length ? ` · ${problems.length} left as is` : '') + (other ? ' · the text is from another release' : '');
+      errBadge.style.display = other ? '' : 'none'; errBadge.textContent = other ? 'Another release' : '';
+      okBtn.disabled = !n || applying; okBtn.textContent = n ? `Apply ${n} change${n !== 1 ? 's' : ''}` : 'Apply';
+    }
+    const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); };
+    ta.oninput = later;
+    const close = () => { if (timer) clearTimeout(timer); p.remove(); };
+    async function apply() {
+      if (applying) return;
+      if (timer) { clearTimeout(timer); preview(); }
+      if (!n) return;
+      applying = true; okBtn.disabled = true; okBtn.textContent = 'Applying…';
+      try {
+        await sbResolve(parsed);
+        const pl = sbPlan(parsed);
+        _selfEdit = true;
+        let res;
+        try { sbApplyStructure(pl, parsed); res = sbDiff(parsed, false, pl); }
+        finally { _selfEdit = false; }
+        const all = [...pl.changes, ...res.changes];
+        all.forEach(c => _sbChanged.set(c.label, c));
+        _apolloUsed = true; ensureApolloEditNote(); sbNote();
+        Log.cat('Tool').ok('scribe: applied', all.length, 'change(s)');
+        all.forEach(c => Log.cat('Tool').debug('scribe:', c.label, JSON.stringify(c.from), '→', JSON.stringify(c.to)));
+        toast(`Applied ${all.length} change${all.length !== 1 ? 's' : ''}`);
+        close();
+        if (pl.meds && pl.meds.some(m => m.changed || !m.lm) || pl.changes.length) await loadAndRender(); else rebuild(true);
+        setTimeout(() => rebuild(true), 2000);   // after the artist credits are written again (see sbApplyCredit)
+      } catch (e) { Log.cat('Tool').error('scribe: apply failed', e && e.stack || e); toast('⚠ Apply failed, see the log'); }
+      finally { applying = false; if (p.isConnected) preview(); }
+    }
+    okBtn.onclick = apply;
+    $('.tc-lp-x').onclick = close;
+    $('.tc-sb-reset').onclick = () => { ta.value = seedText(); preview(); };
+    $('.tc-sb-copy').onclick = () => { try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('The clipboard is blocked')); } catch (e) { toast('The clipboard is blocked'); } };
+    p.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } };
+    $('.tc-lp-hd').onmousedown = e => {
+      if (e.target.closest('button, select')) return;
+      e.preventDefault();
+      const r = p.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
+      const mv = ev => { p.style.left = Math.max(0, Math.min(ev.clientX - ox, innerWidth - p.offsetWidth)) + 'px'; p.style.top = Math.max(0, Math.min(ev.clientY - oy, innerHeight - p.offsetHeight)) + 'px'; };
+      const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+      document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+    };
+    preview(); ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0;
+  }
+
   function openLengthParser(mi) {
     document.getElementById('tc-lppop')?.remove();
     let curMi = (mi != null ? mi : toolMedium());
@@ -11474,6 +11866,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     else if (a === 'revert') revertAll();
     else if (a === 'guesscase') guessCaseAll();
     else if (a === 'guessfeat') guessFeatAll();
+    else if (a === 'scribe') openScribe();
     else if (a === 'cols') colsFit();   // the Columns button's default action is Fit
     else if (a === 'mergemed') { const all = mediums(); const sel = _mergeSel ? [..._mergeSel].filter(i => all[i]) : all.map((_, i) => i); mergeMediums(sel); }   // #615
     else if (a === 'splitmed') { const mi = toolMedium(); const m = mediums()[mi]; const n = m && medLoaded(m) ? u(m.tracks).length : 0; Log.cat('Tool').debug('split requested: medium', mi + 1, '· chosen index', _splitAt, '· tracks', n); splitMedium(mi, _splitAt != null ? _splitAt : Math.floor(n / 2)); }   // #615
@@ -11544,6 +11937,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     { act: 'parser',    label: 'Track parser',       icon: '☰' },           // ☰ native MB parser
     { act: 'patternparser', label: 'Pattern parser',  icon: '▦' },           // ▦ #456 our pattern-based parser
     { act: 'lengthparser', label: 'Length parser',     icon: '⏱' },         // ⏱ #455
+    { act: 'scribe',    label: 'Scribe',             icon: 'M↓' },          // the whole release as Markdown, Scribe's format
     { act: 'swap',      label: 'Swap',               icon: '⇅' },           // ⇅
     { act: 'resetnum',  label: 'Reset #',            icon: '#' },
     { act: 'mergemed',  label: 'Merge mediums',      icon: '⊕', params: true },   // #615
@@ -19419,7 +19813,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     } catch (e) { Log.cat('Disc IDs').info(`could not sign the edit note — ${e.message}`); }
   }
 
-  W.__apolloEditor = { lsDetectScript, lsByScript, lsCandidates, lsDetectLanguage, LS_LANDE, lsClean, detectLangScript, matchCardHtml, readTracklist, buildModel, commitTrack, resetTrack, revertTrack, trackChanged, removeTrack, moveTrack, addTracks, searchArtist, fetchEntity, createArtist, openPanel, showMirror, hideMirror, revertAll, revertSlot, pickArtist, addSlot, removeSlot, splitSlot, matchSlot, snapshotOriginals, readRecordings, showRecMirror, hideRecMirror, recordingsVisible, recConfidence, applyView, applyNav, applyReleaseInfo, releaseInfoVisible, ensureApolloEditNote, checkAllLinks, checkUrl, linkRows, alExtractUrls, alAddUrls, installMultiLinkPaste, alApplyHint, AL_HINT, discogsReleaseUrlFromPage, loadDiscogsMap, resolveByDiscogsUrl, discogsFeatUrlFor, tagDiscogsAddable, tagDiscogsForAll, addOrCreateDiscogsLink, reTagAfterDiscogsLink, artistDiscogsUrls, platformOf, platformUrlForms, resolvePlatformUrls, resolveByPlatformUrl, fcHandoff, fcPlatformUrl, tagPlatformAddable, tagPlatformForAll, addOrCreatePlatformLink, matchReleaseArtist, matchReleaseLabels, searchLabel, createLabel, riPickLabel, riEditionArtists, riPick, get riArt() { return _riArt; }, get rgAuto() { return _rgAuto; }, autoSelectReleaseGroup, dhRun, acLinksDiff, fetchRgPositionIndex, fetchDuplicatePositionIndex, recSimilar, recComboLevel, recPickBest, recSharesArtist, pickSibArtist, loadSiblingMap, autoMatchRecordings, setDataBoundary, videoBlockedHere, NON_VIDEO_FORMAT_IDS, trackRecIsVideo, newRecordingFor, logMarkdown, openLengthParser, lpParse, lpValid, lpExtractFromHtml, lpNoteSource, openTrackPatternParser, tpCompile, resolveByExactAlias, wsJson, stopMatching, lenShadeAlpha, lenShade, dupLenShade, mergeMediums, splitMedium, runMediumTool, pickTool, runAction, slotContextGids, releaseArtistGids, positionArtists, posNameMatch, tallyPosArtists, artistPosRgIndex, artistPosDupIndex, rgReleases, duplicateReleases, enteredTracklist, buildDupDetail, get apolloOn() { return apolloOn(); }, get model() { return MODEL; }, get settings() { return SETTINGS; } };
+  W.__apolloEditor = { lsDetectScript, lsByScript, lsCandidates, lsDetectLanguage, LS_LANDE, lsClean, detectLangScript, matchCardHtml, readTracklist, buildModel, commitTrack, resetTrack, revertTrack, trackChanged, removeTrack, moveTrack, addTracks, searchArtist, fetchEntity, createArtist, openPanel, showMirror, hideMirror, revertAll, revertSlot, pickArtist, addSlot, removeSlot, splitSlot, matchSlot, snapshotOriginals, readRecordings, showRecMirror, hideRecMirror, recordingsVisible, recConfidence, applyView, applyNav, applyReleaseInfo, releaseInfoVisible, ensureApolloEditNote, checkAllLinks, checkUrl, linkRows, alExtractUrls, alAddUrls, installMultiLinkPaste, alApplyHint, AL_HINT, discogsReleaseUrlFromPage, loadDiscogsMap, resolveByDiscogsUrl, discogsFeatUrlFor, tagDiscogsAddable, tagDiscogsForAll, addOrCreateDiscogsLink, reTagAfterDiscogsLink, artistDiscogsUrls, platformOf, platformUrlForms, resolvePlatformUrls, resolveByPlatformUrl, fcHandoff, fcPlatformUrl, tagPlatformAddable, tagPlatformForAll, addOrCreatePlatformLink, matchReleaseArtist, matchReleaseLabels, searchLabel, createLabel, riPickLabel, riEditionArtists, riPick, get riArt() { return _riArt; }, get rgAuto() { return _rgAuto; }, autoSelectReleaseGroup, dhRun, acLinksDiff, fetchRgPositionIndex, fetchDuplicatePositionIndex, recSimilar, recComboLevel, recPickBest, recSharesArtist, pickSibArtist, loadSiblingMap, autoMatchRecordings, setDataBoundary, videoBlockedHere, NON_VIDEO_FORMAT_IDS, trackRecIsVideo, newRecordingFor, logMarkdown, openLengthParser, lpParse, lpValid, lpExtractFromHtml, lpNoteSource, openTrackPatternParser, tpCompile, openScribe, sbParse, sbEmit, sbModel, resolveByExactAlias, wsJson, stopMatching, lenShadeAlpha, lenShade, dupLenShade, mergeMediums, splitMedium, runMediumTool, pickTool, runAction, slotContextGids, releaseArtistGids, positionArtists, posNameMatch, tallyPosArtists, artistPosRgIndex, artistPosDupIndex, rgReleases, duplicateReleases, enteredTracklist, buildDupDetail, get apolloOn() { return apolloOn(); }, get model() { return MODEL; }, get settings() { return SETTINGS; } };
   Object.assign(W.__apolloEditor, {   // #591 #808 disc IDs from a rip log
     parseRipLog, parseEacLog, parseWhipperLog, parseDbPowerampLog, parseCyanripLog,
     calcMbToc, mbDiscId, tocParam, readLogText, discIdFromLog,
