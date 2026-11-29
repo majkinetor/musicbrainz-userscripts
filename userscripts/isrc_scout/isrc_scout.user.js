@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.27
+// @version      2026.11.29.124823
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -4283,6 +4283,26 @@
     .ii-cand-meta { flex: 1; min-width: 0; color: var(--mbu-text-dim); white-space: normal; word-break: break-word; line-height: 1.35; }
     .ii-bad { color: var(--mbu-error); font-weight: 600; text-decoration: underline wavy rgba(220,53,69,.55); text-underline-offset: 2px; }
     .ii-mbdur { color: var(--mbu-ok); font-weight: 600; }
+    #ii-recs { margin-top: 14px; }
+    #ii-recs[hidden] { display: none; }
+    .ii-recs-h { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; font-size: 12px; color: var(--mbu-text-dim); }
+    .ii-recs-h b { color: var(--mbu-text); }
+    .ii-recs-h .ii-tbtn { margin-left: auto; }
+    .ii-recs-list { max-height: 320px; overflow: auto; border-top: 1px solid var(--mbu-border-soft); scrollbar-width: thin; scrollbar-color: var(--mbu-border) transparent; }
+    #ii-recs .ii-rec { display: grid; grid-template-columns: auto 8.5em minmax(0,1fr) auto; gap: 0 10px; align-items: baseline; margin: 0; padding: 4px 2px; border-bottom: 1px solid var(--mbu-border-soft); font-size: 12px; color: var(--mbu-text); cursor: pointer; }
+    .ii-rec:hover { background: var(--mbu-bg-hover); }
+    .ii-rec.off .ii-rec-isrc, .ii-rec.off .ii-rec-meta { opacity: .55; }
+    #ii-recs .ii-rec input { margin: 0; align-self: center; }
+    .ii-rec-isrc { font-family: var(--mbu-font-mono); font-weight: 700; }
+    .ii-rec-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ii-rec-meta a { color: var(--mbu-accent-text); }
+    .ii-rec-dim, .ii-rec-meta a.ii-rec-dim { color: var(--mbu-text-weak); }
+    .ii-rec-chk { white-space: nowrap; }
+    .ii-rec-c { margin-left: 6px; }
+    .ii-rec-c.ok { color: var(--mbu-ok); }
+    .ii-rec-c.len, .ii-rec-c.song { color: var(--mbu-warn); }
+    .ii-rec-c.bad, .ii-rec-c.fail { color: var(--mbu-error); }
+    .ii-rec-c.none, .ii-rec-c.pending { color: var(--mbu-text-weak); }
     .ii-cand-src { margin-left: auto; font-size: 9px; text-transform: uppercase; color: var(--mbu-text-weak); flex-shrink: 0; }
     .ii-cand-note { font-size: 11px; color: var(--mbu-text-weak); font-style: italic; padding: 2px 7px; }
     .ii-row-fill { animation: ii-flash 1s ease-out; }
@@ -6848,6 +6868,8 @@ async function tidalTokenFetch() {
       'Release: ' + MB_ROOT + '/release/' + mbid,
       'Added ' + subs.length + ' ISRC' + (subs.length === 1 ? '' : 's') + (breakdown ? ': ' + breakdown : ''),
     ];
+    const other = Recs.count();   // #1132
+    if (other) lines.push('Added ' + other + ' ISRC' + (other === 1 ? '' : 's') + ' to recordings of other releases: pasted, checked on Deezer and Tidal');
     return lines.join('\n');
   }
   function ensureNote(force) {
@@ -6997,7 +7019,7 @@ async function tidalTokenFetch() {
         <div>
           <div class="ii-help" style="margin-top:0">
             Paste one ISRC per line, in track order (blank line = skip a track). Lines like <code>3=USABC1234567</code>
-            or <code>USABC1234567 | 1.3</code> target a specific track number. Or paste JSON exported below.
+            or <code>USABC1234567 | 1.3</code> target a specific track number, and <code>&lt;recording MBID&gt;=USABC1234567</code> a recording, of any release. Or paste JSON exported below.
           </div>
           <textarea id="ii-bulk-text" placeholder="USABC1234567&#10;USABC1234568&#10;..."></textarea>
           <div class="row" style="margin-top:8px">
@@ -7006,6 +7028,7 @@ async function tidalTokenFetch() {
             <button class="ii-tbtn" id="ii-export-text">Export text</button>
             <button class="ii-tbtn" id="ii-export-json">Export JSON</button>
           </div>
+          <div id="ii-recs" hidden></div>
         </div>
         <div class="ii-cfg-grp" style="margin-top:16px">Links</div>
         <div>
@@ -9464,7 +9487,8 @@ async function tidalTokenFetch() {
     if (!submitBtn || !modal) return;
     const linkN = modal.querySelectorAll('.ii-tl-add .ii-tl.new').length;
     const parts = [];
-    if (_validIsrcCount) parts.push(_validIsrcCount + ' ISRC' + (_validIsrcCount === 1 ? '' : 's'));
+    const isrcN = _validIsrcCount + Recs.count();   // #1132: with the other releases' recordings
+    if (isrcN) parts.push(isrcN + ' ISRC' + (isrcN === 1 ? '' : 's'));
     if (linkN)           parts.push(linkN + ' link' + (linkN === 1 ? '' : 's'));
     // #406: while a collection (ISRC import / Find links / SoundExchange) is running, show it ON the
     // button — a trailing "…" plus a fading pulse — so a stuck-but-ongoing item is visibly in progress.
@@ -9534,53 +9558,211 @@ async function tidalTokenFetch() {
       if (!overwrite && RELEASE.tracks[idx].pending) return;
       setPending(idx, v, true, 'bulk'); applied++;
     };
+    const recs = [];   // #1132: [recordingMbid, isrc] for recordings outside this release
+    let skipped = 0;
     lines.forEach(line => {
       const raw = line.trim();
-      // targeted forms (do NOT consume a sequential slot): "3=ISRC" | "ISRC | 1.3" | "1.3 ISRC"
-      let m, target = -1, isrc = null;
-      if ((m = raw.match(/^(.+?)\s*=\s*([A-Za-z0-9-]+)$/)))         { target = findTrackByNumber(m[1]); isrc = m[2]; }
-      else if ((m = raw.match(/^([A-Za-z0-9-]+)\s*[|,]\s*(.+)$/)))   { isrc = m[1]; target = findTrackByNumber(m[2]); }
-      else if ((m = raw.match(/^([\d.\-:]+)\s+([A-Za-z0-9-]+)$/)))   { target = findTrackByNumber(m[1]); isrc = m[2]; }
-      if (isrc !== null) { tryApply(target, isrc); return; }
+      // targeted forms (do NOT consume a sequential slot): "3=ISRC" | "ISRC | 1.3" | "1.3 ISRC",
+      // and the same with a recording MBID (or its URL) in place of the track number
+      let m, key = null, isrc = null;
+      if ((m = raw.match(/^(.+?)\s*=\s*([A-Za-z0-9-]+)$/)))                 { key = m[1]; isrc = m[2]; }
+      else if ((m = raw.match(/^([A-Za-z0-9-]+)\s*[|,]\s*(.+)$/)))           { isrc = m[1]; key = m[2]; }
+      else if ((m = raw.match(/^([\d.\-:]+|\S*?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\S*)\s+([A-Za-z0-9-]+)$/i))) { key = m[1]; isrc = m[2]; }
+      if (isrc !== null) {
+        const rid = (key.match(MBID_RE) || [])[0];
+        if (!rid) { const idx = findTrackByNumber(key); if (idx < 0) skipped++; tryApply(idx, isrc); return; }
+        const idx = RELEASE.tracks.findIndex(t => t.recId === rid.toLowerCase());
+        if (idx >= 0) tryApply(idx, isrc); else recs.push([rid, isrc]);
+        return;
+      }
       // sequential: a plain ISRC fills the next track; a blank line skips one
       if (raw) tryApply(seq, raw);
       seq++;
     });
     updateSummary();
-    toast('Applied ' + applied + ' ISRC' + (applied === 1 ? '' : 's'));
+    bulkDone(applied, recs, skipped);
+  }
+  // #1132: say what a paste did — the release's tracks it filled, the other recordings it listed, the lines it couldn't place
+  const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  function bulkDone(applied, recs, skipped) {
+    const added = recs.length ? Recs.add(recs) : 0;
+    const parts = ['Applied ' + applied + ' ISRC' + (applied === 1 ? '' : 's')];
+    if (recs.length) parts.push(added + ' for recordings of other releases, listed below');
+    if (skipped) parts.push(skipped + ' line' + (skipped === 1 ? '' : 's') + ' matched no track');
+    Log.info('Paste: ' + parts.join(', '));
+    toast(parts.join(' · '), skipped ? 'warn' : undefined);
   }
   function applyJson(text, overwrite) {
     let data;
     try { data = JSON.parse(text); } catch (e) { toast('Invalid JSON', 'err'); return; }
-    let applied = 0;
+    let applied = 0, skipped = 0;
+    const recs = [];
     const apply = (idx, isrc) => {
-      if (idx < 0 || idx >= RELEASE.tracks.length) return;
+      if (idx < 0 || idx >= RELEASE.tracks.length) { skipped++; return; }
       const v = normalizeIsrc(isrc);
       if (!isValidIsrc(v)) return;
       if (!overwrite && RELEASE.tracks[idx].pending) return;
       setPending(idx, v, true, 'bulk'); applied++;
     };
+    // a recording: this release's track takes the first ISRC (a row holds one); another release's recording takes them all (#1132)
+    const byRec = (rid, val) => {
+      const isrcs = (Array.isArray(val) ? val : [val]).filter(x => typeof x === 'string');
+      const id = String(rid).toLowerCase();
+      const idx = RELEASE.tracks.findIndex(t => t.recId === id);
+      if (idx >= 0) { if (isrcs.length) apply(idx, isrcs[0]); }
+      else if (MBID_RE.test(id)) isrcs.forEach(i => recs.push([id, i]));
+      else skipped++;
+    };
     if (Array.isArray(data)) {
       data.forEach((entry, i) => {
         if (typeof entry === 'string') apply(i, entry);
         else if (entry && entry.isrc) {
-          const idx = entry.recording
-            ? RELEASE.tracks.findIndex(t => t.recId === entry.recording)
-            : (entry.track != null ? findTrackByNumber(String(entry.track)) : i);
-          apply(idx, entry.isrc);
+          if (entry.recording) byRec(entry.recording, entry.isrc);
+          else apply(entry.track != null ? findTrackByNumber(String(entry.track)) : i, entry.isrc);
         }
       });
     } else if (data && typeof data === 'object') {
       // { recordingMbid: "ISRC" | ["ISRC", ...] }
-      Object.entries(data).forEach(([rid, val]) => {
-        const idx = RELEASE.tracks.findIndex(t => t.recId === rid);
-        const isrc = Array.isArray(val) ? val[0] : val;
-        apply(idx, isrc);
-      });
+      Object.entries(data).forEach(([rid, val]) => byRec(rid, val));
     }
     updateSummary();
-    toast('Applied ' + applied + ' ISRC' + (applied === 1 ? '' : 's'));
+    bulkDone(applied, recs, skipped);
   }
+
+  /* ── #1132: ISRCs for recordings of other releases, pasted into Bulk ──
+     Listed under the paste box with what MusicBrainz has for each recording (one ws/2 search per 100), checked on
+     the by-ISRC providers (Deezer, Tidal), and submitted with the editor's Submit, selected ones only. */
+  const Recs = (function () {
+    const items = [];   // { rid, isrc, on, info: null | { title, artist, dur, year, existing, releases } , err, checks: { key: { state, f } } }
+    let loading = false;
+    const find = (rid, isrc) => items.find(x => x.rid === rid && x.isrc === isrc);
+    function add(pairs) {
+      let n = 0;
+      pairs.forEach(([rid, raw]) => {
+        rid = rid.toLowerCase();
+        const isrc = normalizeIsrc(raw);
+        const had = find(rid, isrc);
+        if (had) { if (had.err) { had.err = ''; had.on = isValidIsrc(isrc); n++; } return; }   // pasted again: a failed read is tried again
+        items.push({ rid, isrc, on: isValidIsrc(isrc), info: null, err: '', checks: {} }); n++;
+      });
+      render(); load();
+      return n;
+    }
+    function clear() { items.length = 0; render(); updateSummary(); }
+    async function load() {
+      if (loading) return;
+      loading = true;
+      try {
+        for (;;) {
+          const ids = [...new Set(items.filter(x => !x.info && !x.err).map(x => x.rid))].slice(0, 100);
+          if (!ids.length) break;
+          Log.info('Reading ' + ids.length + ' recording' + (ids.length === 1 ? '' : 's') + ' of other releases from MusicBrainz');
+          let got = {};
+          try {
+            const url = MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + ids.join(' OR ') + ')') + '&limit=100&fmt=json';
+            let r;
+            for (let a = 1; ; a++) {   // a busy server (503, 429) is asked again, a little later each time
+              r = await gmGet(url, { 'Accept': 'application/json', 'User-Agent': UA });
+              if (!(r.status === 503 || r.status === 429) || a >= 4) break;
+              Log.warn('MusicBrainz is busy (' + r.status + '): reading the recordings again in ' + (2 * a) + ' s');
+              await sleep(2000 * a);
+            }
+            if (r.status !== 200) throw new Error('MB ' + r.status);
+            (JSON.parse(r.responseText).recordings || []).forEach(rec => { got[rec.id] = rec; });
+          } catch (e) {
+            Log.err('Reading the recordings failed: ' + errText(e));
+            items.filter(x => ids.includes(x.rid)).forEach(x => { x.err = 'couldn’t be read (' + errText(e) + '), paste again to retry'; x.on = false; });
+            break;
+          }
+          items.filter(x => ids.includes(x.rid)).forEach(x => {
+            const rec = got[x.rid];
+            if (!rec) { x.err = 'no such recording'; x.on = false; Log.warn('Recording ' + x.rid + ' not found'); return; }
+            x.info = {
+              title: rec.title || '', artist: acName(rec['artist-credit']), dur: msToMmSs(rec.length) || '',
+              year: parseInt(String(rec['first-release-date'] || '').slice(0, 4), 10) || null,
+              existing: (rec.isrcs || []).map(normalizeIsrc),
+              releases: (rec.releases || []).map(rl => ({ id: rl.id, title: rl.title || '' })),
+            };
+            if (x.info.existing.includes(x.isrc)) x.on = false;
+          });
+        }
+      } finally { loading = false; }
+      render(); updateSummary(); check();
+    }
+    // Deezer and Tidal look the ISRC up (the album providers need this release's album, which these recordings aren't on)
+    async function check() {
+      const keys = ['deezer', 'tidal'].filter(k => TRACK_PROV[k] && trackProvAvailable(k));
+      const todo = items.filter(x => x.info && isValidIsrc(x.isrc) && !x.info.existing.includes(x.isrc) && !Object.keys(x.checks).length);
+      if (!keys.length || !todo.length) return;
+      todo.forEach(x => keys.forEach(k => { x.checks[k] = { state: 'pending' }; }));
+      render();
+      const queue = todo.slice();
+      const worker = async () => {
+        for (let x; (x = queue.shift()); ) {
+          await Promise.all(keys.map(async k => {
+            try {
+              const f = await providerLookupByIsrc(k, x.isrc);
+              const cls = f && SX.classify(f, x.info.title, x.info.artist, x.info.dur, x.info.year);
+              x.checks[k] = !f ? { state: 'none' } : { state: cls === 'other' ? 'song' : cls === 'warn' ? 'len' : 'ok', f };
+            } catch (e) { x.checks[k] = { state: 'fail', note: errText(e) }; }
+          }));
+          const st = Object.values(x.checks).map(c => c.state);
+          if (st.includes('song') && !st.includes('ok')) x.on = false;   // only disagreement: left out until you select it
+          Log.info('Other release ISRC ' + x.isrc + ' on "' + x.info.title + '": ' + keys.map(k => TRACK_PROV[k].name + ' ' + x.checks[k].state).join(', '));
+          render(); updateSummary();
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+    }
+    const MARK = { ok: '✓', len: '⚠', song: '⚠', none: '–', fail: '!', pending: '⏳' };
+    const SAYS = { ok: 'their song for it is this recording', len: 'this recording, but the length differs', song: 'it is another song', none: 'doesn’t know it', fail: 'failed', pending: 'checking…' };
+    function rowHtml(x, i) {
+      const inf = x.info;
+      let status = '';
+      if (!isValidIsrc(x.isrc)) status = '<span class="ii-rec-c bad">invalid ISRC</span>';
+      else if (x.err) status = '<span class="ii-rec-c bad">' + esc(x.err) + '</span>';
+      else if (!inf) status = '<span class="ii-rec-c none">⏳ reading…</span>';
+      else if (inf.existing.includes(x.isrc)) status = '<span class="ii-rec-c ok">already on the recording</span>';
+      else status = Object.entries(x.checks).map(([k, c]) => {
+        const f = c.f;
+        const tip = TRACK_PROV[k].name + ': ' + SAYS[c.state] + (f ? '\n' + [f.title, f.artist, f.dur].filter(Boolean).join(' · ') : '') + (c.note ? '\n' + c.note : '');
+        return '<span class="ii-rec-c ' + c.state + '" data-tip="' + esc(tip) + '">' + MARK[c.state] + ' ' + esc(TRACK_PROV[k].name) + '</span>';
+      }).join(' ');
+      const rel = inf && inf.releases.length
+        ? '<a href="' + MB_ROOT + '/release/' + inf.releases[0].id + '" target="_blank">' + esc(inf.releases[0].title) + '</a>' + (inf.releases.length > 1 ? ' <span class="ii-rec-dim">+' + (inf.releases.length - 1) + '</span>' : '')
+        : '';
+      const meta = inf
+        ? '<a href="' + MB_ROOT + '/recording/' + x.rid + '" target="_blank">' + esc(inf.title) + '</a> <span class="ii-rec-dim">' + esc(inf.artist) + (inf.dur ? ' · ' + esc(inf.dur) : '') + '</span>' +
+          (rel ? ' <span class="ii-rec-dim">·</span> ' + rel : '') +
+          (inf.existing.length ? ' <span class="ii-rec-dim" data-tip="ISRCs the recording already has\n' + esc(inf.existing.join('\n')) + '">· has ' + inf.existing.length + '</span>' : '')
+        : '<a href="' + MB_ROOT + '/recording/' + x.rid + '" target="_blank" class="ii-rec-dim">' + x.rid + '</a>';
+      return '<label class="ii-rec' + (x.on ? '' : ' off') + '"><input type="checkbox" data-i="' + i + '"' + (x.on ? ' checked' : '') + (submittable(x, true) ? '' : ' disabled') + '>' +
+        '<span class="ii-rec-isrc">' + esc(x.isrc) + '</span><span class="ii-rec-meta">' + meta + '</span><span class="ii-rec-chk">' + status + '</span></label>';
+    }
+    function render() {
+      const box = modal && modal.querySelector('#ii-recs');
+      if (!box) return;
+      box.hidden = !items.length;
+      if (!items.length) { box.innerHTML = ''; return; }
+      const on = selected().length;
+      box.innerHTML = '<div class="ii-recs-h"><b>Recordings of other releases</b><span>' + on + ' of ' + items.length + ' selected</span>' +
+        '<button class="ii-tbtn" type="button" id="ii-recs-clear" data-tip="Forget these recordings">Clear</button></div>' +
+        '<div class="ii-recs-list">' + items.map(rowHtml).join('') + '</div>';
+      box.querySelector('#ii-recs-clear').addEventListener('click', clear);
+      box.querySelectorAll('input[data-i]').forEach(cb => cb.addEventListener('change', () => {
+        items[+cb.dataset.i].on = cb.checked; render(); updateSummary();
+      }));
+    }
+    // read and not already on the recording; `any` ignores the selection
+    function submittable(x, any) { return (any || x.on) && isValidIsrc(x.isrc) && x.info && !x.info.existing.includes(x.isrc); }
+    function selected() { return items.filter(x => submittable(x)); }
+    // after a submit: what went in is on the recording now
+    function submitted(map) {
+      items.forEach(x => { if (x.info && map[x.rid] && map[x.rid].includes(x.isrc)) { x.info.existing.push(x.isrc); x.on = false; } });
+      render();
+    }
+    return { add, clear, selected, submitted, render, count: () => selected().length };
+  })();
   // #340: a recording can carry MORE THAN ONE ISRC — collect them all (existing + the pending one),
   // deduped + validated, so the export never drops the 2nd/3rd ISRC of a track.
   function allIsrcs(t) {
@@ -10594,6 +10776,12 @@ async function tidalTokenFetch() {
       (map[t.recId] = map[t.recId] || []).push(v);
       isrcCount++;
     });
+    // #1132: the selected recordings of other releases (an ISRC on one of this release's tracks too stays out)
+    Recs.selected().forEach(x => {
+      if (dupSet.has(x.isrc) || RELEASE.tracks.some(t => t.existing.includes(x.isrc) || normalizeIsrc(t.pending) === x.isrc)) return;
+      const arr = (map[x.rid] = map[x.rid] || []);
+      if (!arr.includes(x.isrc)) { arr.push(x.isrc); isrcCount++; }
+    });
     // 2) resolved, addable streaming links (from Find links)
     const linkCount = modal.querySelectorAll('.ii-tl-add .ii-tl.new').length;
 
@@ -10638,6 +10826,7 @@ async function tidalTokenFetch() {
           const v = normalizeIsrc(t.pending);
           if (v && map[t.recId] && map[t.recId].includes(v)) { t.existing.push(v); t.pending = ''; }
         });
+        Recs.submitted(map);
       } catch (e) {
         isrcOk = false;
         if (e.authCleared) refreshAuthState();   // shows "Not authorized" and opens ⚙ Setup

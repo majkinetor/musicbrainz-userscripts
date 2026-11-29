@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-29 12:07 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-29 12:50 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1391,8 +1391,6 @@ The _Check MusicBrainz_ [setting](#settings-3) says when the album is looked up:
 | On page load      | as the page opens, so the light shows at once; the import uses that read |
 | Off               | never                                                                    |
 
-To import without the check once, middle-click **Import to MusicBrainz**.
-
 #### Found releases
 
 With _On page load_, the releases that count as this album show beside the button as the page opens, above or below it, wherever there is room, up to two: each with its light and its title, and +N for the other editions, which opens the panel. While the pointer is on a release, it shows as the panel shows it, with its icons and **Update this release**; a click opens it. While the button shows its text, they are no wider than the button.
@@ -2202,7 +2200,7 @@ Shows a release's ISRCs, fills in the missing ones from several providers, and f
 
 - **[Providers](#providers-1)** found through the release group and [Platform Check](../platform_check/README.md), not just the release's own links.
 - **[ISRC badge](#isrc-editor)** by the release title, showing how many tracks lack an ISRC.
-- **[ISRC editor](#isrc-editor)**: every track's ISRCs, with validation, provider [imports](#importing-isrcs), [per-track lookups](#per-track-lookup), bulk paste, export and deletion.
+- **[ISRC editor](#isrc-editor)**: every track's ISRCs, with validation, provider [imports](#importing-isrcs), [per-track lookups](#per-track-lookup), [bulk paste](#paste-export-delete) (for any release's recordings too), export and deletion.
 - **[Links](#links)**: find and add the recordings' streaming and store links, and end or remove existing ones.
 - **[Tracklist](#tracklist-2)**: ISRC and Links columns on the release page's own tracklist.
 
@@ -2286,7 +2284,8 @@ The header lists the row's ISRCs first, then any other ISRC a provider named, ea
 
 #### Paste, export, delete
 
-- **Paste** one ISRC per line in track order (an empty line skips a track), or address tracks: `3=USABC1234567`, `USABC1234567 | 1.3`, `1.3 USABC1234567`. Then *Apply to empty fields* or *Apply (overwrite)*.
+- **Paste** one ISRC per line in track order (an empty line skips a track), or address tracks: `3=USABC1234567`, `USABC1234567 | 1.3`, `1.3 USABC1234567`. Then *Apply to empty fields* or *Apply (overwrite)*. A line no track matches is counted in the message.
+- **Paste for any release**: a recording's MBID or link in place of the track number (`<recording MBID>=USABC1234567`), or the exported JSON. Recordings that aren't on this release are listed under the box with their title, artist, length and release, and checked on Deezer and Tidal: ✓ their song for the ISRC is the recording, ⚠ it is another song, and such a row is left out until you select it. **Submit** sends the selected ones with the release's own. An ISRC the recording already has, or an invalid one, can't be selected.
 - **Export** as text or JSON (`{ recordingMBID: "ISRC" }`), to the clipboard.
 - Tick existing ISRCs and **🗑 Delete checked**: one *Remove ISRC* edit each, through your logged-in session.
 
