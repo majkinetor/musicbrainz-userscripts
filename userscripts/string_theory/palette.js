@@ -17,6 +17,17 @@ function stPalRead() {
   stPal = { on: v.on !== false, key: v.key && v.key.key ? v.key : ST_PAL_HOTKEY, pins: list(v.pins), recent: list(v.recent), last: typeof v.last === 'string' ? v.last : '', keys: keys };
   return stPal;
 }
+// the stalled-timer fallback: Firefox with Violentmonkey can stop the bundle's own timers on a page (Apollo's
+// #999, on the release editor) while the page's run on, and a command run on our setTimeout alone did nothing.
+// A command that must wait for the palette to close runs on whichever timer fires first, ours or the page's.
+function stPalSoon(fn) {
+  var done = false, go = function () { if (!done) { done = true; fn(); } };
+  try { setTimeout(go, 0); } catch (e) { /* ours are gone */ }
+  try {
+    var pw = typeof unsafeWindow !== 'undefined' && unsafeWindow;
+    if (pw && pw !== window) pw.setTimeout(typeof exportFunction === 'function' ? exportFunction(go, pw) : go, 0);
+  } catch (e) { /* no page timer */ }
+}
 // a command that can take a hotkey of your own: one that is there on every page like it, not made from what
 // the page or the logs hold (a linked entity, a starred page, a search, a log), and without a fixed key already
 // A member's command that keeps its own key (Event Horizon's) sets that key instead
@@ -120,7 +131,7 @@ function stPalCommands() {
 
   // Theme: highlighting one shows it, Enter keeps it
   if (ST_ON_MB) {
-    add({ id: 'theme:chooser', cat: 'Theme', label: 'Theme chooser', keys: 'Ctrl+Alt+T', run: function () { setTimeout(stThemeChooser, 0); } });
+    add({ id: 'theme:chooser', cat: 'Theme', label: 'Theme chooser', keys: 'Ctrl+Alt+T', run: function () { stPalSoon(stThemeChooser); } });
     [['light', 'Light'], ['dark', 'Dark'], ['auto', 'System'], ['sun', 'Sun'], ['time', 'Time']].forEach(function (o) {
       add({ id: 'theme:' + o[0], cat: 'Theme', label: o[1], hint: __stTheme.read().mode === o[0] ? 'current' : '',
         preview: function () { if (o[0] !== 'sun' || __stTheme.read().lat != null) __stTheme.preview({ mode: o[0] }); },
@@ -154,7 +165,7 @@ function stPalCommands() {
     if (!l || typeof l.open !== 'function') return;
     var c = {}; try { c = l.counts() || {}; } catch (e) { /* no counts */ }
     var hint = c.error ? c.error + (c.error > 1 ? ' errors' : ' error') : c.warn ? c.warn + (c.warn > 1 ? ' warnings' : ' warning') : c.n ? '' : 'empty';
-    add({ id: 'log:' + sm[0], cat: 'Log', label: sm[1], hint: hint, run: function () { setTimeout(l.open, 0); } });
+    add({ id: 'log:' + sm[0], cat: 'Log', label: sm[1], hint: hint, run: function () { stPalSoon(l.open); } });
   });
   // each member's own commands: window.__mbuPalette = { <script name>: function () { return [{ id, label, cat?, hint?, recentless?, run, hotkey?, setHotkey? }] } },
   // asked again every time the palette opens, so a script lists what its page and windows offer now; a command whose key the
@@ -242,7 +253,7 @@ function stPalCommands() {
   });
 
   // Mission Control: a consolidation from a barcode, when no album page is at hand (#1118)
-  if (ST_ON_MB && off.indexOf('mission_control') < 0) add({ id: 'mc:barcode', cat: 'Mission Control', label: 'Barcode Consolidation', run: function () { setTimeout(stBarcodeAsk, 0); } });
+  if (ST_ON_MB && off.indexOf('mission_control') < 0) add({ id: 'mc:barcode', cat: 'Mission Control', label: 'Barcode Consolidation', run: function () { stPalSoon(stBarcodeAsk); } });
 
   // String Theory
   add({ id: 'st:copy', cat: 'String Theory', label: 'Copy versions as Markdown', run: function () {
