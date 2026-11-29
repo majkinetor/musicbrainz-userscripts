@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.191002
+// @version      2026.11.29.191207
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8533,7 +8533,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     /* body: left (textarea + chooser overlay) | list */
     .tc-lp-body{flex:1;min-height:0;display:flex;gap:8px;padding:8px 10px}
     .tc-lp-left{flex:0 0 45%;position:relative;display:flex}
-    .tc-lp-ta{flex:1;resize:none;font:12px ui-monospace,Consolas,monospace;border:1px solid var(--mbu-accent);border-radius:5px;padding:6px 8px}
+    .tc-lp-ta{flex:1;resize:none;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;font:12px ui-monospace,Consolas,monospace;border:1px solid var(--mbu-accent);border-radius:5px;padding:6px 8px}
     /* chooser — overlaid on the empty textarea (#455 round 3) */
     .tc-lp-choose{position:absolute;inset:0;background:var(--mbu-bg-raised);border:1px solid var(--mbu-accent);border-radius:5px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:16px}
     .tc-lp-crow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -8543,7 +8543,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-lp-fav{width:32px;height:32px;cursor:pointer;border:1px solid var(--mbu-accent);border-radius:7px;padding:4px;background:var(--mbu-bg)}.tc-lp-fav:hover{border-color:var(--mbu-accent);background:var(--mbu-bg-hover);transform:scale(1.08)}
     .tc-lp-favtxt{cursor:pointer;border:1px solid var(--mbu-accent);border-radius:7px;padding:6px 9px;background:var(--mbu-bg);font:600 11px Arial;color:var(--mbu-accent-deep-text);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc-lp-favtxt:hover{border-color:var(--mbu-accent);background:var(--mbu-bg-hover)}
     .tc-lp-favload,.tc-lp-nofav{font:12px Arial;color:var(--mbu-text-weak);font-style:italic}
-    .tc-lp-list{flex:1;min-width:0;overflow:auto;border:1px solid var(--mbu-divider);border-radius:5px;padding:3px}
+    .tc-lp-list{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:3px}
     .tc-lp-row{display:flex;align-items:center;gap:6px;padding:2px 3px;border-radius:3px}.tc-lp-row:hover{background:var(--mbu-bg-raised)}
     .tc-lp-tk{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mbu-text);font-size:12px}
     .tc-lp-tk.none{color:var(--mbu-text-weak);font-style:italic}
@@ -8561,6 +8561,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-lp-ok{cursor:pointer;border:1px solid var(--mbu-ok);background:var(--mbu-bg-raised);color:var(--mbu-ok);font:bold 12px Arial;border-radius:4px;padding:4px 12px}.tc-lp-ok:hover:not(:disabled){background:var(--mbu-ok-bg)}.tc-lp-ok:disabled{opacity:.5;cursor:not-allowed}
     .tc-lppop.tc-sbpop.tc-sb-full{inset:0!important;width:auto;height:auto;max-width:none;max-height:none;border:0;border-radius:0;resize:none}.tc-sb-full .tc-lp-hd{cursor:default}
     .tc-sbpop .tc-sb-left{flex:0 0 58%}
+    .tc-sbpop.tc-sb-nolist .tc-sb-list{display:none}.tc-sbpop.tc-sb-nolist .tc-sb-left{flex:1}.tc-sb-pane.on{color:var(--mbu-accent-text)}
+    html.tc-sb-lock,html.tc-sb-lock body{overflow:hidden!important}   /* the page behind the Scribe tool does not scroll */
     .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}
@@ -8695,7 +8697,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-toolopts input[type=text]::placeholder,.tc-opt input[type=text]::placeholder{color:var(--mbu-text-weak)}
     .tc-toolopts select,.tc-opt select{font:12px Arial;padding:1px}
     /* #280 — pinned tools' params on the 2nd toolbar row (scrolls if they overflow) */
-    .tc-bar2{display:flex;align-items:center;gap:10px;padding:2px 4px 7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+    .tc-bar2{display:flex;align-items:center;gap:10px;padding:2px 4px 7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
     .tc-opt{display:inline-flex;align-items:center;gap:7px;background:var(--mbu-bg-raised);border:1px solid var(--mbu-accent);border-radius:7px;padding:3px 9px;flex:none}
     .tc-opt.tc-collapsed{cursor:pointer}
     .tc-optname{font:700 12px Arial;color:var(--mbu-accent-text);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -11622,13 +11624,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   }
 
   async function openScribe() {
-    document.getElementById('tc-sbpop')?.remove();
+    document.getElementById('tc-sbpop')?.remove(); document.documentElement.classList.remove('tc-sb-lock');
     if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
     const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
     p.innerHTML = `
       <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
+        <button type="button" class="tc-tpp-max tc-sb-pane" data-tip="Show or hide the changes">◨</button>
         <button type="button" class="tc-tpp-max tc-sb-fs" data-tip="Maximize or restore">⛶</button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
@@ -11646,6 +11649,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     };
     setFull(GM_getValue('ae-sb-full', true) !== false);
     $('.tc-sb-fs').onclick = () => setFull(!p.classList.contains('tc-sb-full'));
+    const setPane = on => { p.classList.toggle('tc-sb-nolist', !on); $('.tc-sb-pane').classList.toggle('on', on); GM_setValue('ae-sb-list', on); };
+    setPane(GM_getValue('ae-sb-list', true) !== false);
+    $('.tc-sb-pane').onclick = () => setPane(p.classList.contains('tc-sb-nolist'));
+    document.documentElement.classList.add('tc-sb-lock');
     const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
     const seedText = () => { try { return sbEmit(sbModel()); } catch (e) { Log.cat('Tool').error('scribe: reading the release failed', e && e.stack || e); return ''; } };
     ta.value = seedText();
@@ -11685,7 +11692,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); };
     ta.oninput = later;
-    const close = () => { if (timer) clearTimeout(timer); p.remove(); };
+    const close = () => { if (timer) clearTimeout(timer); p.remove(); document.documentElement.classList.remove('tc-sb-lock'); };
     async function apply() {
       if (applying) return;
       if (timer) { clearTimeout(timer); preview(); }
