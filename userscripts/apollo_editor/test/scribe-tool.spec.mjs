@@ -22,6 +22,13 @@ test('Scribe tool: the text round-trips, and Apply sets the ticked fields and ad
   check(/^## Release information$/m.test(md) && /^### Medium 1\b/m.test(md) && /^\[.+\]: https?:\/\/\S+\/artist\/[0-9a-f-]{36}/m.test(md), `the box holds the release in Scribe's format (${JSON.stringify(md.slice(0, 200))})`);
   check((await page.locator('#tc-sbpop .tc-sb-none').count()) === 1, 'the text as seeded makes no changes');
 
+  // a release pasted beside the one in the box: only the first is read, so no stray events, labels or mediums
+  await setText(page, 'return t + "\\n" + t;');
+  await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /second release/.test(t));
+  check((await page.locator('#tc-sbpop .tc-sb-none').count()) === 1, 'a second release in the text adds nothing');
+  await setText(page, 'return a;', md);
+  await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => !/second release/.test(t));
+
   // the title, one track removed from the end of medium 1, one new track, and a new medium with a linked artist
   await setText(page, `
     const L = t.split('\\n');

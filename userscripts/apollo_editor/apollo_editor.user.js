@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.191207
+// @version      2026.11.29.191437
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11385,7 +11385,10 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   }
   // Scribe's parse: the same text, read the same way
   function sbParse(md) {
-    const lines = String(md).replace(/\r/g, '').split('\n'); const m = { mbid: null, h1: '', info: {}, events: [], labels: [], annotation: null, links: [], media: [], refs: new Map(), sections: new Set() };
+    let lines = String(md).replace(/\r/g, '').split('\n'); const m = { mbid: null, h1: '', info: {}, events: [], labels: [], annotation: null, links: [], media: [], refs: new Map(), sections: new Set(), extra: 0 };
+    // a second release in the text (a release pasted beside the one in the box): only the first is read
+    const marks = lines.map((l, i) => /^<!-- release \S+ · format/.test(l) ? i : -1).filter(i => i >= 0);
+    if (marks.length > 1) { let cut = marks[1]; for (let j = cut - 1; j > marks[0] && j >= cut - 3; j--) if (/^# /.test(lines[j])) { cut = j; break; } lines = lines.slice(0, cut); m.extra = marks.length - 1; }
     const idm = md.match(/<!-- release (\S+) · format/); if (idm) m.mbid = idm[1] === 'null' ? null : idm[1];
     for (const ln of lines) { const r = ln.match(/^\[((?:\\.|[^\]])*)\]:\s+(\S+)(?:\s+\((.*)\))?\s*$/); if (r) m.refs.set(sbU(r[1]), { url: r[2], main: r[3] != null ? r[3] : sbU(r[1]) }); }
     const field = s => { const r = s.match(/^- \*\*[^*]+\*\*:\s?(.*)$/); return r ? r[1] : null; };
@@ -11664,6 +11667,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       try { parsed = sbParse(ta.value); plan = sbPlan(parsed, skip); res = sbDiff(parsed, true, plan); }
       catch (e) { Log.cat('Tool').warn('scribe: reading the text failed', e && e.stack || e); listEl.innerHTML = `<div class="tc-sb-none">The text could not be read: ${esc(e.message)}</div>`; okBtn.disabled = true; return; }
       const changes = [...plan.changes, ...res.changes], problems = [...plan.problems, ...res.problems];
+      if (parsed.extra) problems.unshift({ field: 'the text', value: 'holds a second release after the first; only the first is read' });
       const rid = (location.pathname.match(/release\/([0-9a-f-]{36})/i) || [])[1] || null;
       const other = parsed.mbid && rid && parsed.mbid !== rid;
       shown = changes;
@@ -11692,6 +11696,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); };
     ta.oninput = later;
+    // a whole release pasted in replaces the box, so it does not land beside the release already there
+    ta.addEventListener('paste', e => {
+      const t = e.clipboardData && e.clipboardData.getData('text/plain');
+      if (!t || !/^<!-- release \S+ · format/m.test(t) || ta.selectionStart === 0 && ta.selectionEnd === ta.value.length) return;
+      e.preventDefault(); ta.focus(); ta.select();
+      if (!document.execCommand('insertText', false, t)) { ta.value = t; later(); }   // insertText keeps Ctrl+Z
+      ta.setSelectionRange(0, 0); ta.scrollTop = 0; toast('The pasted release replaced the text (Ctrl+Z brings it back)');
+    });
     const close = () => { if (timer) clearTimeout(timer); p.remove(); document.documentElement.classList.remove('tc-sb-lock'); };
     async function apply() {
       if (applying) return;
