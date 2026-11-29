@@ -237,3 +237,14 @@ test('Scribe tool: spaces at the end of an event line are not read as a country'
   const ev = await page.evaluate(() => window.__apolloEditor.sbParse(['### Release events', '', '- 2021-12-30   ', '- 2020 ,  Germany  '].join(String.fromCharCode(10))).events);
   check(ev[0].date === '2021-12-30' && ev[0].country === '' && ev[1].date === '2020' && ev[1].country === 'Germany', `the events read clean (${JSON.stringify(ev)})`);
 });
+
+test('Scribe tool: the heading links the artists and the release', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const h1 = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.split('\n')[0]);
+  check(h1.startsWith('# [Mozart]') && /\]\(https:\/\/test\.musicbrainz\.org\/release\/[0-9a-f-]{36}\)$/.test(h1), `the heading has the credit and the release link (${h1})`);
+  await page.click('#tc-sbpop .tc-sb-prevbtn');
+  const hrefs = await page.evaluate(() => [...document.querySelectorAll('#tc-sbpop .tc-sb-md h1 a')].map(a => a.getAttribute('href')));
+  check(hrefs.some(h => /\/artist\//.test(h)) && /\/release\/[0-9a-f-]{36}$/.test(hrefs[hrefs.length - 1]), `the preview heading links them (${JSON.stringify(hrefs)})`);
+});
