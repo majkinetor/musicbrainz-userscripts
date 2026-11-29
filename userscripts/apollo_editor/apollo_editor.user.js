@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.192103
+// @version      2026.11.29.192537
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11643,6 +11643,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const p = document.createElement('div'); p.id = 'tc-sbpop'; p.className = 'tc-lppop tc-sbpop';
     p.innerHTML = `
       <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span><span class="tc-lp-err" style="display:none"></span>
+        <button type="button" class="tc-sb-btn tc-sb-ins" data-ins="—" data-tip="Insert the delimiter before the artist ( — )\nAlt+-">— Artist</button>
+        <button type="button" class="tc-sb-btn tc-sb-ins" data-ins="→" data-tip="Insert the delimiter before the recording ( → )\nAlt+.">→ Recording</button>
         <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
@@ -11670,6 +11672,20 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     document.documentElement.classList.add('tc-sb-lock');
     const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), errBadge = $('.tc-lp-err');
     const mdEl = $('.tc-sb-md'), pvBtn = $('.tc-sb-prevbtn');
+    // a delimiter at the cursor, with one space each side (no doubled spaces), kept in Ctrl+Z
+    const insDelim = d => {
+      if (ta.style.display === 'none') return;
+      ta.focus();
+      const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
+      const t = (/[ \t]$/.test(v.slice(0, a)) || a === 0 || v[a - 1] === '\n' ? '' : ' ') + d + (/^[ \t]/.test(v.slice(b)) ? '' : ' ');
+      if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, a, b, 'end'); later(); }
+    };
+    p.querySelectorAll('.tc-sb-ins').forEach(btn => { btn.onmousedown = e => e.preventDefault(); btn.onclick = () => insDelim(btn.dataset.ins); });
+    ta.addEventListener('keydown', e => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const d = e.code === 'Minus' || e.code === 'NumpadSubtract' ? '—' : e.code === 'Period' ? '→' : null;
+      if (d) { e.preventDefault(); insDelim(d); }
+    });
     pvBtn.onclick = () => {
       const on = mdEl.style.display === 'none';
       if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }

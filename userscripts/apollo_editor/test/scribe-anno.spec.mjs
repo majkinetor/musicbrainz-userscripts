@@ -21,6 +21,17 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   await page.click('#tc-sbpop .tc-sb-prevbtn');
   check(await page.locator('#tc-sbpop .tc-sb-ta').isVisible(), 'Edit brings the text back');
 
+  // the delimiters: Alt+- and the → button put them at the cursor, one space each side
+  const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.focus(); ta.setSelectionRange(0, 0); });
+  await page.keyboard.type('X');
+  await page.keyboard.press('Alt+Minus');
+  await page.keyboard.type('Y');
+  await page.click('#tc-sbpop .tc-sb-ins[data-ins="→"]');
+  const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  check(v1.startsWith('X — Y → ') && v1.slice('X — Y → '.length) === v0, `the delimiters go in at the cursor (${JSON.stringify(v1.slice(0, 20))})`);
+  await page.evaluate(v => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = v; ta.dispatchEvent(new Event('input')); }, v0);
+
   const anno = `Scribe annotation ${Date.now()}\n\nSecond [https://example.org|paragraph] with '''bold'''.`;
   await page.evaluate(a => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
     ta.value = ta.value.replace(/(### Annotation\n\n)[\s\S]*?(<!-- \/end -->)/, `$1${a}\n$2`); ta.dispatchEvent(new Event('input')); }, anno);
