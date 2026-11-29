@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.202139
+// @version      2026.11.29.202957
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8564,7 +8564,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sbpop.tc-sb-nolist .tc-sb-list{display:none}.tc-sbpop.tc-sb-nolist .tc-sb-left{flex:1}.tc-sb-pane.on{color:var(--mbu-accent-text)}
     html.tc-sb-lock,html.tc-sb-lock body{overflow:hidden!important}   /* the page behind the Scribe tool does not scroll */
     .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
-    .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto}
+    .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto;line-height:16px}
+    .tc-sb-marks{position:absolute;inset:1px;overflow:hidden;pointer-events:none;border-radius:4px}.tc-sb-marks>div{position:absolute;left:0;right:0;top:0}
+    .tc-sb-mk{position:absolute;left:0;right:0;height:16px;background:color-mix(in srgb,var(--mbu-accent) 14%,transparent);border-left:3px solid var(--mbu-accent)}
+    .tc-sb-md .tc-sb-chg{background:color-mix(in srgb,var(--mbu-accent) 14%,transparent);box-shadow:-6px 0 0 color-mix(in srgb,var(--mbu-accent) 14%,transparent),-9px 0 0 var(--mbu-accent)}
+    .tc-sb-md .tc-sb-sig{font-size:10px;opacity:.75;margin-top:10px}
+    .tc-sb-mk.del{height:0;border-left:0;border-top:2px solid var(--mbu-accent);background:none}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
     .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
     .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{margin-right:auto;min-width:64px}
@@ -11392,8 +11397,11 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       P('');
     }
     P('<!-- references -->'); for (const [lbl, v] of m.refs) P(`[${sbE(lbl)}]: ${v.url}${v.main && v.main !== lbl ? ' (' + v.main + ')' : ''}`);
+    P('', SB_SIG);
     return L.join('\n');
   }
+  const SB_ST_URL = 'https://github.com/majkinetor/musicbrainz-userscripts/tree/main/userscripts/string_theory';
+  const SB_SIG = `<sub>*Written with [Apollo Editor](${SB_ST_URL})*</sub>`, sbIsSig = l => /^\s*<sub>\*Written with \[Apollo Editor\]\([^)]*\)\*<\/sub>\s*$/.test(l);
   const sbSplit = s => { const m = s.match(/(^|[^\\]) — /); if (!m) return [s, null]; const at = m.index + m[1].length; return [s.slice(0, at), s.slice(at + 3)]; };
   function sbParseEvent(s) {
     const m = String(s).match(/^(\d{4}(?:-\d{1,2}){0,2}|(?:-\d{1,2}){1,2})(?:, (.*))?$/);
@@ -11411,10 +11419,17 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const reflbl = s => { const r = (s || '').match(/^\[((?:\\.|[^\]])*)\]$/); return r ? sbU(r[1]) : (s || '').trim() ? sbU(s.trim()) : null; };
     let sec = '', med = null;
     for (let k = 0; k < lines.length; k++) {
+      if (sbIsSig(lines[k])) continue;
       const ln = lines[k].replace(/(^|[^\\]) -- /g, '$1 — ').replace(/(^|[^\\]) -> /g, '$1 → ');
       if (/^# /.test(ln)) { m.h1 = sbU(ln.slice(2)); continue; }
       const mh = ln.match(/^### Medium (\d+)(?: — (.*))?$/); if (mh) { const rest = mh[2] || '', dash = rest.indexOf(' — '); med = { position: +mh[1], format: dash >= 0 ? sbU(rest.slice(0, dash)) : sbU(rest), title: dash >= 0 ? sbU(rest.slice(dash + 3)) : '', tracks: [] }; m.media.push(med); m.sections.add('Tracklist'); continue; }
-      const h = ln.match(/^#{2,3} (.+)/); if (h) { sec = h[1].trim(); med = null; m.sections.add(sec); if (sec === 'Annotation') { const body = []; k++; while (k < lines.length && lines[k].trim() !== '<!-- /end -->') body.push(lines[k++]); m.annotation = body.join('\n').replace(/^\n+|\n+$/g, ''); } continue; }
+      const h = ln.match(/^#{2,3} (.+)/); if (h) { sec = h[1].trim(); med = null; m.sections.add(sec); if (sec === 'Annotation') {
+          // to <!-- /end -->; with no such line, to the next Scribe heading (which is then read as usual)
+          const body = []; k++; const endAt = lines.findIndex((l, j) => j >= k && l.trim() === '<!-- /end -->');
+          const stop = j => endAt >= 0 ? j === endAt : /^(?:## (?:Release information|Tracklist)\s*$|### (?:Release events|Labels|External links|Medium \d+)\b|<!-- references -->|<!-- release \S+ · format)/.test(lines[j]);
+          while (k < lines.length && !stop(k)) { if (!sbIsSig(lines[k])) body.push(lines[k]); k++; }
+          if (endAt < 0) k--;
+          m.annotation = body.join('\n').replace(/^\n+|\n+$/g, ''); } continue; }
       if (sec === 'Release information') {
         const v = field(ln); if (v == null) continue; const key = (ln.match(/\*\*([^*]+)\*\*/) || [])[1];
         if (key === 'Title') m.info.title = sbU(v); else if (key === 'Disambiguation') m.info.disambiguation = sbU(v); else if (key === 'Status') m.info.status = sbU(v);
@@ -11696,13 +11711,22 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   }
 
   // the text rendered: references become links, comments and reference lines go, then Markdown → MB markup → HTML
-  function sbPreviewHtml(md) {
-    const refs = new Map();
-    const body = String(md).replace(/\r/g, '').split('\n').filter(l => {
+  function sbPreviewHtml(md, changed) {
+    const refs = new Map(); let sig = false;
+    const body = String(md).replace(/\r/g, '').split('\n').map((l, i) => changed && changed.has(i) && l.trim() && !/^\s*<!--/.test(l) ? l.replace(/^(\s*(?:#{1,6} |[-*] |\d+\. )?)/, '$1') : l).filter(l => {
       const r = l.match(/^\[((?:\\.|[^\]])*)\]:\s+(\S+)/); if (r) { refs.set(r[1], r[2]); return false; }
+      if (sbIsSig(l.replace('', ''))) { sig = true; return false; }
       return !/^\s*<!--.*-->\s*$/.test(l);
     }).join('\n').replace(/\[((?:\\.|[^\]])+)\](?!\()/g, (m, l) => refs.has(l) ? '[' + l + '](' + refs.get(l) + ')' : m);
-    return annoToHtml(mdToAnno(body));
+    let html = annoToHtml(mdToAnno(body));
+    if (html.includes('')) {
+      const d = document.createElement('div'); d.innerHTML = html;
+      const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT), hit = [];
+      while (w.nextNode()) if (w.currentNode.nodeValue.includes('')) hit.push(w.currentNode);
+      for (const t of hit) { t.nodeValue = t.nodeValue.replace(//g, ''); const b = t.parentElement && t.parentElement.closest('li,p,h1,h2,h3,h4,h5,h6,div'); if (b && b !== d) b.classList.add('tc-sb-chg'); }
+      html = d.innerHTML.replace(//g, '');
+    }
+    return html + (sig ? `<div class="tc-sb-sig"><i>Written with <a href="${SB_ST_URL}" target="_blank" rel="noopener">Apollo Editor</a></i></div>` : '');
   }
   // where the cursor was when the tool closed (Apply too), by line and column: the text is made again
   // on the next open, so the same line is the same place even when the lengths above it changed
@@ -11714,15 +11738,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     p.innerHTML = `
       <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span>
         <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-lp-err" style="display:none"></span>
-        <button type="button" class="tc-sb-btn tc-sb-ins" data-ins="—" data-tip="Insert the delimiter before the artist ( — )\nAlt+-">— Artist</button>
-        <button type="button" class="tc-sb-btn tc-sb-ins" data-ins="→" data-tip="Insert the delimiter before the recording ( → )\nAlt+.">→ Recording</button>
+        <button type="button" class="tc-sb-btn tc-sb-delims" data-tip="Insert a delimiter at the cursor">Delimiters ▾</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
         <button type="button" class="tc-tpp-max tc-sb-pane" data-tip="Show or hide the changes">◨</button>
         <button type="button" class="tc-tpp-max tc-sb-fs" data-tip="Maximize or restore">⛶</button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
-        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-md" style="display:none"></div></div>
+        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-marks"><div></div></div><div class="tc-sb-md" style="display:none"></div></div>
         <div class="tc-lp-list tc-sb-list"></div>
       </div>
       <div class="tc-lp-ft"><span class="tc-lp-cnt"></span><span class="tc-lp-acts"><button type="button" class="tc-lp-ok" disabled>Apply</button></span></div>`;
@@ -11750,7 +11773,16 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const t = (/[ \t]$/.test(v.slice(0, a)) || a === 0 || v[a - 1] === '\n' ? '' : ' ') + d + (/^[ \t]/.test(v.slice(b)) ? '' : ' ');
       if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, a, b, 'end'); later(); }
     };
-    p.querySelectorAll('.tc-sb-ins').forEach(btn => { btn.onmousedown = e => e.preventDefault(); btn.onclick = () => insDelim(btn.dataset.ins); });
+    const dBtn = $('.tc-sb-delims');
+    dBtn.onmousedown = e => e.preventDefault();
+    dBtn.onclick = () => {
+      if (document.querySelector('.tc-menu.tc-sb-dmenu')) { document.querySelector('.tc-menu.tc-sb-dmenu').remove(); return; }
+      const m = openMiniMenu(dBtn, [
+        { label: '— Default', title: 'Insert the default delimiter ( — ), the one before the artist\nAlso typed as --\nAlt+-', onClick: () => insDelim('—') },
+        { label: '→ Recording', title: 'Insert the delimiter before the recording ( → )\nAlso typed as ->\nAlt+.', onClick: () => insDelim('→') }]);
+      m.classList.add('tc-sb-dmenu'); m.style.zIndex = 100005;
+      m.querySelectorAll('.tc-mi').forEach(el => { el.onmousedown = e => e.preventDefault(); el.dataset.ins = el.textContent[0]; });
+    };
     ta.addEventListener('keydown', e => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const d = e.code === 'Minus' || e.code === 'NumpadSubtract' ? '—' : e.code === 'Period' ? '→' : null;
@@ -11758,13 +11790,45 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     });
     pvBtn.onclick = () => {
       const on = mdEl.style.display === 'none';
-      if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }
+      if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value, new Set(diffLines().ch)); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }
       ta.style.display = on ? 'none' : ''; mdEl.style.display = on ? '' : 'none';
       pvBtn.textContent = on ? 'Edit' : 'Preview'; pvBtn.dataset.tip = on ? 'Back to the text' : 'Show the text rendered';
       if (!on) ta.focus();
+      markLines();
     };
     const seedText = () => { try { return sbEmit(sbModel()); } catch (e) { Log.cat('Tool').error('scribe: reading the release failed', e && e.stack || e); return ''; } };
     ta.value = seedText();
+    // the lines the text changed against the release's own text: a diff by lines (common start and end
+    // cut first; a middle too big to compare is all marked)
+    let baseText = ta.value; const mkWrap = $('.tc-sb-marks'), mkIn = mkWrap.firstElementChild;
+    const diffLines = () => {
+      const a = baseText.split('\n'), b = ta.value.split('\n'), ch = [], del = [];
+      let s0 = 0; while (s0 < a.length && s0 < b.length && a[s0] === b[s0]) s0++;
+      let ea = a.length, eb = b.length; while (ea > s0 && eb > s0 && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
+      const A = a.slice(s0, ea), B = b.slice(s0, eb);
+      if (A.length * B.length > 4e6) { for (let j = s0; j < eb; j++) ch.push(j); }
+      else if (!B.length) { if (A.length) del.push(s0); }
+      else {
+        const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+        for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+        let i = 0, j = 0;
+        while (i < A.length || j < B.length) {
+          if (i < A.length && j < B.length && A[i] === B[j]) { i++; j++; }
+          else if (j < B.length && (i >= A.length || L[i][j + 1] > L[i + 1][j])) ch.push(s0 + j++);
+          else { if (!ch.includes(s0 + j) && !del.includes(s0 + j)) del.push(s0 + j); i++; }
+        }
+      }
+      return { ch, del };
+    };
+    const markLines = () => {
+      if (ta.style.display === 'none') { mkWrap.style.display = 'none'; return; } mkWrap.style.display = '';
+      const { ch, del } = diffLines();
+      const top = parseFloat(getComputedStyle(ta).paddingTop) || 0;
+      mkIn.innerHTML = ch.map(x => `<div class="tc-sb-mk" style="top:${top + x * 16}px"></div>`).join('')
+        + del.filter(x => !ch.includes(x)).map(x => `<div class="tc-sb-mk del" style="top:${top + x * 16 - 1}px"></div>`).join('');
+      mkIn.style.transform = `translateY(${-ta.scrollTop}px)`;
+    };
+    ta.addEventListener('scroll', () => { mkIn.style.transform = `translateY(${-ta.scrollTop}px)`; });
     let parsed = null, plan = null, n = 0, timer = null, applying = false, shown = [];
     const skip = new Set();   // the labels of the unticked changes (kept while you edit the text)
     function preview() {
@@ -11803,7 +11867,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       cnt.textContent = `${n} change${n !== 1 ? 's' : ''}` + (off ? ` · ${off} unticked` : '') + (_pc ? ` · ${_pc} left as is` : '') + (_other ? ' · the text is from another release' : '');
       okBtn.disabled = !n || applying; okBtn.textContent = n ? `Apply ${n} change${n !== 1 ? 's' : ''}` : 'Apply';
     }
-    const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); };
+    let mkRaf = 0;
+    const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); if (!mkRaf) mkRaf = requestAnimationFrame(() => { mkRaf = 0; markLines(); }); };
     ta.oninput = later;
     // a whole release pasted in replaces the box, so it does not land beside the release already there
     ta.addEventListener('paste', e => {
@@ -11858,7 +11923,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     okBtn.onclick = apply;
     $('.tc-lp-x').onclick = close;
-    $('.tc-sb-reset').onclick = () => { ta.value = seedText(); preview(); };
+    $('.tc-sb-reset').onclick = () => { ta.value = baseText = seedText(); preview(); markLines(); };
     $('.tc-sb-copy').onclick = () => { try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('The clipboard is blocked')); } catch (e) { toast('The clipboard is blocked'); } };
     p.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } };
     $('.tc-lp-hd').onmousedown = e => {
@@ -12084,6 +12149,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     m.querySelectorAll('.tc-mi').forEach(el => el.onclick = () => { const it = items[+el.dataset.i]; m.remove(); it.onClick(); });
     const off = e => { if (!m.contains(e.target) && e.target !== anchor) { m.remove(); document.removeEventListener('mousedown', off, true); } };
     setTimeout(() => document.addEventListener('mousedown', off, true), 0);
+    return m;
   }
   // #735: right-click on a credited-as × — drop the credited-as override on EVERY track (an import's
   // lowercase "kassav" left beside the matched artist "Kassav'"), so each credit reads as the artist's

@@ -27,7 +27,8 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   await page.keyboard.type('X');
   await page.keyboard.press('Alt+Minus');
   await page.keyboard.type('Y');
-  await page.click('#tc-sbpop .tc-sb-ins[data-ins="→"]');
+  await page.click('#tc-sbpop .tc-sb-delims');
+  await page.click('.tc-sb-dmenu .tc-mi[data-ins="→"]');
   const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
   check(v1.startsWith('X — Y → ') && v1.slice('X — Y → '.length) === v0, `the delimiters go in at the cursor (${JSON.stringify(v1.slice(0, 20))})`);
   await page.evaluate(v => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = v; ta.dispatchEvent(new Event('input')); }, v0);
@@ -85,7 +86,7 @@ test('Scribe tool: -- and -> read as the delimiters', { tag: ['@sandbox', '@logi
   await page.waitForTimeout(1500);
   check(n > 0 && await page.locator('#tc-sbpop .tc-sb-none').count() === 1, `${n} track lines with -- and -> give no changes (${(await page.textContent('#tc-sbpop .tc-sb-list')).slice(0, 200)})`);
   const x = await page.evaluate(() => { const r = e => e.getBoundingClientRect().x; const p = document.querySelector('#tc-sbpop');
-    return { prev: r(p.querySelector('.tc-sb-prevbtn')), ins: r(p.querySelector('.tc-sb-ins')) }; });
+    return { prev: r(p.querySelector('.tc-sb-prevbtn')), ins: r(p.querySelector('.tc-sb-delims')) }; });
   check(x.prev < x.ins - 40, `Preview sits on the left (${JSON.stringify(x)})`);
 });
 
@@ -185,4 +186,46 @@ test('Scribe tool: an event country is in the text', { tag: ['@sandbox', '@login
   await page.waitForTimeout(1000);
   const st = await page.evaluate(() => ({ ev: (document.querySelector('#tc-sbpop .tc-sb-ta').value.match(/### Release events\n\n(- .*)/) || [])[1], none: !!document.querySelector('#tc-sbpop .tc-sb-none') }));
   check(st.ev === '- 2020-01-02, Germany' && st.none, `the event line has its country, and opened again it is no change (${JSON.stringify(st)})`);
+});
+
+test('Scribe tool: an annotation with no end line reads to the next heading', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const p = await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
+    const v = ta.value.replace(/(### Annotation\n\n)[\s\S]*?<!-- \/end -->\n/, '$1First paragraph\n\nSecond paragraph\n');
+    const m = window.__apolloEditor.sbParse(v), base = window.__apolloEditor.sbParse(ta.value);
+    return { anno: m.annotation, links: m.sections.has('External links'), tracks: m.media.map(x => x.tracks.length).join(), base: base.media.map(x => x.tracks.length).join() }; });
+  check(p.anno === 'First paragraph\n\nSecond paragraph', `the annotation is both paragraphs (${JSON.stringify(p.anno)})`);
+  check(p.links && p.tracks === p.base, `the sections after it are still read (${JSON.stringify(p)})`);
+});
+
+test('Scribe tool: the lines changed against the release are marked', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const r = await page.evaluate(async () => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); const n0 = document.querySelectorAll('#tc-sbpop .tc-sb-mk').length;
+    const ls = ta.value.split('\n'); const i = ls.findIndex(l => l.startsWith('- **Title**')); ls[i] += ' X'; ls.splice(i + 2, 0, 'new line');
+    ta.value = ls.join('\n'); ta.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 300));
+    const tops = [...document.querySelectorAll('#tc-sbpop .tc-sb-mk')].map(m => parseFloat(m.style.top));
+    return { n0, tops, i }; });
+  check(r.n0 === 0, 'the release as it is has no marks');
+  check(r.tops.length === 2 && r.tops[0] === 6 + r.i * 16 && r.tops[1] === 6 + (r.i + 2) * 16, `the changed and the new line are marked (${JSON.stringify(r)})`);
+});
+
+test('Scribe tool: the signature ends the text, is not read, and the preview colours the changed lines', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const last = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.trim().split('\n').pop());
+  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/github\.com\/.*string_theory\)\*<\/sub>$/.test(last), `the last line is the signature (${last})`);
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = ta.value.replace(/^(- \*\*Title\*\*: .*)$/m, '$1 X'); ta.dispatchEvent(new Event('input')); });
+  await page.click('#tc-sbpop .tc-sb-prevbtn');
+  const pv = await page.evaluate(() => { const md = document.querySelector('#tc-sbpop .tc-sb-md');
+    return { chg: [...md.querySelectorAll('.tc-sb-chg')].map(e => e.textContent.slice(0, 60)), sig: (md.querySelector('.tc-sb-sig') || {}).textContent || '', raw: md.textContent.includes('<sub>') || md.textContent.includes('') }; });
+  check(pv.chg.length === 1 && /Title/.test(pv.chg[0]), `the changed line is coloured (${JSON.stringify(pv.chg)})`);
+  check(pv.sig === 'Written with Apollo Editor' && !pv.raw, `the signature shows small, not as markup (${JSON.stringify(pv)})`);
+  await page.click('#tc-sbpop .tc-sb-prevbtn');
+  await page.waitForTimeout(700);
+  check(/^1 change/.test(await page.textContent('#tc-sbpop .tc-lp-cnt')), 'only the title changes: the signature is not read');
 });
