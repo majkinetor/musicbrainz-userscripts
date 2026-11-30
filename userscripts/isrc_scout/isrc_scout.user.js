@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.092144
+// @version      2026.11.30.110312
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -9816,7 +9816,15 @@ async function tidalTokenFetch() {
     async function mbGet(url) {
       let r;
       for (let a = 1; ; a++) {   // a busy server (503, 429) is asked again, a little later each time
-        r = await gmGet(url, { 'Accept': 'application/json', 'User-Agent': UA });
+        // log: a read MusicBrainz never answered (timeout, network error) is asked again too, twice
+        try { r = await gmGet(url, { 'Accept': 'application/json', 'User-Agent': UA }); }
+        catch (e) {
+          const m = String((e && e.message) || e);
+          if (a >= 3 || !/timeout|network error|no answer/.test(m)) throw e;
+          Log.warn('MusicBrainz didn’t answer (' + m + '): asking again in ' + (2 * a) + ' s');
+          await sleep(2000 * a);
+          continue;
+        }
         if (!(r.status === 503 || r.status === 429) || a >= 6) break;
         Log.warn('MusicBrainz is busy (' + r.status + '): asking again in ' + (2 * a) + ' s');
         await sleep(2000 * a);
@@ -9859,10 +9867,26 @@ async function tidalTokenFetch() {
       if (loading) return;
       loading = true;
       beginCollect();
-      let placed = 0, rels = 0, relTracks = 0, missing = 0, failed = '';
+      let placed = 0, rels = 0, relTracks = 0, missing = 0, failed = '', relFailed = 0, relWhy = '';
+      const guessed = new Set();   // bare MBIDs read as releases because the first one was: a 404 is searched as a recording
       const busyMsg = m => { _othersBusy = m; refreshSubmitBtn(); };
       const show = () => { relayout(); if (modal && RELEASE) { renderTracks(); updateSummary(); } };
       try {
+        // bare MBIDs (no ISRC beside them) are taken to be all of one kind, as the first one is (majkinetor):
+        // it is read as a release; if it is one, so are the rest, else they are searched as recordings.
+        // Either way, one that isn't found is tried as the other kind
+        const bareQ = queue.filter(q => q[3] === 'any' && !q[1] && !info[q[0]] && !hasRow(q[0]));
+        if (bareQ.length > 1) {
+          let rows;
+          try { rows = await loadRelease(bareQ[0][0]); } catch (e) { rows = undefined; Log.warn('First MBID couldn’t be read (' + errText(e) + '): each is tried as a recording, then as a release'); }
+          if (rows === null) { bareQ[0][3] = 'rec'; Log.info('First MBID is not a release: the rest are searched as recordings'); }
+          else if (rows) {
+            queue.splice(queue.indexOf(bareQ[0]), 1);
+            if (rows.length) { _otherTracks.push(...rows); rels++; relTracks += rows.length; }
+            bareQ.slice(1).forEach(q => { q[3] = 'rel'; guessed.add(q[0]); });
+            Log.info('First MBID is a release: the rest are read as releases');
+          }
+        }
         while (queue.length) {
           // 1) the releases, two at a time (a busy reply is asked again); their groups in the order given.
           // MusicBrainz serves about one a second per IP: four at a time loaded no faster and drew
@@ -9881,11 +9905,16 @@ async function tidalTokenFetch() {
             await Promise.all(Array.from({ length: Math.min(2, relIds.length) }, async () => {
               while (next < relIds.length) {
                 const k = next++;
-                got[k] = await loadRelease(relIds[k]);
+                // log: one release that can't be read leaves out only itself; it used to throw away
+                // every release already read (20 of 142 lost to one timeout). A paste again reads only the missing ones
+                try { got[k] = await loadRelease(relIds[k]); }
+                catch (e) { got[k] = undefined; relFailed++; relWhy = errText(e); Log.err('Release ' + relIds[k] + ' couldn’t be read from MusicBrainz (' + relWhy + ')'); }
                 done++; if (relIds.length > 1) busyMsg('Loading releases ' + done + ' of ' + relIds.length);
               }
             }));
             got.forEach((rows, k) => {   // drawn once at the end: a redraw per release flickers
+              if (rows === undefined) return;
+              if (rows === null && guessed.has(relIds[k])) { guessed.delete(relIds[k]); queue.push([relIds[k], '', false, 'rec']); return; }
               if (rows === null) { missing++; Log.warn('Release ' + relIds[k] + ' not found on MusicBrainz'); }
               else if (rows.length) { _otherTracks.push(...rows); rels++; relTracks += rows.length; }
             });
@@ -9902,18 +9931,6 @@ async function tidalTokenFetch() {
               const data = await mbGet(MB_WS2 + 'recording?query=' + encodeURIComponent('rid:(' + c.join(' OR ') + ')') + '&limit=100&fmt=json');
               found.push(...((data && data.recordings) || []));
             };
-            // bare MBIDs (no ISRC beside them) may all be releases: the first chunk is searched alone, and
-            // if none of it is a recording, the other bare ones go to the release reads unsearched
-            // (#1132: 103 release MBIDs spent 10 s searched as recordings first, to find none)
-            const bare = new Set(queue.filter(q => q[3] === 'any' && !q[1]).map(q => q[0]));
-            if (chunks.length > 1 && chunks[0].every(id => bare.has(id))) {
-              await search(chunks.shift());
-              if (!found.length) {
-                chunks.forEach((c, k) => { chunks[k] = c.filter(id => !bare.has(id)); });
-                chunks.splice(0, chunks.length, ...chunks.filter(c => c.length));
-                Log.info('No recording among the first ' + size + ' MBIDs: the rest are read as releases');
-              }
-            }
             let next = 0;
             await Promise.all(Array.from({ length: Math.min(4, chunks.length) }, async () => {
               while (next < chunks.length) await search(chunks[next++]);
@@ -9948,8 +9965,9 @@ async function tidalTokenFetch() {
       const msg = [(parts.length ? 'Added ' + parts.join(' and ') : 'Nothing new added') + ' to the table'];
       if (missing) msg.push(missing + ' MBID' + (missing === 1 ? '' : 's') + ' not found');
       if (failed) msg.push('MusicBrainz couldn’t be read (' + failed + '), paste again to retry');
+      else if (relFailed) msg.push(relFailed + ' release' + (relFailed === 1 ? '' : 's') + ' couldn’t be read (' + relWhy + '), paste again to add ' + (relFailed === 1 ? 'it' : 'them'));
       Log.info(msg.join(', '));
-      toast(msg.join(' · '), missing || failed ? 'warn' : undefined);
+      toast(msg.join(' · '), missing || failed || relFailed ? 'warn' : undefined);
     }
     function remove(key) {
       const keep = _otherTracks.filter(t => group(t) !== key);
