@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30.090617
+// @version      2026.11.30.090722
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -8164,14 +8164,14 @@
       + '.gt-tp-role:not(:last-child)::after{content:",";margin-left:-3px}'
       + '.gt-tp-role-own{color:var(--mbu-accent-text)}.gt-tp-role-own-x{border:none;background:none;padding:0 2px;cursor:pointer;color:var(--mbu-text-weak);font-size:10px}.gt-tp-role-own-x:hover{color:var(--mbu-error)}'
       + '.gt-tp-trk-on{color:var(--mbu-ok);font-weight:600;cursor:help}.gt-tp-trk-warn{color:var(--mbu-warn);cursor:help}'
-      + '.gt-tp-cands{display:flex;flex-direction:column;gap:2px}'
-      + '.gt-tp-cand{display:flex;align-items:center;gap:6px;padding:1px 4px;border:1px solid var(--mbu-border);border-radius:5px;background:var(--mbu-bg);min-height:26px}'
-      + '.gt-tp-cand.gt-tp-cand-on{border-color:var(--mbu-ok-border);background:var(--mbu-ok-bg)}'
-      + '.gt-tp-cand-pick{flex:none;width:28px;height:22px;border:1px solid var(--mbu-ok-border);border-radius:4px;background:var(--mbu-bg);color:var(--mbu-ok);cursor:pointer;font-size:13px;line-height:1}.gt-tp-cand-pick:hover{background:var(--mbu-ok-bg)}'
-      + '.gt-tp-cand-tick{flex:none;width:18px;text-align:center;color:var(--mbu-ok);font-weight:700}'
-      + '.gt-tp-cand-x{flex:none;margin-left:auto;width:28px;height:22px;border:1px solid var(--mbu-border);border-radius:4px;background:var(--mbu-bg);color:var(--mbu-text-dim);cursor:pointer;font-size:12px;line-height:1}.gt-tp-cand-x:hover{color:var(--mbu-error);border-color:var(--mbu-error-border)}'
+      + '.gt-tp-cands{display:flex;flex-direction:column;gap:.2rem}'
+      + '.gt-tp-cand{display:flex;align-items:center;gap:.35rem;padding:.2rem .35rem;border:1px solid var(--mbu-border);border-radius:3px;background:var(--mbu-bg);font-size:.82rem}'
+      + '.gt-tp-cand.gt-tp-cand-on{border-color:var(--mbu-ok);background:var(--mbu-ok-bg);font-size:.85rem}'
+      + '.gt-tp-cand-pick{flex:none;font-size:.95rem;line-height:1;cursor:pointer;padding:.1rem .45rem;white-space:nowrap;border:1px solid var(--mbu-border);border-radius:.25rem;background:var(--mbu-ok-bg);color:var(--mbu-ok);font-weight:600}.gt-tp-cand-pick:hover{border-color:var(--mbu-ok)}'
+      + '.gt-tp-cand-tick{flex:none;color:var(--mbu-ok);font-weight:600}'
+      + '.gt-tp-cand-x{flex:none;margin-left:auto;line-height:1;cursor:pointer;padding:.1rem .4rem;border:1px solid var(--mbu-border);border-radius:3px;background:var(--mbu-bg);color:var(--mbu-text-dim);font-size:.85rem}.gt-tp-cand-x:hover{color:var(--mbu-error);border-color:var(--mbu-error-border)}'
       + '.gt-tp-cand-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}'
-      + '.gt-tp-cand-name{font-weight:600;color:var(--mbu-info);text-decoration:none}.gt-tp-cand-name:hover{text-decoration:underline}'
+      + '.gt-tp-cand-name{font-weight:bold;text-decoration:none}'
       + '.gt-tp-cand-meta{font-size:11px;color:var(--mbu-text-dim)}'
       + '.gt-tp-why{font-size:10.5px;border-radius:9px;padding:0 6px;border:1px solid var(--mbu-ok-border);color:var(--mbu-ok);background:var(--mbu-bg)}'
       + '.gt-tp-why.gt-tp-why-neg{border-color:var(--mbu-error-border);color:var(--mbu-error)}'
@@ -8179,9 +8179,9 @@
       + '.gt-tp-lvl-strong{background:var(--mbu-ok)}.gt-tp-lvl-unique{background:var(--mbu-warn)}.gt-tp-lvl-weak{background:var(--mbu-error)}.gt-tp-lvl-you{background:var(--mbu-text-weak)}'
       + '.gt-tp-below{font-size:10.5px;color:var(--mbu-warn)}'
       + '.gt-tp-enone{color:var(--mbu-text-weak);font-size:11.5px;padding:2px 0}'
-      + '.gt-tp-esrch{display:flex;gap:4px;margin-top:3px}'
-      + '.gt-tp-esrch-go{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;padding:0;border:1px solid var(--mbu-border);border-radius:4px;background:var(--mbu-bg);color:var(--mbu-text-dim);cursor:pointer}.gt-tp-esrch-go:hover{color:var(--mbu-info);border-color:var(--mbu-info)}'
-      + '.gt-tp-esrch-q{flex:1;min-width:0;height:24px;box-sizing:border-box;padding:2px 7px;border:1px solid var(--mbu-border);border-radius:4px;font:inherit;font-size:12px;outline:none;background:var(--mbu-bg);color:var(--mbu-text)}.gt-tp-esrch-q:focus{border-color:var(--mbu-info)}'
+      + '.gt-tp-esrch{display:flex;gap:.3rem;margin-top:.2rem}'
+      + '.gt-tp-esrch-go{flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0 .45rem;border:1px solid var(--mbu-border);border-radius:3px;background:var(--mbu-bg);color:var(--mbu-text-dim);cursor:pointer}'
+      + '.gt-tp-esrch-q{flex:1;min-width:0;box-sizing:border-box;padding:.15rem .35rem;border:1px solid var(--mbu-border);border-radius:3px;font:inherit;font-size:.82rem;outline:none;background:var(--mbu-bg);color:var(--mbu-text)}.gt-tp-esrch-q:focus{border-color:var(--mbu-info)}'
       + '.gt-tp-hist{flex:none;height:24px;padding:0 9px;font:inherit;font-size:11.5px;white-space:nowrap;border:1px solid var(--mbu-border);border-radius:4px;background:var(--mbu-bg);color:var(--mbu-accent-text);cursor:pointer}.gt-tp-hist:hover{background:var(--mbu-bg-hover)}.gt-tp-hist:disabled{opacity:.6;cursor:default}'
       + '.gt-tp-esrch-kind{flex:none;height:24px;font:inherit;font-size:11.5px;border:1px solid var(--mbu-border);border-radius:4px;background:var(--mbu-bg)}'
       // a line's pattern and text, opened from its number or listed as not parsed
