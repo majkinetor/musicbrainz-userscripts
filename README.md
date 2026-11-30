@@ -1,16 +1,15 @@
-# Musicbrainz Toolset
+# String Theory
 
 [![checks](https://github.com/majkinetor/musicbrainz-userscripts/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/majkinetor/musicbrainz-userscripts/actions/workflows/checks.yml?query=branch%3Amain) [![suite](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmajkinetor%2Fmusicbrainz-userscripts%2Ftest-history%2Fsuite.json&logo=github)](https://github.com/majkinetor/musicbrainz-userscripts/actions/workflows/suite.yml)
 
-Tools ([userscripts](https://musicbrainz.org/doc/Guides/Userscripts), [picard plugins](https://picard-docs.musicbrainz.org/en/latest/extending/plugins.html) and [shell scripts](./scripts)) for [MusicBrainz](https://musicbrainz.org).
-
-[Statistics](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/dev/script-metrics/out/METRICS.md)
-
-> [!IMPORTANT]
->  [String Theory](./userscripts/string_theory/README.md) <img src="./userscripts/string_theory/icon.svg" align="left" width="32"><br>
-One-file bundle of the scripts below — install it *instead of* the individual userscripts.
 
 <br>
+
+[String Theory](./userscripts/string_theory/README.md) <img src="./userscripts/string_theory/icon.svg" align="left" width="32"><br>
+One-file bundle of the scripts below — install it *instead of* the individual userscripts.
+
+
+<sub>What's inside</sub>
 
 [Apollo Editor](./userscripts/apollo_editor/README.md) <img src="./userscripts/apollo_editor/icon.svg" align="left" width="32"><br>
 A feature-rich release editor that does the matching for you. If it exists, Apollo will find it.
