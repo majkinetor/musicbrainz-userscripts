@@ -21,6 +21,15 @@ test('a collection shows its facts and its releases, with the list\'s views and 
   await attachShot(testInfo, page, 'collection');
 });
 
+test('a release collection\'s rows get their links', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
+  await page.goto(`https://test.musicbrainz.org/collection/${COL}`);
+  await inject('event_horizon');
+  check(await until(() => page.locator('#s-cp thead th[data-collk]').count(), n => n === 1) === 1, 'the list has a Links column');
+  const filled = await until(() => page.locator('#s-cp span[data-collk] a').count(), n => n > 0, { timeout: 30_000 });
+  check(filled > 0, 'the rows show their links: ' + filled);
+  await attachShot(testInfo, page.locator('#s-cp'), 'collection-links');
+});
+
 test('an editor\'s collections list in place and open a collection', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
   await page.goto('https://test.musicbrainz.org/user/majkinetor/collections');
   await inject('event_horizon');
