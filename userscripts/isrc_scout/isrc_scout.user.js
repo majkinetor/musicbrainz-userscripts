@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.191043
+// @version      2026.11.30.193357
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -7880,20 +7880,20 @@ async function tidalTokenFetch() {
       // endpoint, but the release's Volumo album JSON (fetched once, cached) carries every track's ISRC and
       // id, so we match by ISRC and hand back the per-track URL. Only offered when the release has a Volumo link.
       { code: 'vo', name: 'Volumo', color: _PROV_COLOR.volumo, icon: SRC_ICON.vo, linkTypeID: 254,
-        album: true, urlKey: 'volumoId', conc: 99, gap: 0,
+        album: true, urlKey: 'volumoId', ownOnly: true, conc: 99, gap: 0,
         test: u => /(?:^|[./])volumo\.com\/track\//i.test(u),   // note the char class incl. '/': the URL is https://volumo.com/… (no www)
         resolve: (isrc) => provAlbumUrl('volumo', isrc) },
       // Beatport (#387): same album-scoped, ISRC-matched shape as Volumo. Its tracklist (with track
       // id+slug) comes from the API when logged in via Platform Check, else from the Cloudflare tab harvest.
       { code: 'bp', name: 'Beatport', color: _PROV_COLOR.beatport, icon: SRC_ICON.bp, linkTypeID: 254,
-        album: true, urlKey: 'beatportId', conc: 99, gap: 0,
+        album: true, urlKey: 'beatportId', ownOnly: true, conc: 99, gap: 0,
         test: u => /(?:^|[./])beatport\.com\/track\//i.test(u),
         resolve: (isrc) => provAlbumUrl('beatport', isrc) },
       // Qobuz (#353/#387): album-scoped, ISRC-matched like Volumo/Beatport. album/get (with the shared
       // Platform Check login token) carries every track's ISRC + id; the per-track link is the id-only
       // open.qobuz.com/track/<id> — recording↔url "purchase for download" (254). Needs the Qobuz login.
       { code: 'qz', name: 'Qobuz', color: _PROV_COLOR.qobuz, icon: SRC_ICON.qz, linkTypeID: 254,
-        album: true, urlKey: 'qobuzId', conc: 99, gap: 0,
+        album: true, urlKey: 'qobuzId', ownOnly: true, conc: 99, gap: 0,
         test: u => /qobuz\.com\/(?:[a-z]{2}-[a-z]{2}\/)?track\//i.test(u),
         resolve: (isrc) => provAlbumUrl('qobuz', isrc) },
       // SoundCloud (#439): the set (fetched once, cached) carries every track's ISRC +
@@ -7933,22 +7933,30 @@ async function tidalTokenFetch() {
     // release it was read for, so a new release drops them all, and a read that comes back after
     // the change is not kept (it carried one release's album into the next)
     let _albFor = null, _albGen = 0;
+    const _albSt = new Map();   // the album lists, per release: the page's (RELEASE) and each pasted one's links
+    const albSt = src => { let x = _albSt.get(src); if (!x) _albSt.set(src, x = {}); return x; };
     function albumsFresh() {
-      if (_albFor !== mbid) {
-        _albFor = mbid; _albGen++;
-        _iaList = _iaPromise = _bcList = _bcPromise = _ytAlbum = _ytAlbumP = _azAlbum = _azAlbumP = null;
-        _amList = _amPromise = _scLinkList = _scLinkPromise = _akLinkList = _akLinkPromise = _spList = _spPromise = null;
-      }
+      if (_albFor !== mbid) { _albFor = mbid; _albGen++; _albSt.clear(); }
       return _albGen;
     }
-    let _iaList = null, _iaPromise = null;
-    async function iaAlbum() {
+    // #1132: the album a track is on, for the album providers: the page's release, or a pasted release
+    // with its own external links (a recording pasted alone is on no album here), and its tracks there.
+    // Volumo, Beatport and Qobuz (ownOnly) read the page's release only
+    const albSrc = t => t && t.other ? (t.relLoad && t.other.links) || null : RELEASE;
+    const albHas = (t, k) => { const x = albSrc(t); return !!(x && x[k]); };
+    const albOn = (t, p) => albHas(t, p.urlKey) && !(p.ownOnly && t.other);
+    function albAt(t) {
+      const tracks = RELEASE.tracks.filter(x => t.other ? x.other === t.other : !x.other);
+      return { src: albSrc(t), tracks, i: tracks.indexOf(t) };
+    }
+    async function iaAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_iaList && _iaList.length) return _iaList;
-      if (_iaPromise) return _iaPromise;
-      const id = ((RELEASE && RELEASE.iaUrl) || '').split('/details/')[1];
-      if (!id) return (_iaList = []);
-      _iaPromise = (async () => {
+      if (S.iaL && S.iaL.length) return S.iaL;
+      if (S.iaP) return S.iaP;
+      const id = ((src && src.iaUrl) || '').split('/details/')[1];
+      if (!id) return (S.iaL = []);
+      S.iaP = (async () => {
         const r = await gmGet('https://archive.org/metadata/' + encodeURIComponent(id), { 'Accept': 'application/json' });
         if (r.status !== 200) return [];
         let files = []; try { files = JSON.parse(r.responseText).files || []; } catch (e) { return []; }
@@ -7965,11 +7973,12 @@ async function tidalTokenFetch() {
         ts.forEach((g, i) => { list[uniq ? g.n - 1 : i] = { title: g.title, url: 'https://archive.org/details/' + id + '/' + g.name.split('/').map(encodeURIComponent).join('/') }; });
         Log.info('Internet Archive item ' + id + ': ' + ts.length + ' track file(s)');
         return list;
-      })().then(l => { if (g === _albGen) { _iaList = l; _iaPromise = null; } return l; });
-      return _iaPromise;
+      })().then(l => { if (g === _albGen) { S.iaL = l; S.iaP = null; } return l; });
+      return S.iaP;
     }
-    async function iaResolve(t, idx) {
-      const e = (await iaAlbum())[idx];
+    async function iaResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const e = (await iaAlbum(A.src))[idx];
       if (!e) return null;
       if (!e.title || _sameTitle(e.title, t.title)) return e.url;   // an uploader often leaves the title out: the track number decides
       Log.info('Internet Archive track ' + (idx + 1) + ' "' + t.title + '": the file has "' + e.title + '" — no safe match');
@@ -7977,14 +7986,14 @@ async function tidalTokenFetch() {
     }
 
     // Bandcamp album page (fetched once): ordered [{title, url}] from data-tralbum.
-    let _bcList = null, _bcPromise = null;
-    async function bcAlbum() {
+    async function bcAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_bcList && _bcList.length) return _bcList;   // an empty result (network hiccup, anti-bot, transient block) must NOT stick — retry on the next Find links click rather than caching a permanent miss for the rest of the page session
-      if (_bcPromise) return _bcPromise;
-      const url = RELEASE && RELEASE.bandcampUrl;
-      if (!url) { _bcList = []; return _bcList; }
-      _bcPromise = (async () => {
+      if (S.bcL && S.bcL.length) return S.bcL;   // an empty result (network hiccup, anti-bot, transient block) must NOT stick — retry on the next Find links click rather than caching a permanent miss for the rest of the page session
+      if (S.bcP) return S.bcP;
+      const url = src && src.bandcampUrl;
+      if (!url) { S.bcL = []; return S.bcL; }
+      S.bcP = (async () => {
         const r = await gmGet(url, { 'Accept': 'text/html' });
         if (r.status !== 200) return [];
         const m = (r.responseText || '').match(/data-tralbum="([^"]+)"/);
@@ -7994,8 +8003,8 @@ async function tidalTokenFetch() {
         let origin = ''; try { origin = new URL(j.url).origin; } catch (e) { origin = url.replace(/\/(?:album|track)\/.*$/, ''); }
         return (j.trackinfo || []).map(ti => ({ title: ti.title || '', len: ti.duration == null ? null : Number(ti.duration), url: ti.title_link ? origin + ti.title_link : '' }));
       })();
-      const l = await _bcPromise.catch(() => []);
-      if (g === _albGen) { _bcList = l; _bcPromise = null; }
+      const l = await S.bcP.catch(() => []);
+      if (g === _albGen) { S.bcL = l; S.bcP = null; }
       return l;
     }
     // #463 keep ALL Unicode letters/numbers, not just ASCII — else a non-Latin title (Cyrillic,
@@ -8042,14 +8051,15 @@ async function tidalTokenFetch() {
       return list.filter(x => x && (albumFuzzyTitle(x.title, t.title) || _sameTitle(x.title, t.title))).length === 1
         && mbTracks.filter(x => albumFuzzyTitle(e.title, x.title) || _sameTitle(e.title, x.title)).length === 1;
     }
-    async function bcResolve(t, idx) {
-      const list = await bcAlbum();
+    async function bcResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const list = await bcAlbum(A.src);
       const e = list[idx];
       if (!e) return null;
       // position match must agree on title (else the editions are out of sync) — don't add a likely-wrong link
       if (!e.url) return null;
       if (_sameTitle(e.title, t.title)) return e.url;
-      if (albumFuzzyAt(list, t, idx, RELEASE.tracks)) { Log.info('Bandcamp track ' + (idx + 1) + ': matched "' + t.title + '" to "' + e.title + '" by position, similar title and length'); return e.url; }
+      if (albumFuzzyAt(list, t, idx, A.tracks)) { Log.info('Bandcamp track ' + (idx + 1) + ': matched "' + t.title + '" to "' + e.title + '" by position, similar title and length'); return e.url; }
       Log.info('Bandcamp track ' + (idx + 1) + ' "' + t.title + '": position has "' + e.title + '" — no safe match');
       return null;
     }
@@ -8183,14 +8193,14 @@ async function tidalTokenFetch() {
     // album page, which names the album's own (its canonical URL). That playlist, read through
     // YouTube's own client, gives the tracks; the album page also says which songs a free
     // listener can play (a song that can't be has no video there).
-    let _ytAlbum = null, _ytAlbumP = null;
-    async function ytAlbum() {
+    async function ytAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_ytAlbum) return _ytAlbum;
-      if (_ytAlbumP) return _ytAlbumP;
-      const url = RELEASE && RELEASE.ytmUrl;
+      if (S.ytL) return S.ytL;
+      if (S.ytP) return S.ytP;
+      const url = src && src.ytmUrl;
       if (!url) return { tracks: [] };
-      _ytAlbumP = (async () => {
+      S.ytP = (async () => {
         let id = (url.match(/browse\/(MPREb_[\w-]+)/) || [])[1];
         const linked = (url.match(/[?&]list=(OLAK5uy_[\w-]+)/) || [])[1];
         if (!id && linked) { const pj = await ytCall('browse', { browseId: 'VL' + linked }); id = pj && (JSON.stringify(pj).match(/"(MPREb_[\w-]+)"/) || [])[1]; }
@@ -8224,28 +8234,29 @@ async function tidalTokenFetch() {
         Log.info('YouTube Music album "' + page.name + '" (' + id + '): ' + page.tracks.length + ' song(s), from the release\'s link');
         return { id, name: page.name, url: 'https://music.youtube.com/browse/' + id, tracks: page.tracks };
       })();
-      const res = await _ytAlbumP.catch(() => ({ tracks: [] }));
+      const res = await S.ytP.catch(() => ({ tracks: [] }));
       if (g !== _albGen) return res;
-      _ytAlbumP = null;
-      if (res.tracks.length) _ytAlbum = res;
+      S.ytP = null;
+      if (res.tracks.length) S.ytL = res;
       return res;
     }
-    async function ytResolve(isrc, t, idx) {
+    async function ytResolve(isrc, t, k) {
       // 1. the release's own album: by position, else the one song with the track's title
-      const alb = await ytAlbum();
+      const A = albAt(t), idx = A.i;
+      const alb = await ytAlbum(A.src);
       if (alb.tracks.length) {
         // #690: only official audio — on the album page a music video can stand in for the track
         const why = x => x.type && x.type !== 'ATV' ? 'not official audio (' + x.type + ')' : ytMismatch(x, t);
         const at = alb.tracks[idx];
         let s = at && !why(at) ? at : null;
         if (!s) { const c = alb.tracks.filter(x => !why(x)); if (c.length === 1) s = c[0]; }
-        if (!s && at && (!at.type || at.type === 'ATV') && albumFuzzyAt(alb.tracks, t, idx, RELEASE.tracks)) {
+        if (!s && at && (!at.type || at.type === 'ATV') && albumFuzzyAt(alb.tracks, t, idx, A.tracks)) {
           s = at;
           Log.info('YouTube Music track ' + (idx + 1) + ': matched "' + t.title + '" to "' + at.title + '" by position, similar title and length');
         }
         if (s) {
           const url = ytWatch(s.vid);
-          const sib = RELEASE.rgFrom && RELEASE.rgFrom.ytmUrl;   // #302: the link came from a sibling release
+          const sib = A.src && A.src.rgFrom && A.src.rgFrom.ytmUrl;   // #302: the link came from a sibling release
           ytSource.set(url, { album: alb.name, albumUrl: alb.url, how: (sib ? 'the album linked from ' + MB_ROOT + '/release/' + sib.release : 'the release\'s album') + ', track ' + (alb.tracks.indexOf(s) + 1) });
           Log.info('YouTube Music track ' + (idx + 1) + ' → "' + s.title + '" ' + (s.len == null ? '' : msToMmSs(s.len * 1000)) + ' from the album "' + alb.name + '"');
           return url;
@@ -8255,7 +8266,7 @@ async function tidalTokenFetch() {
       // 2. the ISRC, searched
       if (!isrc) return null;
       // one search per ISRC, however often a probe asks (a probe can ask for the same track twice)
-      const key = isrc + '|' + idx;
+      const key = isrc + '|' + k;
       if (!ytIsrcSeen.has(key)) ytIsrcSeen.set(key, ytIsrcSearch(isrc, t));
       return ytIsrcSeen.get(key);
     }
@@ -8263,12 +8274,12 @@ async function tidalTokenFetch() {
     async function ytIsrcSearch(isrc, t) {
       const j = await ytCall('search', { query: isrc, params: YTM_SONGS_FILTER });
       if (!j) return null;
-      const songs = ytSongs(j).slice(0, 3);
+      const songs = ytSongs(j).slice(0, 3), relTitle = t.other ? t.other.title : RELEASE.title;
       const others = [];   // YouTube Music's search answers an unknown ISRC with unrelated songs: one line for them all
       for (const s of songs) {
         if (s.type === 'ATV' && !ytSame(s.title, t.title)) { others.push('"' + s.title + '"'); continue; }
         const why = s.type !== 'ATV' ? 'not official audio (' + (s.type || '?') + ')'
-          : ytMismatch(s, t) || (!ytSame(s.album, RELEASE.title) ? 'from the album "' + (s.album || '?') + '", not "' + RELEASE.title + '" — the ISRC may be shared with another version' : '');
+          : ytMismatch(s, t) || (!ytSame(s.album, relTitle) ? 'from the album "' + (s.album || '?') + '", not "' + relTitle + '" — the ISRC may be shared with another version' : '');
         Log.info('YouTube Music ' + isrc + ' → "' + s.title + '" by ' + (s.artist || '?') + ' ' + (s.len == null ? '' : msToMmSs(s.len * 1000)) + (s.album ? ' on "' + s.album + '"' : '') + (why ? ' — skipped: ' + why : ' — matches "' + t.title + '"'));
         if (!why) { const url = ytWatch(s.vid); ytSource.set(url, { album: s.album, albumUrl: s.albumId ? 'https://music.youtube.com/browse/' + s.albumId : null, how: 'ISRC ' + isrc }); return url; }
       }
@@ -8317,14 +8328,14 @@ async function tidalTokenFetch() {
     }
     const azSecs = x => { const p = String(x || '').split(':').map(Number); return p.length > 1 && p.every(n => !isNaN(n)) ? p.reduce((a, n) => a * 60 + n, 0) : null; };   // "05:38", "1:02:03"
     // The release's Amazon Music album (fetched once): { id, name, tracks: [{ id, title, len }] }.
-    let _azAlbum = null, _azAlbumP = null;
-    async function azAlbum() {
+    async function azAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_azAlbum) return _azAlbum;
-      if (_azAlbumP) return _azAlbumP;
-      const id = ((RELEASE && RELEASE.amzUrl) || '').match(/\/albums\/([A-Z0-9]{10})/i);
+      if (S.azL) return S.azL;
+      if (S.azP) return S.azP;
+      const id = ((src && src.amzUrl) || '').match(/\/albums\/([A-Z0-9]{10})/i);
       if (!id) return { tracks: [] };
-      _azAlbumP = (async () => {
+      S.azP = (async () => {
         const tpl = await azCall('showCatalogAlbum', { id: id[1].toUpperCase(), userHash: JSON.stringify({ level: 'LIBRARY_MEMBER' }) });
         if (!tpl) return { tracks: [] };
         const name = (tpl.headerText && tpl.headerText.text) || '';
@@ -8336,19 +8347,20 @@ async function tidalTokenFetch() {
         Log.info('Amazon Music album "' + name + '" (' + id[1] + '): ' + tracks.length + ' track(s), from the release\'s link');
         return { id: id[1].toUpperCase(), name, tracks };
       })();
-      const res = await _azAlbumP.catch(() => ({ tracks: [] }));
+      const res = await S.azP.catch(() => ({ tracks: [] }));
       if (g !== _albGen) return res;
-      _azAlbumP = null;
-      if (res.tracks.length) _azAlbum = res;
+      S.azP = null;
+      if (res.tracks.length) S.azL = res;
       return res;
     }
-    async function azResolve(t, idx) {
-      const alb = await azAlbum();
+    async function azResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const alb = await azAlbum(A.src);
       if (!alb.tracks.length) return null;
       const at = alb.tracks[idx];
       let s = at && !ytMismatch(at, t) ? at : null;
       if (!s) { const c = alb.tracks.filter(x => !ytMismatch(x, t)); if (c.length === 1) s = c[0]; }
-      if (!s && at && albumFuzzyAt(alb.tracks, t, idx, RELEASE.tracks)) {
+      if (!s && at && albumFuzzyAt(alb.tracks, t, idx, A.tracks)) {
         s = at;
         Log.info('Amazon Music track ' + (idx + 1) + ': matched "' + t.title + '" to "' + at.title + '" by position, similar title and length');
       }
@@ -8358,14 +8370,14 @@ async function tidalTokenFetch() {
     }
 
     // Apple Music album page (fetched once): ordered [{title, url}] from its ld+json.
-    let _amList = null, _amPromise = null;
-    async function amAlbum() {
+    async function amAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_amList && _amList.length) return _amList;   // see bcAlbum: don't let a transient empty fetch stick forever
-      if (_amPromise) return _amPromise;
-      const url = RELEASE && RELEASE.appleUrl;
-      if (!url) { _amList = []; return _amList; }
-      _amPromise = (async () => {
+      if (S.amL && S.amL.length) return S.amL;   // see bcAlbum: don't let a transient empty fetch stick forever
+      if (S.amP) return S.amP;
+      const url = src && src.appleUrl;
+      if (!url) { S.amL = []; return S.amL; }
+      S.amP = (async () => {
         const r = await gmGet(url, { 'Accept': 'text/html' });
         if (r.status !== 200) return [];
         const m = (r.responseText || '').match(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/i);
@@ -8375,16 +8387,17 @@ async function tidalTokenFetch() {
         const sec = d => { const m = String(d || '').match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/); return m && d !== 'PT' ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : null; };
         return (j.tracks || []).map(t => ({ title: t.name || '', url: t.url || '', len: sec(t.duration) })).filter(t => t.url);
       })();
-      const l = await _amPromise.catch(() => []);
-      if (g === _albGen) { _amList = l; _amPromise = null; }
+      const l = await S.amP.catch(() => []);
+      if (g === _albGen) { S.amL = l; S.amP = null; }
       return l;
     }
-    async function amResolve(t, idx) {
-      const list = await amAlbum();
+    async function amResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const list = await amAlbum(A.src);
       const e = list[idx];
       if (!e) return null;
       if (_sameTitle(e.title, t.title)) return e.url;
-      if (albumFuzzyAt(list, t, idx, RELEASE.tracks)) { Log.info('Apple Music track ' + (idx + 1) + ': matched "' + t.title + '" to "' + e.title + '" by position, similar title and length'); return e.url; }
+      if (albumFuzzyAt(list, t, idx, A.tracks)) { Log.info('Apple Music track ' + (idx + 1) + ': matched "' + t.title + '" to "' + e.title + '" by position, similar title and length'); return e.url; }
       return null;
     }
 
@@ -8392,14 +8405,14 @@ async function tidalTokenFetch() {
     // Apple/Bandcamp we resolve the per-track link BY POSITION (with a title guard) rather
     // than by ISRC — a set is an ordered playlist, and this works even for tracks that
     // don't carry an ISRC yet / whose SoundCloud upload ISRC differs from MB's. #439
-    let _scLinkList = null, _scLinkPromise = null;
-    async function scAlbum() {
+    async function scAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_scLinkList && _scLinkList.length) return _scLinkList;   // see bcAlbum: don't let a transient empty fetch stick forever
-      if (_scLinkPromise) return _scLinkPromise;
-      const setUrl = RELEASE && RELEASE.scUrl;
-      if (!setUrl) { _scLinkList = []; return _scLinkList; }
-      _scLinkPromise = (async () => {
+      if (S.scL && S.scL.length) return S.scL;   // see bcAlbum: don't let a transient empty fetch stick forever
+      if (S.scP) return S.scP;
+      const setUrl = src && src.scUrl;
+      if (!setUrl) { S.scL = []; return S.scL; }
+      S.scP = (async () => {
         const cid = await soundcloudClientId();
         const rj = async (u) => { const r = await gmGet(u, { 'Accept': 'application/json' }); return r.status === 200 ? JSON.parse(r.responseText || 'null') : null; };
         const pl = await rj(SC.api + '/resolve?url=' + encodeURIComponent(setUrl) + '&client_id=' + cid);
@@ -8414,28 +8427,30 @@ async function tidalTokenFetch() {
         }
         return stubs.map(s => byId.get(s.id)).filter(Boolean).map(t => ({ title: t.title || '', url: t.permalink_url || '' })).filter(t => t.url);
       })();
-      const l = await _scLinkPromise.catch(() => []);
-      if (g === _albGen) { _scLinkList = l; _scLinkPromise = null; }
+      const l = await S.scP.catch(() => []);
+      if (g === _albGen) { S.scL = l; S.scP = null; }
       return l;
     }
-    let _akLinkList = null, _akLinkPromise = null;
-    async function akAlbum() {
+    async function akAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
-      if (_akLinkList && _akLinkList.length) return _akLinkList;   // see bcAlbum: don't let a transient empty fetch stick
-      if (_akLinkPromise) return _akLinkPromise;
-      const u = RELEASE && RELEASE.akUrl;
-      if (!u) { _akLinkList = []; return _akLinkList; }
-      _akLinkPromise = audiomackRelease(u).then(r => r.tracks.filter(t => t.url));
-      const l = await _akLinkPromise.catch(e => { Log.warn('Audiomack track links: ' + errText(e)); return []; });
-      if (g === _albGen) { _akLinkList = l; _akLinkPromise = null; }
+      if (S.akL && S.akL.length) return S.akL;   // see bcAlbum: don't let a transient empty fetch stick
+      if (S.akP) return S.akP;
+      const u = src && src.akUrl;
+      if (!u) { S.akL = []; return S.akL; }
+      S.akP = audiomackRelease(u).then(r => r.tracks.filter(t => t.url));
+      const l = await S.akP.catch(e => { Log.warn('Audiomack track links: ' + errText(e)); return []; });
+      if (g === _albGen) { S.akL = l; S.akP = null; }
       return l;
     }
-    async function akResolve(t, idx) {
-      const e = (await akAlbum())[idx];
+    async function akResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const e = (await akAlbum(A.src))[idx];
       return e && _sameTitle(e.title, t.title) ? e.url : null;
     }
-    async function scResolve(t, idx) {
-      const list = await scAlbum();
+    async function scResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const list = await scAlbum(A.src);
       const e = list[idx];
       if (!e) return null;
       return _sameTitle(e.title, t.title) ? e.url : null;
@@ -8453,19 +8468,19 @@ async function tidalTokenFetch() {
       for (const k in o) { const r = _spTrackList(o[k], (depth || 0) + 1); if (r) return r; }
       return null;
     }
-    let _spList = null, _spPromise = null;
-    async function spAlbum() {
+    async function spAlbum(src) {
+      const S = albSt(src);
       const g = albumsFresh();
       // an empty [] here (network hiccup, or open.spotify.com's anti-bot serving a
       // consent/interstitial page instead of the real embed) used to get cached in
-      // _spList forever — and `if (_spList)` treats an empty array as truthy, so every
+      // S.spL forever — and `if (S.spL)` treats an empty array as truthy, so every
       // later Find-links click silently kept reusing that permanent miss for the rest
       // of the page session, with no way to retry short of a full page reload.
-      if (_spList && _spList.length) return _spList;
-      if (_spPromise) return _spPromise;
-      const id = RELEASE && RELEASE.spotifyId;
-      if (!id) { _spList = []; return _spList; }
-      _spPromise = (async () => {
+      if (S.spL && S.spL.length) return S.spL;
+      if (S.spP) return S.spP;
+      const id = src && src.spotifyId;
+      if (!id) { S.spL = []; return S.spL; }
+      S.spP = (async () => {
         const r = await gmGet('https://open.spotify.com/embed/album/' + id, { 'Accept': 'text/html' });
         if (r.status !== 200) return [];
         const html = r.responseText || '';
@@ -8484,12 +8499,13 @@ async function tidalTokenFetch() {
         if (!list.length) list = [...html.matchAll(/spotify:track:([A-Za-z0-9]+)/g)].map(x => ({ title: '', url: 'https://open.spotify.com/track/' + x[1] }));
         return list;
       })();
-      const l = await _spPromise.catch(() => []);
-      if (g === _albGen) { _spList = l; _spPromise = null; }
+      const l = await S.spP.catch(() => []);
+      if (g === _albGen) { S.spL = l; S.spP = null; }
       return l;
     }
-    async function spResolve(t, idx) {
-      const list = await spAlbum();
+    async function spResolve(t) {
+      const A = albAt(t), idx = A.i;
+      const list = await spAlbum(A.src);
       const e = list[idx];
       if (!e) return null;
       if (!e.title) return e.url;   // fallback list carries no titles → trust album position
@@ -8508,7 +8524,7 @@ async function tidalTokenFetch() {
     // only when the release has that album link (resolvable) or the recording is
     // already linked to it.
     function providersFor(t) {
-      return PROV.filter(p => codeOn(p.code) && (!p.album || linkedUrl(t, p) || (RELEASE && RELEASE[p.urlKey])));   // #768: not one switched off
+      return PROV.filter(p => codeOn(p.code) && (!p.album || linkedUrl(t, p) || albOn(t, p)));   // #768: not one switched off
     }
 
     // #389 Show EVERY linked provider, even ones ISRC Scout can't add per-track. Recognise the common
@@ -8663,7 +8679,7 @@ async function tidalTokenFetch() {
       a.href = url; a.target = '_blank'; a.rel = 'noopener';
       a.style.color = p.color;
       // #302: mark candidates resolved via an album link pulled from a sibling release
-      const rg = p.urlKey && RELEASE.rgFrom && RELEASE.rgFrom[p.urlKey];
+      const rg = p.urlKey && t0 && !t0.other && RELEASE.rgFrom && RELEASE.rgFrom[p.urlKey];
       if (rg) a.classList.add('ii-rg');
       a.dataset.tip = p.name + (rg ? '\nThe album link, from another release in this group' : '') + '\nClick: open\nRight-click: add this one\nCtrl+right-click: add every link on this track\nAlt+right-click: add ' + p.name + ' on every track';
       a.innerHTML = p.icon;
@@ -8990,11 +9006,11 @@ async function tidalTokenFetch() {
     // requests still overlap. Album providers fetch once (cached) then resolve
     // locally, so they run effectively instantly.
     async function resolveProvider(p) {
-      if (p.album && !(RELEASE && RELEASE[p.urlKey])) return;   // album provider with no album link → nothing to resolve
+      if (p.album && !RELEASE.tracks.some(t => albOn(t, p))) return;   // album provider with no album link → nothing to resolve
       const jobs = [];
       for (let idx = 0; idx < RELEASE.tracks.length; idx++) {
         const t = RELEASE.tracks[idx];
-        if (!t.recId) continue;
+        if (!t.recId || (p.album && !albOn(t, p))) continue;   // #1132: an album provider, on the tracks of a release with that album link
         // #466: a recording can carry MULTIPLE ISRCs (a reissue/relabel gets its own code
         // for the same recording) — a provider's catalogue may be indexed under any one of
         // them, so keep every candidate here and try them in turn below instead of only
@@ -9003,7 +9019,7 @@ async function tidalTokenFetch() {
         const isrcs = [normalizeIsrc(t.pending), ...(t.existing || []).map(normalizeIsrc)]
           .filter((v, i, a) => isValidIsrc(v) && a.indexOf(v) === i);
         // by-ISRC providers need an ISRC; album ones don't — nor does YouTube Music with an album link (#640)
-        if (!p.album && !isrcs.length && !(p.code === 'yt' && RELEASE.ytmUrl)) continue;
+        if (!p.album && !isrcs.length && !(p.code === 'yt' && albHas(t, 'ytmUrl'))) continue;
         if (linkedUrl(t, p)) continue;              // already linked → leave monochrome
         const el = cell(idx, p.code);
         if (!el || !el.classList.contains('cand')) continue;
@@ -9057,12 +9073,11 @@ async function tidalTokenFetch() {
       opts = opts || {};
       await Promise.all(PROV.map(async p => {
         if (!codeOn(p.code) || (opts.skip && opts.skip(p))) return;   // #768: switched off
-        if (p.album && !(RELEASE && RELEASE[p.urlKey])) return;
         const jobs = [];
         RELEASE.tracks.forEach((t, idx) => {
-          if (!t.recId || linkedUrl(t, p)) return;
+          if (!t.recId || linkedUrl(t, p) || (p.album && !albOn(t, p))) return;
           const isrcs = [normalizeIsrc(isrcOf(t) || ''), ...(t.existing || []).map(normalizeIsrc)].filter((v, i, a) => isValidIsrc(v) && a.indexOf(v) === i);
-          if (!p.album && !isrcs.length && !(p.code === 'yt' && RELEASE.ytmUrl)) return;
+          if (!p.album && !isrcs.length && !(p.code === 'yt' && albHas(t, 'ytmUrl'))) return;
           jobs.push({ idx, isrcs, t });
         });
         if (!jobs.length) { if (opts.onDone) opts.onDone(p); return; }
@@ -9846,7 +9861,11 @@ async function tidalTokenFetch() {
       const data = await mbGet(MB_WS2 + 'release/' + id + '?inc=recordings+artist-credits+isrcs+url-rels+recording-level-rels&fmt=json');
       if (!data) return null;
       const rows = [];
-      const media = data.media || [], multi = media.length > 1, rel = { id, title: data.title || '', more: 0 };
+      const media = data.media || [], multi = media.length > 1, rel = { id, title: data.title || '', more: 0, links: { title: data.title || '' } };
+      // its external links: its album on each platform, for Find links on its tracks (#1132)
+      (data.relations || []).forEach(x => { const hit = x.url && x.url.resource && matchProviderLink(x.url.resource); if (hit && !rel.links[hit.k]) rel.links[hit.k] = hit.v; });
+      const albums = Object.keys(rel.links).filter(k => k !== 'title');
+      if (albums.length) Log.info('Release "' + rel.title + '": album links ' + albums.map(k => k.replace(/Id|Url$/, '')).join(', '));
       let n = 0;
       media.forEach(med => (med.tracks || []).forEach(trk => {
         const rec = trk.recording || {};
