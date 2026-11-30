@@ -55,21 +55,45 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   check(again.includes(md), `the text holds the annotation as Markdown (${JSON.stringify((again.match(/### Annotation\n\n[\s\S]*?<!-- \/end -->/) || [''])[0])})`);
 });
 
-test('Scribe tool: search and replace works on the text, live', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+test('Scribe tool: search highlights the matches, Replace replaces them, Ctrl+Z takes it back', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
   await openApollo(page, inject, { release: REL, tab: 'release' });
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
   const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
   await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', 'Release information');
   await page.fill('#tc-sbpop .tc-sro-text .tc-sr-rep', 'Release info X');
-  const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
-  check(v1 === v0.split('Release information').join('Release info X'), 'the text is replaced as you type');
-  check(/1 replaced/.test(await page.textContent('#tc-sbpop .tc-sb-srn')), 'the count shows beside the box');
-  await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', '');
-  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'an empty search gives the text back');
+  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'typing in the box changes nothing');
+  check(await page.locator('#tc-sbpop .tc-sb-hl mark').count() === 1, 'the match is highlighted');
+  check(/1 match\b/.test(await page.textContent('#tc-sbpop .tc-sb-srn')), 'the count of matches shows beside the box');
+  await page.click('#tc-sbpop .tc-sro-text .tc-sr-go');
+  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0.split('Release information').join('Release info X'), 'Replace replaces the match');
+  check(/1 replaced/.test(await page.textContent('#tc-sbpop .tc-sb-srn')), 'the count of replaced shows');
+  await page.focus('#tc-sbpop .tc-sb-ta'); await page.keyboard.press('Control+z');
+  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'Ctrl+Z gives the text back');
   const tb = await page.evaluate(() => { const f = document.querySelector('.tc-sro:not(.tc-sro-text) .tc-sr-find'); return f ? f.value : ''; });
   check(tb === '', `the tracklist's S&R box is left alone (${JSON.stringify(tb)})`);
-  if (process.env.SB_SHOT) { await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', 'Tracklist'); await page.locator('#tc-sbpop .tc-lp-hd').screenshot({ path: process.env.SB_SHOT }); }
+  if (process.env.SB_SHOT) await page.locator('#tc-sbpop').screenshot({ path: process.env.SB_SHOT });
+});
+
+test('Scribe tool: a change on the right is undone on its own', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); let n = 0;
+    ta.value = ta.value.replace(/^(\d+\. )(.*?)( — )/gm, (m, a, t, d) => ++n <= 2 ? a + 'Undo' + n + ' ' + t + d : m); ta.dispatchEvent(new Event('input')); });
+  await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /Undo1/.test(t) && /Undo2/.test(t));
+  await page.locator('#tc-sbpop .tc-sb-row', { hasText: 'Undo1' }).locator('.tc-sb-undo').click();
+  const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => !/Undo1/.test(t));
+  check(/Undo2/.test(list), `the other change stays (${list.slice(0, 200)})`);
+  const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  check(!/Undo1/.test(v1) && /Undo2/.test(v1), 'the text has only the other change');
+  await page.focus('#tc-sbpop .tc-sb-ta'); await page.keyboard.press('Control+z');
+  check(/Undo1/.test(await page.inputValue('#tc-sbpop .tc-sb-ta')), 'Ctrl+Z brings the change back');
+  await page.click('#tc-sbpop .tc-sb-reset');
+  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'Reset gives the release text');
+  await page.focus('#tc-sbpop .tc-sb-ta'); await page.keyboard.press('Control+z');
+  check(/Undo2/.test(await page.inputValue('#tc-sbpop .tc-sb-ta')), 'Ctrl+Z after Reset brings the edits back');
 });
 
 test('Scribe tool: a release artist the text leaves unlinked is matched by Apollo', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {

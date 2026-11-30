@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-30 10:25 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-30 10:49 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -381,11 +381,13 @@ Titles, lengths, credits and recordings are kept and tracks are renumbered. A me
 Opens the whole release as one Markdown text, in [Scribe's format](../scribe/RELEASE_MD_SPEC.md): release information, events, labels, the annotation, external links and the tracklist, with each artist, label and recording linked. Edit it, or paste a whole release in its place, and **Apply** sets what changed. The annotation is Markdown, as in the [annotation editor](#annotation-editor), and goes back as MusicBrainz's markup.
 
 - The changes are listed beside the text, each with a tick box; an unticked one is left as it is. A value MusicBrainz doesn't know is listed as left as it is.
+- The undo arrow on a change takes it back in the text, and only that change.
 - A track line more or less adds or removes a track, and a medium more or less adds or removes it. A line moved with its `→ [Recording]` link moves its track. A medium with a disc ID keeps its tracks.
 - A link the text adds is added; one it leaves out stays.
 - **Preview** shows the text rendered, the changed lines marked. **Delimiters ▾** inserts ` — ` (before the artists) or ` → ` (before the recording) at the cursor; `--` and `->` read the same.
-- The search box in the header is [Search and Replace](#search-and-replace) over the text, with the same saved patterns, chains and history.
-- **Copy** copies the text; **Reset** reads the release again and drops your edits.
+- The search box in the header is [Search and Replace](#search-and-replace) over the text, with the same saved patterns, chains and history. It highlights the matches as you type, and **Replace** (or Enter) replaces them all.
+- **Copy** copies the text; **Reset** reads the release again in place of your edits.
+- Ctrl+Z in the text takes back a Replace, an undo or a Reset.
 
 Apply adds a line to the edit note saying which fields Scribe set.
 

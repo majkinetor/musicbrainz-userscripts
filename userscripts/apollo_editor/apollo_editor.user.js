@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.102250
+// @version      2026.11.30.104901
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8572,14 +8572,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sb-mk.del{height:0;border-left:0;border-top:2px solid var(--mbu-accent);background:none}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
     .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
-    .tc-sbpop .tc-sb-sr{display:flex;flex:none}.tc-sbpop .tc-sro-text{gap:4px}.tc-sbpop .tc-sro-text input{width:140px;font:12px Arial;padding:4px 6px;border:1px solid var(--mbu-border);border-radius:5px;background:var(--mbu-bg);color:var(--mbu-text)}.tc-sbpop .tc-sro-text input:focus{outline:none;border-color:var(--mbu-accent)}.tc-sb-srn{flex:none;font:11px Arial;color:var(--mbu-text-dim);white-space:nowrap}
+    .tc-sbpop .tc-sb-sr{display:flex;flex:none;margin-left:14px}.tc-sb-hl{position:absolute;inset:1px;overflow:hidden;pointer-events:none;border-radius:4px}.tc-sb-hl>div{position:absolute;left:0;top:0;white-space:pre;color:transparent;box-sizing:border-box;min-width:100%}.tc-sb-hl mark{color:transparent;background:color-mix(in srgb,var(--mbu-warn) 45%,transparent);border-radius:2px}.tc-sbpop .tc-sro-text{gap:4px}.tc-sbpop .tc-sro-text input{width:140px;font:12px Arial;padding:4px 6px;border:1px solid var(--mbu-border);border-radius:5px;background:var(--mbu-bg);color:var(--mbu-text)}.tc-sbpop .tc-sro-text input:focus{outline:none;border-color:var(--mbu-accent)}.tc-sb-srn{flex:none;font:11px Arial;color:var(--mbu-text-dim);white-space:nowrap}
     .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{min-width:64px}.tc-sbpop .tc-lp-cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .tc-sbpop .tc-lp-hd .tc-lp-ok{display:inline-flex;align-items:center}.tc-sb-n{display:inline-block;min-width:16px;margin-left:6px;border-radius:8px;background:var(--mbu-ok);color:var(--mbu-bg);padding:0 5px;font:bold 11px/16px Arial;text-align:center}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none!important;filter:none!important;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover)!important;border-color:var(--mbu-accent)}
     .tc-sb-row{display:flex;align-items:baseline;gap:8px;padding:3px 5px;border-radius:3px;font-size:12px;cursor:pointer}.tc-sb-row:hover{background:var(--mbu-bg-raised)}
     .tc-sb-row.off .tc-sb-l,.tc-sb-row.off .tc-sb-v{opacity:.45;text-decoration:line-through}.tc-sb-all{border-bottom:1px solid var(--mbu-divider);margin-bottom:2px}.tc-sb-ck{margin:0;flex:0 0 auto}
     .tc-sb-l{flex:0 0 34%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mbu-text-dim)}
-    .tc-sb-v{flex:1;min-width:0;overflow-wrap:anywhere}.tc-sb-from{color:var(--mbu-text-weak)}.tc-sb-to{color:var(--mbu-ok)}
+    .tc-sb-v{flex:1;min-width:0;overflow-wrap:anywhere}.tc-sb-undo{flex:none;align-self:center;display:flex;padding:2px;border:0;background:none;color:var(--mbu-text-weak);cursor:pointer;border-radius:3px;opacity:.55}.tc-sb-row:hover .tc-sb-undo{opacity:1}.tc-sb-undo:hover{color:var(--mbu-accent);background:var(--mbu-bg)}.tc-sb-from{color:var(--mbu-text-weak)}.tc-sb-to{color:var(--mbu-ok)}
     .tc-sb-prob .tc-sb-v{color:var(--mbu-warn)}
     .tc-sb-none{padding:8px;color:var(--mbu-text-weak);font:italic 12px Arial}
     /* #456 pattern Track parser */
@@ -11744,6 +11744,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // where the cursor was when the tool closed (Apply too), by line and column: the text is made again
   // on the next open, so the same line is the same place even when the lengths above it changed
   let _sbCaret = null;
+  const SB_UNDO_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.5 6.5h7a4 4 0 0 1 0 8H7"/></svg>';
   async function openScribe() {
     document.getElementById('tc-sbpop')?.remove(); document.documentElement.classList.remove('tc-sb-lock');
     if (!(await loadMediums(mediums()))) toast('A medium did not load: its tracks stay as they are');
@@ -11754,11 +11755,11 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-sb-sr"></span><span class="tc-sb-srn"></span><span class="tc-lp-err" style="display:none"></span><span class="tc-lp-cnt"></span>
         <button type="button" class="tc-sb-btn tc-sb-delims" data-tip="Insert a delimiter at the cursor">Delimiters ▾</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
-        <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
+        <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nCtrl+Z in the text brings your edits back">Reset</button>
         <button type="button" class="tc-tpp-max tc-sb-fs" data-tip="Maximize or restore">⛶</button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
-        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-marks"><div></div></div><button type="button" class="tc-tpp-max tc-sb-pane"></button><div class="tc-sb-md" style="display:none"></div></div>
+        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-hl"><div></div></div><div class="tc-sb-marks"><div></div></div><button type="button" class="tc-tpp-max tc-sb-pane"></button><div class="tc-sb-md" style="display:none"></div></div>
         <div class="tc-lp-list tc-sb-list"></div>
       </div>`;
     document.body.appendChild(p);
@@ -11807,7 +11808,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value, new Set(diffLines().ch)); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }
       ta.style.display = on ? 'none' : ''; mdEl.style.display = on ? '' : 'none';
       pvBtn.textContent = on ? 'Edit' : 'Preview'; pvBtn.dataset.tip = on ? 'Back to the text' : 'Show the text rendered';
-      $('.tc-sb-sr').style.visibility = $('.tc-sb-srn').style.visibility = on ? 'hidden' : '';
+      $('.tc-sb-sr').style.visibility = $('.tc-sb-srn').style.visibility = $('.tc-sb-hl').style.visibility = on ? 'hidden' : '';
       if (!on) ta.focus();
       markLines();
     };
@@ -11844,6 +11845,62 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       mkIn.style.transform = `translateY(${-ta.scrollTop}px)`;
     };
     ta.addEventListener('scroll', () => { mkIn.style.transform = `translateY(${-ta.scrollTop}px)`; });
+    // the text's changed runs of lines against the release's own text: base lines [a0,a1) became [b0,b1)
+    const diffHunks = () => {
+      const a = baseText.split('\n'), b = ta.value.split('\n'), hs = [];
+      let s0 = 0; while (s0 < a.length && s0 < b.length && a[s0] === b[s0]) s0++;
+      let ea = a.length, eb = b.length; while (ea > s0 && eb > s0 && a[ea - 1] === b[eb - 1]) { ea--; eb--; }
+      const A = a.slice(s0, ea), B = b.slice(s0, eb);
+      if (!A.length && !B.length) return hs;
+      if (A.length * B.length > 4e6) return [{ a0: s0, a1: ea, b0: s0, b1: eb }];
+      const L = Array.from({ length: A.length + 1 }, () => new Uint16Array(B.length + 1));
+      for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+      let i = 0, j = 0, h = null;
+      while (i < A.length || j < B.length) {
+        if (i < A.length && j < B.length && A[i] === B[j]) { if (h) { hs.push(h); h = null; } i++; j++; continue; }
+        if (!h) h = { a0: s0 + i, a1: s0 + i, b0: s0 + j, b1: s0 + j };
+        if (j < B.length && (i >= A.length || L[i][j + 1] > L[i + 1][j])) h.b1 = s0 + ++j; else h.a1 = s0 + ++i;
+      }
+      if (h) hs.push(h);
+      return hs;
+    };
+    // the changes a text would make, by label and new value
+    const changeKeys = txt => { const pp = sbParse(txt), pl = sbPlan(pp, skip), r = sbDiff(pp, true, pl); return new Set([...pl.changes, ...r.changes].map(c => c.label + '\0' + c.to)); };
+    // the text typed over [a,b), kept in Ctrl+Z
+    const typeOver = (a, b, t) => {
+      const top = ta.scrollTop; ta.focus(); ta.setSelectionRange(a, b);
+      if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, a, b, 'end'); later(); }
+      ta.scrollTop = top;
+    };
+    // one change of the list taken back in the text: its new value put back to the old one on its line,
+    // else the run of changed lines that holds it put back as the release had it
+    function undoChange(c) {
+      if (!c) return;
+      const key = c.label + '\0' + c.to, v = ta.value, lines = v.split('\n'), base = baseText.split('\n');
+      const off = ln => lines.slice(0, ln).reduce((s, l) => s + l.length + 1, 0);
+      const gone = txt => { try { return !changeKeys(txt).has(key); } catch (e) { return false; } };
+      const hs = diffHunks(); let best = null;
+      try {
+        if (c.to && c.from && c.from !== '(none)') for (const h of hs) for (let ln = h.b0; ln < h.b1 && !best; ln++) {
+          const at = lines[ln].indexOf(c.to); if (at < 0 || lines[ln].indexOf(c.to, at + 1) >= 0) continue;
+          const s0 = off(ln) + at, txt = v.slice(0, s0) + c.from + v.slice(s0 + c.to.length);
+          if (gone(txt)) best = [s0, s0 + c.to.length, c.from];
+        }
+        if (!best) for (const h of hs) {
+          const a = off(h.b0), bEnd = h.b1 > h.b0 ? off(h.b1 - 1) + lines[h.b1 - 1].length : a, old = base.slice(h.a0, h.a1).join('\n');
+          // a pure deletion puts its lines back with a line break; an insertion takes its own away
+          let s0 = a, s1 = bEnd, t = old;
+          if (h.b1 === h.b0) t = old + '\n';
+          else if (h.a1 === h.a0) { if (h.b1 < lines.length) s1 = bEnd + 1; else if (a > 0) s0 = a - 1; }
+          const txt = v.slice(0, s0) + t + v.slice(s1);
+          if (gone(txt)) { best = [s0, s1, t]; break; }
+        }
+      } catch (e) { Log.cat('Tool').warn('scribe: undo failed', e && e.stack || e); }
+      if (!best) { toast('This change could not be taken back on its own: edit the text, or untick it'); return; }
+      Log.cat('Tool').debug('scribe: undo', c.label, JSON.stringify(c.to), '→', JSON.stringify(c.from));
+      typeOver(best[0], best[1], best[2]);
+      if (timer) clearTimeout(timer); preview(); markLines();
+    }
     let parsed = null, plan = null, n = 0, timer = null, applying = false, shown = [];
     const skip = new Set();   // the labels of the unticked changes (kept while you edit the text)
     function preview() {
@@ -11857,13 +11914,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const other = parsed.mbid && rid && parsed.mbid !== rid;
       shown = changes;
       listEl.innerHTML = (changes.length > 1 ? '<label class="tc-sb-row tc-sb-all"><input type="checkbox" class="tc-sb-ck"><span class="tc-sb-l">All changes</span></label>' : '') + (problems.map(x => `<div class="tc-sb-row tc-sb-prob"><span class="tc-sb-l">${esc(x.field)}</span><span class="tc-sb-v">${esc(x.value)}${/ID|load|server/.test(x.value) ? '' : ': not known, left as it is'}</span></div>`).join(''))
-        + (changes.length ? changes.map((c, x) => `<label class="tc-sb-row${skip.has(c.label) ? ' off' : ''}"><input type="checkbox" class="tc-sb-ck" data-x="${x}"${skip.has(c.label) ? '' : ' checked'}><span class="tc-sb-l">${esc(c.label)}</span><span class="tc-sb-v"><span class="tc-sb-from">${esc(c.from)}</span> → <span class="tc-sb-to">${esc(c.to)}</span></span></label>`).join('')
+        + (changes.length ? changes.map((c, x) => `<label class="tc-sb-row${skip.has(c.label) ? ' off' : ''}"><input type="checkbox" class="tc-sb-ck" data-x="${x}"${skip.has(c.label) ? '' : ' checked'}><span class="tc-sb-l">${esc(c.label)}</span><span class="tc-sb-v"><span class="tc-sb-from">${esc(c.from)}</span> → <span class="tc-sb-to">${esc(c.to)}</span></span><button type="button" class="tc-sb-undo" data-x="${x}" data-tip="Undo this change in the text&#10;Ctrl+Z in the text brings it back">${SB_UNDO_SVG}</button></label>`).join('')
           : `<div class="tc-sb-none">No changes: the text matches the release</div>`);
       errBadge.style.display = other ? '' : 'none'; errBadge.textContent = other ? 'Another release' : '';
       listEl.querySelectorAll('.tc-sb-ck[data-x]').forEach(ck => ck.onchange = () => {
         const c = shown[+ck.dataset.x]; if (ck.checked) skip.delete(c.label); else skip.add(c.label);
         if (c.shape) preview(); else counts();   // a tracklist row changes which tracks the other rows land on
       });
+      listEl.querySelectorAll('.tc-sb-undo').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); undoChange(shown[+b.dataset.x]); });
       const all = listEl.querySelector('.tc-sb-all input');
       if (all) all.onchange = () => { shown.forEach(c => all.checked ? skip.delete(c.label) : skip.add(c.label)); preview(); };
       counts(problems.length, other);
@@ -11886,10 +11944,16 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     let mkRaf = 0;
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); if (!mkRaf) mkRaf = requestAnimationFrame(() => { mkRaf = 0; markLines(); }); };
-    ta.oninput = later;
+    ta.oninput = e => {
+      // Ctrl+Z of a Replace, Reset or a row's undo selects the text it brings back: a selection over lines goes
+      if (/^history/.test(e.inputType || '') && ta.selectionEnd > ta.selectionStart && ta.value.slice(ta.selectionStart, ta.selectionEnd).includes('\n')) {
+        const top = ta.scrollTop; ta.setSelectionRange(ta.selectionStart, ta.selectionStart); ta.scrollTop = top;
+      }
+      later();
+    };
     // Search and Replace over the text: the tracklist tool's box, its saved patterns, chains and history
     const srn = $('.tc-sb-srn');
-    $('.tc-sb-sr').appendChild(srBox(srTextTarget(ta, later, m => { srn.textContent = m; }), 'tc-sro-text'));
+    $('.tc-sb-sr').appendChild(srBox(srTextTarget(ta, $('.tc-sb-hl').firstElementChild, m => { srn.textContent = m; }), 'tc-sro-text'));
     // a whole release pasted in replaces the box, so it does not land beside the release already there
     ta.addEventListener('paste', e => {
       const t = e.clipboardData && e.clipboardData.getData('text/plain');
@@ -11943,7 +12007,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     okBtn.onclick = apply;
     $('.tc-lp-x').onclick = close;
-    $('.tc-sb-reset').onclick = () => { ta.value = baseText = seedText(); preview(); markLines(); };
+    $('.tc-sb-reset').onclick = () => { const t = baseText = seedText(); typeOver(0, ta.value.length, t); ta.setSelectionRange(0, 0); ta.scrollTop = 0; if (timer) clearTimeout(timer); preview(); markLines(); };   // typed over: Ctrl+Z brings the edits back
     $('.tc-sb-copy').onclick = () => { try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('The clipboard is blocked')); } catch (e) { toast('The clipboard is blocked'); } };
     p.onkeydown = e => { if (e.defaultPrevented) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } };
     $('.tc-lp-hd').onmousedown = e => {
@@ -12628,35 +12692,78 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     // corner). Anchor to whatever's actually visible — the chain chip, else the ★ button.
     star.onclick = () => { const anchor = (find.offsetParent !== null) ? find : (box.querySelector('.tc-sr-chainchip') || star); openSrTemplates(anchor, find, rep, re); };
     box.append(find, rep, re, star);
+    if (tgt.replace) {   // a text target replaces on a click, not as you type
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'tc-srbtn tc-sr-go'; go.textContent = 'Replace';
+      go.dataset.tip = 'Replace every highlighted match\nEnter in the search or replace field does the same; Ctrl+Z takes it back';
+      go.onclick = () => tgt.replace();
+      const onEnter = e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.defaultPrevented && !_srPop) { e.preventDefault(); tgt.replace(); } };
+      find.addEventListener('keydown', onEnter); rep.addEventListener('keydown', onEnter);
+      box.insertBefore(go, star);
+    }
     return box;
   }
-  // S&R over a textarea's text: live and non-compounding like the tracklist's, from a snapshot of the
-  // text taken when the search starts (an edit made in the box meanwhile starts a new snapshot).
-  // changed(): the text was replaced; say(msg): how many matches ('' clears it).
-  function srTextTarget(ta, changed, say) {
-    let base = null, last = null;
-    const snap = () => { if (base == null || ta.value !== last) base = ta.value; return base; };
-    const put = txt => { last = txt; if (ta.value !== txt) { const top = ta.scrollTop; ta.value = txt; ta.scrollTop = top; changed(); } };
-    const count = (s, re) => (s.match(re) || []).length;
-    const msg = (n, chain) => n ? `${n} replaced${chain ? ' (' + chain + ')' : ''}` : chain ? chain + ': no matches' : '';
+  // S&R over a textarea's text. Unlike the tracklist's, nothing changes while you type: the matches are
+  // highlighted (hlIn: a layer over the textarea, scrolled with it) and Replace (the box's button, or
+  // Enter in its fields) replaces them all, as one Ctrl+Z step. A chain highlights what its patterns
+  // match and runs them in order on Replace.
+  // say(msg): the count beside the box ('' clears it).
+  function srTextTarget(ta, hlIn, say) {
+    let pats = [], run = null, label = '', raf = 0, quiet = false;   // quiet: Replace's own input keeps its count
+    const sync = () => { hlIn.style.transform = `translate(${-ta.scrollLeft}px,${-ta.scrollTop}px)`; };
+    // the matched ranges of every pattern in the text, merged
+    const ranges = () => {
+      const v = ta.value, rs = [];
+      for (const re of pats) { re.lastIndex = 0; let m; while ((m = re.exec(v))) { if (!m[0].length) { re.lastIndex++; continue; } rs.push([m.index, m.index + m[0].length]); } }
+      rs.sort((a, b) => a[0] - b[0]);
+      const out = []; for (const r of rs) { const l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push(r); }
+      return out;
+    };
+    const paint = () => {
+      raf = 0;
+      if (!pats.length) { hlIn.innerHTML = ''; return 0; }
+      const v = ta.value, rs = ranges(); let html = '', at = 0;
+      for (const [a, b] of rs) { html += esc(v.slice(at, a)) + '<mark>' + esc(v.slice(a, b)) + '</mark>'; at = b; }
+      hlIn.innerHTML = html + esc(v.slice(at)) + '\n';
+      const cs = getComputedStyle(ta);
+      Object.assign(hlIn.style, { padding: cs.padding, font: cs.font, lineHeight: cs.lineHeight, tabSize: cs.tabSize, letterSpacing: cs.letterSpacing });
+      sync(); return rs.length;
+    };
+    ta.addEventListener('scroll', sync);
+    ta.addEventListener('input', () => { if (pats.length && !raf) raf = requestAnimationFrame(() => { const n = paint(); if (quiet) quiet = false; else show(n); }); });
+    const show = (n) => say(n ? `${n} match${n !== 1 ? 'es' : ''}${label.startsWith('(') ? ' ' + label : ''}` : 'no matches');
     return {
       live(find, replace) {
-        const b = snap(), re = find ? srRe(find, true, true) : null;
+        const re = find ? srRe(find, true, true) : null;
         const bad = !!(find && srRegexOn() && !re);
         if (this.findEl) this.findEl.classList.toggle('tc-sr-bad', bad);
-        if (bad) { srRememberLast(find, replace); return; }
-        const n = re ? count(b, re) : 0;
-        put(re ? b.replace(re, srRepl(replace)) : b);
-        say(find ? (n ? msg(n) : 'no matches') : '');
+        if (bad || !re) { pats = []; run = null; label = ''; paint(); say(''); if (bad) srRememberLast(find, replace); return; }
+        const repl = srRepl(replace);
+        pats = [re]; run = v => v.replace(re, repl); label = 'matches';
+        show(paint());
         srRememberLast(find, replace);
       },
       chain(c) {
-        let t = snap(), n = 0;
-        for (const p of srChainPatterns(c)) { const re = p.find ? srReFor(p.find, p.re, true, true) : null; if (re) { n += count(t, re); t = t.replace(re, srReplFor(p.replace, p.re)); } }
-        put(t); say(msg(n, c.name));
-        Log.cat('Tool').debug('scribe: S&R chain', c.name, '→', n, 'match(es) replaced');
+        const ps = srChainPatterns(c).filter(p => p.find).map(p => ({ re: srReFor(p.find, p.re, true, true), repl: srReplFor(p.replace, p.re) })).filter(p => p.re);
+        pats = ps.map(p => p.re); run = v => ps.reduce((t, p) => t.replace(p.re, p.repl), v); label = '(' + c.name + ')';
+        show(paint());
       },
-      exit() { base = null; say(''); },
+      // replace every match: the whole text is selected and typed over, so Ctrl+Z takes it back
+      replace() {
+        if (!run) return;
+        const v = ta.value, n = ranges().length, nt = run(v);
+        if (nt === v) { say('no matches'); return; }
+        const back = document.activeElement, top = ta.scrollTop, left = ta.scrollLeft, caret = ta.selectionStart;
+        // only the span from the first change to the last is typed over, so Ctrl+Z selects no more than that
+        let a = 0; while (a < v.length && a < nt.length && v[a] === nt[a]) a++;
+        let b = 0; while (b < v.length - a && b < nt.length - a && v[v.length - 1 - b] === nt[nt.length - 1 - b]) b++;
+        quiet = true; ta.focus(); ta.setSelectionRange(a, v.length - b);
+        if (!document.execCommand('insertText', false, nt.slice(a, nt.length - b))) { ta.value = nt; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+        ta.setSelectionRange(Math.min(caret, nt.length), Math.min(caret, nt.length)); ta.scrollTop = top; ta.scrollLeft = left;
+        if (back && back !== ta && back.focus) back.focus();
+        paint(); say(`${n} replaced`);
+        Log.cat('Tool').debug('scribe: S&R replaced', n, 'match(es)', label);
+      },
+      exit() { pats = []; run = null; label = ''; paint(); say(''); },
     };
   }
 
