@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.112440
+// @version      2026.11.30.215438
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -12904,12 +12904,14 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     star.onclick = () => { const anchor = (find.offsetParent !== null) ? find : (box.querySelector('.tc-sr-chainchip') || star); openSrTemplates(anchor, find, rep, re); };
     box.append(find, rep, re, star);
     if (tgt.replace) {   // a text target replaces on a click, not as you type
-      const go = document.createElement('button'); go.type = 'button'; go.className = 'tc-srbtn tc-sr-go'; go.textContent = 'Replace';
+      // the trigger is the tracklist tool's own S&R icon, in front of the fields as there
+      const go = document.createElement('span'); go.className = 'tc-optname tc-opttrig tc-sr-go';
+      go.innerHTML = `<span class="tc-tbic">${iconHtml(TD('sr').icon)}</span>`;
       go.dataset.tip = 'Replace every highlighted match\nEnter in the search or replace field does the same; Ctrl+Z takes it back';
       go.onclick = () => tgt.replace();
       const onEnter = e => { if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.defaultPrevented && !_srPop) { e.preventDefault(); tgt.replace(); } };
       find.addEventListener('keydown', onEnter); rep.addEventListener('keydown', onEnter);
-      box.insertBefore(go, star);
+      box.insertBefore(go, find);
     }
     return box;
   }
