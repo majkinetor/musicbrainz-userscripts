@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30.210457
+// @version      2026.11.30.230341
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14346,7 +14346,7 @@ if (PLY_BUS) {
         plySend({ type: 'hello' });
     }
 }
-if (mbuTestHooks()) window.__ehPlayerTest = { start: (q, i = 0) => plyWindowStart(q, i), toWindow: plyToWindow, toTab: plyToTab, inWindow: plyInWin, startRelease: plyStart, addRelease: plyAddRelease, refreshRelease: plyRelChanged, recording: plyRec, toggle: plyToggle, restore: plyRestore, history: plyHist, remote: () => plyRemote, popup: () => PLY_WINDOW, state: () => ({ i: ply.i, q: ply.q, gen: ply.gen, paused: ply.paused, vol: S.playerVol, repeat: S.playerRepeat }) };
+if (mbuTestHooks()) window.__ehPlayerTest = { start: (q, i = 0) => plyWindowStart(q, i), toWindow: plyToWindow, toTab: plyToTab, inWindow: plyInWin, startRelease: plyStart, addRelease: plyAddRelease, refreshRelease: plyRelChanged, recording: plyRec, loved: plyLovedPlay, toggle: plyToggle, restore: plyRestore, history: plyHist, remote: () => plyRemote, popup: () => PLY_WINDOW, state: () => ({ i: ply.i, q: ply.q, gen: ply.gen, paused: ply.paused, vol: S.playerVol, repeat: S.playerRepeat }) };
 // Keep playback alive when opening the release editor, including on MusicBrainz's native page. Only a player playing in
 // this tab needs it, and only a link that leaves the page: the editor's own step links (#information, which Platform
 // Check clicks while it adds links) stay on it and opened one more editor tab with every click.
@@ -15959,20 +15959,26 @@ const plySrcItems = t => t.srcs.map(p => `<button type="button" class="it" role=
 function plySrcMenu(btn, t, pick) {
     if (t) plyMenu(btn, `<div class="hd">Play from</div>${plySrcItems(t)}`, v => v.k && pick(v.k));
 }
+// a new recording collection of yours, made through MusicBrainz's form; its MBID
+// (rid: a recording it starts from, whose type, a recording collection, MusicBrainz's form then picks: its words are translated)
+async function colCreate(name, rid) {
+    const form = await mbnFetch(`${MB}/collection/create?recording=${rid}`, { credentials: 'include' });
+    if (!form.ok) throw new Error('MusicBrainz answered ' + form.status);
+    const f = colnewParse(await form.text()), type = f && (f.cur.type || (f.types.find(t => t.on) || {}).v);
+    if (!type) throw new Error('MusicBrainz did not provide a recording collection form');
+    const body = new URLSearchParams({ 'edit-list.name': name.trim(), 'edit-list.type_id': type, 'edit-list.description': '' });
+    const created = await mbnFetch(MB + '/collection/create', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+    const gid = (new URL(created.url || MB).pathname.match(new RegExp('^/collection/(' + MBID.source + ')/?$', 'i')) || [])[1];
+    if (!created.ok || !gid) throw new Error('MusicBrainz did not create the collection');
+    return gid;
+}
 // A collection is an unordered set on MusicBrainz: repeated recordings are saved once.
 async function plySaveCollection(name) {
     const ids = [...new Set(ply.q.map(t => t.rid).filter(id => MBID.test(id)))];
     if (!ME || !name.trim() || !ids.length) { toast('Sign in and provide a name and recordings'); return; }
     let gid = '', added = 0;
     try {
-        const url = `${MB}/collection/create?recording=${ids[0]}`, form = await mbnFetch(url, { credentials: 'include' });
-        if (!form.ok) throw new Error('MusicBrainz answered ' + form.status);
-        const f = colnewParse(await form.text()), type = f && (f.cur.type || (f.types.find(t => t.on) || {}).v);
-        if (!type) throw new Error('MusicBrainz did not provide a recording collection form');
-        const body = new URLSearchParams({ 'edit-list.name': name.trim(), 'edit-list.type_id': type, 'edit-list.description': '' });
-        const created = await mbnFetch(MB + '/collection/create', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-        gid = (new URL(created.url || MB).pathname.match(new RegExp('^/collection/(' + MBID.source + ')/?$', 'i')) || [])[1];
-        if (!created.ok || !gid) throw new Error('MusicBrainz did not create the collection');
+        gid = await colCreate(name, ids[0]);
         toast('Saving ' + ids.length + ' recordings to the collection…');
         for (const id of ids) {
             const page = await mbnFetch(`${MB}/recording/${id}`, { credentials: 'include' });
@@ -16341,6 +16347,7 @@ function lbFeed(rid, score, title) {
         if (r.status === 200) {
             PLOG.info('ListenBrainz ' + what.toLowerCase(), title || rid); toast(what + ' on ListenBrainz' + (title ? ': ' + title : ''));
             plySend({ type: 'lbfb', rid, score });
+            if (score === 1 || was === 1) lbCollMark(rid, score === 1);
             // the track playing, just hated, gives way to the next when the player skips hated ones
             const t = ply.q[ply.i];
             if (score === -1 && t && t.rid === rid && (plyLbOpt('playerHated') || plyLbOpt('playerLoved'))) plyStep(1);
@@ -16373,6 +16380,83 @@ function plyOkFn() {
 }
 // a filter switched: the next track is chosen again
 function plyLbFilt() { ply.nxShuf = -1; if (ply.i >= 0) { lbFeedback(); plyDraw(); plyPublish(); } }
+// Your loves are kept in a MusicBrainz recording collection too, "ListenBrainz Loves" (made if you have none), because a
+// collection gives a hundred recordings with their links in one request: the loved playlist then plays at once instead of
+// looking up each track. A love from the player adds the track, taking it back or hating it removes it; *Play your loved
+// tracks* brings it in line with ListenBrainz: it adds the loves made elsewhere and removes the ones taken back. A love of a
+// recording MusicBrainz has since merged is kept under the recording it became (lbCollAlias, from a lookup of the old
+// MBID), so the comparison doesn't take that one for a love taken back.
+const LB_COLL = 'ListenBrainz Loves';
+let lbCollAsk = null;
+function lbLovesColl(rid) {
+    if (!ME) return Promise.resolve('');
+    const c = GM_getValue('lbLovesColl', null);
+    if (c && c.me === ME && MBID.test(c.gid || '')) return Promise.resolve(c.gid);
+    return lbCollAsk || (lbCollAsk = (async () => {
+        const j = JSON.parse(await wsText(`collection?editor=${encodeURIComponent(ME)}&inc=user-collections&limit=100`, true, PLOG));
+        let gid = ((j.collections || []).find(x => x['entity-type'] === 'recording' && x.name === LB_COLL) || {}).id || '';
+        if (!gid) { if (!rid) return ''; gid = await colCreate(LB_COLL, rid); PLOG.info('made the collection', LB_COLL, gid); toast('Made the collection ' + LB_COLL + ' for your loves'); }
+        GM_setValue('lbLovesColl', { me: ME, gid });
+        return gid;
+    })().finally(() => { lbCollAsk = null; }));
+}
+// the collection's recordings with their links, rid → { srcs, artist }
+async function lbCollRead(gid) {
+    const have = new Map();
+    for (let off = 0; ;) {
+        const j = JSON.parse(await wsText(`recording?collection=${gid}&inc=artist-credits+url-rels&limit=100&offset=${off}`, true, PLOG));
+        const rs = j.recordings || [];
+        for (const raw of rs) { const g = recording(raw); have.set(g.id, { srcs: plySources({ links: g.links }), artist: acText(g.ac) }); }
+        off += rs.length;
+        if (!rs.length || off >= (+j['recording-count'] || 0)) break;
+    }
+    PLOG.debug('the loves collection holds', have.size);
+    return have;
+}
+// adds recordings to the collection or removes them, a hundred a request
+async function lbCollPut(gid, ids, add) {
+    for (let k = 0; k < ids.length; k += 100) {
+        const r = await mbnFetch(`${MB}/ws/2/collection/${gid}/recordings/${ids.slice(k, k + 100).join(';')}?client=EventHorizon-${encodeURIComponent(VERSION)}`, { method: add ? 'PUT' : 'DELETE', credentials: 'include' }, { reason: 'player' });
+        if (!r || !r.ok) throw new Error('MusicBrainz answered ' + (r ? r.status : 'nothing') + (add ? ' to the add' : ' to the removal'));
+    }
+    PLOG.info(add ? 'added to the loves collection' : 'removed from the loves collection', ids.length);
+}
+// the loved tracks' links from the collection, once it matches the loves (rid → { srcs, artist }, the loves' own MBIDs
+// included for merged ones); a missing collection (deleted) is made again
+async function lbCollSync(loved) {
+    let gid = await lbLovesColl(loved[0]); if (!gid) return null;
+    let have;
+    try { have = await lbCollRead(gid); }
+    catch (e) { if (!/no such/i.test(e.message)) throw e; GM_setValue('lbLovesColl', null); gid = await lbLovesColl(loved[0]); if (!gid) return null; have = await lbCollRead(gid); }
+    const alias = GM_getValue('lbCollAlias', {}) || {}, to = r => alias[r] || r;
+    const add = [...new Set(loved.map(to))].filter(r => !have.has(r));
+    if (add.length) {
+        toast('Adding ' + add.length + ' loved tracks to the collection ' + LB_COLL + '…');
+        await lbCollPut(gid, add, true);
+        have = await lbCollRead(gid);
+        // a love that didn't land is a merged recording (MusicBrainz added the one it became) or one it doesn't know
+        let asked = 0;
+        for (const r of add) {
+            if (have.has(r) || asked++ >= 20) continue;
+            try { const j = await plyWsk(`recording/${r}?inc=artist-credits`); if (j.id && j.id !== r) { alias[r] = j.id; PLOG.info('a loved recording was merged', r, '→', j.id); } }
+            catch (e) { PLOG.debug('loved recording ' + r + ': ' + e.message); }
+        }
+        GM_setValue('lbCollAlias', alias);
+    }
+    const want = new Set(loved.map(to)), del = [...have.keys()].filter(r => !want.has(r));
+    // a removal of most of the collection is more likely a short answer from ListenBrainz than loves taken back
+    if (del.length && (del.length <= 10 || del.length < have.size / 2)) {
+        await lbCollPut(gid, del, false);
+        for (const r of del) have.delete(r);
+    } else if (del.length) PLOG.warn('the loves collection holds ' + del.length + ' tracks not loved; not removed, too many');
+    for (const r of loved) if (alias[r] && have.has(alias[r])) have.set(r, have.get(alias[r]));
+    return have;
+}
+// a love or its take-back from the player, in the collection too
+function lbCollMark(rid, on) {
+    if (!ME) return;
+    lbLovesColl(rid).then(gid => gid && lbCollPut(gid, [(GM_getValue('lbCollAlias', {}) || {})[rid] || rid], on)).catch(e => PLOG.warn('The loves collection: ' + e.message));
+}
 // A playlist of the user's loved tracks, the newest love first, shown whole at once: the loves come in one request to
 // ListenBrainz, and each track's title, artist, length and release in one more (its metadata, a few hundred a request).
 // Their links come from MusicBrainz afterwards, a lookup a track (plyResolve), the next to play first.
@@ -16397,7 +16481,14 @@ async function plyLovedPlay() {
             rel: '', relTitle: '', rg: rl.release_group_mbid || '', rgRel: rl.name || '', rgYear: rl.year ? String(rl.year) : '', standalone: true });
     }
     if (!q.length) { toast('No loved tracks on ListenBrainz'); return; }
-    PLOG.info('plays the loved tracks', q.length);
+    // the links of every track in the loves collection at once; without it (signed out, MusicBrainz refused) each is looked up
+    if (ME) {
+        try {
+            const have = await lbCollSync(LB_FB.list.filter(x => x.score === 1 && MBID.test(x.rid || '')).map(x => x.rid));
+            if (have) for (const t of q) { const h = have.get(t.rid); if (h) { t.srcs = h.srcs; t.lazy = false; t.dead = !h.srcs.length; if (h.artist) t.artist = h.artist; } }
+        } catch (e) { PLOG.warn('The loves collection: ' + e.message); toast('The collection ' + LB_COLL + ' failed, so each track is looked up: ' + e.message); }
+    }
+    PLOG.info('plays the loved tracks', q.length, 'without links yet', q.filter(t => t.lazy).length);
     plyArchive();
     if (plyInWin() && !PLY_WINDOW) { plyWindowStart(q, plyFirst(q.length), '', 0, true); return; }
     plyCollStop();
