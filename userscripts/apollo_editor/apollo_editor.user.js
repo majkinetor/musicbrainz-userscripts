@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.212113
+// @version      2026.11.30.102250
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8572,6 +8572,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-sb-mk.del{height:0;border-left:0;border-top:2px solid var(--mbu-accent);background:none}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
     .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
+    .tc-sbpop .tc-sb-sr{display:flex;flex:none}.tc-sbpop .tc-sro-text{gap:4px}.tc-sbpop .tc-sro-text input{width:140px;font:12px Arial;padding:4px 6px;border:1px solid var(--mbu-border);border-radius:5px;background:var(--mbu-bg);color:var(--mbu-text)}.tc-sbpop .tc-sro-text input:focus{outline:none;border-color:var(--mbu-accent)}.tc-sb-srn{flex:none;font:11px Arial;color:var(--mbu-text-dim);white-space:nowrap}
     .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{min-width:64px}.tc-sbpop .tc-lp-cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .tc-sbpop .tc-lp-hd .tc-lp-ok{display:inline-flex;align-items:center}.tc-sb-n{display:inline-block;min-width:16px;margin-left:6px;border-radius:8px;background:var(--mbu-ok);color:var(--mbu-bg);padding:0 5px;font:bold 11px/16px Arial;text-align:center}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none!important;filter:none!important;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover)!important;border-color:var(--mbu-accent)}
@@ -11391,7 +11392,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     P(`- **Status**: ${i.status}`, `- **Language**: ${i.language}`, `- **Script**: ${i.script}`, `- **Barcode**: ${i.barcode}`, `- **Packaging**: ${i.packaging}`, `- **Disambiguation**: ${sbE(i.disambiguation)}`);
     P('', '### Release events', ''); for (const e of m.events) P(`- ${[e.date, sbE(e.country)].filter(Boolean).join(', ')}`);
     P('', '### Labels', ''); for (const l of m.labels) P(`- ${l.label ? `[${sbE(l.label)}]` : ''}${l.catno ? ' — ' + sbE(l.catno) : ''}`);
-    P('', '### Annotation', '', m.annotation, '<!-- /end -->', '', '### External links', '');
+    P('', '### Annotation', '', annoToMd(m.annotation), '<!-- /end -->', '', '### External links', '');   // MB markup → Markdown, back on Apply (sbDiff)
     for (const lk of m.links || []) P(`- [${sbE(lk.label)}](${lk.url})`);
     P('', '## Tracklist', '');
     for (const med of m.media) {
@@ -11589,7 +11590,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (i.title != null) setObs('release title', rel.name, i.title);
     if (i.disambiguation != null) setObs('disambiguation', rel.comment, i.disambiguation);
     if (i.barcode != null && rel.barcode && typeof rel.barcode.value === 'function') { const bv = i.barcode === 'none' ? '' : i.barcode, f = String(u(rel.barcode.value) || ''); if (f !== bv) { changes.push({ label: 'barcode', from: f || '(none)', to: bv || '(none)' }); if (wr('barcode')) try { rel.barcode.value(bv); } catch (e) {} } }
-    if (parsed.annotation != null) setObs('annotation', rel.annotation, parsed.annotation);
+    // the text's annotation is Markdown: compared as Markdown (a round trip need not give MB's markup back
+    // character for character), written as MB markup
+    if (parsed.annotation != null && typeof rel.annotation === 'function' && parsed.annotation !== (annoToMd((u(rel.annotation) || '').trim()) || '')) setObs('annotation', rel.annotation, mdToAnno(parsed.annotation));
     if (i.artist) sbApplyCredit(rel.artistCredit, i.artist, parsed.refs, changes, 'release artist', !wr('release artist'), problems);
     const fsel = sbSel('formatID');
     parsed.media.forEach((med, k) => {
@@ -11748,7 +11751,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     p.innerHTML = `
       <div class="tc-lp-hd"><img class="tc-sb-ic" src="${SB_ICON}" alt=""><span class="tc-lp-t">Scribe</span>
         <button type="button" class="tc-lp-ok" disabled>Apply<span class="tc-sb-n" style="display:none"></span></button>
-        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-lp-err" style="display:none"></span><span class="tc-lp-cnt"></span>
+        <button type="button" class="tc-sb-btn tc-sb-prevbtn" data-tip="Show the text rendered">Preview</button><span class="tc-sb-sr"></span><span class="tc-sb-srn"></span><span class="tc-lp-err" style="display:none"></span><span class="tc-lp-cnt"></span>
         <button type="button" class="tc-sb-btn tc-sb-delims" data-tip="Insert a delimiter at the cursor">Delimiters ▾</button>
         <button type="button" class="tc-sb-btn tc-sb-copy" data-tip="Copy the text">Copy</button>
         <button type="button" class="tc-sb-btn tc-sb-reset" data-tip="The release as the editor has it now\\nYour edits in the box are lost">Reset</button>
@@ -11804,6 +11807,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value, new Set(diffLines().ch)); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }
       ta.style.display = on ? 'none' : ''; mdEl.style.display = on ? '' : 'none';
       pvBtn.textContent = on ? 'Edit' : 'Preview'; pvBtn.dataset.tip = on ? 'Back to the text' : 'Show the text rendered';
+      $('.tc-sb-sr').style.visibility = $('.tc-sb-srn').style.visibility = on ? 'hidden' : '';
       if (!on) ta.focus();
       markLines();
     };
@@ -11883,6 +11887,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     let mkRaf = 0;
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); if (!mkRaf) mkRaf = requestAnimationFrame(() => { mkRaf = 0; markLines(); }); };
     ta.oninput = later;
+    // Search and Replace over the text: the tracklist tool's box, its saved patterns, chains and history
+    const srn = $('.tc-sb-srn');
+    $('.tc-sb-sr').appendChild(srBox(srTextTarget(ta, later, m => { srn.textContent = m; }), 'tc-sro-text'));
     // a whole release pasted in replaces the box, so it does not land beside the release already there
     ta.addEventListener('paste', e => {
       const t = e.clipboardData && e.clipboardData.getData('text/plain');
@@ -11938,7 +11945,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     $('.tc-lp-x').onclick = close;
     $('.tc-sb-reset').onclick = () => { ta.value = baseText = seedText(); preview(); markLines(); };
     $('.tc-sb-copy').onclick = () => { try { navigator.clipboard.writeText(ta.value).then(() => toast('Copied'), () => toast('The clipboard is blocked')); } catch (e) { toast('The clipboard is blocked'); } };
-    p.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } };
+    p.onkeydown = e => { if (e.defaultPrevented) return; if (e.key === 'Escape') { e.preventDefault(); close(); } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); apply(); } };
     $('.tc-lp-hd').onmousedown = e => {
       if (e.target.closest('button, select') || p.classList.contains('tc-sb-full')) return;
       e.preventDefault();
@@ -12385,7 +12392,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   function runActiveTool() { const act = SETTINGS.lastTool; if (!act) return; if (MEDIUM_TOOLS.has(act)) return runMediumTool(act, toolMedium()); runAction(act); }
   // #280: a pinned tool's panel icon runs its primary action (what the row-1 button did)
   function triggerTool(act) {
-    if (act === 'sr') { _srChain = null; const box = document.querySelector('.tc-sro'); if (box) { box.classList.remove('tc-sro-chain'); } const f = document.querySelector('.tc-sr-find'), r = document.querySelector('.tc-sr-rep'); if (f) f.value = ''; if (r) r.value = ''; srActivate(); MODEL && MODEL.tracks.forEach(t => { delete t._srFlash; }); rerender(); if (f) f.focus(); return; }
+    if (act === 'sr') { srExitChain(srTrackBox()); return; }
     if (MEDIUM_TOOLS.has(act)) return runMediumTool(act, toolMedium());
     runAction(act);   // guesscase → guess-case all · cols → Fit
   }
@@ -12414,22 +12421,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const box = gcOptionsBox();
       host.appendChild(box);   // #280: no Apply button — clicking the "Aa Guess case" icon/name applies it
     } else if (act === 'sr') {
-      srActivate(); const box = document.createElement('span'); box.className = 'tc-sro';
-      // #375 open Saved & History via ↓ in either field, or a ★ button after RE (the in-field caret was hard to hit)
-      const find = noPw(document.createElement('input')); find.type = 'text'; find.className = 'tc-sr-find'; find.placeholder = srRegexOn() ? 'search (regex)' : 'search';
-      const rep = noPw(document.createElement('input')); rep.type = 'text'; rep.className = 'tc-sr-rep'; rep.placeholder = 'replace';
-      const run = () => srLive(find.value, rep.value, true);
-      find.oninput = rep.oninput = run;
-      const openOnDown = e => { if (e.key === 'ArrowDown' && !_srPop) { e.preventDefault(); openSrTemplates(find, find, rep, re); } };   // popup anchors to the search field (left-aligned)
-      find.addEventListener('keydown', openOnDown); rep.addEventListener('keydown', openOnDown);
-      const re = document.createElement('button'); re.type = 'button'; re.className = 'tc-srbtn tc-sr-re' + (srRegexOn() ? ' on' : ''); re.textContent = 'RE';
-      re.dataset.tip = 'Regular expressions\nThe search is a regex; `$1` and `$<name>` work in the replacement.';
-      re.onclick = () => { SETTINGS.srRegex = !srRegexOn(); saveSettings(); re.classList.toggle('on', srRegexOn()); find.placeholder = srRegexOn() ? 'search (regex)' : 'search'; run(); };
-      const star = document.createElement('button'); star.type = 'button'; star.className = 'tc-srbtn tc-sr-star'; star.textContent = '★'; star.dataset.tip = 'Saved patterns, chains and recent ones\n↓: the same, in the search field';
-      // #409: in chain mode `find` is hidden (display:none → a 0,0 rect that flung the popup to the
-      // corner). Anchor to whatever's actually visible — the chain chip, else the ★ button.
-      star.onclick = () => { const b = star.closest('.tc-sro'); const anchor = (find.offsetParent !== null) ? find : ((b && b.querySelector('.tc-sr-chainchip')) || star); openSrTemplates(anchor, find, rep, re); };
-      box.append(find, rep, re, star); host.appendChild(box);
+      srActivate(); host.appendChild(srBox(SR_TRACKS));
       if (_srChain) srShowChain(_srChain);   // #409: restore the chain chip if a chain was active
     } else if (act === 'cols') {
       const box = document.createElement('span'); box.className = 'tc-colso';
@@ -12608,6 +12600,65 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   }
   // in literal mode the replacement is literal too — escape `$` so "$1" inserts "$1", not a backref
   const srRepl = replace => srRegexOn() ? replace : replace.replace(/\$/g, '$$$$');
+  // What S&R works on: the tracklist's titles (SR_TRACKS) or a text box (srTextTarget, Scribe's).
+  // A target has live(find, replace), chain(chain) and exit(); its box (srBox) and the Saved & History
+  // popup are the same for both. The tracklist's box is the one without .tc-sro-text.
+  const srTrackBox = () => document.querySelector('.tc-sro:not(.tc-sro-text)');
+  const SR_TRACKS = {
+    live: (find, replace) => srLive(find, replace, true),
+    chain: c => srApplyChain(c),
+    exit: () => { _srChain = null; srActivate(); if (MODEL) MODEL.tracks.forEach(t => { delete t._srFlash; }); rerender(); },
+  };
+  // the search, replace, RE and ★ controls, bound to a target
+  function srBox(tgt, cls) {
+    const box = document.createElement('span'); box.className = 'tc-sro' + (cls ? ' ' + cls : ''); box._srTgt = tgt;
+    // #375 open Saved & History via ↓ in either field, or a ★ button after RE (the in-field caret was hard to hit)
+    const find = noPw(document.createElement('input')); find.type = 'text'; find.className = 'tc-sr-find'; find.placeholder = srRegexOn() ? 'search (regex)' : 'search';
+    const rep = noPw(document.createElement('input')); rep.type = 'text'; rep.className = 'tc-sr-rep'; rep.placeholder = 'replace';
+    if (tgt !== SR_TRACKS) tgt.findEl = find;
+    const run = () => tgt.live(find.value, rep.value);
+    find.oninput = rep.oninput = run;
+    const openOnDown = e => { if (e.key === 'ArrowDown' && !_srPop) { e.preventDefault(); openSrTemplates(find, find, rep, re); } };   // popup anchors to the search field (left-aligned)
+    find.addEventListener('keydown', openOnDown); rep.addEventListener('keydown', openOnDown);
+    const re = document.createElement('button'); re.type = 'button'; re.className = 'tc-srbtn tc-sr-re' + (srRegexOn() ? ' on' : ''); re.textContent = 'RE';
+    re.dataset.tip = 'Regular expressions\nThe search is a regex; `$1` and `$<name>` work in the replacement.';
+    re.onclick = () => { SETTINGS.srRegex = !srRegexOn(); saveSettings(); re.classList.toggle('on', srRegexOn()); find.placeholder = srRegexOn() ? 'search (regex)' : 'search'; run(); };
+    const star = document.createElement('button'); star.type = 'button'; star.className = 'tc-srbtn tc-sr-star'; star.textContent = '★'; star.dataset.tip = 'Saved patterns, chains and recent ones\n↓: the same, in the search field';
+    // #409: in chain mode `find` is hidden (display:none → a 0,0 rect that flung the popup to the
+    // corner). Anchor to whatever's actually visible — the chain chip, else the ★ button.
+    star.onclick = () => { const anchor = (find.offsetParent !== null) ? find : (box.querySelector('.tc-sr-chainchip') || star); openSrTemplates(anchor, find, rep, re); };
+    box.append(find, rep, re, star);
+    return box;
+  }
+  // S&R over a textarea's text: live and non-compounding like the tracklist's, from a snapshot of the
+  // text taken when the search starts (an edit made in the box meanwhile starts a new snapshot).
+  // changed(): the text was replaced; say(msg): how many matches ('' clears it).
+  function srTextTarget(ta, changed, say) {
+    let base = null, last = null;
+    const snap = () => { if (base == null || ta.value !== last) base = ta.value; return base; };
+    const put = txt => { last = txt; if (ta.value !== txt) { const top = ta.scrollTop; ta.value = txt; ta.scrollTop = top; changed(); } };
+    const count = (s, re) => (s.match(re) || []).length;
+    const msg = (n, chain) => n ? `${n} replaced${chain ? ' (' + chain + ')' : ''}` : chain ? chain + ': no matches' : '';
+    return {
+      live(find, replace) {
+        const b = snap(), re = find ? srRe(find, true, true) : null;
+        const bad = !!(find && srRegexOn() && !re);
+        if (this.findEl) this.findEl.classList.toggle('tc-sr-bad', bad);
+        if (bad) { srRememberLast(find, replace); return; }
+        const n = re ? count(b, re) : 0;
+        put(re ? b.replace(re, srRepl(replace)) : b);
+        say(find ? (n ? msg(n) : 'no matches') : '');
+        srRememberLast(find, replace);
+      },
+      chain(c) {
+        let t = snap(), n = 0;
+        for (const p of srChainPatterns(c)) { const re = p.find ? srReFor(p.find, p.re, true, true) : null; if (re) { n += count(t, re); t = t.replace(re, srReplFor(p.replace, p.re)); } }
+        put(t); say(msg(n, c.name));
+        Log.cat('Tool').debug('scribe: S&R chain', c.name, '→', n, 'match(es) replaced');
+      },
+      exit() { base = null; say(''); },
+    };
+  }
 
   // ── #409 S&R chains ───────────────────────────────────────────────────────
   // A "chain" is a named template whose `members` array lists other (non-chain) template
@@ -12637,7 +12688,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (!MODEL) return; if (!_srSnap) srActivate();
     const re = find ? srRe(find, ci, true) : null;
     const bad = !!(find && srRegexOn() && !re);   // invalid user regex — flag the field, change nothing
-    const findEl = document.querySelector('.tc-sr-find'); if (findEl) findEl.classList.toggle('tc-sr-bad', bad);
+    const tb = srTrackBox(), findEl = tb && tb.querySelector('.tc-sr-find'); if (findEl) findEl.classList.toggle('tc-sr-bad', bad);
     if (bad) { srRememberLast(find, replace); return; }
     const repl = srRepl(replace); let changed = 0;
     MODEL.tracks.forEach(t => {
@@ -12700,7 +12751,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   function srApplyDefaultItem(item, auto) {
     if (srIsChain(item)) { srApplyChain(item, auto); srShowChain(item.name); return; }
     SETTINGS.srRegex = !!item.re; saveSettings();
-    const f = document.querySelector('.tc-sr-find'), r = document.querySelector('.tc-sr-rep'), reBtn = document.querySelector('.tc-sr-re');
+    const tb = srTrackBox(), f = tb && tb.querySelector('.tc-sr-find'), r = tb && tb.querySelector('.tc-sr-rep'), reBtn = tb && tb.querySelector('.tc-sr-re');
     if (f) { f.value = item.find; f.placeholder = srRegexOn() ? 'search (regex)' : 'search'; }
     if (r) r.value = item.replace;
     if (reBtn) reBtn.classList.toggle('on', !!item.re);
@@ -12725,27 +12776,29 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // #409: chain "mode" — a chain isn't editable (it's several patterns), so when one is applied the
   // search/replace inputs are swapped for a read-only chip showing the chain name (✕ exits back to S&R).
   let _srChain = null;
-  function srShowChain(name) {
-    _srChain = name;
-    const box = document.querySelector('.tc-sro'); if (!box) return;
+  // box: the S&R box the chain runs in (the tracklist's when not given); only the tracklist's is remembered
+  function srShowChain(name, box) {
+    box = box || srTrackBox();
+    if (!box || !box.classList.contains('tc-sro-text')) _srChain = name;
+    if (!box) return;
     box.classList.add('tc-sro-chain');
     let chip = box.querySelector('.tc-sr-chainchip');
     if (!chip) {
       chip = document.createElement('span'); chip.className = 'tc-sr-chainchip';
       const lbl = document.createElement('span'); lbl.className = 'tc-sr-chainlbl';
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'tc-sr-chainx'; x.textContent = '✕'; x.dataset.tip = 'Leave the chain\nBack to search and replace'; x.onclick = srExitChain;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'tc-sr-chainx'; x.textContent = '✕'; x.dataset.tip = 'Leave the chain\nBack to search and replace'; x.onclick = () => srExitChain(box);
       chip.append(lbl, x); box.insertBefore(chip, box.firstChild);
     }
     chip.querySelector('.tc-sr-chainlbl').textContent = '⛓ ' + name;
     chip.dataset.tip = 'Search and replace chain “' + name + '”\nSeveral patterns; read-only';
   }
-  function srExitChain() {
-    _srChain = null;
-    const box = document.querySelector('.tc-sro'); if (!box) return;
+  function srExitChain(box) {
+    const tgt = (box && box._srTgt) || SR_TRACKS;
+    if (!box) { tgt.exit(); return; }
     box.classList.remove('tc-sro-chain');
     const f = box.querySelector('.tc-sr-find'), r = box.querySelector('.tc-sr-rep');
-    if (f) f.value = ''; if (r) r.value = '';
-    srActivate(); if (MODEL) MODEL.tracks.forEach(t => { delete t._srFlash; }); rerender();
+    if (f) { f.value = ''; f.classList.remove('tc-sr-bad'); } if (r) r.value = '';
+    tgt.exit();
     if (f) f.focus();
   }
   // #152 — named search/replace templates, persisted in settings. "_Last" is a special auto-kept entry
@@ -12827,12 +12880,13 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   function openSrTemplates(anchor, findEl, repEl, reBtn) {
     if (_srPop) { closeSrTemplates(); return; }
     const pop = document.createElement('div'); pop.className = 'tc-srtpl'; _srPop = pop;
+    const box = findEl.closest('.tc-sro'), tgt = (box && box._srTgt) || SR_TRACKS;   // the tracklist's titles, or Scribe's text
     let navRows = [], sel = -1;
     const highlight = () => navRows.forEach((r, i) => { r.classList.toggle('tc-srtpl-sel', i === sel); if (i === sel) r.scrollIntoView({ block: 'nearest' }); });
     const applyEntry = (find, replace, re) => {
       findEl.value = find; repEl.value = replace; SETTINGS.srRegex = !!re; saveSettings();
       if (reBtn) { reBtn.classList.toggle('on', !!re); findEl.placeholder = srRegexOn() ? 'search (regex)' : 'search'; }
-      srLive(findEl.value, repEl.value, true); closeSrTemplates(); findEl.focus();
+      tgt.live(findEl.value, repEl.value); closeSrTemplates(); findEl.focus();
     };
     // #409 redesign: Import / Export — a JSON view of the saved patterns + chains + the default
     // marker (NOT history). Export = read the textarea; Import = paste + ✓ Import (replaces the set).
@@ -12942,7 +12996,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         chains.forEach(c => { const mem = (c.members || []); const summary = mem.length ? mem.join(' → ') : '(empty — add patterns with ⛓)';
           pop.appendChild(mkRow(
             [{ cls: 'tc-srtpl-nm tc-srtpl-chnm', txt: '⛓ ' + c.name }, { cls: 'tc-srtpl-f tc-srtpl-chm', txt: summary }, { cls: 'tc-srtpl-r', txt: '' }],
-            () => { if (!mem.length) { toast('Empty chain — add patterns to it first (⛓ on a saved row)'); return; } srApplyChain(c); srShowChain(c.name); closeSrTemplates(); },
+            () => { if (!mem.length) { toast('Empty chain — add patterns to it first (⛓ on a saved row)'); return; } tgt.chain(c); srShowChain(c.name, box); closeSrTemplates(); },
             { isDefault: srDefaultName() === c.name, onDefault: () => { srSetDefault(c.name); render(); }, onRename: (v) => srRenameTemplate(c.name, v), renameValue: c.name, onRemove: () => { srRemoveTemplate(c.name); render(); } })); });
       }
       // saved (named, non-chain) templates — internal "_"-prefixed names never show here

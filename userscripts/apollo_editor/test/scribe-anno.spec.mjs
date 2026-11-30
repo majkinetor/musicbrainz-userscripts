@@ -33,9 +33,11 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   check(v1.startsWith('X — Y → ') && v1.slice('X — Y → '.length) === v0, `the delimiters go in at the cursor (${JSON.stringify(v1.slice(0, 20))})`);
   await page.evaluate(v => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = v; ta.dispatchEvent(new Event('input')); }, v0);
 
-  const anno = `Scribe annotation ${Date.now()}\n\nSecond [https://example.org|paragraph] with '''bold'''.`;
+  // the text's annotation is Markdown; Apply writes MusicBrainz's markup
+  const stamp = Date.now(), md = `Scribe annotation ${stamp}\n\nSecond [paragraph](https://example.org) with **bold**.`;
+  const anno = `Scribe annotation ${stamp}\n\nSecond [https://example.org|paragraph] with '''bold'''.`;
   await page.evaluate(a => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta');
-    ta.value = ta.value.replace(/(### Annotation\n\n)[\s\S]*?(<!-- \/end -->)/, `$1${a}\n$2`); ta.dispatchEvent(new Event('input')); }, anno);
+    ta.value = ta.value.replace(/(### Annotation\n\n)[\s\S]*?(<!-- \/end -->)/, `$1${a}\n$2`); ta.dispatchEvent(new Event('input')); }, md);
   const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /annotation/.test(t));
   check(/annotation/.test(list), `the changes list the annotation (${list.slice(0, 200)})`);
   await page.click('#tc-sbpop .tc-lp-ok');
@@ -45,6 +47,29 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   check(st.obs === anno, `the release's annotation is set (${JSON.stringify(st)})`);
   check(st.field === anno, `the annotation field holds it (${JSON.stringify(st.field)})`);
   check(!st.md || /^Scribe annotation \d+\n\nSecond \[paragraph\]\(https:\/\/example\.org\) with \*\*bold\*\*\.$/.test(st.md.trim()), `Apollo's Markdown editor shows it (${JSON.stringify(st.md)})`);
+
+  // opened again, the annotation is Markdown, and nothing reads as changed
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const again = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  check(again.includes(md), `the text holds the annotation as Markdown (${JSON.stringify((again.match(/### Annotation\n\n[\s\S]*?<!-- \/end -->/) || [''])[0])})`);
+});
+
+test('Scribe tool: search and replace works on the text, live', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'release' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', 'Release information');
+  await page.fill('#tc-sbpop .tc-sro-text .tc-sr-rep', 'Release info X');
+  const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  check(v1 === v0.split('Release information').join('Release info X'), 'the text is replaced as you type');
+  check(/1 replaced/.test(await page.textContent('#tc-sbpop .tc-sb-srn')), 'the count shows beside the box');
+  await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', '');
+  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'an empty search gives the text back');
+  const tb = await page.evaluate(() => { const f = document.querySelector('.tc-sro:not(.tc-sro-text) .tc-sr-find'); return f ? f.value : ''; });
+  check(tb === '', `the tracklist's S&R box is left alone (${JSON.stringify(tb)})`);
+  if (process.env.SB_SHOT) { await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', 'Tracklist'); await page.locator('#tc-sbpop .tc-lp-hd').screenshot({ path: process.env.SB_SHOT }); }
 });
 
 test('Scribe tool: a release artist the text leaves unlinked is matched by Apollo', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {

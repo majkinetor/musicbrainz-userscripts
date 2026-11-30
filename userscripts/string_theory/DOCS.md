@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-30 09:21 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-30 10:25 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -267,6 +267,7 @@ The toolbar holds the tools you choose; the rest are in **Tools ▾**, with **Cu
 | [Search and Replace](#search-and-replace)               | replace text in titles, with saved patterns                                                                                       |
 | [Pattern parser](#pattern-parser)                       | a tracklist from text, by a pattern                                                                                               |
 | [Length parser](#length-parser)                         | track lengths from any text or page                                                                                               |
+| [Scribe](#scribe)                                       | the whole release as one Markdown text, edited and applied                                                                        |
 | [Merge mediums, Split medium](#merge-and-split-mediums) | restructure the mediums, keeping the recordings                                                                                   |
 | Resize columns                                          | Fit, Centered or Default widths                                                                                                   |
 | Guess punctuation                                       | kellnerd's [guess-unicode-punctuation](https://github.com/kellnerd/musicbrainz-scripts#guess-unicode-punctuation), when installed |
@@ -320,7 +321,7 @@ Every Guess and Language mode also lowercases version words in brackets: *offici
 
 <img width="600" src="../apollo_editor/screenshots/search.png" />
 
-Replaces text in track titles. **★** saves patterns under a name; the last five are kept as history. **⛓** puts patterns in a **chain** run in order; **◉** marks one pattern or chain as the default, applied when the tracklist first opens. **Import / Export** is the whole set as JSON.
+Replaces text in track titles, and in the [Scribe](#scribe) text. **★** saves patterns under a name; the last five are kept as history. **⛓** puts patterns in a **chain** run in order; **◉** marks one pattern or chain as the default, applied when the tracklist first opens. **Import / Export** is the whole set as JSON.
 
 #### Pattern parser
 
@@ -374,6 +375,19 @@ Titles, lengths, credits and recordings are kept and tracks are renumbered. A me
 
 > [!NOTE]
 > MusicBrainz records this as an *Edit medium* plus a *Remove medium* per merged-away medium, or an *Add medium* for a split. The moved tracks get new track MBIDs. Without auto-edit rights, *Remove medium* waits for votes, so the old mediums show beside the merged one until then.
+
+#### Scribe
+
+Opens the whole release as one Markdown text, in [Scribe's format](../scribe/RELEASE_MD_SPEC.md): release information, events, labels, the annotation, external links and the tracklist, with each artist, label and recording linked. Edit it, or paste a whole release in its place, and **Apply** sets what changed. The annotation is Markdown, as in the [annotation editor](#annotation-editor), and goes back as MusicBrainz's markup.
+
+- The changes are listed beside the text, each with a tick box; an unticked one is left as it is. A value MusicBrainz doesn't know is listed as left as it is.
+- A track line more or less adds or removes a track, and a medium more or less adds or removes it. A line moved with its `→ [Recording]` link moves its track. A medium with a disc ID keeps its tracks.
+- A link the text adds is added; one it leaves out stays.
+- **Preview** shows the text rendered, the changed lines marked. **Delimiters ▾** inserts ` — ` (before the artists) or ` → ` (before the recording) at the cursor; `--` and `->` read the same.
+- The search box in the header is [Search and Replace](#search-and-replace) over the text, with the same saved patterns, chains and history.
+- **Copy** copies the text; **Reset** reads the release again and drops your edits.
+
+Apply adds a line to the edit note saying which fields Scribe set.
 
 #### Other scripts' tools
 
@@ -495,6 +509,9 @@ Right-click Apollo's corner icon.
 | Join phrase   | typing, ↓ ↑, Enter                     | filter the presets, move, pick                                                       |
 | Length parser | Ctrl+V                                 | read the lengths from the link on the clipboard                                      |
 | Length parser | Ctrl+Enter                             | apply                                                                                |
+| Scribe        | Ctrl+Enter, Esc                        | apply, close                                                                         |
+| Scribe        | Alt+-, Alt+.                           | insert ` — `, ` → ` at the cursor                                                    |
+| Scribe        | ↓ in the search box                    | saved patterns, chains and history                                                   |
 | Annotation    | Ctrl+B, Ctrl+I                         | bold, italic                                                                         |
 | Annotation    | Ctrl+Enter                             | enter the edit, on its own Edit annotation page                                      |
 | Annotation    | Tab, Shift+Tab                         | make or change a list, remove it                                                     |
