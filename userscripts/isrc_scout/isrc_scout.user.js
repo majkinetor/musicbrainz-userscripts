@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.203537
+// @version      2026.11.30.204254
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -11424,12 +11424,17 @@ async function tidalTokenFetch() {
   }
   // #851: String Theory's settings open these settings on any page, whether this script runs here or not
   document.addEventListener('mbu-open-settings', e => { if (e.detail === 'isrc_scout' && !e.defaultPrevented) { e.preventDefault(); whenDomReady(() => openSetupAlone(SETTINGS_ONLY || !IS_OVERVIEW)); } });
+  // set before the early return below: the window opened alone (settings, or String Theory's Open ISRC Scout) reads them
+  let iiDockItem = null;
+  var BG = { started: false, running: {}, prov: c => { try { return TrackLinks.PROV.find(p => p.code === c); } catch (e) { return null; } } };
+  var BG_SLOW = ['td'];
+  var BG_DAYS = 7;
+  var _tdObs = null, _tdQueued = false;
   // String Theory's palette, Open ISRC Scout: the window, on this release or, with none here, empty
   document.addEventListener('mbu-open-window', e => { if (e.detail === 'isrc_scout' && !e.defaultPrevented) { e.preventDefault(); whenDomReady(() => openModal()); } });
   if (SETTINGS_ONLY) { whenDomReady(() => OPEN_EMPTY ? openModal() : openSetupAlone(SETTINGS_ONLY || !IS_OVERVIEW)); return; }
   // #851: Interface: 'hud', the button beside the title (the default), or 'dock', the dock's icon outside Event
   // Horizon too: in String Theory's dock, or standing alone in the corner without it
-  let iiDockItem = null;
   function iiIface() { return store.get('interface', 'hud') === 'dock' ? 'dock' : 'hud'; }
   function iiApplyIface() {
     const dock = iiIface() === 'dock';
@@ -11542,9 +11547,6 @@ async function tidalTokenFetch() {
   // page, Find links runs on its own with MusicBrainz's ISRCs, and the dock shows the links to add.
   // What it found, and which platforms it went through, is kept per release, so a reload or the
   // editor starts from there. "Include slow platforms" off leaves Tidal (about 1 s a track) out.
-  var BG = { started: false, running: {}, prov: c => { try { return TrackLinks.PROV.find(p => p.code === c); } catch (e) { return null; } } };
-  var BG_SLOW = ['td'];
-  var BG_DAYS = 7;
 
   // #847: Event Horizon shows another release without loading its page: ISRC Scout follows it, as Platform
   // Check does, reading it from the API. While the window is open or a removal is being sent it stays on its
@@ -11766,7 +11768,6 @@ async function tidalTokenFetch() {
       b.dataset.tip = (on ? 'Hide' : 'Show') + ' the ' + (b.dataset.col === 'isrc' ? 'ISRC' : 'Links') + ' column (ISRC Scout)';
     });
   }
-  var _tdObs = null, _tdQueued = false;
   function trackDataCells(t) {
     const isrcs = t ? t.existing.map(c => '<a class="ii-trk-isrc" href="/isrc/' + esc(c) + '">' + isrcHtml(c) + '</a>').join('') : '';
     // one icon per platform: a recording with several links on one platform (versions, regions)
