@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30
+// @version      2026.11.30.090617
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -8154,7 +8154,7 @@
       + '.gt-tp-ename{font-size:13px;font-weight:600;color:var(--mbu-text);flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
       + '.gt-tp-ename.gt-tp-unparsed{color:var(--mbu-error);font-style:italic;font-weight:600}'
       + '.gt-tp-ekind{font-size:10px;text-transform:uppercase;color:var(--mbu-text-weak)}'
-      + '.gt-tp-ehead .gt-tp-plus{margin-left:auto;flex:none;width:28px;height:24px;border:1px solid var(--mbu-ok-border);border-radius:5px;background:var(--mbu-bg);cursor:pointer;font:15px monospace;color:var(--mbu-ok);line-height:1}.gt-tp-ehead .gt-tp-plus:hover{background:var(--mbu-ok-bg)}'
+      + '.gt-tp-ehead .gt-tp-plus{margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:1.6rem;height:1.6rem;padding:0 .35rem;border:1px solid var(--mbu-border);border-radius:.3rem;background:var(--mbu-bg-raised);cursor:pointer;font-size:1.15rem;font-weight:600;color:var(--mbu-ok);line-height:1}.gt-tp-ehead .gt-tp-plus:hover{border-color:var(--mbu-ok-border)}'
       + '.gt-tp-eroles{margin-top:2px;display:flex;flex-wrap:wrap;gap:3px 4px}'
       + '.gt-tp-role{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--mbu-text-dim)}'
       + '.gt-tp-role-pick{border:none;background:none;padding:0;cursor:pointer;font:inherit;color:var(--mbu-text-dim)}.gt-tp-role-pick:hover{color:var(--mbu-info);text-decoration:underline}'
