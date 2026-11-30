@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30.112155
+// @version      2026.11.30.152126
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -5397,7 +5397,7 @@ S.fxCur = ''; // the effect preset being worked on: Save writes a change into it
 S.colW = {}; // the widths dragged in a table, by section; the title takes what they leave, and none means the table fits itself
 S.colPick = {}; // the tables' column choice, by section: { order, off }; none is the usual table
 S.pending = false; // MusicBrainz's grey mark on what has edits open; takes one more request per page
-VIEW.push('player', 'playerPlace', 'playerCover', 'playerNo', 'playerClick', 'playerRepeat', 'playerShuffle', 'playerLb', 'playerScrobble', 'playerVideo', 'playerVol', 'playerMax', 'playerFade', 'playerSrc', 'playerSrcOff');
+VIEW.push('player', 'playerPlace', 'playerCover', 'playerNo', 'playerClick', 'playerRepeat', 'playerShuffle', 'playerLb', 'playerScrobble', 'playerLoved', 'playerHated', 'playerVideo', 'playerVol', 'playerMax', 'playerFade', 'playerSrc', 'playerSrcOff');
 S.player = true; // the play buttons on a release's tracks, and the player they start
 S.playerPlace = 'bar'; // where the player shows: 'bar' at the bottom, 'chip' at the top right
 S.playerCover = true; // the top bar's player shows the playing track's cover before its title
@@ -5407,6 +5407,8 @@ S.playerMax = 1000; // maximum number of tracks loaded from a collection
 S.playerRepeat = 'off'; // off, all, or one; changed by right-clicking the play/pause button
 S.playerShuffle = false; // the player picks the next track at random, each once until all have played
 S.playerLb = true; // the player's links to the track and the release in ListenBrainz
+S.playerLoved = false; // the player goes on only to the tracks loved on ListenBrainz
+S.playerHated = false; // the player skips the tracks hated on ListenBrainz
 S.playerVol = 100; // the player's volume, 0 to 100; 0 is muted
 S.playerFade = 5; // seconds of crossfade from one track into the next; 0 is off
 S.playerSrc = ['bandcamp', 'ytmusic', 'spotify', 'youtube', 'apple', 'tidal', 'deezer', 'amazonmusic', 'soundcloud', 'archive']; // which source a track plays from first, when it has several (majkinetor)
@@ -14267,6 +14269,7 @@ if (PLY_BUS) {
     const seen = new Set();
     PLY_BUS.addEventListener('message', ev => {
         const m = ev.data; if (!m || typeof m !== 'object') return;
+        if (m.type === 'lbfb') { if (MBID.test(m.rid || '') && [1, 0, -1].includes(m.score)) lbFbSet(m.rid, m.score); return; }
         if (m.type === 'claim' && m.id !== PLY_ID) {
             plyPending = null; plyClaimSeen = Date.now(); plyHostId = m.place === 'tab' ? m.id : ''; plyGone = 0;
             if (PLY_WINDOW && (m.place === 'tab' || m.replace)) { if (ply.i >= 0) plyClose(); window.close(); }
@@ -14517,7 +14520,9 @@ function plyStart(r, key, want) {
     const i = key ? q.findIndex(t => t.key === key) : 0;
     if (i < 0 || !q.length) { toast('Nothing to play this track from'); return; }
     if (key) q = [{ ...q[i], oneTrack: true }];
-    const start = key ? 0 : plyFirst(q.length);
+    let start = key ? 0 : plyFirst(q.length);
+    const ok = plyOkFn();
+    if (!key && !ok(q[start])) { const ks = q.map((t, k) => k).filter(k => ok(q[k])); if (ks.length) start = plyShufOn() ? ks[Math.floor(Math.random() * ks.length)] : ks[0]; }
     plyArchive();
     if (plyInWin() && !PLY_WINDOW) { plyWindowStart(q, start, want, 0, !key); return; }
     plyCollStop();
@@ -14570,6 +14575,7 @@ function plyRemoveRel(rel) {
 document.addEventListener('contextmenu', ev => {
     const c = ev.target.closest && ev.target.closest('.ply-menu .ply-grid .ply-sc[data-grel]');
     if (c) { ev.preventDefault(); ev.stopPropagation(); plyRemoveRel(c.dataset.grel); return; }
+    if (ev.target.closest?.('.qv')) return;
     const x = ev.target.closest && ev.target.closest('.ply-menu .qi,.ply-wl .qi,.ply-menu .ply-group[data-qx],.ply-wl .ply-group[data-qx]'); if (!x) return;
     const [a, b] = (x.dataset.qx || (x.dataset.k || '').replace(/^q/, '') || x.dataset.i || '').split('-').map(Number);
     if (!Number.isInteger(a)) return;
@@ -14598,7 +14604,7 @@ function plyListGrow() {
     const m = document.querySelector('#eh-ply-menu:has(.ply-list-head)'); if (!m) return;
     const old = m.querySelector('.ply-loading'), have = m.querySelectorAll('.qi').length, at = old || null;
     const tmp = document.createElement('div');
-    tmp.innerHTML = ply.q.slice(have).map((x, j) => `<button type="button" class="it qi" role="menuitem" data-k="q${have + j}"><span class="qn">${esc(plyNo(x, have + j))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, have + j)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`).join('') + plyLoaderRow();
+    tmp.innerHTML = ply.q.slice(have).map((x, j) => `<button type="button" class="it qi" role="menuitem" data-k="q${have + j}"><span class="qn">${esc(plyNo(x, have + j))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, have + j)}${plyMk(x)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`).join('') + plyLoaderRow();
     const parent = old ? old.parentNode : m.querySelector('.qi')?.parentNode; if (!parent) return;
     for (const n of [...tmp.childNodes]) parent.insertBefore(n, at);
     if (old) old.remove();
@@ -14612,7 +14618,7 @@ async function plyCollection(id, ent, only, append, list) {
     plyCollectionBusy = true;
     let my = ++plyCollGen;
     const gone = () => my !== plyCollGen;
-    toast(!id && only ? 'Loading the release into the player…' : 'Loading collection into the player…');
+    toast(!id && only ? 'Loading the release into the player…' : list ? 'Loading the playlist into the player…' : 'Loading collection into the player…');
     let started = false, sent = 0;
     // the first batch starts the player (or joins the queue); later batches append quietly
     const flush = () => {
@@ -14914,22 +14920,26 @@ function plyEnded(why) {
     if (n >= 0) plyGo(n); else { if (plyWakeEl) plyWakeEl.pause(); ply.paused = false; plyState(true); }
 }
 // the track that plays after this one, or -1; shuffle's choice is made once, so the preloaded widget is the one that plays
+// the ListenBrainz filters (only loved, skip hated) pass over the tracks they leave out
 function plyNextIdx() {
     if (S.playerRepeat === 'one') return ply.i;
     if (S.playerShuffle) return plyShufPick();
-    if (ply.i + 1 < ply.q.length) return ply.i + 1;
-    return S.playerRepeat === 'all' && ply.q.length ? 0 : -1;
+    const ok = plyOkFn();
+    for (let k = ply.i + 1; k < ply.q.length; k++) if (ok(ply.q[k])) return k;
+    if (S.playerRepeat === 'all') for (let k = 0; k <= ply.i && k < ply.q.length; k++) if (ok(ply.q[k])) return k;
+    return -1;
 }
 function plyShufPick() {
     const c = ply.nxShuf;
-    if (!(c >= 0 && c < ply.q.length && c !== ply.i && !ply.q[c].sh)) ply.nxShuf = plyShufNext();
+    if (!(c >= 0 && c < ply.q.length && c !== ply.i && !ply.q[c].sh && plyOkFn()(ply.q[c]))) ply.nxShuf = plyShufNext();
     return ply.nxShuf;
 }
 // shuffle's next track: one at random that hasn't played this round; with repeat all, a new round when all have
-const plyShufLeft = () => ply.q.some((x, k) => k !== ply.i && !x.sh);
+const plyShufLeft = () => { const ok = plyOkFn(); return ply.q.some((x, k) => k !== ply.i && !x.sh && ok(x)); };
 function plyShufNext() {
-    let left = ply.q.map((x, k) => k).filter(k => k !== ply.i && !ply.q[k].sh);
-    if (!left.length && S.playerRepeat === 'all' && ply.q.length > 1) { ply.q.forEach((x, k) => { if (k !== ply.i) x.sh = false; }); left = ply.q.map((x, k) => k).filter(k => k !== ply.i); }
+    const ok = plyOkFn();
+    let left = ply.q.map((x, k) => k).filter(k => k !== ply.i && !ply.q[k].sh && ok(ply.q[k]));
+    if (!left.length && S.playerRepeat === 'all' && ply.q.length > 1) { ply.q.forEach((x, k) => { if (k !== ply.i) x.sh = false; }); left = ply.q.map((x, k) => k).filter(k => k !== ply.i && ok(ply.q[k])); }
     return left.length ? left[Math.floor(Math.random() * left.length)] : -1;
 }
 function plyShufBack() {
@@ -14962,7 +14972,8 @@ const plyStep = d => {
         const b = plyShufBack(); if (b >= 0) { plyBack = true; try { plyGo(b); } finally { plyBack = false; } } else if (ply.ctl) plySeek(0);
         return;
     }
-    const i = ply.i + d; if (i >= 0 && i < ply.q.length) plyGo(i); else if (d < 0 && ply.i === 0 && ply.ctl) plySeek(0); };
+    const ok = plyOkFn(); let i = ply.i + d; while (i >= 0 && i < ply.q.length && !ok(ply.q[i])) i += d;
+    if (i >= 0 && i < ply.q.length) plyGo(i); else if (d < 0 && ply.ctl) plySeek(0); };
 function plyClose() {
     const wasHost = plyHost();
     plyCollStop();
@@ -15291,7 +15302,7 @@ function plyDraw() {
     const rep = S.playerRepeat === 'one' ? 'Repeat one' : S.playerRepeat === 'all' ? 'Repeat all' : 'Play once';
     const shown = ply.paused && !(ply.starting && ply.starting === ply.gen), play = plyB(shown ? 'play' : 'pause', (shown ? 'Play' : 'Pause') + '\n' + rep + '\nRight-click: change repeat', '', ' big').replace('</button>', S.playerRepeat === 'off' ? '</button>' : `<span class="ply-repeat" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 2.5v4h-4"/>${S.playerRepeat === 'one' ? '<text x="12" y="15.6" text-anchor="middle">1</text>' : ''}</svg></span></button>`);
     const sh = S.playerShuffle, back = sh ? (plyRemote && !PLY_WINDOW ? !!ply.back : ply.hist.length > 0) : ply.i > 0;
-    const more = sh ? plyShufLeft() || (S.playerRepeat === 'all' && ply.q.length > 1) : ply.i + 1 < ply.q.length;
+    const more = sh ? plyShufLeft() || (S.playerRepeat === 'all' && ply.q.length > 1) : (ok => ply.q.some((x, k) => k > ply.i && ok(x)))(plyOkFn());
     const nav = plyB('prev', back ? (ply.ctl ? 'Restart track, then previous track' : 'Previous track') : 'Restart track', back || ply.ctl ? '' : ' disabled')
         + (ply.ctl ? play : '')
         + plyB('next', sh ? 'Next track, at random' : 'Next track', more ? '' : ' disabled')
@@ -15317,6 +15328,7 @@ function plyDraw() {
     plyFit();
     plyListPaint();
     if (PLY_WINDOW) plyWinList(root);
+    lbFeedback();
 }
 // the window's playlist: every track, the one playing marked; a click plays it
 function plyWinList(root) {
@@ -15491,8 +15503,8 @@ function plyHeadBtns(t) {
         h += `<button type="button" class="ply-pa${on ? ' on' : ''}${x && (x.busy || x.loading) ? ' busy' : ''}" data-pa="${type}" aria-pressed="${on}" aria-label="Collect ${what}" data-tip="${esc(tip)}">${SVG(PLY_I['c' + type])}${collBadge(ins.length)}</button>`;
     }
     if (t.rid) {
-        const tok = lbToken(), tip = !tok ? 'Love this track on ListenBrainz\nAdd your ListenBrainz token in the settings to use it' : t.loved ? 'Loved on ListenBrainz · click to unlove' : 'Love this track on ListenBrainz';
-        h += `<button type="button" class="ply-pa love${tok && t.loved ? ' on' : ''}" data-pa="love" aria-pressed="${!!(tok && t.loved)}"${tok ? '' : ' aria-disabled="true"'} aria-label="Love" data-tip="${esc(tip)}">${SVG(PLY_I.love)}</button>`;
+        const tok = lbToken(), sc = lbScore(t.rid), tip = !tok ? 'Love this track on ListenBrainz\nAdd your ListenBrainz token in the settings to use it' : plyMkTip(sc);
+        h += `<button type="button" class="ply-pa love${tok && sc === 1 ? ' on' : tok && sc === -1 ? ' hate' : ''}" data-pa="love" aria-pressed="${tok && sc === 1}"${tok ? '' : ' aria-disabled="true"'} aria-label="Love" data-tip="${esc(tip)}">${SVG(PLY_I.love)}</button>`;
     }
     return h;
 }
@@ -15523,7 +15535,7 @@ function plyHeadPaint() {
 // what the buttons show is read when the head is drawn: love always (with a token), collections only with a default
 function plyHeadLoad(t) {
     if (!t) return;
-    if (lbToken() && t.rid && t.loved === undefined) lbLoved(t);
+    if (t.rid) lbFeedback();
     for (const type of ['rel', 'rec']) { const key = plyCollKey(t, type); if (key) collectionLoad(key); }
 }
 function plyCollPaint(key) {
@@ -15677,8 +15689,9 @@ document.addEventListener('click', ev => {
     plyCollClick(b, k);
 });
 document.addEventListener('contextmenu', ev => {
-    const b = ev.target.closest && ev.target.closest('.ply-ra [data-pa="rel"],.ply-ra [data-pa="rec"]'); if (!b) return;
-    ev.preventDefault(); if (b.hasAttribute('aria-disabled')) return; plyCollPick(b, b.dataset.pa);
+    const b = ev.target.closest && ev.target.closest('.ply-ra [data-pa="rel"],.ply-ra [data-pa="rec"],.ply-ra [data-pa="love"]'); if (!b) return;
+    ev.preventDefault(); if (b.hasAttribute('aria-disabled')) return;
+    if (b.dataset.pa === 'love') lbHate(ply.q[ply.i]); else plyCollPick(b, b.dataset.pa);
 });
 // a release's group heading carries its cover, its title, and its year and track count under it
 function plyGroupHead(x, group, n, i) {
@@ -15751,7 +15764,7 @@ function plyRows(menu) {
         const group = x.standalone || !('relAc' in x) ? 'recordings' : 'release:' + x.rel + ':' + (x.batch || '');
         const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i) : '';
         previous = group;
-        return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}><span class="qn">${esc(plyNo(x, i))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
+        return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}><span class="qn">${esc(plyNo(x, i))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}${plyMk(x)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
     }).join('') + (menu ? plyLoaderRow() : '');
 }
 const plyQSig = () => ply.q.map(t => t.key + ' ' + t.rel + ' ' + (t.batch || '')).join('|');
@@ -15944,10 +15957,16 @@ function plyLbMenu(btn) {
         : t.sent ? 'Sending the listen…' : `Listen sends at ${dur(plyDue(t))}`;
     // the sources first, as a strip of icons (five to a row), the one playing marked
     const parts = [`<div class="hd">Playing from</div><div class="ply-ss">${t.srcs.map(p => `<button type="button" class="ss" role="menuitem" data-k="${p.key}" data-tip="${esc(p.name)}&#10;Right-click: open on ${esc(p.name)}"${p.key === ply.src ? ' aria-current="true"' : ''}>${icon(p, 20)}<span>${esc(p.name.replace(/ Music$/, ''))}</span></button>`).join('')}</div>`];
-    if (S.playerLb || S.playerScrobble) parts.push(`<div class="hd">${plyLogo(14)}<span>ListenBrainz</span></div>`
+    // with a token: the loved tracks as a playlist, and the filters that pass over the tracks not loved or hated
+    const ck = (m, on, label, tip) => `<button type="button" class="it ply-ck" role="menuitemcheckbox" aria-checked="${on}" data-m="${m}" data-tip="${esc(tip)}">${SVG(PLY_I.love)}<span>${label}</span>${on ? SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ''}</button>`;
+    const fb = lbToken() ? `<button type="button" class="it" role="menuitem" data-m="loved" data-tip="${esc('A new playlist of your loved tracks, the newest love first')}">${SVG(PLY_I.love)}<span>Play your loved tracks</span></button>`
+        + ck('fltLoved', plyLbOpt('playerLoved'), 'Only loved tracks', 'The player goes on only to the tracks you love\nA track you pick still plays')
+        + ck('fltHated', plyLbOpt('playerHated'), 'Skip hated tracks', 'The player passes over the tracks you hate\nA track you pick still plays') : '';
+    if (S.playerLb || S.playerScrobble || fb) parts.push(`<div class="hd">${plyLogo(14)}<span>ListenBrainz</span></div>`
         + (S.playerLb ? it(`https://listenbrainz.org/track/${t.rid}`, 'note', 'This track') + (t.rel ? it(`https://listenbrainz.org/release/${t.rel}`, 'rel', 'This release') : '') : '')
         + (st ? `<hr><div class="st">${st}</div>` : '')
-        + (S.playerLb ? it('https://listenbrainz.org/my/listens/', 'ext', 'Your listens') : ''));
+        + (S.playerLb ? it('https://listenbrainz.org/my/listens/', 'ext', 'Your listens') : '')
+        + (fb ? (S.playerLb || st ? '<hr>' : '') + fb : ''));
     const hist = plyHist();
     parts.push((hist.length ? `<button type="button" class="it" role="menuitem" data-m="hist">${SVG(PLY_I.note)}<span>Recent playlists…</span></button>` : '') + (ME ? `<button type="button" class="it" data-m="loadcoll">${SVG(MK_COL)}<span>Load collection…</span></button><button type="button" class="it" data-m="savecoll">${SVG(MK_COL)}<span>Save playlist as collection…</span></button>` : '') + (ply.yt ? `<button type="button" class="it" role="menuitem" data-m="video">${SVG(PLY_I.video)}<span>${S.playerVideo ? 'Hide the video' : 'Show the video'}</span></button>` : '')
         + (PLY_WINDOW || plyRemote ? `<button type="button" class="it" role="menuitem" data-m="tab">${SVG(PLY_I.back)}<span>${PLY_WINDOW ? 'Back to tab' : plyHostWin ? 'Back to this tab' : 'Move to this tab'}</span></button>` : '')
@@ -15955,7 +15974,7 @@ function plyLbMenu(btn) {
             : PLY_BUS ? `<button type="button" class="it" role="menuitem" data-m="win">${SVG(PLY_I.win)}<span>Open in window</span></button>` : '')
         + (plyHasVol() ? `<div class="ply-mvol"><button type="button" class="ply-b" data-m="mute" aria-label="${+S.playerVol ? 'Mute' : 'Unmute'}">${plyVolIc(+S.playerVol)}</button><input type="range" class="ply-mv" min="0" max="100" step="1" value="${+S.playerVol}" aria-label="Volume"></div>` : '')
         + `<button type="button" class="it" role="menuitem" data-m="x" style="color:var(--mbu-bad,#c2413b)">${SVG(PLY_I.x)}<span>Stop and close</span></button>`);
-    plyMenu(btn, parts.join('<hr>'), v => { if (v.k) plySrc(v.k); else if (v.m === 'hist') plyMenu(btn, '<div class="hd">Recent playlists</div>' + hist.map((x, k) => `<button type="button" class="it" role="menuitem" data-k="${k}">${SVG(PLY_I.note)}<span>${plyStamp(x.made)} · ${x.q.length} tracks</span></button>`).join(''), w => plyRestore(+w.k)); else if (v.m === 'loadcoll') plyLoadMenu(btn); else if (v.m === 'savecoll') plySaveMenu(btn); else if (v.m === 'video') plyVideo(); else if (v.m === 'win') plyToWindow(); else if (v.m === 'tab') { if (PLY_WINDOW) plyToTab(); else plyControl('to-tab', PLY_ID); } else if (v.m === 'x') plyClose(); else if (v.m === 'mute') plyMute(); });
+    plyMenu(btn, parts.join('<hr>'), v => { if (v.k) plySrc(v.k); else if (v.m === 'hist') plyMenu(btn, '<div class="hd">Recent playlists</div>' + hist.map((x, k) => `<button type="button" class="it" role="menuitem" data-k="${k}">${SVG(PLY_I.note)}<span>${plyStamp(x.made)} · ${x.q.length} tracks</span></button>`).join(''), w => plyRestore(+w.k)); else if (v.m === 'loved') plyLovedPlay(); else if (v.m === 'fltLoved' || v.m === 'fltHated') { const k = v.m === 'fltLoved' ? 'playerLoved' : 'playerHated'; S[k] = !plyLbOpt(k); save(); PLOG.info(k, S[k] ? 'on' : 'off'); toast((k === 'playerLoved' ? 'Only loved tracks: ' : 'Skip hated tracks: ') + (S[k] ? 'on' : 'off')); plyLbFilt(); } else if (v.m === 'loadcoll') plyLoadMenu(btn); else if (v.m === 'savecoll') plySaveMenu(btn); else if (v.m === 'video') plyVideo(); else if (v.m === 'win') plyToWindow(); else if (v.m === 'tab') { if (PLY_WINDOW) plyToTab(); else plyControl('to-tab', PLY_ID); } else if (v.m === 'x') plyClose(); else if (v.m === 'mute') plyMute(); });
     document.querySelector('#eh-ply-menu .ply-mv')?.addEventListener('input', ev => plyVolSet(+ev.target.value));
 }
 const PLY_CSS = `
@@ -15966,6 +15985,17 @@ const PLY_CSS = `
 .ply-pa.on:not(.love){color:var(--accent,#ba478f)}
 .ply-pa.on:not(.love):not(.dft)::after{content:"";position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
 .ply-pa.love.on{color:var(--mbu-bad,#c2413b)}.ply-pa.love.on svg{fill:currentColor}
+.ply-pa.love.hate{color:color-mix(in srgb,var(--text,#222) 55%,transparent)}.ply-pa.love.hate svg{fill:currentColor}
+.ply-menu .qv,.ply-wl .qv{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin:-2px -4px;border-radius:4px;color:var(--muted,#777);opacity:0;cursor:pointer}
+.ply-menu .qv svg,.ply-wl .qv svg{width:14px;height:14px}
+.qi:hover .qv,.qi:focus-visible .qv,.qi[aria-current] .qv{opacity:.55}
+.ply-menu .qv:hover,.ply-wl .qv:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.ply-menu .qv.on,.ply-wl .qv.on,.ply-menu .qv.hate,.ply-wl .qv.hate{opacity:1}
+.ply-menu .qv.on,.ply-wl .qv.on{color:var(--mbu-bad,#c2413b)}
+.ply-menu .qv.hate,.ply-wl .qv.hate{color:color-mix(in srgb,var(--text,#222) 55%,transparent)}
+.qv.on svg,.qv.hate svg{fill:currentColor}
+@media(hover:none){.ply-menu .qv:not(.on):not(.hate),.ply-wl .qv:not(.on):not(.hate){opacity:.35}}
+.ply-menu .ply-ck>svg:last-child{margin-left:auto;color:var(--accent,#ba478f)}
 .ply-pa[aria-disabled]{opacity:.35;cursor:default}
 .ply-pa.busy{opacity:.55;cursor:progress}
 .ply-menu .cr{display:flex;align-items:center;gap:2px}.ply-menu .cr .it{flex:1;min-width:0}.ply-menu .cr .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -16177,22 +16207,101 @@ async function lbUser() {
     if (name) try { GM_setValue('lbUser', { tok, name }); } catch (e) {}
     return name;
 }
-// whether the user loves a track, read when the playlist's head first shows it; the head's Love follows the answer
-async function lbLoved(t) {
-    t.loved = null;
-    const u = await lbUser(); if (!u) { t.loved = undefined; return; }
-    const r = await lbApi('feedback/user/' + encodeURIComponent(u) + '/get-feedback-for-recordings?recording_mbids=' + t.rid);
-    if (r.status !== 200 || !r.j) { t.loved = undefined; return; }
-    t.loved = (r.j.feedback || []).some(x => x.recording_mbid === t.rid && x.score === 1);
-    if (ply.q[ply.i] === t) plyHeadPaint();
+// the user's loves and hates on ListenBrainz, all read in one request (get-feedback, newest first) when the player first
+// wants them, then kept ten minutes; nothing waits for it: the marks and the filters follow once it answers
+const LB_FB = { map: new Map(), list: [], at: 0, ok: false, tok: '', busy: null };
+const lbScore = rid => (rid && LB_FB.ok && LB_FB.map.get(rid)) || 0;
+function lbFeedback(force) {
+    const tok = lbToken();
+    if (!tok) return Promise.resolve(false);
+    if (LB_FB.tok !== tok) Object.assign(LB_FB, { map: new Map(), list: [], at: 0, ok: false, tok });
+    if (LB_FB.busy) return LB_FB.busy;
+    if (!force && LB_FB.at && Date.now() - LB_FB.at < 600000) return Promise.resolve(LB_FB.ok);
+    LB_FB.at = Date.now();
+    LB_FB.busy = (async () => {
+        const u = await lbUser(); if (!u) return false;
+        const all = [];
+        // one request holds them all; a very long history pages on
+        for (let off = 0; ;) {
+            const r = await lbApi('feedback/user/' + encodeURIComponent(u) + '/get-feedback?count=1000&offset=' + off);
+            if (r.status !== 200 || !r.j) { PLOG.warn('ListenBrainz feedback read said ' + r.status); return LB_FB.ok; }
+            const f = r.j.feedback || []; all.push(...f); off += f.length;
+            if (!f.length || off >= (+r.j.total_count || 0)) break;
+        }
+        const map = new Map(), list = [];
+        for (const x of all) if (MBID.test(x.recording_mbid || '') && (x.score === 1 || x.score === -1) && !map.has(x.recording_mbid)) { map.set(x.recording_mbid, x.score); list.push({ rid: x.recording_mbid, score: x.score, at: x.created || 0 }); }
+        Object.assign(LB_FB, { map, list, ok: true });
+        PLOG.info('ListenBrainz feedback of ' + u + ': ' + list.filter(x => x.score === 1).length + ' loved, ' + list.filter(x => x.score === -1).length + ' hated');
+        lbFbPaint();
+        return true;
+    })().finally(() => { LB_FB.busy = null; });
+    return LB_FB.busy;
 }
-// love the track on ListenBrainz, or take the love back
-function lbLove(t) {
-    const on = !t.loved;
-    lbApi('feedback/recording-feedback', { recording_mbid: t.rid, score: on ? 1 : 0 }).then(r => {
-        if (r.status === 200) { t.loved = on; plyHeadPaint(); PLOG.info('ListenBrainz ' + (on ? 'loved' : 'unloved'), t.title); toast(on ? 'Loved on ListenBrainz: ' + t.title : 'No longer loved on ListenBrainz: ' + t.title); }
-        else { PLOG.warn('ListenBrainz feedback said ' + r.status, r.j && r.j.error || ''); toast(r.status === 401 ? 'ListenBrainz refused the token: check it in the settings' : 'ListenBrainz didn\'t take the love'); }
+function lbFbSet(rid, score) {
+    if (score) LB_FB.map.set(rid, score); else LB_FB.map.delete(rid);
+    LB_FB.list = LB_FB.list.filter(x => x.rid !== rid);
+    if (score) LB_FB.list.unshift({ rid, score, at: Math.floor(Date.now() / 1000) });
+    lbFbPaint();
+}
+// a playlist row's heart: red when loved, grey when hated, a faint outline on hover when neither
+const plyMkTip = s => (s === 1 ? 'Loved on ListenBrainz\nClick: unlove\nRight-click: hate' : s === -1 ? 'Hated on ListenBrainz\nClick: love\nRight-click: unhate' : 'Love on ListenBrainz\nRight-click: hate');
+const plyMk = x => x.rid && lbToken() ? (s => `<span class="qv${s === 1 ? ' on' : s === -1 ? ' hate' : ''}" data-qv="${x.rid}" role="button" aria-label="Love" data-tip="${esc(plyMkTip(s))}">${SVG(PLY_I.love)}</span>`)(lbScore(x.rid)) : '';
+function lbFbPaint() {
+    document.querySelectorAll('.qv[data-qv]').forEach(b => { const s = lbScore(b.dataset.qv); b.classList.toggle('on', s === 1); b.classList.toggle('hate', s === -1); b.dataset.tip = plyMkTip(s); });
+    plyHeadPaint();
+}
+// love the track on ListenBrainz, hate it, or take either back (score 1, -1 or 0); the marks change at once and go back if ListenBrainz refuses
+function lbFeed(rid, score, title) {
+    if (!rid) return;
+    if (!lbToken()) { toast('Add your ListenBrainz token in the settings to love tracks'); return; }
+    const was = LB_FB.map.get(rid) || 0, what = score === 1 ? 'Loved' : score === -1 ? 'Hated' : was === -1 ? 'No longer hated' : 'No longer loved';
+    if (!LB_FB.tok) LB_FB.tok = lbToken();
+    lbFbSet(rid, score);
+    lbApi('feedback/recording-feedback', { recording_mbid: rid, score }).then(r => {
+        if (r.status === 200) {
+            PLOG.info('ListenBrainz ' + what.toLowerCase(), title || rid); toast(what + ' on ListenBrainz' + (title ? ': ' + title : ''));
+            plySend({ type: 'lbfb', rid, score });
+            // the track playing, just hated, gives way to the next when the player skips hated ones
+            const t = ply.q[ply.i];
+            if (score === -1 && t && t.rid === rid && (plyLbOpt('playerHated') || plyLbOpt('playerLoved'))) plyStep(1);
+        } else {
+            lbFbSet(rid, was);
+            PLOG.warn('ListenBrainz feedback said ' + r.status, r.j && r.j.error || '');
+            toast(r.status === 401 ? 'ListenBrainz refused the token: check it in the settings' : 'ListenBrainz didn\'t take it');
+        }
     });
+}
+const lbLove = t => t && lbFeed(t.rid, lbScore(t.rid) === 1 ? 0 : 1, t.title);
+const lbHate = t => t && lbFeed(t.rid, lbScore(t.rid) === -1 ? 0 : -1, t.title);
+document.addEventListener('click', ev => {
+    const b = ev.target.closest?.('.qv[data-qv]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    lbFeed(b.dataset.qv, lbScore(b.dataset.qv) === 1 ? 0 : 1, b.closest('.qi')?.querySelector('.qt')?.firstChild?.textContent || '');
+}, true);
+document.addEventListener('contextmenu', ev => {
+    const b = ev.target.closest?.('.qv[data-qv]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    lbFeed(b.dataset.qv, lbScore(b.dataset.qv) === -1 ? 0 : -1, b.closest('.qi')?.querySelector('.qt')?.firstChild?.textContent || '');
+}, true);
+// the player's ListenBrainz filters, read from the saved settings as shuffle is: the window or another tab may have changed them.
+// Until the feedback is read every track plays, so nothing waits on ListenBrainz
+const plyLbOpt = k => { try { const v = GM_getValue('view', null); if (v && k in v) return !!v[k]; } catch (e) {} return !!S[k]; };
+function plyOkFn() {
+    const loved = plyLbOpt('playerLoved'), hated = plyLbOpt('playerHated');
+    if (!(loved || hated) || !LB_FB.ok || !lbToken()) return () => true;
+    return t => !!t && (loved ? LB_FB.map.get(t.rid) === 1 : LB_FB.map.get(t.rid) !== -1);
+}
+// a filter switched: the next track is chosen again
+function plyLbFilt() { ply.nxShuf = -1; if (ply.i >= 0) { lbFeedback(); plyDraw(); plyPublish(); } }
+// a playlist of the user's loved tracks, the newest love first: one request to ListenBrainz, then the recordings from MusicBrainz as a shared playlist loads them
+async function plyLovedPlay() {
+    if (!lbToken()) { toast('Add your ListenBrainz token in the settings first'); return; }
+    toast('Reading your loved tracks from ListenBrainz…');
+    if (!await lbFeedback(true)) { toast('ListenBrainz didn\'t give your loved tracks'); return; }
+    const list = LB_FB.list.filter(x => x.score === 1).map(x => ['recording', x.rid]);
+    if (!list.length) { toast('No loved tracks on ListenBrainz'); return; }
+    PLOG.info('plays the loved tracks', list.length);
+    plyCollection(null, 'recording', '', false, list);
 }
 function lbListen(t, type, at) {
     if (!S.playerScrobble || !lbToken()) return;
@@ -19391,7 +19500,9 @@ function cfgBody() {
             + row('Sources', plyOrder().map(k => { const off = S.playerSrcOff.includes(k), i = plyOrder().filter(x => !S.playerSrcOff.includes(x)).indexOf(k); return `<button type="button" class="chip p" data-g="plySrc" data-k="${k}" aria-pressed="${!off}" data-tip="${off ? 'Not used' : i ? 'Tried ' + (i + 1) + (i === 1 ? 'nd' : i === 2 ? 'rd' : 'th') : 'Played first'}\nClick to ${off ? 'use' : 'turn off'}, drag to reorder">${icon({ key: k, name: PLY_NAME[k] }, 16)}${esc(PLY_NAME[k])}${off ? '' : `<span class="ord">${i + 1}</span>`}</button>`; }).join(''), 'Which source a track plays from, when it has several')
             + row('Collection playlist limit', [100, 500, 1000, 5000].map(n => chip('playerMax', n, S.playerMax === n, String(n))).join(''), 'Maximum tracks loaded into the playlist from a collection')
             + ckRow('playerLb', 'Show ListenBrainz menu items', 'Links in the player to the track and the release in ListenBrainz')
-            + `<div class="player-listens">${ckRow('playerScrobble', 'Send listens to ListenBrainz', 'What the player plays goes to your ListenBrainz listens\nNeeds your user token')}<span class="fx-combo"><input type="password" data-lbtok autocomplete="off" spellcheck="false" placeholder="LB token" aria-label="ListenBrainz token" value="${esc(lbToken())}"></span><a href="https://listenbrainz.org/settings" target="_blank" rel="noopener noreferrer" data-lb-get${lbToken() ? ' hidden' : ''}>Get token</a></div>`,
+            + `<div class="player-listens">${ckRow('playerScrobble', 'Send listens to ListenBrainz', 'What the player plays goes to your ListenBrainz listens\nNeeds your user token')}<span class="fx-combo"><input type="password" data-lbtok autocomplete="off" spellcheck="false" placeholder="LB token" aria-label="ListenBrainz token" value="${esc(lbToken())}"></span><a href="https://listenbrainz.org/settings" target="_blank" rel="noopener noreferrer" data-lb-get${lbToken() ? ' hidden' : ''}>Get token</a></div>`
+            + ckRow('playerLoved', 'Play only loved tracks', 'The player goes on only to the tracks you love on ListenBrainz\nA track you pick still plays\nNeeds your user token')
+            + ckRow('playerHated', 'Skip hated tracks', 'The player passes over the tracks you hate on ListenBrainz\nA track you pick still plays\nNeeds your user token'),
         menu: menuPane(),
         effects: fxPane(chip, row),
     };
@@ -19666,7 +19777,7 @@ function cfgWire(panel, b, body) {
             else if (g === 'factOff') { const [kd, fk] = k.split(':'); S.factOff = { ...S.factOff, [kd]: toggle(S.factOff[kd] || [], fk) }; }
             else if (g === 'extra') S.extras = toggle(S.extras, k);
             else if (g === 'prov') { S.prov = toggle(S.prov, k); plFollow(); }
-            else if (g === 'plNames' || g === 'plHover' || g === 'trackStripe' || g === 'arAuto' || g === 'menuTitles' || g === 'keysOn' || g === 'cfgFade' || g === 'player' || g === 'playerLb' || g === 'playerCover' || g === 'playerNo' || g === 'playerScrobble') S[g] = !S[g];
+            else if (g === 'plNames' || g === 'plHover' || g === 'trackStripe' || g === 'arAuto' || g === 'menuTitles' || g === 'keysOn' || g === 'cfgFade' || g === 'player' || g === 'playerLb' || g === 'playerCover' || g === 'playerNo' || g === 'playerScrobble' || g === 'playerLoved' || g === 'playerHated') { S[g] = !S[g]; if (g === 'playerLoved' || g === 'playerHated') plyLbFilt(); }
             else if (g === 'playerPlace') S.playerPlace = k;
             else if (g === 'playerClick') S.playerClick = k;
             else if (g === 'playerMax') S.playerMax = +k;

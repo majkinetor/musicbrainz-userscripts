@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-30 11:43 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-30 15:29 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -967,6 +967,13 @@ Click the track name for the queue. Its head counts the releases and loose recor
 
 **Send listens to ListenBrainz** scrobbles what plays, after half a track or four minutes. **Get token** opens ListenBrainz's settings for the token.
 
+With the token, each track in the queue shows its ListenBrainz heart: red when you love it, grey when you hate it. Click the heart to love a track, right-click to hate it; on a loved or hated track the same click takes it back. The heart beside the playing release does the same. The source menu's ListenBrainz part adds:
+
+- **Play your loved tracks**: a new queue of your loved tracks, the newest love first.
+- **Only loved tracks** and **Skip hated tracks**: next, previous and shuffle pass over the other tracks. A track you pick still plays, and a track you hate while it plays is skipped. Both are also in the settings.
+
+The hearts and the two options come from one ListenBrainz request, and play never waits for it.
+
 #### Player sources
 
 The player uses a recording's link to each source. For Tidal, Amazon Music and the Internet Archive, a link on the release also plays each track by its place in the release, when the recording has no link of its own. A preview is a short part of the track, which the site plays when you are not signed in to it.
@@ -1049,7 +1056,7 @@ Single keys work on an entity's page, in the viewer or on MusicBrainz's. **Ctrl+
 | Ctrl+P          | toggle the player                                                                                                            |
 | Ctrl+Space      | the playlist: arrows pick, Enter plays                                                                                       |
 | Alt+1 / Alt+2   | the playing release / recording in or out of its default collection                                                          |
-| Alt+3           | love the playing track on ListenBrainz                                                                                       |
+| Alt+3           | love the playing track on ListenBrainz, or take the love back                                                                |
 | U               | your profile                                                                                                                 |
 | .               | MusicBrainz's homepage                                                                                                       |
 | ,               | settings                                                                                                                     |
@@ -1092,6 +1099,8 @@ Right-click the corner icon.
 | Player → Collection playlist limit    | 1000                                                      | most tracks taken from a collection           |
 | Player → Show ListenBrainz menu items | on                                                        | the player's ListenBrainz links               |
 | Player → Send listens to ListenBrainz | off                                                       | with the **LB token** beside it               |
+| Player → Play only loved tracks       | off                                                       | the player goes on only to loved tracks       |
+| Player → Skip hated tracks            | off                                                       | the player passes over hated tracks           |
 
 ### Shortcuts
 
