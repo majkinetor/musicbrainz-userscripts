@@ -242,15 +242,8 @@ function stPalCommands() {
       run: function () { mbuShared('cornerFlow', mbuShared('cornerFlow') === 'row' ? null : 'row'); restack(); } });
   }
 
-  // Scripts: a turned-off script back on, from the next page load (turning off is in Settings only)
+  // Turned-off scripts, whose palette items stay out (turning scripts on and off is in Settings only)
   var off = __stReadOff();
-  stMembers.forEach(function (sm) {
-    if (off.indexOf(sm[0]) < 0) return;
-    add({ id: 'script:' + sm[0], cat: 'Scripts', label: 'Turn on ' + sm[1], run: function () {
-      stFlip(sm[0]);
-      toast('✓ ' + sm[1] + ' turns on from the next page load');
-    } });
-  });
 
   // Mission Control: a consolidation from a barcode, when no album page is at hand (#1118)
   if (ST_ON_MB && off.indexOf('mission_control') < 0) add({ id: 'mc:barcode', cat: 'Mission Control', label: 'Barcode Consolidation', run: function () { stPalSoon(stBarcodeAsk); } });
