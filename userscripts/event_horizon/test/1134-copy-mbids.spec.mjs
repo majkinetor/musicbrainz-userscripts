@@ -67,3 +67,19 @@ test('a release group series copies the releases of the groups opened', { tag: '
   const got = await ids(page, kmk, 'release', sr);
   for (const x of r.releases) expect(got).toContain(x.id);
 });
+
+test('a release group copies only the releases its filter shows', { tag: '@sandbox' }, async ({ page, inject }) => {
+  const j = await ws(page, `release/${REL}?inc=release-groups`), rg = j['release-group'].id;
+  const kmk = await menu(page, inject, '/release-group/' + rg);
+  const all = await ids(page, kmk, 'release', rg);
+  await page.keyboard.press('Escape');
+  const kinds = page.locator('#app [data-edkind]:not([data-edkind=""])');
+  test.skip(await kinds.count() < 2, 'the group has one format');
+  const k = kinds.last(), n = Number(await k.locator('.n').textContent());
+  await k.click();
+  const got = await ids(page, kmk, 'release', rg);
+  expect(got.length).toBe(n);
+  expect(got.length).toBeLessThan(all.length);
+  for (const x of got) expect(all).toContain(x);
+  await expect(page.locator('#app section.hero [data-kmkids="release"] small')).toHaveText('Only what the filter shows, one per line');
+});

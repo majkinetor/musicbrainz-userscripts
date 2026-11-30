@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.29.140240
+// @version      2026.11.30.112155
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6249,19 +6249,23 @@ function kmkFill(b) {
     const o = b.parentElement.querySelector('[data-kmkname]'); if (!o) return;
     const t = kmkName(b); o.hidden = !t; o.dataset.copy = t; o.dataset.copylabel = t; o.querySelector('small').textContent = t;
     b.parentElement.querySelectorAll('[data-kmkids]').forEach(x => {
-        const ty = x.dataset.kmkids, ids = kmkIds(ty, b.dataset.copy), n = ids.length, what = `${n} ${ty} MBID${n === 1 ? '' : 's'}`;
-        LOG.debug(`Copy menu: ${what} loaded on the page`);
+        const ty = x.dataset.kmkids, ids = kmkIds(ty, b.dataset.copy), n = ids.length, what = `${n} ${ty} MBID${n === 1 ? '' : 's'}`, nar = kmkNarrowed(ty);
+        LOG.debug(`Copy menu: ${what} loaded on the page${nar ? ', as the filter shows them' : ''}`);
         x.hidden = !n; x.dataset.copy = ids.join('\n'); x.dataset.copylabel = what;
-        x.querySelector('span').firstChild.textContent = 'Copy the ' + what; x.querySelector('small').textContent = 'Only what is loaded, one per line';
+        x.querySelector('span').firstChild.textContent = 'Copy the ' + what; x.querySelector('small').textContent = nar ? 'Only what the filter shows, one per line' : 'Only what is loaded, one per line';
     });
 }
 // #1134: the MBIDs of what a page holds, its releases or its recordings, each once: only those loaded, never more asked for.
 // The page's own links in order, then the loaded releases that sit folded away: a label's or a group's releases,
 // an artist's groups' releases and a group series' releases, which load as their rows first open
 const KMK_IDS = { 'release-group': ['release'], artist: ['release'], label: ['release'], series: ['release'], collection: ['release', 'recording'], release: ['recording'] };
+// a label's or a group's releases follow the section's filter: those it hides are left out, links to them included
+const kmkNarrowed = ty => ty === 'release' && !!data && (data.kind === 'label' || data.kind === 'rg') && edNarrowed(data.kind === 'rg');
 function kmkIds(ty, own) {
     const re = new RegExp(`/${ty}/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/?(?:[?#]|$)`, 'i'), out = new Set();
-    const add = id => { id = String(id || '').toLowerCase(); if (/^[0-9a-f-]{36}$/.test(id) && id !== own) out.add(id); };
+    const hide = new Set(kmkNarrowed(ty) ? (data.editions || []).filter(e => !edKeep(e, false, data.kind === 'rg')).map(e => String(e.id).toLowerCase()) : []);
+    if (hide.size) LOG.debug(`Copy menu: ${hide.size} loaded releases hidden by the filter, left out`);
+    const add = id => { id = String(id || '').toLowerCase(); if (/^[0-9a-f-]{36}$/.test(id) && id !== own && !hide.has(id)) out.add(id); };
     for (const a of document.querySelectorAll('#app a[href]')) {
         if (a.closest('section.hero, .pop, .tip')) continue;
         const m = re.exec(a.getAttribute('href')); if (m) add(m[1]);
@@ -6748,6 +6752,9 @@ const viewBs = (views, cur, attr, label) => `<span class="ed-views" role="group"
 const pend = (id, title) => `<section class="sec pend" id="s-${id}" aria-busy="true"><div class="secthead"><span class="fold">${CHEV}<h2>${title}</h2></span><span class="ld" role="status" aria-label="Loading"></span></div></section>`;
 // a section whose data MusicBrainz didn't send: its header, and a reload
 const lost = (id, title) => `<section class="sec" id="s-${id}"><div class="secthead"><span class="fold">${CHEV}<h2>${title}</h2></span></div><div class="folded-note">MusicBrainz didn't send the ${title.toLowerCase()}. <button class="lnk" type="button" onclick="location.reload()">Reload</button></div></section>`;
+// what the Releases or Editions section shows of its loaded rows: the format, Official, artwork and filter-box choices
+const edKeep = (e, native, rgaOn) => (!S.ed.kinds.size || S.ed.kinds.has(fmtKind(e.formats[0]))) && (!S.ed.official || native || e.status === 'Official') && (!rgaOn || ((!S.ed.book || (rgaImgs(e) || []).some(rgaBook)) && (!S.ed.pdf || (rgaImgs(e) || []).some(rgaPdf)))) && fltPass('ed', e);
+const edNarrowed = rgaOn => !!(S.ed.kinds.size || S.ed.official || (rgaOn && (S.ed.book || S.ed.pdf)) || FLT.ed.q || Object.keys(FLT.ed.f).length);
 function edHtml(r, eds, count) {
     if (eds.length < (r.id ? 2 : 1)) return '';
     // The current edition already has a hero cover: reuse it instead of asking for another thumbnail.
@@ -6766,7 +6773,7 @@ function edHtml(r, eds, count) {
     const all = paged ? [...eds] : [...eds].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
     const kinds = {}; for (const e of all) { const k = fmtKind(e.formats[0]); kinds[k] = (kinds[k] || 0) + 1; }
     const kindList = Object.entries(kinds).sort((a, b) => b[1] - a[1]);
-    const shown = all.filter(e => (!S.ed.kinds.size || S.ed.kinds.has(fmtKind(e.formats[0]))) && (!S.ed.official || r.native || e.status === 'Official') && (!rgaOn || ((!S.ed.book || (rgaImgs(e) || []).some(rgaBook)) && (!S.ed.pdf || (rgaImgs(e) || []).some(rgaPdf)))) && fltPass('ed', e));
+    const shown = all.filter(e => edKeep(e, r.native, rgaOn));
     const covers = all.filter(e => e.thumb).length, unofficial = all.filter(e => e.status !== 'Official').length;
     const views = '<span class="ed-div"></span>' + viewBs(grp ? ['grid', 'row', 'table'] : ['grid', 'row', 'format', 'table'], view, 'edview', 'Editions view');
     // folded: a format opens the section filtered to it
