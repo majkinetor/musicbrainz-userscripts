@@ -220,7 +220,7 @@ Right-click the corner icon.
 | Player → Crossfade                    | 5 s                                                       | **Off** for none                              |
 | Player → Sources                      | as in [Player sources](#player-sources)                   | which plays first; a click turns one off      |
 | Player → Collection playlist limit    | 1000                                                      | most tracks taken from a collection           |
-| Player → Show ListenBrainz menu items | on                                                        | the player's ListenBrainz links               |
+| Player → Show ListenBrainz menu       | on                                                        | the ListenBrainz item in the player menu      |
 | Player → Send listens to ListenBrainz | off                                                       | with the **LB token** beside it               |
 
 ## Shortcuts
