@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.193357
+// @version      2026.11.30.203537
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -4017,6 +4017,7 @@
     /* overlay + modal */
     #ii-overlay { position: fixed; inset: 0; background: rgba(15,12,28,.45); z-index: var(--mbu-z-modal); display: none; }
     #ii-overlay.open { display: block; }
+    #ii-modal:focus { outline: none; }
     #ii-modal {
       position: fixed; top: 4vh; left: 50%; transform: translateX(-50%);
       width: 1300px; max-width: 96vw;   /* #471: wider — the table now carries both ISRC and Links columns at once */
@@ -7221,6 +7222,9 @@ async function tidalTokenFetch() {
       setTimeout(() => modal.removeEventListener('click', eat, { capture: true }), 400);
     }, true);
     mbuCfgDrag(modal.querySelector('#ii-setup-pane'));
+    // its ✕ closes the settings only: the shared close presses Escape, which also closes the window
+    const setupX = modal.querySelector('#ii-setup-pane .mbu-cfg-x');
+    if (setupX) setupX.onclick = e => { e.stopPropagation(); modal.querySelector('#ii-setup-pane').classList.remove('open'); };
     modal.querySelector('#ii-bulk-toggle').addEventListener('click', () => togglePane('ii-bulk-pane'));
     modal.querySelector('#ii-maximize-toggle').addEventListener('click', toggleMaximize);
     modal.querySelector('#ii-x').addEventListener('click', () => closeModal());
@@ -7688,6 +7692,12 @@ async function tidalTokenFetch() {
     if (overlay.parentNode !== document.body) document.body.append(overlay, modal);
     overlay.classList.add('open');
     modal.classList.add('open');
+    // the focus into the window, so Ctrl+V pastes into it at once (opened from String Theory's palette,
+    // the focus was left in the palette's field, and a paste into a field isn't the window's)
+    const a = document.activeElement;
+    if (a && a !== document.body && !modal.contains(a)) { try { a.blur(); } catch (e) { /* none */ } }
+    if (!modal.hasAttribute('tabindex')) modal.setAttribute('tabindex', '-1');
+    try { modal.focus({ preventScroll: true }); } catch (e) { /* none */ }
     pinModalToViewport();
     if (_maxed) applyMaximizedStyle();   // #484: pinModalToViewport() just cleared it on a desktop viewport
     if (window.visualViewport && !_vvSync) {
@@ -7950,8 +7960,8 @@ async function tidalTokenFetch() {
       return { src: albSrc(t), tracks, i: tracks.indexOf(t) };
     }
     async function iaAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.iaL && S.iaL.length) return S.iaL;
       if (S.iaP) return S.iaP;
       const id = ((src && src.iaUrl) || '').split('/details/')[1];
@@ -7987,8 +7997,8 @@ async function tidalTokenFetch() {
 
     // Bandcamp album page (fetched once): ordered [{title, url}] from data-tralbum.
     async function bcAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.bcL && S.bcL.length) return S.bcL;   // an empty result (network hiccup, anti-bot, transient block) must NOT stick — retry on the next Find links click rather than caching a permanent miss for the rest of the page session
       if (S.bcP) return S.bcP;
       const url = src && src.bandcampUrl;
@@ -8194,8 +8204,8 @@ async function tidalTokenFetch() {
     // YouTube's own client, gives the tracks; the album page also says which songs a free
     // listener can play (a song that can't be has no video there).
     async function ytAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.ytL) return S.ytL;
       if (S.ytP) return S.ytP;
       const url = src && src.ytmUrl;
@@ -8329,8 +8339,8 @@ async function tidalTokenFetch() {
     const azSecs = x => { const p = String(x || '').split(':').map(Number); return p.length > 1 && p.every(n => !isNaN(n)) ? p.reduce((a, n) => a * 60 + n, 0) : null; };   // "05:38", "1:02:03"
     // The release's Amazon Music album (fetched once): { id, name, tracks: [{ id, title, len }] }.
     async function azAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.azL) return S.azL;
       if (S.azP) return S.azP;
       const id = ((src && src.amzUrl) || '').match(/\/albums\/([A-Z0-9]{10})/i);
@@ -8371,8 +8381,8 @@ async function tidalTokenFetch() {
 
     // Apple Music album page (fetched once): ordered [{title, url}] from its ld+json.
     async function amAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.amL && S.amL.length) return S.amL;   // see bcAlbum: don't let a transient empty fetch stick forever
       if (S.amP) return S.amP;
       const url = src && src.appleUrl;
@@ -8406,8 +8416,8 @@ async function tidalTokenFetch() {
     // than by ISRC — a set is an ordered playlist, and this works even for tracks that
     // don't carry an ISRC yet / whose SoundCloud upload ISRC differs from MB's. #439
     async function scAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.scL && S.scL.length) return S.scL;   // see bcAlbum: don't let a transient empty fetch stick forever
       if (S.scP) return S.scP;
       const setUrl = src && src.scUrl;
@@ -8432,8 +8442,8 @@ async function tidalTokenFetch() {
       return l;
     }
     async function akAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       if (S.akL && S.akL.length) return S.akL;   // see bcAlbum: don't let a transient empty fetch stick
       if (S.akP) return S.akP;
       const u = src && src.akUrl;
@@ -8469,8 +8479,8 @@ async function tidalTokenFetch() {
       return null;
     }
     async function spAlbum(src) {
-      const S = albSt(src);
       const g = albumsFresh();
+      const S = albSt(src);
       // an empty [] here (network hiccup, or open.spotify.com's anti-bot serving a
       // consent/interstitial page instead of the real embed) used to get cached in
       // S.spL forever — and `if (S.spL)` treats an empty array as truthy, so every

@@ -23,13 +23,21 @@ test('Open ISRC Scout opens an empty window on a page with no release, and takes
     return m && m.classList.contains('open') ? { t: m.querySelector('#ii-rel-title').textContent, rows: m.querySelectorAll('#ii-tbody tr[data-idx]').length, cfg: m.classList.contains('ii-cfgonly') } : null;
   }), h => h && h.t === 'No release', { timeout: 15000 });
   check(head && head.t === 'No release' && head.rows === 0 && !head.cfg, `the window opens, empty, not its settings (${JSON.stringify(head)})`);
-  await page.locator('#ii-modal .ii-zen').click();
+  // no click into the window first: Ctrl+V goes in where the focus is, and the window has it
+  check(await page.evaluate(() => document.getElementById('ii-modal').contains(document.activeElement)), 'the window has the focus');
   await page.evaluate(id => {
     const dt = new DataTransfer(); dt.setData('text/plain', `https://test.musicbrainz.org/release/${id}`);
     document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, RELEASE);
   const n = await until(() => page.locator('#ii-tbody tr[data-idx]').count(), c => c > 0, { timeout: 60000 });
   check(n > 0, `a pasted release adds its tracks (${n})`);
+  // the settings' close closes the settings, not the window
+  await page.click('#ii-setup-toggle');
+  await page.waitForSelector('#ii-setup-pane.open', { timeout: 5000 });
+  await page.click('#ii-setup-pane .mbu-cfg-x');
+  await page.waitForTimeout(300);
+  const st = await page.evaluate(() => ({ pane: document.querySelector('#ii-setup-pane').classList.contains('open'), win: document.querySelector('#ii-modal').classList.contains('open') }));
+  check(!st.pane && st.win, `the settings close, the window stays (${JSON.stringify(st)})`);
   // the palette again: the running copy opens its window, no second one starts
   await page.keyboard.press('Escape');
   await page.locator('body').click({ position: { x: 5, y: 5 } });

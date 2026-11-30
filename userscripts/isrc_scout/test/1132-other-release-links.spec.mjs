@@ -41,4 +41,13 @@ test('#1132: a pasted release\'s tracks get links from its own album', { tag: ['
   }, ownN), r => r.n >= 5, { timeout: 90000 });
   check(r.n >= 5, `its tracks resolve Spotify track links (${r.n})`);
   check(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\//.test(r.href), `a track URL ("${r.href}")`);
+  // added: the links move to the linked column of their rows, as on the page's own release
+  let posted = 0;
+  await page.route('**/ws/js/edit/create', route => { posted++; route.fulfill({ status: 200, contentType: 'application/json', body: '{"edits":[]}' }); });
+  await page.click('#ii-submit');
+  const after = await until(() => page.evaluate(own => {
+    const rows = [...document.querySelectorAll('#ii-tbody tr[data-idx]')].filter(r => +r.dataset.idx >= own);
+    return rows.filter(r => r.querySelector('.ii-tl-linked .ii-tl.linked[data-code="sp"]')).length;
+  }, ownN), n => n >= 1, { timeout: 20000 });
+  check(posted >= 1 && after >= 1, `the added link shows as linked (${after}, ${posted} post)`);
 });
