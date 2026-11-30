@@ -13,7 +13,7 @@ var ST_GATE_SPAN = 300000, ST_GATE_RETRY = 2500;   // the lanes' span (the user 
 function stGateSpanTxt(ms) { ms = ms || ST_GATE_SPAN; return ms % 60000 ? Math.round(ms / 1000) + ' s' : ms / 60000 + ' min'; }
 var stGateWin = null;
 var ST_GATE_CSS = ''
-  + '#st-gate{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:var(--mbu-z-modal);display:flex;flex-direction:column;'
+  + '#st-gate{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:2147483640;display:flex;flex-direction:column;'
   + 'width:min(1100px,96vw);height:min(78vh,760px);background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:11px;'
   + 'box-shadow:var(--mbu-shadow-lg);font:13px/1.45 var(--mbu-font);color:var(--mbu-text);text-align:left;overflow:hidden}'
   + '#st-gate .mbu-logpop-h b{font-weight:600}#st-gate .st-gate-n{color:var(--mbu-text-weak);font-size:12px}'
