@@ -29,6 +29,11 @@ test.describe('ListenBrainz loves and hates in the player', () => {
         if (w.score) fb.unshift({ created: 1700000100 + writes.length, recording_mbid: w.recording_mbid, score: w.score });
         return { status: 200, body: '{"status":"ok"}' };
       }
+      // the loved tracks' details: a name is all the queue needs
+      if (/metadata\/recording/.test(url) && method === 'POST') {
+        const ids = JSON.parse(data).recording_mbids || [];
+        return { status: 200, body: JSON.stringify(Object.fromEntries(ids.map((id, k) => [id, { recording: { name: 'Loved ' + k, length: 200000 }, artist: { name: 'Someone' }, release: {} }]))) };
+      }
       return { status: 200, body: '{}' };
     });
     await page.goto(REL);

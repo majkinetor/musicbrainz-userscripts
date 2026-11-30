@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30.152126
+// @version      2026.11.30.190646
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14784,6 +14784,19 @@ function plyRestore(n) {
 function plyGo(i, want) {
     if (plyRemote && !PLY_WINDOW) { plyControl('go', { i, want }); return; }
     const t = ply.q[i]; if (!t) return;
+    if (t.lazy) {
+        PLOG.info('looks up the links of', t.title);
+        plyResolve(t).then(() => {
+            if (ply.q[i] !== t) return;
+            if (t.srcs.length) { plyGo(i, want); return; }
+            t.sh = true;
+            const ok = plyOkFn(), k = ply.q.findIndex((x, j) => j > i && ok(x));
+            toast('Nothing to play ' + t.title + ' from');
+            if (k >= 0) plyGo(k, want);
+        });
+        return;
+    }
+    if (!t.srcs.length) return;
     const p = plyPick(t, want), e = plyEmbed(p), gen = ++ply.gen;
     // a hidden page (a phone in the background) can't start a new YouTube widget: the next video loads in the one playing (#1104)
     const ytKeep = e && e.yt && ply.yt && document.hidden ? plyFrame() : null;
@@ -14810,6 +14823,7 @@ function plyGo(i, want) {
     PLOG.info('plays', t.key, t.title, 'from', p.key, t.len ? Math.round(t.len / 1000) + ' s' : 'no length');
     plyWake(true); plyMedia(t);
     plyClock(t);
+    if (ply.q.some(x => x.lazy)) setTimeout(plyResolveRun);
     plyDraw();
     plySave();
     plyKeep();
@@ -15035,6 +15049,7 @@ function plyPreload() {
     const n = plyNextIdx(), nt = ply.q[n];
     if (ply.nx && (ply.nx.i !== n || ply.nx.t !== nt)) { PLOG.debug('preload dropped: the next track changed'); ply.nx.f?.remove(); ply.nx = null; }
     if (ply.nx || n < 0 || n === ply.i || !nt || (t.played || 0) < 3000) return;
+    if (nt.lazy || !nt.srcs.length) return;
     const p = plyPick(nt), e = plyEmbed(p); if (!e || !PLY_PRE.includes(p.key)) return;
     // a hidden page's next YouTube video loads in the widget that plays (plyGo): a second one would not start
     if (e.yt && ply.yt && document.hidden) return;
@@ -16288,20 +16303,76 @@ document.addEventListener('contextmenu', ev => {
 const plyLbOpt = k => { try { const v = GM_getValue('view', null); if (v && k in v) return !!v[k]; } catch (e) {} return !!S[k]; };
 function plyOkFn() {
     const loved = plyLbOpt('playerLoved'), hated = plyLbOpt('playerHated');
-    if (!(loved || hated) || !LB_FB.ok || !lbToken()) return () => true;
-    return t => !!t && (loved ? LB_FB.map.get(t.rid) === 1 : LB_FB.map.get(t.rid) !== -1);
+    if (!(loved || hated) || !LB_FB.ok || !lbToken()) return t => !!t && !t.dead;
+    return t => !!t && !t.dead && (loved ? LB_FB.map.get(t.rid) === 1 : LB_FB.map.get(t.rid) !== -1);
 }
 // a filter switched: the next track is chosen again
 function plyLbFilt() { ply.nxShuf = -1; if (ply.i >= 0) { lbFeedback(); plyDraw(); plyPublish(); } }
-// a playlist of the user's loved tracks, the newest love first: one request to ListenBrainz, then the recordings from MusicBrainz as a shared playlist loads them
+// A playlist of the user's loved tracks, the newest love first, shown whole at once: the loves come in one request to
+// ListenBrainz, and each track's title, artist, length and release in one more (its metadata, a few hundred a request).
+// Their links come from MusicBrainz afterwards, a lookup a track (plyResolve), the next to play first.
 async function plyLovedPlay() {
     if (!lbToken()) { toast('Add your ListenBrainz token in the settings first'); return; }
     toast('Reading your loved tracks from ListenBrainz…');
     if (!await lbFeedback(true)) { toast('ListenBrainz didn\'t give your loved tracks'); return; }
-    const list = LB_FB.list.filter(x => x.score === 1).map(x => ['recording', x.rid]);
-    if (!list.length) { toast('No loved tracks on ListenBrainz'); return; }
-    PLOG.info('plays the loved tracks', list.length);
-    plyCollection(null, 'recording', '', false, list);
+    const max = Math.max(1, Math.min(5000, +S.playerMax || 1000));
+    const rids = LB_FB.list.filter(x => x.score === 1).map(x => x.rid).slice(0, max);
+    if (!rids.length) { toast('No loved tracks on ListenBrainz'); return; }
+    const meta = {};
+    for (let k = 0; k < rids.length; k += 500) {
+        const r = await lbApi('metadata/recording/?inc=artist%20release', { recording_mbids: rids.slice(k, k + 500) });
+        if (r.status !== 200 || !r.j) { PLOG.warn('ListenBrainz metadata said ' + r.status); toast('ListenBrainz didn\'t give the tracks\' details'); return; }
+        Object.assign(meta, r.j);
+    }
+    const q = [];
+    for (const rid of rids) {
+        const m = meta[rid], rc = m && m.recording, rl = (m && m.release) || {};
+        if (!rc) continue;
+        q.push({ key: '1-1', n: 1, title: rc.name || '', rid, artist: (m.artist && m.artist.name) || '', len: rc.length || 0, srcs: [], lazy: true,
+            rel: '', relTitle: '', rg: rl.release_group_mbid || '', rgRel: rl.name || '', rgYear: rl.year ? String(rl.year) : '', standalone: true });
+    }
+    if (!q.length) { toast('No loved tracks on ListenBrainz'); return; }
+    PLOG.info('plays the loved tracks', q.length);
+    plyArchive();
+    if (plyInWin() && !PLY_WINDOW) { plyWindowStart(q, plyFirst(q.length), '', 0, true); return; }
+    plyCollStop();
+    if (plyRemote) { plyControl('close'); plyRemote = false; }
+    if (!PLY_WINDOW) plySend({ type: 'claim', id: PLY_ID, place: 'tab' });
+    plyMade = Date.now(); ply.q = q;
+    plyGo(plyFirst(q.length));
+    toast('Loved tracks: ' + q.length);
+}
+// a loved track's links, from MusicBrainz, once: every copy of it in the queue takes them, and one with none is passed over
+const PLY_RES = new Map();
+function plyResolve(t) {
+    if (!t || !t.lazy) return Promise.resolve();
+    if (PLY_RES.has(t.rid)) return PLY_RES.get(t.rid);
+    const p = plyWsk(`recording/${t.rid}?inc=artist-credits+url-rels`).then(raw => {
+        const g = recording(raw), srcs = plySources({ links: g.links });
+        for (const x of [t, ...ply.q]) if (x.rid === t.rid && x.lazy) { x.srcs = srcs; x.lazy = false; x.dead = !srcs.length; }
+        if (!srcs.length) PLOG.info('nothing to play from', t.title);
+    }, e => { PLOG.warn('links of ' + t.title + ': ' + e.message); for (const x of [t, ...ply.q]) if (x.rid === t.rid && x.lazy) { x.lazy = false; x.dead = true; } })
+        .finally(() => PLY_RES.delete(t.rid));
+    PLY_RES.set(t.rid, p);
+    return p;
+}
+// looks up only the next track's links while one plays, one MusicBrainz request a song, gentle on the gate; a next one with
+// no links is passed over and the one after it looked up
+let plyResBusy = false;
+async function plyResolveRun() {
+    if (plyResBusy || (plyRemote && !PLY_WINDOW)) return;
+    plyResBusy = true;
+    try {
+        for (;;) {
+            if (plyRemote && !PLY_WINDOW) break;
+            const n = plyNextIdx(), q = ply.q;
+            const t = n >= 0 && q[n] && q[n].lazy ? q[n] : null;
+            if (!t) break;
+            await plyResolve(t);
+            if (ply.i < 0) break;
+            plySave(); plyDraw(); plyPublish();
+        }
+    } finally { plyResBusy = false; }
 }
 function lbListen(t, type, at) {
     if (!S.playerScrobble || !lbToken()) return;

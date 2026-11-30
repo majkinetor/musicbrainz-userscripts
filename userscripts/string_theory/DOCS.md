@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-30 15:29 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-30 19:07 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -969,7 +969,7 @@ Click the track name for the queue. Its head counts the releases and loose recor
 
 With the token, each track in the queue shows its ListenBrainz heart: red when you love it, grey when you hate it. Click the heart to love a track, right-click to hate it; on a loved or hated track the same click takes it back. The heart beside the playing release does the same. The source menu's ListenBrainz part adds:
 
-- **Play your loved tracks**: a new queue of your loved tracks, the newest love first.
+- **Play your loved tracks**: a new queue of your loved tracks, the newest love first. The list shows at once; each track's links are looked up when it is next, and one with nothing to play is passed over.
 - **Only loved tracks** and **Skip hated tracks**: next, previous and shuffle pass over the other tracks. A track you pick still plays, and a track you hate while it plays is skipped. Both are also in the settings.
 
 The hearts and the two options come from one ListenBrainz request, and play never waits for it.
