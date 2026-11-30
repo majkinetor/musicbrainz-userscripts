@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-30 11:21 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-30 11:25 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -388,6 +388,7 @@ Opens the whole release as one Markdown text, in [Scribe's format](../scribe/REL
 - The search box in the header is [Search and Replace](#search-and-replace) over the text, with the same saved patterns, chains and history. It highlights the matches as you type, and **Replace** (or Enter) replaces them all.
 - **Copy** copies the text; **Reset** reads the release again in place of your edits.
 - Ctrl+Z in the text takes back a Replace, an undo or a Reset.
+- A heading folds its section: the arrow beside it, or Ctrl+Shift+[ at the cursor (Ctrl+Shift+] opens it). A click on the folded lines opens them too.
 
 Apply adds a line to the edit note saying which fields Scribe set.
 
@@ -513,6 +514,7 @@ Right-click Apollo's corner icon.
 | Length parser | Ctrl+Enter                             | apply                                                                                |
 | Scribe        | Ctrl+Enter, Esc                        | apply, close                                                                         |
 | Scribe        | Alt+-, Alt+.                           | insert ` — `, ` → ` at the cursor                                                    |
+| Scribe        | Ctrl+Shift+[, Ctrl+Shift+]             | fold, unfold the section at the cursor                                               |
 | Scribe        | ↓ in the search box                    | saved patterns, chains and history                                                   |
 | Annotation    | Ctrl+B, Ctrl+I                         | bold, italic                                                                         |
 | Annotation    | Ctrl+Enter                             | enter the edit, on its own Edit annotation page                                      |
@@ -912,7 +914,7 @@ On a page Event Horizon can show, its dock button replaces MusicBrainz's page. L
 - **Relate**, the relationship editor, takes Event Horizon's look, with folding cards.
 - **Search**: a type's letter and a space search that type, e.g. `w yesterday` searches works.
 - **Logged out**: the corner logo turns grey with an amber dot; click it to log in and come back.
-- **Copy menu**: click the entity icon in the header to copy its MBID or "Artist - Title - Year". It also copies, one per line, the MBIDs of what the page has loaded: a release's recordings, or the releases of a release group, artist, label, series or collection, and a collection's recordings.
+- **Copy menu**: click the entity icon in the header to copy its MBID or "Artist - Title - Year". It also copies, one per line, the MBIDs of what the page has loaded: a release's recordings, or the releases of a release group, artist, label, series or collection, and a collection's recordings. On a label or a release group it copies only the releases the filter shows.
 - **Pinned header**: once the header scrolls away, a bar keeps the cover, title, artist and actions in reach.
 
 ### Header menu

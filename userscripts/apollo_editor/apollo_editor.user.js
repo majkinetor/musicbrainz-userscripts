@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.104901
+// @version      2026.11.30.110951
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8565,14 +8565,18 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     html.tc-sb-lock,html.tc-sb-lock body{overflow:hidden!important}   /* the page behind the Scribe tool does not scroll */
     .tc-sb-ic{width:18px;height:18px;flex:0 0 auto}
     .tc-sbpop .tc-sb-ta{white-space:pre;overflow:auto;line-height:16px}
-    .tc-sb-marks{position:absolute;inset:1px;overflow:hidden;pointer-events:none;border-radius:4px}.tc-sb-marks>div{position:absolute;left:0;right:0;top:0}
+    .tc-sbpop .tc-sb-left{min-width:0}.tc-sbpop .tc-sb-ta{position:relative;padding:0;min-width:0;background:var(--mbu-bg);color:var(--mbu-text)}.tc-ed{margin:0;padding:6px 8px 6px 22px;min-height:100%;width:max-content;min-width:100%;box-sizing:border-box;outline:none;font:inherit;line-height:16px;white-space:pre;tab-size:4;position:relative;z-index:1;background:none;color:inherit;border:0}
+    .tc-ed-mk,.tc-ed-tgs{position:absolute;left:0;right:0;top:0;pointer-events:none}.tc-ed-tgs{z-index:2}.tc-ed-h{font-weight:bold;color:var(--mbu-accent-text)}.tc-ed mark{color:inherit;background:color-mix(in srgb,var(--mbu-warn) 45%,transparent);border-radius:2px}
+    .tc-ed-tg{position:absolute;left:1px;width:20px;height:16px;padding:0;border:0;background:none;color:var(--mbu-text-weak);cursor:pointer;pointer-events:auto;display:flex;align-items:center;justify-content:center;opacity:.5}.tc-ed-tg:hover{opacity:1;color:var(--mbu-accent)}.tc-ed-tg.off{opacity:1}.tc-ed-tg.off svg{transform:rotate(-90deg)}
+    .tc-ed-fold{cursor:pointer;user-select:none}.tc-ed-fold::after{content:" ⋯ " attr(data-n) " lines ";font-weight:normal;color:var(--mbu-text-dim);background:var(--mbu-bg-raised);border-radius:3px;margin-left:6px;padding:0 4px}.tc-ed-fold:hover::after{color:var(--mbu-accent)}
+    .tc-ed-empty .tc-ed::before{content:attr(data-ph);position:absolute;color:var(--mbu-text-dim);pointer-events:none}
     .tc-sb-mk{position:absolute;left:0;right:0;height:16px;background:color-mix(in srgb,var(--mbu-accent) 14%,transparent);border-left:3px solid var(--mbu-accent)}
     .tc-sb-md .tc-sb-chg{background:color-mix(in srgb,var(--mbu-accent-text) 30%,transparent);box-shadow:inset 0 -2px 0 var(--mbu-accent-text);border-radius:3px;padding:0 4px;margin:0 -4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
     .tc-sb-md .tc-sb-sig{font-size:10px;opacity:.75;margin-top:10px}
     .tc-sb-mk.del{height:0;border-left:0;border-top:2px solid var(--mbu-accent);background:none}
     .tc-sb-md{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;border:1px solid var(--mbu-divider);border-radius:5px;padding:4px 14px;font-size:13px;line-height:1.45}
     .tc-sb-md .tc-anno-h{margin:12px 0 6px;color:var(--mbu-accent-deep-text);font-weight:700;line-height:1.25}.tc-sb-md h1.tc-anno-h{font-size:18px}.tc-sb-md h2.tc-anno-h{font-size:16px}.tc-sb-md h3.tc-anno-h{font-size:14px}.tc-sb-md p{margin:4px 0}.tc-sb-md ul,.tc-sb-md ol{margin:4px 0;padding-left:22px}
-    .tc-sbpop .tc-sb-sr{display:flex;flex:none;margin-left:14px}.tc-sb-hl{position:absolute;inset:1px;overflow:hidden;pointer-events:none;border-radius:4px}.tc-sb-hl>div{position:absolute;left:0;top:0;white-space:pre;color:transparent;box-sizing:border-box;min-width:100%}.tc-sb-hl mark{color:transparent;background:color-mix(in srgb,var(--mbu-warn) 45%,transparent);border-radius:2px}.tc-sbpop .tc-sro-text{gap:4px}.tc-sbpop .tc-sro-text input{width:140px;font:12px Arial;padding:4px 6px;border:1px solid var(--mbu-border);border-radius:5px;background:var(--mbu-bg);color:var(--mbu-text)}.tc-sbpop .tc-sro-text input:focus{outline:none;border-color:var(--mbu-accent)}.tc-sb-srn{flex:none;font:11px Arial;color:var(--mbu-text-dim);white-space:nowrap}
+    .tc-sbpop .tc-sb-sr{display:flex;flex:none;margin-left:14px}.tc-sbpop .tc-sro-text{gap:4px}.tc-sbpop .tc-sro-text input{width:140px;font:12px Arial;padding:4px 6px;border:1px solid var(--mbu-border);border-radius:5px;background:var(--mbu-bg);color:var(--mbu-text)}.tc-sbpop .tc-sro-text input:focus{outline:none;border-color:var(--mbu-accent)}.tc-sb-srn{flex:none;font:11px Arial;color:var(--mbu-text-dim);white-space:nowrap}
     .tc-sbpop .tc-lp-t{flex:none}.tc-sbpop .tc-sb-prevbtn{min-width:64px}.tc-sbpop .tc-lp-cnt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .tc-sbpop .tc-lp-hd .tc-lp-ok{display:inline-flex;align-items:center}.tc-sb-n{display:inline-block;min-width:16px;margin-left:6px;border-radius:8px;background:var(--mbu-ok);color:var(--mbu-bg);padding:0 5px;font:bold 11px/16px Arial;text-align:center}
     .tc-sb-btn{cursor:pointer;border:1px solid var(--mbu-border);background:none!important;filter:none!important;color:var(--mbu-accent-text);font:600 12px Arial;border-radius:5px;padding:4px 10px}.tc-sb-btn:hover{background:var(--mbu-bg-hover)!important;border-color:var(--mbu-accent)}
@@ -11741,6 +11745,188 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     return html + (sig ? `<div class="tc-sb-sig"><i>Written with <a href="${SB_ST_URL}" target="_blank" rel="noopener">Apollo Editor</a></i></div>` : '');
   }
+  // ── Scribe's editor: a few KB in place of the textarea, so headings fold ──
+  // The text lives in a string and the page shows it rendered: a span per line, headings marked, a folded
+  // heading's section in one widget after it, S&R matches in <mark>. Every edit goes through the string
+  // (beforeinput is cancelled and done on it), so the editor keeps its own Ctrl+Z. The element it returns
+  // acts as a textarea to the code around it (value, selectionStart/End, setSelectionRange, select,
+  // focus, scrollTop, input events), plus edit(a, b, text) (an edit kept in Ctrl+Z), setMarks(ranges)
+  // and setChanged(lines, deletedAt).
+  const SB_CHEV = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>';
+  function sbEditor(placeholder) {
+    const w = document.createElement('div'); w.className = 'tc-lp-ta tc-sb-ta'; w.tabIndex = -1;
+    w.innerHTML = '<div class="tc-ed-mk"></div><pre class="tc-ed" contenteditable="true" spellcheck="false"></pre><div class="tc-ed-tgs"></div>';
+    const [mkL, ed, tgL] = w.children; ed.dataset.ph = placeholder;
+    let text = '', sel = [0, 0], folds = new Set(), fregs = [], marks = [], changed = [[], []], lastKind = '', lastT = 0;
+    const undo = [], redo = [];
+    const hd = l => { const m = /^(#{1,6}) /.exec(l); return m ? m[1].length : 0; };
+    // the lines a heading at line i folds: to the next heading of its level or higher, blank lines at the end left out
+    const reach = (ls, i) => { const lv = hd(ls[i]); let j = i + 1; while (j < ls.length && !(hd(ls[j]) && hd(ls[j]) <= lv)) j++; while (j > i + 1 && !ls[j - 1].trim()) j--; return j; };
+    const focused = () => document.activeElement === ed;
+    function render() {
+      const ls = text.split('\n'); let html = '', at = 0, mi = 0; fregs = [];
+      const line = (a, b) => {   // the text [a,b) with its marks
+        let s = '', p = a;
+        while (mi < marks.length && marks[mi][1] <= a) mi++;
+        for (let k = mi; k < marks.length && marks[k][0] < b; k++) { const x = Math.max(marks[k][0], p), y = Math.min(marks[k][1], b); if (y <= x) continue; s += esc(text.slice(p, x)) + '<mark>' + esc(text.slice(x, y)) + '</mark>'; p = y; }
+        return s + esc(text.slice(p, b));
+      };
+      for (let i = 0; i < ls.length; i++) {
+        const lv = hd(ls[i]);
+        html += `<span class="tc-ed-l${lv ? ' tc-ed-h' : ''}" data-i="${i}">${line(at, at + ls[i].length)}</span>`; at += ls[i].length;
+        if (folds.has(i)) {
+          const j = lv ? reach(ls, i) : i + 1;
+          if (j > i + 1) { let e = at; for (let k = i + 1; k < j; k++) e += 1 + ls[k].length; fregs.push({ i, a: at, b: e }); html += `<span class="tc-ed-fold" contenteditable="false" data-i="${i}" data-n="${j - i - 1}" data-len="${e - at}"></span>`; at = e; i = j - 1; }
+          else folds.delete(i);
+        }
+        if (i < ls.length - 1) { html += '\n'; at++; }
+      }
+      ed.innerHTML = html + '<br class="tc-ed-x">';
+      w.classList.toggle('tc-ed-empty', !text);
+      paintGut(ls);
+      if (focused()) putSel();
+    }
+    function paintGut(ls = text.split('\n')) {
+      const byI = new Map([...ed.querySelectorAll('.tc-ed-l')].map(e => [+e.dataset.i, e]));
+      // a line's top, on the 16px grid (an inline box sits a pixel below its line); a hidden line: its heading's
+      const pt = parseFloat(getComputedStyle(ed).paddingTop) || 0, top = e => pt + Math.round((e.offsetTop - pt) / 16) * 16;
+      const y = i => { let e; while (!(e = byI.get(i)) && i > 0) i--; return e ? top(e) : 0; };
+      let t = '';
+      for (const [i, e] of byI) if (e.classList.contains('tc-ed-h') && (folds.has(i) || reach(ls, i) > i + 1))
+        t += `<button type="button" class="tc-ed-tg${folds.has(i) ? ' off' : ''}" data-i="${i}" style="top:${top(e)}px" data-tip="${folds.has(i) ? 'Unfold' : 'Fold'} this section\nCtrl+Shift+[ and ] at the cursor">${SB_CHEV}</button>`;
+      tgL.innerHTML = t;
+      const [ch, del] = changed;
+      mkL.innerHTML = ch.map(i => `<div class="tc-sb-mk" style="top:${y(i)}px"></div>`).join('') + del.filter(i => !ch.includes(i)).map(i => `<div class="tc-sb-mk del" style="top:${y(i) - 1}px"></div>`).join('');
+    }
+    // a DOM point ↔ an offset in the text: a fold counts as the text it hides
+    function offOf(node, off) {
+      const r = document.createRange(); r.setStart(ed, 0);
+      try { r.setEnd(node, off); } catch (e) { return text.length; }
+      const f = r.cloneContents(); let n = f.textContent.length;
+      f.querySelectorAll('.tc-ed-fold').forEach(x => { n += +x.dataset.len; });
+      return Math.min(n, text.length);
+    }
+    function ptAt(o) {
+      const tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n;
+      while ((n = tw.nextNode())) {
+        if (n.nodeType === 3) { if (o <= n.length) return [n, o]; o -= n.length; }
+        else if (n.classList.contains('tc-ed-fold')) { const l = +n.dataset.len, at = [...n.parentNode.childNodes].indexOf(n) + 1; if (o <= l) return [n.parentNode, at]; o -= l; }
+      }
+      return [ed, Math.max(0, ed.childNodes.length - 1)];
+    }
+    const readSel = () => {
+      const s = getSelection(); if (!s.rangeCount || !ed.contains(s.anchorNode)) return null;
+      const r = s.getRangeAt(0); return [offOf(r.startContainer, r.startOffset), offOf(r.endContainer, r.endOffset)];
+    };
+    function putSel() {
+      const [a, b] = [ptAt(sel[0]), ptAt(sel[1])], r = document.createRange();
+      try { r.setStart(a[0], a[1]); r.setEnd(b[0], b[1]); } catch (e) { return; }
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    const reveal = () => {   // the cursor scrolled into view, as a textarea does
+      const s = getSelection(); if (!s.rangeCount) return;
+      let rc = s.getRangeAt(0).getClientRects()[0];
+      if (!rc) { const n = s.focusNode && (s.focusNode.nodeType === 1 ? s.focusNode : s.focusNode.parentElement); rc = n && n.getBoundingClientRect(); }
+      if (!rc) return; const wr = w.getBoundingClientRect();
+      if (rc.top < wr.top + 4) w.scrollTop -= wr.top + 4 - rc.top; else if (rc.bottom > wr.bottom - 4) w.scrollTop += rc.bottom - wr.bottom + 4;
+      if (rc.left < wr.left + 24) w.scrollLeft -= wr.left + 24 - rc.left; else if (rc.right > wr.right - 8) w.scrollLeft += rc.right - wr.right + 8;
+    };
+    const fire = k => w.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: k }));
+    const snap = () => ({ t: text, s: sel.slice(), f: [...folds] });
+    // the folds follow the lines an edit moves
+    const shift = (o, n) => {
+      let p = 0; while (p < o.length && p < n.length && o[p] === n[p]) p++;
+      const at = o.slice(0, p).split('\n').length - 1, d = n.split('\n').length - o.split('\n').length;
+      if (d) folds = new Set([...folds].map(i => i > at ? i + d : i).filter(i => i >= 0));
+    };
+    // kind: typing of one kind within a second is one Ctrl+Z step
+    function commit(nt, ns, kind) {
+      const now = Date.now();
+      if (nt !== text) {
+        if (!(kind && kind === lastKind && now - lastT < 1000)) { undo.push(snap()); redo.length = 0; if (undo.length > 300) undo.shift(); }
+        shift(text, nt); text = nt;
+      }
+      lastKind = kind || ''; lastT = now; sel = ns; render();
+      if (focused()) reveal();
+      fire(kind === 'del' ? 'deleteContentBackward' : kind ? 'insertText' : 'insertReplacementText');
+    }
+    function hist(from, to) {
+      const h = from.pop(); if (!h) return;
+      to.push(snap()); text = h.t; folds = new Set(h.f); sel = h.s; lastKind = ''; render();
+      if (focused()) reveal();
+      fire(from === undo ? 'historyUndo' : 'historyRedo');
+    }
+    const foldAt = (a, b) => { const f = fregs.find(r => a < r.b && b > r.a); return f ? f.i : null; };
+    function toggle(i, on = !folds.has(i)) {
+      if (on) folds.add(i); else folds.delete(i);
+      if (focused()) { const s = readSel(); if (s) sel = s; }
+      render();
+      const f = fregs.find(r => r.i === i);   // a cursor in what folded goes to the heading's end
+      if (f && (sel[0] > f.a && sel[0] <= f.b || sel[1] > f.a && sel[1] <= f.b)) { sel = [f.a, f.a]; if (focused()) putSel(); }
+    }
+    const lineAt = o => text.slice(0, o).split('\n').length - 1;
+    // the heading the cursor is in the section of
+    const headAt = o => { const ls = text.split('\n'); for (let i = lineAt(o); i >= 0; i--) if (hd(ls[i]) && reach(ls, i) > lineAt(o)) return i; return null; };
+    ed.addEventListener('beforeinput', e => {
+      const k = e.inputType;
+      if (k === 'insertCompositionText' || e.isComposing) return;
+      e.preventDefault();
+      if (k === 'historyUndo') return hist(undo, redo);
+      if (k === 'historyRedo') return hist(redo, undo);
+      const rs = e.getTargetRanges ? e.getTargetRanges() : [];
+      let [a, b] = rs.length ? [offOf(rs[0].startContainer, rs[0].startOffset), offOf(rs[0].endContainer, rs[0].endOffset)] : readSel() || sel;
+      if (a > b) [a, b] = [b, a];
+      let t = e.data != null ? e.data : e.dataTransfer ? e.dataTransfer.getData('text/plain') : /^insert(Paragraph|LineBreak)$/.test(k) ? '\n' : '';
+      t = t.replace(/\r\n?/g, '\n');
+      if (/^delete/.test(k) && a === b) return;
+      // a one-character delete into a fold opens it instead of deleting what it hides
+      if (/^deleteContent(Backward|Forward)$/.test(k)) { const f = foldAt(a, b); if (f != null) { toggle(f, false); return; } }
+      commit(text.slice(0, a) + t + text.slice(b), [a + t.length, a + t.length], /^insert(Text|Paragraph|LineBreak)$/.test(k) ? 'type' : /^delete(Content|Word)/.test(k) ? 'del' : '');
+    });
+    // an input method writes into the page itself: the text is read back from it when it ends
+    ed.addEventListener('compositionend', () => {
+      let s = ''; const tw = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let n;
+      const hid = new Map(fregs.map(r => [r.i, text.slice(r.a, r.b)]));
+      while ((n = tw.nextNode())) { if (n.nodeType === 3) s += n.nodeValue; else if (n.classList.contains('tc-ed-fold')) s += hid.get(+n.dataset.i) || ''; else if (n.tagName === 'BR' && !n.classList.contains('tc-ed-x')) s += '\n'; }
+      const r = readSel() || sel; commit(s, r, '');
+    });
+    ed.addEventListener('input', e => e.stopPropagation());   // the page's own input events; the editor fires its own on w
+    const clip = (e, cut) => { const s = readSel(); if (!s || s[0] === s[1]) return; e.preventDefault(); e.clipboardData.setData('text/plain', text.slice(s[0], s[1])); if (cut) commit(text.slice(0, s[0]) + text.slice(s[1]), [s[0], s[0]], ''); };
+    ed.addEventListener('copy', e => clip(e, false));
+    ed.addEventListener('cut', e => clip(e, true));
+    ed.addEventListener('keydown', e => {
+      const c = e.ctrlKey || e.metaKey;
+      if (c && !e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y')) { e.preventDefault(); if (e.key === 'y' || e.shiftKey) hist(redo, undo); else hist(undo, redo); return; }
+      if (c && e.shiftKey && (e.code === 'BracketLeft' || e.code === 'BracketRight')) {
+        e.preventDefault(); const s = readSel() || sel, i = headAt(s[0]); if (i != null) toggle(i, e.code === 'BracketLeft'); return;
+      }
+      // keys that type: not for the page's other shortcuts, which a textarea would keep from them
+      if (!c && !e.altKey && e.key.length === 1) e.stopPropagation();
+    });
+    const onSel = () => { if (!w.isConnected) { document.removeEventListener('selectionchange', onSel); return; } if (focused()) { const s = readSel(); if (s) sel = s; } };
+    document.addEventListener('selectionchange', onSel);
+    ed.addEventListener('mousedown', e => { const f = e.target.closest('.tc-ed-fold'); if (f) { e.preventDefault(); toggle(+f.dataset.i, false); } });
+    tgL.addEventListener('mousedown', e => { const b = e.target.closest('.tc-ed-tg'); if (b) { e.preventDefault(); toggle(+b.dataset.i); } });
+    w.addEventListener('focus', () => w.focus());
+    // the textarea's side
+    const clamp = o => Math.max(0, Math.min(o | 0, text.length));
+    Object.defineProperties(w, {
+      value: { get: () => text, set: v => { v = String(v ?? '').replace(/\r\n?/g, '\n'); if (v === text) return; if (text) { undo.push(snap()); redo.length = 0; } shift(text, v); text = v; sel = [clamp(sel[0]), clamp(sel[1])]; render(); } },
+      selectionStart: { get: () => sel[0] }, selectionEnd: { get: () => sel[1] },
+    });
+    w.setSelectionRange = (a, b = a) => {
+      sel = [clamp(a), clamp(b)];
+      const f = foldAt(sel[0], sel[1]) ?? fregs.find(r => sel[0] > r.a && sel[0] <= r.b)?.i;   // what it selects is shown
+      if (f != null) { folds.delete(f); render(); } else if (focused()) putSel();
+    };
+    w.select = () => { sel = [0, text.length]; if (focused()) putSel(); };
+    w.focus = () => { if (!focused()) { ed.focus({ preventScroll: true }); putSel(); } };
+    w.edit = (a, b, t) => { a = clamp(a); b = clamp(b); commit(text.slice(0, a) + t + text.slice(b), [a + t.length, a + t.length], ''); };
+    w.setMarks = rs => { if (focused()) { const s = readSel(); if (s) sel = s; } marks = rs || []; const top = w.scrollTop, left = w.scrollLeft; render(); w.scrollTop = top; w.scrollLeft = left; };
+    w.setChanged = (ch, del) => { changed = [ch || [], del || []]; paintGut(); };
+    render();
+    return w;
+  }
   // where the cursor was when the tool closed (Apply too), by line and column: the text is made again
   // on the next open, so the same line is the same place even when the lengths above it changed
   let _sbCaret = null;
@@ -11759,7 +11945,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         <button type="button" class="tc-tpp-max tc-sb-fs" data-tip="Maximize or restore">⛶</button>
         <button type="button" class="tc-lp-x mbu-ov-x" data-tip="Close (Esc)">✕</button></div>
       <div class="tc-lp-body">
-        <div class="tc-lp-left tc-sb-left"><textarea class="tc-lp-ta tc-sb-ta" spellcheck="false" placeholder="Paste a release in Scribe's Markdown format"></textarea><div class="tc-sb-hl"><div></div></div><div class="tc-sb-marks"><div></div></div><button type="button" class="tc-tpp-max tc-sb-pane"></button><div class="tc-sb-md" style="display:none"></div></div>
+        <div class="tc-lp-left tc-sb-left"><div class="tc-sb-edslot"></div><button type="button" class="tc-tpp-max tc-sb-pane"></button><div class="tc-sb-md" style="display:none"></div></div>
         <div class="tc-lp-list tc-sb-list"></div>
       </div>`;
     document.body.appendChild(p);
@@ -11778,6 +11964,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     setPane(GM_getValue('ae-sb-list', true) !== false);
     $('.tc-sb-pane').onclick = () => setPane(p.classList.contains('tc-sb-nolist'));
     document.documentElement.classList.add('tc-sb-lock');
+    $('.tc-sb-edslot').replaceWith(sbEditor("Paste a release in Scribe's Markdown format"));
     const ta = $('.tc-sb-ta'), listEl = $('.tc-sb-list'), cnt = $('.tc-lp-cnt'), okBtn = $('.tc-lp-ok'), nBadge = $('.tc-sb-n'), errBadge = $('.tc-lp-err');
     const mdEl = $('.tc-sb-md'), pvBtn = $('.tc-sb-prevbtn');
     // a delimiter at the cursor, with one space each side (no doubled spaces), kept in Ctrl+Z
@@ -11786,7 +11973,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       ta.focus();
       const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value;
       const t = (/[ \t]$/.test(v.slice(0, a)) || a === 0 || v[a - 1] === '\n' ? '' : ' ') + d + (/^[ \t]/.test(v.slice(b)) ? '' : ' ');
-      if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, a, b, 'end'); later(); }
+      ta.edit(a, b, t);
     };
     const dBtn = $('.tc-sb-delims');
     dBtn.onmousedown = e => e.preventDefault();
@@ -11808,7 +11995,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (on) try { mdEl.innerHTML = sbPreviewHtml(ta.value, new Set(diffLines().ch)); } catch (e) { mdEl.textContent = 'The text could not be rendered: ' + e.message; }
       ta.style.display = on ? 'none' : ''; mdEl.style.display = on ? '' : 'none';
       pvBtn.textContent = on ? 'Edit' : 'Preview'; pvBtn.dataset.tip = on ? 'Back to the text' : 'Show the text rendered';
-      $('.tc-sb-sr').style.visibility = $('.tc-sb-srn').style.visibility = $('.tc-sb-hl').style.visibility = on ? 'hidden' : '';
+      $('.tc-sb-sr').style.visibility = $('.tc-sb-srn').style.visibility = on ? 'hidden' : '';
       if (!on) ta.focus();
       markLines();
     };
@@ -11816,7 +12003,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     ta.value = seedText();
     // the lines the text changed against the release's own text: a diff by lines (common start and end
     // cut first; a middle too big to compare is all marked)
-    let baseText = ta.value; const mkWrap = $('.tc-sb-marks'), mkIn = mkWrap.firstElementChild;
+    let baseText = ta.value;
     const diffLines = () => {
       const a = baseText.split('\n'), b = ta.value.split('\n'), ch = [], del = [];
       let s0 = 0; while (s0 < a.length && s0 < b.length && a[s0] === b[s0]) s0++;
@@ -11836,15 +12023,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       }
       return { ch, del };
     };
-    const markLines = () => {
-      if (ta.style.display === 'none') { mkWrap.style.display = 'none'; return; } mkWrap.style.display = '';
-      const { ch, del } = diffLines();
-      const top = parseFloat(getComputedStyle(ta).paddingTop) || 0;
-      mkIn.innerHTML = ch.map(x => `<div class="tc-sb-mk" style="top:${top + x * 16}px"></div>`).join('')
-        + del.filter(x => !ch.includes(x)).map(x => `<div class="tc-sb-mk del" style="top:${top + x * 16 - 1}px"></div>`).join('');
-      mkIn.style.transform = `translateY(${-ta.scrollTop}px)`;
-    };
-    ta.addEventListener('scroll', () => { mkIn.style.transform = `translateY(${-ta.scrollTop}px)`; });
+    const markLines = () => { if (ta.style.display === 'none') return; const { ch, del } = diffLines(); ta.setChanged(ch, del); };
     // the text's changed runs of lines against the release's own text: base lines [a0,a1) became [b0,b1)
     const diffHunks = () => {
       const a = baseText.split('\n'), b = ta.value.split('\n'), hs = [];
@@ -11867,11 +12046,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     // the changes a text would make, by label and new value
     const changeKeys = txt => { const pp = sbParse(txt), pl = sbPlan(pp, skip), r = sbDiff(pp, true, pl); return new Set([...pl.changes, ...r.changes].map(c => c.label + '\0' + c.to)); };
     // the text typed over [a,b), kept in Ctrl+Z
-    const typeOver = (a, b, t) => {
-      const top = ta.scrollTop; ta.focus(); ta.setSelectionRange(a, b);
-      if (!document.execCommand('insertText', false, t)) { ta.setRangeText(t, a, b, 'end'); later(); }
-      ta.scrollTop = top;
-    };
+    const typeOver = (a, b, t) => { const top = ta.scrollTop; ta.edit(a, b, t); ta.scrollTop = top; };
     // one change of the list taken back in the text: its new value put back to the old one on its line,
     // else the run of changed lines that holds it put back as the release had it
     function undoChange(c) {
@@ -11944,22 +12119,15 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     let mkRaf = 0;
     const later = () => { if (timer) clearTimeout(timer); timer = setTimeout(preview, 250); if (!mkRaf) mkRaf = requestAnimationFrame(() => { mkRaf = 0; markLines(); }); };
-    ta.oninput = e => {
-      // Ctrl+Z of a Replace, Reset or a row's undo selects the text it brings back: a selection over lines goes
-      if (/^history/.test(e.inputType || '') && ta.selectionEnd > ta.selectionStart && ta.value.slice(ta.selectionStart, ta.selectionEnd).includes('\n')) {
-        const top = ta.scrollTop; ta.setSelectionRange(ta.selectionStart, ta.selectionStart); ta.scrollTop = top;
-      }
-      later();
-    };
+    ta.oninput = later;
     // Search and Replace over the text: the tracklist tool's box, its saved patterns, chains and history
     const srn = $('.tc-sb-srn');
-    $('.tc-sb-sr').appendChild(srBox(srTextTarget(ta, $('.tc-sb-hl').firstElementChild, m => { srn.textContent = m; }), 'tc-sro-text'));
+    $('.tc-sb-sr').appendChild(srBox(srTextTarget(ta, m => { srn.textContent = m; }), 'tc-sro-text'));
     // a whole release pasted in replaces the box, so it does not land beside the release already there
     ta.addEventListener('paste', e => {
       const t = e.clipboardData && e.clipboardData.getData('text/plain');
       if (!t || !/^<!-- release \S+ · format/m.test(t) || ta.selectionStart === 0 && ta.selectionEnd === ta.value.length) return;
-      e.preventDefault(); ta.focus(); ta.select();
-      if (!document.execCommand('insertText', false, t)) { ta.value = t; later(); }   // insertText keeps Ctrl+Z
+      e.preventDefault(); ta.edit(0, ta.value.length, t);   // kept in Ctrl+Z
       ta.setSelectionRange(0, 0); ta.scrollTop = 0; toast('The pasted release replaced the text (Ctrl+Z brings it back)');
     });
     const close = () => {
@@ -12702,14 +12870,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     }
     return box;
   }
-  // S&R over a textarea's text. Unlike the tracklist's, nothing changes while you type: the matches are
-  // highlighted (hlIn: a layer over the textarea, scrolled with it) and Replace (the box's button, or
-  // Enter in its fields) replaces them all, as one Ctrl+Z step. A chain highlights what its patterns
-  // match and runs them in order on Replace.
+  // S&R over Scribe's text (its editor, sbEditor). Unlike the tracklist's, nothing changes while you type:
+  // the matches are highlighted and Replace (the box's button, or Enter in its fields) replaces them all,
+  // as one Ctrl+Z step. A chain highlights what its patterns match and runs them in order on Replace.
   // say(msg): the count beside the box ('' clears it).
-  function srTextTarget(ta, hlIn, say) {
+  function srTextTarget(ta, say) {
     let pats = [], run = null, label = '', raf = 0, quiet = false;   // quiet: Replace's own input keeps its count
-    const sync = () => { hlIn.style.transform = `translate(${-ta.scrollLeft}px,${-ta.scrollTop}px)`; };
     // the matched ranges of every pattern in the text, merged
     const ranges = () => {
       const v = ta.value, rs = [];
@@ -12718,17 +12884,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const out = []; for (const r of rs) { const l = out[out.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else out.push(r); }
       return out;
     };
-    const paint = () => {
-      raf = 0;
-      if (!pats.length) { hlIn.innerHTML = ''; return 0; }
-      const v = ta.value, rs = ranges(); let html = '', at = 0;
-      for (const [a, b] of rs) { html += esc(v.slice(at, a)) + '<mark>' + esc(v.slice(a, b)) + '</mark>'; at = b; }
-      hlIn.innerHTML = html + esc(v.slice(at)) + '\n';
-      const cs = getComputedStyle(ta);
-      Object.assign(hlIn.style, { padding: cs.padding, font: cs.font, lineHeight: cs.lineHeight, tabSize: cs.tabSize, letterSpacing: cs.letterSpacing });
-      sync(); return rs.length;
-    };
-    ta.addEventListener('scroll', sync);
+    const paint = () => { raf = 0; const rs = pats.length ? ranges() : []; ta.setMarks(rs); return rs.length; };
     ta.addEventListener('input', () => { if (pats.length && !raf) raf = requestAnimationFrame(() => { const n = paint(); if (quiet) quiet = false; else show(n); }); });
     const show = (n) => say(n ? `${n} match${n !== 1 ? 'es' : ''}${label.startsWith('(') ? ' ' + label : ''}` : 'no matches');
     return {
@@ -12747,19 +12903,16 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         pats = ps.map(p => p.re); run = v => ps.reduce((t, p) => t.replace(p.re, p.repl), v); label = '(' + c.name + ')';
         show(paint());
       },
-      // replace every match: the whole text is selected and typed over, so Ctrl+Z takes it back
+      // replace every match, as one Ctrl+Z step; the cursor and the scroll stay
       replace() {
         if (!run) return;
         const v = ta.value, n = ranges().length, nt = run(v);
         if (nt === v) { say('no matches'); return; }
-        const back = document.activeElement, top = ta.scrollTop, left = ta.scrollLeft, caret = ta.selectionStart;
-        // only the span from the first change to the last is typed over, so Ctrl+Z selects no more than that
+        const top = ta.scrollTop, left = ta.scrollLeft, caret = ta.selectionStart;
         let a = 0; while (a < v.length && a < nt.length && v[a] === nt[a]) a++;
         let b = 0; while (b < v.length - a && b < nt.length - a && v[v.length - 1 - b] === nt[nt.length - 1 - b]) b++;
-        quiet = true; ta.focus(); ta.setSelectionRange(a, v.length - b);
-        if (!document.execCommand('insertText', false, nt.slice(a, nt.length - b))) { ta.value = nt; ta.dispatchEvent(new Event('input', { bubbles: true })); }
-        ta.setSelectionRange(Math.min(caret, nt.length), Math.min(caret, nt.length)); ta.scrollTop = top; ta.scrollLeft = left;
-        if (back && back !== ta && back.focus) back.focus();
+        quiet = true; ta.edit(a, v.length - b, nt.slice(a, nt.length - b));
+        ta.setSelectionRange(Math.min(caret, nt.length)); ta.scrollTop = top; ta.scrollLeft = left;
         paint(); say(`${n} replaced`);
         Log.cat('Tool').debug('scribe: S&R replaced', n, 'match(es)', label);
       },
