@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.112106
+// @version      2026.11.30.112440
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11824,7 +11824,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const y = i => { let e; while (!(e = byI.get(i)) && i > 0) i--; return e ? top(e) : 0; };
       let t = '';
       for (const [i, e] of byI) if (e.classList.contains('tc-ed-h') && (folds.has(i) || reach(ls, i) > i + 1))
-        t += `<button type="button" class="tc-ed-tg${folds.has(i) ? ' off' : ''}" data-i="${i}" style="top:${top(e)}px" data-tip="${folds.has(i) ? 'Unfold' : 'Fold'} this section\nCtrl+Shift+[ and ] at the cursor">${SB_CHEV}</button>`;
+        t += `<button type="button" class="tc-ed-tg${folds.has(i) ? ' off' : ''}" data-i="${i}" style="top:${top(e)}px" data-tip="${folds.has(i) ? 'Unfold' : 'Fold'} this section\nRight-click: ${folds.has(i) ? 'unfold' : 'fold'} it and the sections beside it\nCtrl+Shift+[ and ] at the cursor">${SB_CHEV}</button>`;
       tgL.innerHTML = t;
       const [ch, del] = changed;
       mkL.innerHTML = ch.map(i => `<div class="tc-sb-mk" style="top:${y(i)}px"></div>`).join('') + del.filter(i => !ch.includes(i)).map(i => `<div class="tc-sb-mk del" style="top:${y(i) - 1}px"></div>`).join('');
@@ -11888,13 +11888,23 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       fire(from === undo ? 'historyUndo' : 'historyRedo');
     }
     const foldAt = (a, b) => { const f = fregs.find(r => a < r.b && b > r.a); return f ? f.i : null; };
-    function toggle(i, on = !folds.has(i)) {
-      if (on) folds.add(i); else folds.delete(i);
+    // fold (on) or unfold the headings at lines is
+    function toggle(i, on = !folds.has(i), is = [i]) {
+      for (const k of is) if (on) folds.add(k); else folds.delete(k);
       if (focused()) { const s = readSel(); if (s) sel = s; }
       render();
-      const f = fregs.find(r => r.i === i);   // a cursor in what folded goes to the heading's end
-      if (f && (sel[0] > f.a && sel[0] <= f.b || sel[1] > f.a && sel[1] <= f.b)) { sel = [f.a, f.a]; if (focused()) putSel(); }
+      for (const k of is) {   // a cursor in what folded goes to the heading's end
+        const f = fregs.find(r => r.i === k);
+        if (f && (sel[0] > f.a && sel[0] <= f.b || sel[1] > f.a && sel[1] <= f.b)) { sel = [f.a, f.a]; if (focused()) putSel(); break; }
+      }
     }
+    // the headings beside the one at line i: its level, under the same parent, with something to fold
+    const siblings = i => {
+      const ls = text.split('\n'), lv = hd(ls[i]); let a = 0, b = ls.length;
+      for (let k = i - 1; k >= 0; k--) if (hd(ls[k]) && hd(ls[k]) < lv) { a = k + 1; b = reach(ls, k); break; }
+      const out = []; for (let k = a; k < b; k++) if (hd(ls[k]) === lv && reach(ls, k) > k + 1) out.push(k);
+      return out;
+    };
     const lineAt = o => text.slice(0, o).split('\n').length - 1;
     // the heading the cursor is in the section of
     const headAt = o => { const ls = text.split('\n'); for (let i = lineAt(o); i >= 0; i--) if (hd(ls[i]) && reach(ls, i) > lineAt(o)) return i; return null; };
@@ -11937,7 +11947,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const onSel = () => { if (!w.isConnected) { document.removeEventListener('selectionchange', onSel); return; } if (focused()) { const s = readSel(); if (s) sel = s; } };
     document.addEventListener('selectionchange', onSel);
     ed.addEventListener('mousedown', e => { const f = e.target.closest('.tc-ed-fold'); if (f) { e.preventDefault(); toggle(+f.dataset.i, false); } });
-    tgL.addEventListener('mousedown', e => { const b = e.target.closest('.tc-ed-tg'); if (b) { e.preventDefault(); toggle(+b.dataset.i); } });
+    // click: this section; right-click: it and its siblings, all the way the clicked one goes
+    tgL.addEventListener('mousedown', e => { const b = e.target.closest('.tc-ed-tg'); if (b) { e.preventDefault(); if (e.button === 0) toggle(+b.dataset.i); } });
+    tgL.addEventListener('contextmenu', e => { const b = e.target.closest('.tc-ed-tg'); if (!b) return; e.preventDefault(); e.stopPropagation(); const i = +b.dataset.i; toggle(i, !folds.has(i), siblings(i)); });
     w.addEventListener('focus', () => w.focus());
     // the textarea's side
     const clamp = o => Math.max(0, Math.min(o | 0, text.length));

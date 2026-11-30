@@ -326,4 +326,11 @@ test('Scribe tool: headings fold, and the text stays whole', { tag: ['@sandbox',
   if (process.env.SB_SHOT) await page.locator('#tc-sbpop').screenshot({ path: process.env.SB_SHOT });
   await page.keyboard.press('Control+Shift+BracketRight');
   check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 0, 'Ctrl+Shift+] opens it');
+  const h2 = v0.split('\n').filter(l => /^## /.test(l)).length;
+  await page.click(`#tc-sbpop .tc-ed-tg[data-i="${i}"]`, { button: 'right' });
+  const n = await page.locator('#tc-sbpop .tc-ed-fold').count();
+  check(n > 1 && n <= h2, `a right-click folds the sections beside it too (${n} of ${h2} level-2 headings)`);
+  check(await val() === v0, 'and the text stays as it is');
+  await page.click(`#tc-sbpop .tc-ed-tg[data-i="${i}"]`, { button: 'right' });
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 0, 'a second right-click opens them all');
 });
