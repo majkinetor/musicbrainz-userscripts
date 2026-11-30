@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-11-30 23:14 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-11-30 23:45 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -2657,7 +2657,7 @@ The platform pages Platform Check found, grouped by the barcode each platform gi
 
 A link whose track count or format is not the release's is most likely another release: its icon gets an amber dot, and its row says what differs in amber (*10 tracks, the release has 13*). **take all in** leaves those links out; click one to take it in anyway.
 
-A new link found without the release's barcode matched on its track count alone, so it starts left out and [First Contact](../first_contact/README.md) reads it on every probe. It is then taken in, unless fewer than half its track lengths match (*another tracklist*, even with the same titles) or, without lengths, no title does. A platform First Contact can't read (Spotify) stays left out.
+A new link found without the release's barcode matched on its track count alone, so it starts left out and [First Contact](../first_contact/README.md) reads it on every probe. It is then taken in, unless fewer than half its track lengths match (*another tracklist*, even with the same titles) or, without lengths, no title does. A link with the release's barcode is kept whatever its tracklist, unless no title and no length match: then it is *another release on the same barcode*. A platform First Contact can't read (Spotify) stays left out.
 
 A release without a barcode gets a **Barcode** row for each barcode the platforms report. The one Platform Check is sure of starts taken in: one you pasted, one a consolidation brings ([Update this release](#update-this-release)), or one from a link the release already has, with its track count and medium. Taking another in leaves the first out.
 
@@ -2933,6 +2933,7 @@ A release's format is a four-quadrant circle: vinyl, cassette, CD, digital (DVD,
 MusicBrainz treats a different barcode or a different format as a different release, so such a link [belongs elsewhere](https://musicbrainz.org/doc/Style/Relationships/URLs#Which_entity_to_link_to). Both checks can run *if they exist* (withhold a link only when its barcode or format is known and differs) or *strictly* (also withhold a link that can't be checked). A withheld link is greyed out and left out of adding and *Open all*.
 
 - **Barcodes** are looked up with every zero-padding (UPC-A, EAN-13, 14 digits).
+- **One barcode, two releases**: platforms sometimes give the same barcode to unrelated releases. A barcode match whose album title shares no word with the release's, by another artist (or an unknown one), is withheld as *another release on the same barcode*, whatever the settings. Its artists and labels are left out of [Artists & labels](#artists-and-labels) too. Titles in two scripts aren't compared.
 - **Formats**: only Bandcamp and Discogs report one; the others are digital. The medium is compared (DVD and Blu-ray count as CD), so vinyl on a CD release is withheld, but an edition that includes this release's medium ("Digital, CD" on a CD release) passes.
 - **Discogs by barcode** takes only an edition that carries the barcode itself (not one sharing a label code or matrix number), in this release's medium; when the barcode finds only other media, Discogs is searched by title in this release's format instead.
 - The **Discogs master** is exempt from both: it goes on the release group, which spans every edition.

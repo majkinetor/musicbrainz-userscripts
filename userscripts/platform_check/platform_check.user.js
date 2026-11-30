@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.11.27
+// @version      2026.11.30.234503
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -6156,7 +6156,8 @@ The barcode is MusicBrainz's, ${MB_BARCODE}`;
 
     // Withheld by barcode/format confidence (#182): present it like a mismatch
     // (grayed, not clickable) instead of a ✓ that silently does nothing on click.
-    const blocked = !!(url && !fromMbRels && (barcodeBlocks(p) || formatBlocks(p)));
+    const other = url && !fromMbRels ? pcOtherRelease(cacheGet(mbid, p)) : null;   // #1140
+    const blocked = !!(url && !fromMbRels && (other || barcodeBlocks(p) || formatBlocks(p)));
     // Click-to-add on the main icon for verified ✓ + not-already-in-MB (and not withheld).
     const canAdd = url && ico.textContent === '✓' && !fromMbRels && !blocked;
     // #641: middle click adds a confirmed (✓) link anyway — over a strict barcode/format
@@ -6168,7 +6169,7 @@ The barcode is MusicBrainz's, ${MB_BARCODE}`;
     // (majkinetor: "tooltip on icon should contain resolution too", and picked D of six mocks)
     const fmtName = normalizeFormat(format) || 'Digital';
     const state = !url ? '' : blocked
-        ? `{#e0a030 on} Withheld: ${bcDiff ? `another barcode, MusicBrainz \`${MB_BARCODE}\` · ${PROVIDER_NAME[p]} \`${barcode}\`` : fmtDiff ? `a format the MusicBrainz release can’t have, ${MB_FORMAT} · ${fmtName}` : 'the barcode or format couldn’t be confirmed'}`
+        ? `{#e0a030 on} Withheld: ${other ? other : bcDiff ? `another barcode, MusicBrainz \`${MB_BARCODE}\` · ${PROVIDER_NAME[p]} \`${barcode}\`` : fmtDiff ? `a format the MusicBrainz release can’t have, ${MB_FORMAT} · ${fmtName}` : 'the barcode or format couldn’t be confirmed'}`
         : bcDiff ? `{#e0a030} Barcode: another than MusicBrainz’s, \`${MB_BARCODE}\` · \`${barcode}\``
         : fmtDiff ? `{#e0a030} Format: ${fmtName}, which the MusicBrainz release can’t have`
         : canAdd ? '{#2e9e5b} New: not on MusicBrainz yet'
@@ -6196,16 +6197,17 @@ The barcode is MusicBrainz's, ${MB_BARCODE}`;
         row.classList.toggle('pc-inmb', fromMbRels);
         // subtle left bar when the found release's barcode differs from MB's, or
         // (when the format option is on) its format is incompatible with MB's (#182)
-        row.classList.toggle('pc-barcode-diff', bcDiff);
-        row.dataset.barcodeDiff = bcDiff ? '1' : '';
+        row.classList.toggle('pc-barcode-diff', bcDiff || !!other);
+        row.dataset.barcodeDiff = bcDiff || other ? '1' : '';
         row.classList.toggle('pc-format-diff', fmtDiff);
         const diffTips = [];
+        if (other) diffTips.push(`⚠ The same barcode, but another release\nMusicBrainz "${mbDataGet(mbid)?.album || '?'}" · ${PROVIDER_NAME[p]} "${cacheGet(mbid, p)?.title || '?'}"`);
         if (bcDiff) diffTips.push(`⚠ Another barcode than MusicBrainz's: likely another release\nMusicBrainz ${MB_BARCODE} · ${PROVIDER_NAME[p]} ${barcode}`);
         if (fmtDiff) diffTips.push(`⚠ A format the MusicBrainz release can't have: likely another release\nMusicBrainz ${MB_FORMAT} · ${PROVIDER_NAME[p]} ${normalizeFormat(format) || 'Digital'}`);
         // strict-mode withholding with no known mismatch (barcode/format couldn't be confirmed)
         if (blocked && !diffTips.length) diffTips.push(`Withheld from + and ↗\nThe strict mode couldn't confirm the barcode or format.`);
         if (diffTips.length) row.dataset.tip = diffTips.join('\n');
-        else if (row.dataset.tip && /Another barcode|A format the MusicBrainz|Withheld from/.test(row.dataset.tip)) row.dataset.tip = '';
+        else if (row.dataset.tip && /Another barcode|The same barcode|A format the MusicBrainz|Withheld from/.test(row.dataset.tip)) row.dataset.tip = '';
         wireRowOpen(p);   // #173 — see below; re-wired here so the cursor tracks the new state
     }
     const plat = document.getElementById(`plat-${p}`);
@@ -6847,6 +6849,12 @@ const PC_CREDIT_PROVIDERS = ['discogs', 'deezer', 'apple', 'qobuz', 'bandcamp', 
 // instead, once, and the new entry carries them.
 function cacheGetScan(mbid, platform, label) {
     const c = cacheGet(mbid, platform);
+    // #1140: a match found by barcode before the album's title was kept can't be checked for another release on
+    // the same barcode: it's read again, once
+    if (c && c.url && c.source === 'barcode' && !('title' in c)) {
+        appendLog(label || platform, 'Cached barcode match has no album title (cached before it was kept) — reading it again', 'info');
+        return null;
+    }
     if (c && c.url && !('credits' in c) && PC_CREDIT_PROVIDERS.includes(platform)) {
         appendLog(label || platform, 'Cached match has no artist and label pages (cached before they were kept) — reading it again', 'info');
         return null;
@@ -7185,7 +7193,7 @@ async function scanSpotify({ artist, album, mbTracks, existingUrl, mbid, wikidat
     // can still override it. Only if Wikidata also has nothing AND no
     // existing rel do we fall back to rendering the cached no-match
     // (without rerunning search engines; ↻ forces full retry).
-    const cached = cacheGet(mbid, 'spotify');
+    const cached = cacheGetScan(mbid, 'spotify', label);
     if (cached?.url && (!existingUrl || existingUrl === cached.url)) {
         appendLog('Wallstream', `skipped — Spotify URL cached from a previous scan (↻ to re-run): ${cached.url}`);
         applyCachedRow('spotify', label, cached, mbTracks);
@@ -7285,7 +7293,7 @@ async function scanSpotify({ artist, album, mbTracks, existingUrl, mbid, wikidat
     if (meta?.capped) appendLog(label, `Spotify's embed lists only its first ${meta.tracks} tracks; the album may have more`, 'warn');
     const lbl    = meta?.label  ?? null;
     const sbc = exactBarcode ? MB_BARCODE : null;   // exact UPC → MB barcode (no mismatch); else unknown
-    cacheSet(mbid, 'spotify', { url: albumUrl, tracks, year: displayYear, label: lbl, source, barcode: sbc });
+    cacheSet(mbid, 'spotify', { url: albumUrl, tracks, year: displayYear, label: lbl, source, barcode: sbc, ...pcWho(meta) });
     updateRow('spotify', { url: albumUrl, mbTracks, remoteTracks: tracks, year: displayYear, label: lbl, source, barcode: sbc });
 }
 
@@ -7415,7 +7423,7 @@ async function scanQobuz({ artist, album, mbTracks, existingUrl, mbid, isVarious
             const albumUrl = apiUrl || meta?.url || fetchUrl;
             appendLog(label, `Barcode ${barcode} → ${albumUrl}`, 'ok');
             const bc = meta?.barcode || hit.upc || barcode;
-            cacheSet(mbid, 'qobuz', { url: albumUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', barcode: bc, credits: pcKeep(label, meta?.credits) });
+            cacheSet(mbid, 'qobuz', { url: albumUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', barcode: bc, credits: pcKeep(label, meta?.credits), ...pcWho(meta) });
             updateRow('qobuz', { url: albumUrl, mbTracks, remoteTracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', barcode: bc });
             return;
         }
@@ -7478,7 +7486,7 @@ async function scanQobuz({ artist, album, mbTracks, existingUrl, mbid, isVarious
     const year   = meta?.year   ?? null;
     const lbl    = meta?.label  ?? null;
     const bc     = meta?.barcode ?? null;   // UPC from the API (null on the scrape fallback) — feeds barcode-confidence #201
-    cacheSet(mbid, 'qobuz', { url: albumUrl, tracks, year, label: lbl, source, barcode: bc, credits: pcKeep(label, meta?.credits) });
+    cacheSet(mbid, 'qobuz', { url: albumUrl, tracks, year, label: lbl, source, barcode: bc, credits: pcKeep(label, meta?.credits), ...pcWho(meta) });
     updateRow('qobuz', { url: albumUrl, mbTracks, remoteTracks: tracks, year, label: lbl, source, barcode: bc });
 }
 
@@ -7662,7 +7670,7 @@ async function scanDiscogs({ artist, album, mbTracks, existingUrl, mbid, isVario
         return;
     }
 
-    let tracks = null, year = null, lbl = null, fmt = null, masterUrl = null, foundBarcode = null, credits = null, catnos = null, rejected = false;
+    let tracks = null, year = null, lbl = null, fmt = null, masterUrl = null, foundBarcode = null, credits = null, catnos = null, rejected = false, dWho = null;
     if (releaseId) {
         const detailUrl = `https://api.discogs.com/releases/${releaseId}`;
         appendLog(label, `API detail: ${detailUrl}`);
@@ -7699,6 +7707,7 @@ async function scanDiscogs({ artist, album, mbTracks, existingUrl, mbid, isVario
                 foundBarcode = ((data.identifiers || []).find(i => /^barcode$/i.test(i.type || '')) || {}).value || null;
                 if (foundBarcode) foundBarcode = String(foundBarcode).replace(/\s+/g, '');
                 credits = pcKeep(label, pcCreditsDiscogs(data));   // #671
+                dWho = pcWho({ title: data.title, artists: (data.artists || []).map(a => pcDiscogsName(a.name)) });   // #1140
                 // #740: each label's catalog number; Discogs writes "none" for a release without one
                 catnos = (data.labels || []).filter(l => l.name && l.catno && !/^\[?none\]?$/i.test(l.catno.trim())).map(l => ({ label: l.name.replace(/\s*\(\d+\)$/, ''), catno: l.catno.trim() }));
                 if (catnos.length) appendLog(label, `API detail: catalog number ${catnos.map(c => `${c.catno} (${c.label})`).join(', ')}`);
@@ -7725,7 +7734,7 @@ async function scanDiscogs({ artist, album, mbTracks, existingUrl, mbid, isVario
             masterState: discogsMasterState(null, existingDiscogsMaster) });
         return;
     }
-    cacheSet(mbid, 'discogs', { url: releaseUrl, tracks, year, label: lbl, format: fmt, masterUrl, source, barcode: foundBarcode, catnos, credits });
+    cacheSet(mbid, 'discogs', { url: releaseUrl, tracks, year, label: lbl, format: fmt, masterUrl, source, barcode: foundBarcode, catnos, credits, ...(dWho || {}) });
     updateRow('discogs', {
         url: releaseUrl, mbTracks, remoteTracks: tracks, year, label: lbl, format: fmt, source, barcode: foundBarcode,
         masterState: discogsMasterState(masterUrl, existingDiscogsMaster),
@@ -7910,7 +7919,7 @@ async function scanBandcamp({ artist, album, mbTracks, existingUrl, mbid, isVari
     const lbl    = meta?.label  ?? null;
     const fmt    = meta?.format ?? null;
     const bc     = meta?.barcode ?? null;   // #194: digital release UPC (null when absent or package-only)
-    cacheSet(mbid, 'bandcamp', { url: albumUrl, tracks, year, label: lbl, format: fmt, source, hiddenTracks: hidden, barcode: bc, credits: pcKeep(label, meta?.credits) });
+    cacheSet(mbid, 'bandcamp', { url: albumUrl, tracks, year, label: lbl, format: fmt, source, hiddenTracks: hidden, barcode: bc, credits: pcKeep(label, meta?.credits), ...pcWho(meta) });
     updateRow('bandcamp', { url: albumUrl, mbTracks, remoteTracks: tracks, year, label: lbl, format: fmt, source, hiddenTracks: hidden, barcode: bc });
 }
 
@@ -8050,7 +8059,7 @@ async function scanSoundcloud({ artist, album, mbTracks, existingUrl, mbid, isVa
     if (!meta) meta = await fetchSoundcloudSet(setUrl).catch(e => { appendLog(label, `Set fetch failed: ${e && e.message}`, 'error'); return null; });
     if (meta) appendLog(label, `Set parsed: tracks=${meta.tracks} title="${meta.title}" year=${meta.year || '?'} label=${meta.label || '?'} barcode=${meta.barcode || '-'}`, meta.tracks ? 'ok' : 'warn');
     else appendLog(label, `Set parse returned nothing — resolve() likely failed for ${setUrl}`, 'error');
-    const entry = { url: setUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, format: meta?.format ?? null, source, barcode: meta?.barcode ?? null, credits: pcKeep(label, meta?.credits) };
+    const entry = { url: setUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, format: meta?.format ?? null, source, barcode: meta?.barcode ?? null, credits: pcKeep(label, meta?.credits), ...pcWho(meta) };
     cacheSet(mbid, 'soundcloud', entry);
     updateRow('soundcloud', { url: setUrl, mbTracks, remoteTracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, format: meta?.format ?? null, source, barcode: meta?.barcode ?? null });
 }
@@ -8156,7 +8165,7 @@ async function scanAudiomack({ artist, album, mbTracks, existingUrl, mbid, isVar
         }
     }
     appendLog(label, `Parsed: tracks=${meta.tracks} title="${meta.title}" year=${meta.year || '?'} label=${meta.label || '?'} barcode=${meta.barcode || '-'}`, meta.tracks ? 'ok' : 'warn');
-    const entry = { url: meta.url, tracks: meta.tracks, year: meta.year, label: meta.label, format: null, source, barcode: meta.barcode, credits: pcKeep(label, meta.credits) };
+    const entry = { url: meta.url, tracks: meta.tracks, year: meta.year, label: meta.label, format: null, source, barcode: meta.barcode, credits: pcKeep(label, meta.credits), ...pcWho(meta) };
     cacheSet(mbid, 'audiomack', entry);
     updateRow('audiomack', { url: meta.url, mbTracks, remoteTracks: meta.tracks, year: meta.year, label: meta.label, format: null, source, barcode: meta.barcode });
 }
@@ -8364,7 +8373,7 @@ async function scanYtmusic({ artist, album, mbTracks, existingUrl, mbid, isVario
     // whose barcode can't be read.
     appendLog(label, `Picked (score=${pick.score}, ${source}): ${meta.url}`, pick.score >= 150 ? 'ok' : 'warn');
     const lbl = await ytmAlbumLabel(meta, label);
-    cacheSet(mbid, 'ytmusic', { url: meta.url, tracks: meta.tracks, year: meta.year, label: lbl, source, otherVersions: meta.otherVersions, credits: pcKeep(label, meta.credits) });
+    cacheSet(mbid, 'ytmusic', { url: meta.url, tracks: meta.tracks, year: meta.year, label: lbl, source, otherVersions: meta.otherVersions, credits: pcKeep(label, meta.credits), ...pcWho(meta) });
     updateRow('ytmusic', { url: meta.url, mbTracks, remoteTracks: meta.tracks, year: meta.year, label: lbl, source });
     ytmNoteOtherVersions(meta.otherVersions, label);
 }
@@ -8448,7 +8457,7 @@ async function fetchAmzAlbum(id, label = 'Amazon Music') {
 }
 async function scanAmazon({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists, mbYear }) {
     const label = 'Amazon Music';
-    const cached = cacheGet(mbid, 'amazonmusic');
+    const cached = cacheGetScan(mbid, 'amazonmusic', label);
     if (cached?.url && (!existingUrl || pcSameUrl(existingUrl, cached.url))) { applyCachedRow('amazonmusic', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('amazonmusic', label, cached, mbTracks); return; }
     const none = source => { cacheSet(mbid, 'amazonmusic', { url: null, tracks: null, year: null, label: null, source }); updateRow('amazonmusic', { url: null, mbTracks, remoteTracks: null }); };
@@ -8496,7 +8505,7 @@ async function scanAmazon({ artist, album, mbTracks, existingUrl, mbid, isVariou
     const { meta } = best;
     // found by name: no barcode is claimed (Amazon Music shows none), so strict barcode mode withholds it
     appendLog(label, `Picked (score=${best.score}, search): ${meta.url}`, best.score >= 150 ? 'ok' : 'warn');
-    cacheSet(mbid, 'amazonmusic', { url: meta.url, tracks: meta.tracks, year: meta.year, label: meta.label, source: 'search' });
+    cacheSet(mbid, 'amazonmusic', { url: meta.url, tracks: meta.tracks, year: meta.year, label: meta.label, source: 'search', ...pcWho(meta) });
     updateRow('amazonmusic', { url: meta.url, mbTracks, remoteTracks: meta.tracks, year: meta.year, label: meta.label, source: 'search' });
 }
 
@@ -8536,11 +8545,11 @@ async function fetchAmzsProduct(asin, label, host = 'www.amazon.com') {
 }
 async function scanAmazonStore({ artist, album, mbTracks, existingUrl, barcode, mbid, isVariousArtists }) {
     const label = 'Amazon';
-    const cached = cacheGet(mbid, 'amazon');
+    const cached = cacheGetScan(mbid, 'amazon', label);
     if (cached?.url && (!existingUrl || pcSameUrl(existingUrl, cached.url))) { applyCachedRow('amazon', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('amazon', label, cached, mbTracks); return; }
     const put = (meta, source) => {
-        cacheSet(mbid, 'amazon', { url: meta?.url || null, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source });
+        cacheSet(mbid, 'amazon', { url: meta?.url || null, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source, ...pcWho(meta) });
         updateRow('amazon', { url: meta?.url || null, mbTracks, remoteTracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, format: meta?.format ?? null, barcode: meta?.barcode ?? null, source });
     };
     const log = m => appendLog(label, `Product parsed: tracks=${m.tracks ?? '?'} title="${m.title}" artist="${m.artist || '?'}" format=${m.format || '?'} date=${m.date || '?'} label="${m.label || '?'}" barcode=${m.barcode || '?'}`, m.tracks ? 'ok' : 'warn');
@@ -8646,7 +8655,7 @@ async function scanDeezer({ artist, album, mbTracks, existingUrl, mbid, isVariou
             appendLog(label, `Barcode ${barcode} → ${albumUrl}`, 'ok');
             const meta = await fetchDeezerMeta(albumUrl);
             const bc = bd.upc || meta?.barcode || barcode;
-            cacheSet(mbid, 'deezer', { url: albumUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', barcode: bc, credits: pcKeep(label, meta?.credits) });
+            cacheSet(mbid, 'deezer', { url: albumUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', barcode: bc, credits: pcKeep(label, meta?.credits), ...pcWho(meta) });
             updateRow('deezer', { url: albumUrl, mbTracks, remoteTracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', barcode: bc });
             return;
         }
@@ -8719,7 +8728,7 @@ async function scanDeezer({ artist, album, mbTracks, existingUrl, mbid, isVariou
     const tracks = meta?.tracks ?? null;
     const year   = meta?.year   ?? null;
     const lbl    = meta?.label  ?? null;
-    cacheSet(mbid, 'deezer', { url: albumUrl, tracks, year, label: lbl, source, barcode: meta?.barcode ?? null, credits: pcKeep(label, meta?.credits) });
+    cacheSet(mbid, 'deezer', { url: albumUrl, tracks, year, label: lbl, source, barcode: meta?.barcode ?? null, credits: pcKeep(label, meta?.credits), ...pcWho(meta) });
     updateRow('deezer', { url: albumUrl, mbTracks, remoteTracks: tracks, year, label: lbl, source, barcode: meta?.barcode ?? null });
 }
 
@@ -8901,7 +8910,7 @@ async function scanAppleAmp({ artist, album, mbTracks, existingUrl, mbid, isVari
     const label = 'Apple', sf = appleStorefront(existingUrl);
     const done = (meta, source) => {
         appendLog(label, `Album: "${meta.title}" — ${meta.tracks ?? '?'} track(s) (${meta.tracksNote}), ${meta.year || '?'}, ${meta.label || '?'}, UPC ${meta.barcode || '?'}`, meta.tracks ? 'ok' : 'warn');
-        cacheSet(mbid, 'apple', { url: meta.url, tracks: meta.tracks, unoffered: meta.unoffered, year: meta.year, label: meta.label, source, barcode: meta.barcode, credits: pcKeep(label, meta.credits), songArtists: true });
+        cacheSet(mbid, 'apple', { url: meta.url, tracks: meta.tracks, unoffered: meta.unoffered, year: meta.year, label: meta.label, source, barcode: meta.barcode, credits: pcKeep(label, meta.credits), songArtists: true, ...pcWho(meta) });
         updateRow('apple', { url: meta.url, mbTracks, remoteTracks: meta.tracks, unoffered: meta.unoffered, year: meta.year, label: meta.label, source, barcode: meta.barcode });
         return true;
     };
@@ -8961,7 +8970,7 @@ async function scanAppleAmp({ artist, album, mbTracks, existingUrl, mbid, isVari
         const url = existingUrl ? existingUrl.split('?')[0] : `https://music.apple.com/${sf}/album/${id}`;
         if (!a) {
             appendLog(label, `amp-api: album ${id} is not in the "${sf}" storefront — keeping the link, details unknown`, 'warn');
-            cacheSet(mbid, 'apple', { url, tracks: null, year: null, label: null, source, credits: null, songArtists: true });
+            cacheSet(mbid, 'apple', { url, tracks: null, year: null, label: null, source, credits: null, songArtists: true, title: null });
             updateRow('apple', { url, mbTracks, remoteTracks: null, source });
             return true;
         }
@@ -9037,7 +9046,7 @@ async function scanAppleItunes({ artist, album, mbTracks, existingUrl, mbid, isV
             const albumUrl = hit.collectionViewUrl.split('?')[0];
             appendLog(label, `Barcode ${barcode} → ${albumUrl}`, 'ok');
             const meta = await fetchAppleMeta(albumUrl);
-            cacheSet(mbid, 'apple', { url: albumUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', credits: null });
+            cacheSet(mbid, 'apple', { url: albumUrl, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode', credits: null, ...pcWho(meta) });
             updateRow('apple', { url: albumUrl, mbTracks, remoteTracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, source: 'barcode' });
             return;
         }
@@ -9104,7 +9113,7 @@ async function scanAppleItunes({ artist, album, mbTracks, existingUrl, mbid, isV
     const tracks = meta?.tracks ?? null;
     const year   = meta?.year   ?? null;
     const lbl    = meta?.label  ?? null;
-    cacheSet(mbid, 'apple', { url: albumUrl, tracks, year, label: lbl, source, credits: null });
+    cacheSet(mbid, 'apple', { url: albumUrl, tracks, year, label: lbl, source, credits: null, ...pcWho(meta) });
     updateRow('apple', { url: albumUrl, mbTracks, remoteTracks: tracks, year, label: lbl, source });
 }
 
@@ -9135,7 +9144,7 @@ async function tidalAlbumByBarcode(barcode, token) {
 }
 async function scanTidal({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists, wikidataTidalId, barcode }) {
     const label = 'Tidal';
-    const cached = cacheGet(mbid, 'tidal');
+    const cached = cacheGetScan(mbid, 'tidal', label);
     if (cached?.url && (!existingUrl || existingUrl === cached.url)) { applyCachedRow('tidal', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl && (!wikidataTidalId || pcFreshMiss(cached))) {
         appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn');
@@ -9207,7 +9216,7 @@ async function scanTidal({ artist, album, mbTracks, existingUrl, mbid, isVarious
     else appendLog(label, `Detail unavailable (no token / fetch failed) — showing URL without track count`, 'warn');
     const tracks = meta?.tracks ?? null, year = meta?.year ?? null, lbl = meta?.label ?? null;
     const bc = foundBarcode || meta?.barcode || null;
-    cacheSet(mbid, 'tidal', { url: albumUrl, tracks, year, label: lbl, source, barcode: bc });
+    cacheSet(mbid, 'tidal', { url: albumUrl, tracks, year, label: lbl, source, barcode: bc, ...pcWho(meta) });
     updateRow('tidal', { url: albumUrl, mbTracks, remoteTracks: tracks, year, label: lbl, source, barcode: bc });
 }
 
@@ -9278,7 +9287,7 @@ async function scanBeatport({ artist, album, existingUrl, mbTracks, mbid, isVari
             const lbl = detail.label?.name || null;
             const bc = detail.upc || (source === 'barcode' ? barcode : null);   // (#182) Beatport exposes the UPC
             appendLog(label, `Verified: tracks=${tracks} year=${year || '?'} label=${lbl || '?'}${bc ? ` upc=${bc}` : ''}`, tracks ? 'ok' : 'warn');
-            cacheSet(mbid, 'beatport', { url, tracks, year, label: lbl, source, barcode: bc, catnos: pcCatnosBeatport(detail), credits: pcKeep(label, pcCreditsBeatport(detail)) });
+            cacheSet(mbid, 'beatport', { url, tracks, year, label: lbl, source, barcode: bc, catnos: pcCatnosBeatport(detail), credits: pcKeep(label, pcCreditsBeatport(detail)), ...pcWho(detail) });
             updateRow('beatport', { url, mbTracks, remoteTracks: tracks, year, label: lbl, source, barcode: bc });
             return;
         }
@@ -9330,7 +9339,7 @@ async function scanBeatport({ artist, album, existingUrl, mbTracks, mbid, isVari
                 const year = String(detail.new_release_date || detail.publish_date || '').slice(0, 4) || null;
                 const lbl = detail.label?.name || null, bc = detail.upc || null;
                 appendLog(label, `Search hit verified via API (score=${sc}): tracks=${tracks} year=${year || '?'}`, 'ok');
-                cacheSet(mbid, 'beatport', { url, tracks, year, label: lbl, source: 'search+api', barcode: bc, catnos: pcCatnosBeatport(detail), credits: pcKeep(label, pcCreditsBeatport(detail)) });
+                cacheSet(mbid, 'beatport', { url, tracks, year, label: lbl, source: 'search+api', barcode: bc, catnos: pcCatnosBeatport(detail), credits: pcKeep(label, pcCreditsBeatport(detail)), ...pcWho(detail) });
                 updateRow('beatport', { url, mbTracks, remoteTracks: tracks, year, label: lbl, source: 'search+api', barcode: bc });
                 return;
             }
@@ -9339,7 +9348,7 @@ async function scanBeatport({ artist, album, existingUrl, mbTracks, mbid, isVari
     } else if (source === 'MB rels') {
         appendLog(label, `Using existing MB URL: ${url}`, 'ok');
     }
-    cacheSet(mbid, 'beatport', { url, tracks: null, year: null, label: null, source, credits: null });
+    cacheSet(mbid, 'beatport', { url, tracks: null, year: null, label: null, source, credits: null, title: null });
     updateRow('beatport', { url, mbTracks, remoteTracks: null, source });
 }
 
@@ -9357,7 +9366,7 @@ async function tivoRelease(q) {
 }
 async function scanAllMusic({ mbTracks, existingUrl, mbid, barcode }) {
     const label = 'AllMusic';
-    const cached = cacheGet(mbid, 'allmusic');
+    const cached = cacheGetScan(mbid, 'allmusic', label);
     if (cached?.url && (!existingUrl || pcUrlKey(existingUrl) === pcUrlKey(cached.url))) { applyCachedRow('allmusic', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('allmusic', label, cached, mbTracks); return; }
     let a = null, source = null;
@@ -9374,7 +9383,7 @@ async function scanAllMusic({ mbTracks, existingUrl, mbid, barcode }) {
     const bc = a.productCode || null;
     const fmt = a.format || null;   // "Digital Download", "CD", "Vinyl"… — AllMusic lists physical editions too (#814)
     appendLog(label, `Release: tracks=${tracks} title="${a.title}" year=${year || '?'} format=${fmt || '?'}`, tracks ? 'ok' : 'warn');
-    cacheSet(mbid, 'allmusic', { url, tracks, year, label: lbl, format: fmt, source, barcode: bc });
+    cacheSet(mbid, 'allmusic', { url, tracks, year, label: lbl, format: fmt, source, barcode: bc, ...pcWho(a) });
     updateRow('allmusic', { url, mbTracks, remoteTracks: tracks, year, label: lbl, format: fmt, source, barcode: bc });
 }
 
@@ -9395,7 +9404,7 @@ const volumoClean = u => { const m = String(u || '').match(/\/album\/(\d+)/i); r
 async function volumoApi(path) { const r = await gmGet('https://volumo.com/api/v1' + path); if (!r.ok) return null; try { const j = JSON.parse(r.responseText); return Array.isArray(j) ? j[0] : (j.album || j); } catch { return null; } }
 async function scanVolumo({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists, barcode }) {
     const label = 'Volumo';
-    const cached = cacheGet(mbid, 'volumo');
+    const cached = cacheGetScan(mbid, 'volumo', label);
     if (cached?.url && (!existingUrl || volumoClean(existingUrl) === volumoClean(cached.url))) { applyCachedRow('volumo', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl && (!barcode || pcFreshMiss(cached))) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('volumo', label, cached, mbTracks); return; }
 
@@ -9437,7 +9446,7 @@ async function scanVolumo({ artist, album, mbTracks, existingUrl, mbid, isVariou
     const url = volumoUrl(a);
     const vbc = a.icpn || a.upc || null;
     appendLog(label, `Album: tracks=${tracks} title="${a.title}" year=${year || '?'}`, tracks ? 'ok' : 'warn');
-    cacheSet(mbid, 'volumo', { url, tracks, year, label: lbl, source, barcode: vbc });
+    cacheSet(mbid, 'volumo', { url, tracks, year, label: lbl, source, barcode: vbc, ...pcWho(a) });
     updateRow('volumo', { url, mbTracks, remoteTracks: tracks, year, label: lbl, source, barcode: vbc });
 }
 
@@ -9464,7 +9473,7 @@ async function hdtracksSearch(q) {
 }
 async function scanHDtracks({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists, barcode }) {
     const label = 'HDtracks';
-    const cached = cacheGet(mbid, 'hdtracks');
+    const cached = cacheGetScan(mbid, 'hdtracks', label);
     if (cached?.url && (!existingUrl || existingUrl === cached.url)) { applyCachedRow('hdtracks', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl && (!barcode || pcFreshMiss(cached))) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('hdtracks', label, cached, mbTracks); return; }
 
@@ -9504,7 +9513,7 @@ async function scanHDtracks({ artist, album, mbTracks, existingUrl, mbid, isVari
     const url = hdtracksUrl(a.id);
     const hbc = a.upc || null;
     appendLog(label, `Album: tracks=${tracks} title="${a.name}" year=${year || '?'}`, tracks ? 'ok' : 'warn');
-    cacheSet(mbid, 'hdtracks', { url, tracks, year, label: lbl, source, barcode: hbc });
+    cacheSet(mbid, 'hdtracks', { url, tracks, year, label: lbl, source, barcode: hbc, ...pcWho(a) });
     updateRow('hdtracks', { url, mbTracks, remoteTracks: tracks, year, label: lbl, source, barcode: hbc });
 }
 
@@ -9619,7 +9628,7 @@ async function sdAudioTracks(meta, mbTracks) {
 }
 async function scanSevendigital({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists, barcode }) {
     const label = '7digital';
-    const cached = cacheGet(mbid, 'sevendigital');
+    const cached = cacheGetScan(mbid, 'sevendigital', label);
     if (cached?.url && (!existingUrl || pcSameUrl(existingUrl, cached.url))) { applyCachedRow('sevendigital', label, cached, mbTracks); return; }
     if (cached && !cached.url && !existingUrl && (!barcode || pcFreshMiss(cached))) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('sevendigital', label, cached, mbTracks); return; }
 
@@ -9662,7 +9671,7 @@ async function scanSevendigital({ artist, album, mbTracks, existingUrl, mbid, is
     if (!meta) { cacheSet(mbid, 'sevendigital', { url: null, tracks: null, year: null, label: null, source: 'search' }); updateRow('sevendigital', { url: null, mbTracks, remoteTracks: null }); return; }
     meta = await sdAudioTracks(meta, mbTracks).catch(() => meta);
     appendLog(label, `Release: tracks=${meta.tracks ?? '?'} title="${meta.title || ''}" year=${meta.year || '?'} label=${meta.label || '?'} barcode=${meta.barcode || '-'}`, meta.tracks ? 'ok' : 'warn');
-    const entry = { url: meta.url, tracks: meta.tracks, year: meta.year, label: meta.label, format: null, source, barcode: meta.barcode };
+    const entry = { url: meta.url, tracks: meta.tracks, year: meta.year, label: meta.label, format: null, source, barcode: meta.barcode, ...pcWho(meta) };
     cacheSet(mbid, 'sevendigital', entry);
     updateRow('sevendigital', { url: meta.url, mbTracks, remoteTracks: meta.tracks, year: meta.year, label: meta.label, format: null, source, barcode: meta.barcode });
 }
@@ -10663,6 +10672,7 @@ function pcConfirmedCredits() {
         if (!c || !c.url) continue;
         const ok = c.source === 'MB rels' || (document.getElementById(`ico-${p}`)?.textContent?.trim() === '✓');   // link confidence stays out of it: another edition still has the same artists and labels
         if (!ok) continue;
+        if (pcOtherRelease(c)) continue;   // #1140 another release on the same barcode: its artists and labels aren't this one's
         if (!('credits' in c)) { if (PC_CREDIT_PROVIDERS.includes(p)) stale.push(p); continue; }   // cached before #671: ↻ reads it again
         if (c.credits) out[p] = c.credits;
     }
@@ -11344,6 +11354,39 @@ function flashInfo(targetEl, text, bg = '#5B82B0') {
 //   'strict' — also withhold links we couldn't barcode-confirm (provider exposes
 //              no UPC, e.g. Apple/Spotify) — i.e. only barcode-confirmed links pass.
 // On by default in "if they exist" mode; the subtle mismatch bar still shows known mismatches regardless.
+// #1140: one barcode, two releases. A platform can give a barcode to another release than the one MusicBrainz
+// has it on ("Presence" by Eazy Phantom and Karunakar's "Sarbe Bhabantu Sukhina" share 5059594519875), and a
+// one-track single passes the track count too. A match whose album title shares no word with the release's, by
+// an artist that isn't the release's (or isn't known), is another release: as a search hit, scoreCandidate would
+// never have picked it. Titles in two scripts can't be compared, so they aren't. Not a setting: it holds the link
+// back like the barcode and format checks, and a middle click still adds it.
+const PC_SCRIPTS = ['Latin', 'Greek', 'Cyrillic', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Arabic', 'Hebrew', 'Devanagari', 'Bengali', 'Thai', 'Georgian', 'Armenian'];
+const pcScriptRes = PC_SCRIPTS.map(x => new RegExp('\\p{Script=' + x + '}', 'u'));
+const pcScriptsOf = t => new Set(PC_SCRIPTS.filter((x, i) => pcScriptRes[i].test(String(t || ''))));
+// The album's title and artist, as a scanner read them, for the cache entry: any of the shapes the platforms use
+function pcWho(m) {
+    if (!m) return { title: null, artist: null };
+    const nm = a => typeof a === 'string' ? a : (a && (a.name || a.artistName)) || '';
+    const list = [].concat(m.artists || m.primaryArtists || []).map(nm).filter(Boolean);
+    const artist = (typeof m.artist === 'string' ? m.artist : nm(m.artist)) || m.artistName || list.join(' & ') || m.mainArtist || null;
+    return { title: m.title || m.name || null, artist: artist || null };
+}
+// Why a found link is another release on the same barcode, or null
+function pcOtherRelease(c) {
+    if (!c || !c.url || c.source === 'MB rels' || !c.title) return null;
+    const mb = mbDataGet(mbid) || {};
+    const album = mb.album || '';
+    if (!album || !titleDisjoint(c.title, album)) return null;
+    const a = pcScriptsOf(c.title), b = pcScriptsOf(album);
+    if (![...a].some(x => b.has(x))) return null;   // two scripts: a translated or transliterated title, can't tell
+    const artist = c.artist || (c.credits && (c.credits.artists || []).map(x => x.name).filter(Boolean).join(' & ')) || null;
+    if (artist && !mb.isVariousArtists && mb.artist && !VA_NAME_RE.test(artist)) {
+        if (artistSimilar(artist, mb.artist)) return null;   // the artist's own album: retitled, not another release
+        return `another release on the same barcode, "${c.title}" by ${artist}`;
+    }
+    return `another release on the same barcode, "${c.title}"`;
+}
+function otherBlocks(platform) { return !!pcOtherRelease(cacheGet(mbid, platform)); }
 function barcodeBlocks(platform) {
     if (!GM_getValue('pc:respect-barcode', true)) return false;
     const c = cacheGet(mbid, platform);
@@ -11469,6 +11512,8 @@ if (mbuTestHooks()) window.__pcTest556 = { pcUrlKey, pcSameUrl, pcIsVerifyInters
 
 // Why link confidence withholds this platform's link, for the edit note (#641); null when it doesn't.
 function pcWithheldWhy(p) {
+    const other = pcOtherRelease(cacheGet(mbid, p));
+    if (other) return other;
     if (barcodeBlocks(p)) return cacheGet(mbid, p)?.barcode ? `barcode ${cacheGet(mbid, p).barcode} differs from the release's` : 'barcode not confirmed';
     if (formatBlocks(p)) return "format differs from the release's";
     return null;
@@ -11480,8 +11525,12 @@ function addSingleUrl(platform, background, force) {
         appendLog('System', `Inject (click): no cached URL for ${platform} — abort`, 'warn');
         return;
     }
-    if (force && (barcodeBlocks(platform) || formatBlocks(platform))) {
-        appendLog('System', `Inject (middle-click): ${platform} is withheld by barcode/format confidence — added anyway, as asked`, 'warn');
+    if (force && (otherBlocks(platform) || barcodeBlocks(platform) || formatBlocks(platform))) {
+        appendLog('System', `Inject (middle-click): ${platform} is withheld (${pcWithheldWhy(platform)}) — added anyway, as asked`, 'warn');
+    } else if (otherBlocks(platform)) {
+        appendLog('System', `Inject (click): ${platform} ${pcWithheldWhy(platform)} — blocked`, 'warn');
+        flashInfo(rowAnchor(platform), 'Another release — not added');
+        return;
     } else if (barcodeBlocks(platform)) {
         const why = cacheGet(mbid, platform)?.barcode ? 'barcode differs from MB' : 'barcode not confirmed';
         appendLog('System', `Inject (click): ${platform} ${why} — blocked (barcode-confidence is on)`, 'warn');
@@ -11558,10 +11607,11 @@ async function runInjectBtnInner(triggerBtn, background, force) {
         }
         const icoText = document.getElementById(`ico-${p}`)?.textContent?.trim();
         if (icoText !== '✓') { appendLog('System', `Inject: ${p} is not a confirmed match (icon ${icoText || 'empty'}) — skipped`, 'warn'); continue; }
-        if (force && (barcodeBlocks(p) || formatBlocks(p))) {
+        if (force && (otherBlocks(p) || barcodeBlocks(p) || formatBlocks(p))) {
             forcedUrls[cached.url] = pcWithheldWhy(p);
-            appendLog('System', `Inject (middle-click): ${p} is withheld by barcode/format confidence — added anyway, as asked`, 'warn');
+            appendLog('System', `Inject (middle-click): ${p} is withheld (${pcWithheldWhy(p)}) — added anyway, as asked`, 'warn');
         }
+        else if (otherBlocks(p)) { barcodeBlocked++; appendLog('System', `Inject: ${p} ${pcWithheldWhy(p)} — skipped`, 'warn'); continue; }
         else if (barcodeBlocks(p)) { barcodeBlocked++; appendLog('System', `Inject: ${p} ${cached.barcode ? 'barcode differs from MB' : 'barcode not confirmed'} — skipped (barcode-confidence on)`, 'warn'); continue; }
         else if (formatBlocks(p)) { formatBlocked++; appendLog('System', `Inject: ${p} format incompatible with MB (${MB_FORMAT}) — skipped (format-confidence on)`, 'warn'); continue; }
         pendingRelease[p] = cached.url;
@@ -11662,6 +11712,7 @@ document.getElementById('mb-openall-btn').addEventListener('click', (e) => {
         // Only confirmed matches (✓). Skip '~' (track-count mismatch) and '?'
         // (found-but-unverifiable, e.g. Beatport) — same bar as the + inject button.
         if (document.getElementById(`ico-${p}`)?.textContent?.trim() !== '✓') continue;
+        if (otherBlocks(p)) continue;     // #1140 another release on the same barcode
         if (barcodeBlocks(p)) continue;   // (#182) barcode-confidence on + mismatch
         if (formatBlocks(p)) continue;    // (#182) format-confidence on + incompatible
         urls.push(cached.url);
@@ -11672,7 +11723,7 @@ document.getElementById('mb-openall-btn').addEventListener('click', (e) => {
     // #255 skip if disabled; #256 only when the Discogs release is a confirmed match
     const discogsConfirmed = providerEnabled('discogs')
         && document.getElementById('ico-discogs')?.textContent?.trim() === '✓'
-        && !barcodeBlocks('discogs') && !formatBlocks('discogs');
+        && !otherBlocks('discogs') && !barcodeBlocks('discogs') && !formatBlocks('discogs');
     if (discogsConfirmed && masterUrl && !existingMaster) urls.push(masterUrl);
     const uniq = [...new Set(urls)];
     if (!uniq.length) {
@@ -11707,6 +11758,8 @@ function pcMcMismatch(p, c) {
     const mbTracks = parseInt(mbDataGet(mbid)?.mbTracks, 10) || null, tracks = c.tracks != null ? parseInt(c.tracks, 10) : null;
     const mismatch = [], fmtOff = formatMismatch(p, c.format);
     if (tracks != null && mbTracks && tracks !== mbTracks) mismatch.push(`${tracks} tracks, the release has ${mbTracks}`);
+    const other = pcOtherRelease(c);   // #1140
+    if (other) mismatch.push(other);
     if (fmtOff) mismatch.push(`${c.format || (PHYSICAL_ONLY_PROVIDERS.has(p) ? 'physical media only' : 'Digital')}, the release is ${MB_FORMAT}`);
     return { mismatch, fmtOff, tracks, mbTracks };
 }
@@ -11741,7 +11794,7 @@ function pcMcFindingOwn(p) {
     const why = mismatch.concat(bcHeld ? [c.barcode ? `barcode ${c.barcode} differs from the release's` : 'no barcode to confirm it'] : [],
         fmtHeld && !fmtOff ? ['format not confirmed'] : []).join(' · ') || undefined;
     const facts = { ...base, tracks, mbTracks, format: c.format || null, mismatch: mismatch.length ? mismatch : undefined, why };
-    if (bcHeld || fmtHeld) return { ...facts, state: 'withheld' };
+    if (bcHeld || fmtHeld || pcOtherRelease(c)) return { ...facts, state: 'withheld' };
     const sure = document.getElementById(`ico-${p}`)?.textContent?.trim() === '✓';
     return { ...facts, state: sure ? 'new' : 'unsure' };
 }
