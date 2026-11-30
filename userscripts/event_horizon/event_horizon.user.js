@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30.190646
+// @version      2026.11.30.191000
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14188,7 +14188,8 @@ const PLY_I = {
     more: '<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
     rel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
     x: '<path d="M5 5l14 14M19 5L5 19"/>',
-    love: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    // a heart, and the same heart cracked for a hated track (.hate shows the second)
+    love: '<path class="eh-hh" d="M12 20.6 4.6 13.4C3 11.9 2.2 10.4 2.2 8.6 2.2 5.8 4.4 3.6 7.1 3.6c1.9 0 3.6.9 4.9 2.6 1.3-1.7 3-2.6 4.9-2.6 2.7 0 4.9 2.2 4.9 5 0 1.8-.8 3.3-2.4 4.8z"/><path class="eh-hb" fill-rule="evenodd" d="M12 20.6 4.6 13.4C3 11.9 2.2 10.4 2.2 8.6 2.2 5.8 4.4 3.6 7.1 3.6c1.9 0 3.6.9 4.9 2.6 1.3-1.7 3-2.6 4.9-2.6 2.7 0 4.9 2.2 4.9 5 0 1.8-.8 3.3-2.4 4.8zM11.1 4.5 9.5 9.6l3 2.4-2.6 3.2 1.4 2.6v4h1.2v-4l-1.3-2.6 2.6-3.2-3-2.4 1.6-5.1z"/>',
     crel: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',
     crec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/>',
     win: '<rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="M13 3h8v8M21 3l-8 8"/>',
@@ -16009,6 +16010,7 @@ const PLY_CSS = `
 .ply-menu .qv.on,.ply-wl .qv.on{color:var(--mbu-bad,#c2413b)}
 .ply-menu .qv.hate,.ply-wl .qv.hate{color:color-mix(in srgb,var(--text,#222) 55%,transparent)}
 .qv.on svg,.qv.hate svg{fill:currentColor}
+svg .eh-hb{display:none}.hate svg .eh-hh{display:none}.hate svg .eh-hb{display:inline;stroke:none}
 @media(hover:none){.ply-menu .qv:not(.on):not(.hate),.ply-wl .qv:not(.on):not(.hate){opacity:.35}}
 .ply-menu .ply-ck>svg:last-child{margin-left:auto;color:var(--accent,#ba478f)}
 .ply-pa[aria-disabled]{opacity:.35;cursor:default}
