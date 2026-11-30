@@ -366,6 +366,7 @@ Opens the whole release as one Markdown text, in [Scribe's format](../scribe/REL
 - The search box in the header is [Search and Replace](#search-and-replace) over the text, with the same saved patterns, chains and history. It highlights the matches as you type, and **Replace** (or Enter) replaces them all.
 - **Copy** copies the text; **Reset** reads the release again in place of your edits.
 - Ctrl+Z in the text takes back a Replace, an undo or a Reset.
+- A heading folds its section: the arrow beside it, or Ctrl+Shift+[ at the cursor (Ctrl+Shift+] opens it). A click on the folded lines opens them too. Right-click the arrow to fold or unfold the sections beside it along with it.
 
 Apply adds a line to the edit note saying which fields Scribe set.
 
@@ -491,6 +492,7 @@ Right-click Apollo's corner icon.
 | Length parser | Ctrl+Enter                             | apply                                                                                |
 | Scribe        | Ctrl+Enter, Esc                        | apply, close                                                                         |
 | Scribe        | Alt+-, Alt+.                           | insert ` — `, ` → ` at the cursor                                                    |
+| Scribe        | Ctrl+Shift+[, Ctrl+Shift+]             | fold, unfold the section at the cursor                                               |
 | Scribe        | ↓ in the search box                    | saved patterns, chains and history                                                   |
 | Annotation    | Ctrl+B, Ctrl+I                         | bold, italic                                                                         |
 | Annotation    | Ctrl+Enter                             | enter the edit, on its own Edit annotation page                                      |

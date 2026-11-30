@@ -22,14 +22,14 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   check(await page.locator('#tc-sbpop .tc-sb-ta').isVisible(), 'Edit brings the text back');
 
   // the delimiters: Alt+- and the → button put them at the cursor, one space each side
-  const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const v0 = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.focus(); ta.setSelectionRange(0, 0); });
   await page.keyboard.type('X');
   await page.keyboard.press('Alt+Minus');
   await page.keyboard.type('Y');
   await page.click('#tc-sbpop .tc-sb-delims');
   await page.click('.tc-sb-dmenu .tc-mi[data-ins="→"]');
-  const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const v1 = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   check(v1.startsWith('X — Y → ') && v1.slice('X — Y → '.length) === v0, `the delimiters go in at the cursor (${JSON.stringify(v1.slice(0, 20))})`);
   await page.evaluate(v => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = v; ta.dispatchEvent(new Event('input')); }, v0);
 
@@ -51,7 +51,7 @@ test('Scribe tool: the preview renders the text, and Apply sets the annotation',
   // opened again, the annotation is Markdown, and nothing reads as changed
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
-  const again = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const again = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   check(again.includes(md), `the text holds the annotation as Markdown (${JSON.stringify((again.match(/### Annotation\n\n[\s\S]*?<!-- \/end -->/) || [''])[0])})`);
 });
 
@@ -59,17 +59,17 @@ test('Scribe tool: search highlights the matches, Replace replaces them, Ctrl+Z 
   await openApollo(page, inject, { release: REL, tab: 'release' });
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
-  const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const v0 = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   await page.fill('#tc-sbpop .tc-sro-text .tc-sr-find', 'Release information');
   await page.fill('#tc-sbpop .tc-sro-text .tc-sr-rep', 'Release info X');
-  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'typing in the box changes nothing');
-  check(await page.locator('#tc-sbpop .tc-sb-hl mark').count() === 1, 'the match is highlighted');
+  check(await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value) === v0, 'typing in the box changes nothing');
+  check(await page.locator('#tc-sbpop .tc-sb-ta mark').count() === 1, 'the match is highlighted');
   check(/1 match\b/.test(await page.textContent('#tc-sbpop .tc-sb-srn')), 'the count of matches shows beside the box');
   await page.click('#tc-sbpop .tc-sro-text .tc-sr-go');
-  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0.split('Release information').join('Release info X'), 'Replace replaces the match');
+  check(await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value) === v0.split('Release information').join('Release info X'), 'Replace replaces the match');
   check(/1 replaced/.test(await page.textContent('#tc-sbpop .tc-sb-srn')), 'the count of replaced shows');
   await page.focus('#tc-sbpop .tc-sb-ta'); await page.keyboard.press('Control+z');
-  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'Ctrl+Z gives the text back');
+  check(await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value) === v0, 'Ctrl+Z gives the text back');
   const tb = await page.evaluate(() => { const f = document.querySelector('.tc-sro:not(.tc-sro-text) .tc-sr-find'); return f ? f.value : ''; });
   check(tb === '', `the tracklist's S&R box is left alone (${JSON.stringify(tb)})`);
   if (process.env.SB_SHOT) await page.locator('#tc-sbpop').screenshot({ path: process.env.SB_SHOT });
@@ -79,21 +79,21 @@ test('Scribe tool: a change on the right is undone on its own', { tag: ['@sandbo
   await openApollo(page, inject, { release: REL, tab: 'tracklist' });
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
-  const v0 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const v0 = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); let n = 0;
     ta.value = ta.value.replace(/^(\d+\. )(.*?)( — )/gm, (m, a, t, d) => ++n <= 2 ? a + 'Undo' + n + ' ' + t + d : m); ta.dispatchEvent(new Event('input')); });
   await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => /Undo1/.test(t) && /Undo2/.test(t));
   await page.locator('#tc-sbpop .tc-sb-row', { hasText: 'Undo1' }).locator('.tc-sb-undo').click();
   const list = await until(() => page.textContent('#tc-sbpop .tc-sb-list'), t => !/Undo1/.test(t));
   check(/Undo2/.test(list), `the other change stays (${list.slice(0, 200)})`);
-  const v1 = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const v1 = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   check(!/Undo1/.test(v1) && /Undo2/.test(v1), 'the text has only the other change');
   await page.focus('#tc-sbpop .tc-sb-ta'); await page.keyboard.press('Control+z');
-  check(/Undo1/.test(await page.inputValue('#tc-sbpop .tc-sb-ta')), 'Ctrl+Z brings the change back');
+  check(/Undo1/.test(await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value)), 'Ctrl+Z brings the change back');
   await page.click('#tc-sbpop .tc-sb-reset');
-  check(await page.inputValue('#tc-sbpop .tc-sb-ta') === v0, 'Reset gives the release text');
+  check(await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value) === v0, 'Reset gives the release text');
   await page.focus('#tc-sbpop .tc-sb-ta'); await page.keyboard.press('Control+z');
-  check(/Undo2/.test(await page.inputValue('#tc-sbpop .tc-sb-ta')), 'Ctrl+Z after Reset brings the edits back');
+  check(/Undo2/.test(await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value)), 'Ctrl+Z after Reset brings the edits back');
 });
 
 test('Scribe tool: a release artist the text leaves unlinked is matched by Apollo', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
@@ -154,7 +154,7 @@ test('Scribe tool: the cursor stays where it was after Apply', { tag: ['@sandbox
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-ta');
   const got = await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'), b = ta.value.slice(0, ta.selectionStart).split('\n');
-    return { ln: b.length - 1, col: b[b.length - 1].length, focus: document.activeElement === ta }; });
+    return { ln: b.length - 1, col: b[b.length - 1].length, focus: ta.contains(document.activeElement) }; });
   check(got.ln === want.ln && got.col === want.col && got.focus, `the cursor is back on line ${want.ln}, column ${want.col} (${JSON.stringify(got)})`);
 });
 
@@ -262,12 +262,13 @@ test('Scribe tool: the lines changed against the release are marked', { tag: ['@
   check(r.tops.length === 2 && r.tops[0] === 6 + r.i * 16 && r.tops[1] === 6 + (r.i + 2) * 16, `the changed and the new line are marked (${JSON.stringify(r)})`);
 });
 
-test('Scribe tool: the signature ends the text, is not read, and the preview colours the changed lines', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+test('Scribe tool: the signature, then the release line, end the text; neither is read, and the preview colours the changed lines', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
   await openApollo(page, inject, { release: REL, tab: 'release' });
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
-  const last = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.trim().split('\n').pop());
-  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/milic\.info\/musicbrainz-userscripts\)\*<\/sub>$/.test(last), `the last line is the signature (${last})`);
+  const [sig, last] = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.trim().split('\n').filter(Boolean).slice(-2));
+  check(/^<!-- release \S+ · format v1/.test(last), `the last line is the release line (${last})`);
+  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/milic\.info\/musicbrainz-userscripts\)\*<\/sub>$/.test(sig), `the signature comes before it (${sig})`);
   await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = ta.value.replace(/^(- \*\*Title\*\*: .*)$/m, '$1 X'); ta.dispatchEvent(new Event('input')); });
   await page.click('#tc-sbpop .tc-sb-prevbtn');
   const pv = await page.evaluate(() => { const md = document.querySelector('#tc-sbpop .tc-sb-md');
@@ -296,4 +297,40 @@ test('Scribe tool: the heading links the artists and the release', { tag: ['@san
   await page.click('#tc-sbpop .tc-sb-prevbtn');
   const hrefs = await page.evaluate(() => [...document.querySelectorAll('#tc-sbpop .tc-sb-md h1 a')].map(a => a.getAttribute('href')));
   check(hrefs.some(h => /\/artist\//.test(h)) && /\/release\/[0-9a-f-]{36}$/.test(hrefs[hrefs.length - 1]), `the preview heading links them (${JSON.stringify(hrefs)})`);
+});
+
+test('Scribe tool: headings fold, and the text stays whole', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await openApollo(page, inject, { release: REL, tab: 'tracklist' });
+  await page.evaluate(() => window.__apolloEditor.openScribe());
+  await page.waitForSelector('#tc-sbpop .tc-sb-none');
+  const val = () => page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
+  const v0 = await val();
+  const i = v0.split('\n').indexOf('## Tracklist');
+  await page.click(`#tc-sbpop .tc-ed-tg[data-i="${i}"]`);
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 1, 'the Tracklist section folds');
+  check(await page.locator('#tc-sbpop .tc-ed-l', { hasText: /^1\. / }).count() === 0, 'its tracks are hidden');
+  check(await val() === v0, 'folding leaves the text as it is');
+  await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.focus(); ta.setSelectionRange(0, 0); });
+  await page.keyboard.type('Z');
+  await page.keyboard.press('Enter');
+  check(await val() === 'Z\n' + v0, 'typing goes into the text');
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 1, 'the fold stays while you type above it');
+  await page.keyboard.press('Control+z');
+  check(await val() === v0, 'Ctrl+Z takes the typing back');
+  await page.click('#tc-sbpop .tc-ed-fold');
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 0, 'a click on the fold opens it');
+  const at = v0.indexOf('### Labels') + 4;
+  await page.evaluate(a => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.focus(); ta.setSelectionRange(a, a); }, at);
+  await page.keyboard.press('Control+Shift+BracketLeft');
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 1, 'Ctrl+Shift+[ folds the section at the cursor');
+  if (process.env.SB_SHOT) await page.locator('#tc-sbpop').screenshot({ path: process.env.SB_SHOT });
+  await page.keyboard.press('Control+Shift+BracketRight');
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 0, 'Ctrl+Shift+] opens it');
+  const h2 = v0.split('\n').filter(l => /^## /.test(l)).length;
+  await page.click(`#tc-sbpop .tc-ed-tg[data-i="${i}"]`, { button: 'right' });
+  const n = await page.locator('#tc-sbpop .tc-ed-fold').count();
+  check(n > 1 && n <= h2, `a right-click folds the sections beside it too (${n} of ${h2} level-2 headings)`);
+  check(await val() === v0, 'and the text stays as it is');
+  await page.click(`#tc-sbpop .tc-ed-tg[data-i="${i}"]`, { button: 'right' });
+  check(await page.locator('#tc-sbpop .tc-ed-fold').count() === 0, 'a second right-click opens them all');
 });

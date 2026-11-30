@@ -18,7 +18,7 @@ test('Scribe tool: the text round-trips, and Apply sets the ticked fields and ad
   const before = await state(page);
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-row, #tc-sbpop .tc-sb-none');
-  const md = await page.inputValue('#tc-sbpop .tc-sb-ta');
+  const md = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value);
   check(/^## Release information$/m.test(md) && /^### Medium 1\b/m.test(md) && /^\[.+\]: https?:\/\/\S+\/artist\/[0-9a-f-]{36}/m.test(md), `the box holds the release in Scribe's format (${JSON.stringify(md.slice(0, 200))})`);
   check((await page.locator('#tc-sbpop .tc-sb-none').count()) === 1, 'the text as seeded makes no changes');
 
