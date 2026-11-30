@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.29.161915
+// @version      2026.11.30.090246
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -8017,17 +8017,19 @@ async function tidalTokenFetch() {
       if (String(x).includes(' - ') && albumFuzzyTitle(String(x).slice(String(x).lastIndexOf(' - ') + 3), y)) return true;
       const a = _nrm(unfeat(x)).split(' ').filter(Boolean), b = _nrm(unfeat(y)).split(' ').filter(Boolean);
       if (a.length !== b.length || a.length < 2 || a.join('').length < 10 || b.join('').length < 10) return false;
-      let differences = 0, unchanged = 0;
+      let differences = 0, unchanged = 0, longTypo = false;
       for (let i = 0; i < a.length; i++) {
         if (a[i] === b[i]) { unchanged += a[i].length; continue; }
-        // a short word may differ too ("A"/"An"): the rest must still agree on 8+ letters
+        // a short word may differ too ("A"/"An"): the rest must still agree on 8+ letters; a typo in a
+        // word of 5+ letters needs only 6 ("Xalel dey magg" is YouTube Music's "Zalel Dey Magg")
         if (++differences > 1 || Math.max(a[i].length, b[i].length) < 2) return false;
         const p = a[i], q = b[i];
+        if (Math.min(p.length, q.length) >= 5) longTypo = true;
         if (Math.abs(p.length - q.length) > 1) return false;
         let n = 0; while (n < p.length && p[n] === q[n]) n++;
         if (!(p.slice(n + 1) === q.slice(n + 1) || p.slice(n) === q.slice(n + 1) || p.slice(n + 1) === q.slice(n) || (p[n] === q[n + 1] && p[n + 1] === q[n] && p.slice(n + 2) === q.slice(n + 2)))) return false;
       }
-      return differences === 1 && unchanged >= 8;
+      return differences === 1 && (unchanged >= 8 || (longTypo && unchanged >= 6));
     }
     function albumFuzzyAt(list, t, idx, mbTracks) {
       const e = list[idx], want = durToSec(t.dur);
