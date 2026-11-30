@@ -115,7 +115,7 @@ Press **Ctrl+K** on any page String Theory runs on and type to filter the comman
 | Add                           | a new release, artist, label, work and the rest                   |
 | Starred, Recent               | Event Horizon's starred entities and the pages you visited last   |
 | Dock                          | fold, side, orientation                                           |
-| Scripts                       | turn a script on or off                                           |
+| Scripts                       | turn a turned-off script back on                                  |
 | Mission Control               | Barcode Consolidation: consolidate a new release from its barcode |
 | ISRC Scout                    | Open ISRC Scout: its window on any page, empty with no release    |
 | Search                        | a MusicBrainz search for what you type, see below                 |

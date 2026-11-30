@@ -242,13 +242,13 @@ function stPalCommands() {
       run: function () { mbuShared('cornerFlow', mbuShared('cornerFlow') === 'row' ? null : 'row'); restack(); } });
   }
 
-  // Scripts: on and off, from the next page load
+  // Scripts: a turned-off script back on, from the next page load (turning off is in Settings only)
   var off = __stReadOff();
   stMembers.forEach(function (sm) {
-    var isOff = off.indexOf(sm[0]) >= 0;
-    add({ id: 'script:' + sm[0], cat: 'Scripts', label: (isOff ? 'Turn on ' : 'Turn off ') + sm[1], run: function () {
+    if (off.indexOf(sm[0]) < 0) return;
+    add({ id: 'script:' + sm[0], cat: 'Scripts', label: 'Turn on ' + sm[1], run: function () {
       stFlip(sm[0]);
-      toast('✓ ' + sm[1] + ' turns ' + (isOff ? 'on' : 'off') + ' from the next page load');
+      toast('✓ ' + sm[1] + ' turns on from the next page load');
     } });
   });
 
