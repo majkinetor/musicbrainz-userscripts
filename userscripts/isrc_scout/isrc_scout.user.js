@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.204254
+// @version      2026.11.30.205507
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -8061,6 +8061,8 @@ async function tidalTokenFetch() {
       return list.filter(x => x && (albumFuzzyTitle(x.title, t.title) || _sameTitle(x.title, t.title))).length === 1
         && mbTracks.filter(x => albumFuzzyTitle(e.title, x.title) || _sameTitle(e.title, x.title)).length === 1;
     }
+    const bcBare = x => { const s = String(x || ''), i = s.lastIndexOf(' - '); return i > 0 ? s.slice(i + 3) : s; };
+    const bcSame = (x, y) => { const a = _nrm(unfeat(x)); return !!a && a === _nrm(unfeat(y)); };
     async function bcResolve(t) {
       const A = albAt(t), idx = A.i;
       const list = await bcAlbum(A.src);
@@ -8069,7 +8071,16 @@ async function tidalTokenFetch() {
       // position match must agree on title (else the editions are out of sync) — don't add a likely-wrong link
       if (!e.url) return null;
       if (_sameTitle(e.title, t.title)) return e.url;
+      // a label's compilation names its tracks "Artist - Title" ("Obba Supa Feat. Shuanise - Dont Test Me")
+      if (bcSame(bcBare(e.title), t.title)) return e.url;
       if (albumFuzzyAt(list, t, idx, A.tracks)) { Log.info('Bandcamp track ' + (idx + 1) + ': matched "' + t.title + '" to "' + e.title + '" by position, similar title and length'); return e.url; }
+      // the album has a track more or fewer, so the positions are off: the one track with this exact title, and its length
+      const want = durToSec(t.dur);
+      const hits = list.filter(x => x && x.url && (bcSame(x.title, t.title) || bcSame(bcBare(x.title), t.title)));
+      if (hits.length === 1 && A.tracks.filter(x => bcSame(x.title, t.title)).length === 1 && (want == null || hits[0].len == null || !Number.isFinite(hits[0].len) || Math.abs(hits[0].len - want) <= 3)) {
+        Log.info('Bandcamp track ' + (idx + 1) + ': matched "' + t.title + '" to "' + hits[0].title + '", track ' + (list.indexOf(hits[0]) + 1) + ' of the album, by its title');
+        return hits[0].url;
+      }
       Log.info('Bandcamp track ' + (idx + 1) + ' "' + t.title + '": position has "' + e.title + '" — no safe match');
       return null;
     }
@@ -8281,8 +8292,10 @@ async function tidalTokenFetch() {
       return ytIsrcSeen.get(key);
     }
     const ytIsrcSeen = new Map();
+    const ytIsrcRaw = new Map();   // one search per ISRC: the same recording on several pasted releases checks the same answer
     async function ytIsrcSearch(isrc, t) {
-      const j = await ytCall('search', { query: isrc, params: YTM_SONGS_FILTER });
+      if (!ytIsrcRaw.has(isrc)) ytIsrcRaw.set(isrc, ytCall('search', { query: isrc, params: YTM_SONGS_FILTER }).catch(() => null));
+      const j = await ytIsrcRaw.get(isrc);
       if (!j) return null;
       const songs = ytSongs(j).slice(0, 3), relTitle = t.other ? t.other.title : RELEASE.title;
       const others = [];   // YouTube Music's search answers an unknown ISRC with unrelated songs: one line for them all
@@ -8681,7 +8694,8 @@ async function tidalTokenFetch() {
     function makeNew(idx, p, url, cached) {
       // a link found here is the background check's too, so the page button counts what the editor shows
       const t0 = RELEASE.tracks[idx];
-      if (!cached && t0 && t0.recId) bgRemember(t0.recId, p.code, url);
+      // a pasted row isn't this page's release: its link isn't the page button's count, and saving the whole cache per link was slow
+      if (!cached && t0 && t0.recId && !t0.other && mbid) bgRemember(t0.recId, p.code, url);
       const el = cell(idx, p.code);
       if (!el) return;
       const a = document.createElement('a');
