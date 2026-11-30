@@ -4,7 +4,8 @@
 
 **Space age tools for MusicBrainz**.
 
-Import releases, credits, covers, ISRCs and links from the streaming platforms; match artists and recordings in one pass; fix what a release is missing from one dashboard; batch-edit and merge hundreds of entities at once, in parallel, with retries.
+Import releases, credits, covers, ISRCs and links from the streaming platforms; match artists and recordings in one pass; fix what a release is missing from one dashboard; batch-edit and merge hundreds of entities at once, in parallel, with retries. [Website](https://milic.info/musicbrainz-userscripts/)
+
 
 <br>
 
