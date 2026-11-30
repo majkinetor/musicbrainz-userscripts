@@ -2,6 +2,9 @@
 
 [![checks](https://github.com/majkinetor/musicbrainz-userscripts/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/majkinetor/musicbrainz-userscripts/actions/workflows/checks.yml?query=branch%3Amain) [![suite](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmajkinetor%2Fmusicbrainz-userscripts%2Ftest-history%2Fsuite.json&logo=github)](https://github.com/majkinetor/musicbrainz-userscripts/actions/workflows/suite.yml)
 
+**Space age tools for MusicBrainz**.
+
+Import releases, credits, covers, ISRCs and links from the streaming platforms; match artists and recordings in one pass; fix what a release is missing from one dashboard; batch-edit and merge hundreds of entities at once, in parallel, with retries.
 
 <br>
 
