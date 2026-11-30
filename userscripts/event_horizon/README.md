@@ -90,7 +90,7 @@ Click the track name for the queue. Its head counts the releases and loose recor
 
 **Send listens to ListenBrainz** scrobbles what plays, after half a track or four minutes. **Get token** opens ListenBrainz's settings for the token.
 
-With the token, each track in the queue shows its ListenBrainz heart: red when you love it, grey when you hate it. Click the heart to love a track, right-click to hate it; on a loved or hated track the same click takes it back. The heart beside the playing release does the same. The source menu's ListenBrainz part adds:
+With the token, each track in the queue shows its ListenBrainz heart: red when you love it, grey when you hate it. Click the heart to love a track, right-click to hate it; on a loved or hated track the same click takes it back. The heart beside the playing release does the same. The source menu's **ListenBrainz…** submenu adds:
 
 - **Play your loved tracks**: a new queue of your loved tracks, the newest love first. The list shows at once; each track's links are looked up when it is next, and one with nothing to play is passed over.
 - **Only loved tracks** and **Skip hated tracks**: next, previous and shuffle pass over the other tracks. A track you pick still plays, and a track you hate while it plays is skipped. Both are also in the settings.
