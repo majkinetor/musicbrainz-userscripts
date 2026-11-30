@@ -51,11 +51,3 @@ One dashboard to find and fix all a release lacks, and consolidate new ones.
 [Platform Check](./userscripts/platform_check/README.md)<img src="./userscripts/platform_check/icon.svg" align="left" width="32"><br>
 Find a release online and link it only when the barcode, format and track count agree.
 
----
-
-[Scribe](./userscripts/scribe/README.md) <img src="./userscripts/scribe/scribe.svg" align="left" width="32"><br>
-Edit MusicBrainz in your real editor (VS Code, Vim, …).
-
-[Bandcamp Player Enhanced](./userscripts/bandcamp_player_enhanced/README.md)<img src="./userscripts/bandcamp_player_enhanced/icon.svg" align="left" width="32"><br>
-Bandcamp album player with keyboard shortcuts.
-
