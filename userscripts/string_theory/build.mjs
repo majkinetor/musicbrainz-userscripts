@@ -156,7 +156,7 @@ const bodies = parts.map(p => {
   return `// ===== ${p.n} (@run-at ${runAt}) ${'='.repeat(Math.max(0, 50 - p.n.length))}\n`
     // #851: every member, off ones too, can be started only to open its settings (MBU_SETTINGS_ONLY), see __stStarters
     + `(function(__stGM){ var __stSO = 0; var __stGo = function(so){\n`
-    + `  var MBU_SETTINGS_ONLY = !!so; if (so) __stSO = 1;\n`
+    + `  var MBU_SETTINGS_ONLY = !!so, MBU_OPEN = so === 'open'; if (so) __stSO = 1;\n`
     + `  var __stStorage = __stSyncGuard(); var GM_getValue = __stStorage.get, GM_setValue = __stStorage.set;\n`
     // no entries in the manager's menu from the bundle: settings open from the dock and the palette
     + `  var GM_registerMenuCommand = function(){}, GM_unregisterMenuCommand = function(){};
@@ -166,7 +166,7 @@ const bodies = parts.map(p => {
     // "Cannot access 'btnStatus' before initialization" kept Platform Check's panel away until
     // a reload (oblaka). The body stays in a function of its own, so its 'use strict' still counts.
     + `  ${gate}(function(){ try { (function(){\n${p.body}\n})(); } catch (e) { try { console.error('[String Theory] ${p.n} failed while starting — the other scripts carry on:', e); } catch (x) {} } });\n`
-    + `}; __stStarters[${JSON.stringify(p.n)}] = { so: ${p.body.includes('MBU_SETTINGS_ONLY')}, soStarted: function(){ return __stSO; }, go: function(){ __stGo(true); } };\n`
+    + `}; __stStarters[${JSON.stringify(p.n)}] = { so: ${p.body.includes('MBU_SETTINGS_ONLY')}, opens: ${p.body.includes('MBU_OPEN')}, soStarted: function(){ return __stSO; }, go: function(){ __stGo(true); }, open: function(){ __stGo('open'); } };\n`
     + `if ((!__stPlayerOnly || ${JSON.stringify(p.n)} === 'event_horizon') && __stOff.indexOf(${JSON.stringify(p.n)}) < 0) { if (__stRuns(${JSON.stringify(p.n)}, ${JSON.stringify(urlRules(p.meta))})) __stGo();`
     + (FOLLOWS_EH.includes(p.n) ? ` else __stLater(${JSON.stringify(p.n)}, ${JSON.stringify(urlRules(p.meta))}, __stGo);` : '') + ' }'
     + `\n})(typeof GM_info !== 'undefined' ? GM_info : undefined);`;

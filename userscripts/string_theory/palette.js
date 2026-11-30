@@ -255,6 +255,14 @@ function stPalCommands() {
   // Mission Control: a consolidation from a barcode, when no album page is at hand (#1118)
   if (ST_ON_MB && off.indexOf('mission_control') < 0) add({ id: 'mc:barcode', cat: 'Mission Control', label: 'Barcode Consolidation', run: function () { stPalSoon(stBarcodeAsk); } });
 
+  // ISRC Scout: its window on any page, empty where there is no release, for releases and recordings pasted in.
+  // It opens itself where it runs (mbu-open-window), else String Theory starts it only to open the window
+  if (ST_ON_MB && off.indexOf('isrc_scout') < 0) add({ id: 'is:open', cat: 'ISRC Scout', label: 'Open ISRC Scout', run: function () { stPalSoon(function () {
+    if (!document.dispatchEvent(new CustomEvent('mbu-open-window', { detail: 'isrc_scout', cancelable: true }))) return;
+    var st = __stStarters.isrc_scout;
+    if (st && st.opens && !st.soStarted()) st.open();
+  }); } });
+
   // String Theory
   add({ id: 'st:copy', cat: 'String Theory', label: 'Copy versions as Markdown', run: function () {
     stCopy(stVersionsText(), function (ok) { toast(ok ? '✓ Versions copied as Markdown' : '⚠ Couldn’t copy the versions'); });

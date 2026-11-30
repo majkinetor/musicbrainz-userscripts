@@ -15,6 +15,7 @@ const gm = Object.fromEntries(['unsafeWindow', 'GM_info', 'GM', 'GM_setValue', '
   'GM_registerMenuCommand', 'GM_unregisterMenuCommand', 'GM_cookie', 'GM_setClipboard', 'GM_download', 'GM_notification',
   'cloneInto', 'exportFunction',
   'MBU_SETTINGS_ONLY',   // set by String Theory's bundle when it starts a member only to open its settings (#851)
+  'MBU_OPEN',            // set with it when String Theory starts a member only to open its window (Open ISRC Scout)
   ].map(k => [k, 'readonly']));
 
 const rules = {

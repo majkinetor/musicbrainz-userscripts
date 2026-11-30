@@ -117,6 +117,7 @@ Press **Ctrl+K** on any page String Theory runs on and type to filter the comman
 | Dock                          | fold, side, orientation                                           |
 | Scripts                       | turn a script on or off                                           |
 | Mission Control               | Barcode Consolidation: consolidate a new release from its barcode |
+| ISRC Scout                    | Open ISRC Scout: its window on any page, empty with no release    |
 | Search                        | a MusicBrainz search for what you type, see below                 |
 | New issue, New issue with log | a new issue about String Theory or one script, see below          |
 | String Theory                 | copy versions, docs, reload, What's new, Network log              |
