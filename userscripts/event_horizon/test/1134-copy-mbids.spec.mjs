@@ -69,7 +69,7 @@ test('a release group series copies the releases of the groups opened', { tag: '
 });
 
 test('a release group copies only the releases its filter shows', { tag: '@sandbox' }, async ({ page, inject }) => {
-  const j = await ws(page, `release/${REL}?inc=release-groups`), rg = j['release-group'].id;
+  const rg = 'b1392450-e666-3926-a536-22c65f834433'; // OK Computer: CDs, vinyl, cassettes and more
   const kmk = await menu(page, inject, '/release-group/' + rg);
   const all = await ids(page, kmk, 'release', rg);
   await page.keyboard.press('Escape');
