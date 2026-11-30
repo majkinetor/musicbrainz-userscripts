@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.11.30.210000
+// @version      2026.11.30.210457
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15012,12 +15012,12 @@ function plyDock(e) {
     if (!e) { dock.innerHTML = ''; return; }
     ply.nx = null;
     if (e.iaUrl) {
-        dock.innerHTML = '<iframe height="0" title="Player"></iframe>';
+        dock.innerHTML = '<iframe height="0" title="Player"></iframe>' + PLY_BOX_KIT;
         plyAudio(dock.querySelector('iframe'), e.iaUrl);
         plyArm(ply.gen, 'archive', (ply.q[ply.i]?.resume || 0) / 1000);
         return;
     }
-    dock.innerHTML = plyIframe(e.url, e.h);
+    dock.innerHTML = plyIframe(e.url, e.h) + PLY_BOX_KIT;
     const f = dock.querySelector('iframe'), gen = ply.gen, kind = ply.kind;
     f.addEventListener('load', () => {
         if (kind === 'youtube' || kind === 'ytmusic') {
@@ -15265,6 +15265,53 @@ window.addEventListener('message', ev => {
         if (m.ehPly === 'ended') plyEnded(k); else if (m.ehPly !== 'hello') plyState(m.ehPly === 'pause');
     }
 });
+// The video panel moves by its top strip and resizes by its corner; where it was left and how wide stay for the next page
+// (GM 'playerBox': {x, y, w}, the top left corner and the width in CSS pixels). A double click on the strip puts it back.
+const PLY_BOX_KIT = '<i class="ply-mv" data-tip="Move the video\nDouble-click: back to its place and size"></i><i class="ply-rs" data-tip="Resize the video"></i>';
+let plyBox = (() => { try { const b = GM_getValue('playerBox', null); return b && typeof b === 'object' ? b : null; } catch (e) { return null; } })();
+function plyBoxApply() {
+    const dock = document.querySelector('#eh-ply .ply-dock'); if (!dock) return;
+    const b = plyBox, W = innerWidth, H = innerHeight;
+    dock.classList.toggle('ply-moved', !!(b && b.x != null));
+    dock.classList.toggle('ply-sized', !!(b && b.w));
+    if (!b) return;
+    const w = b.w ? Math.max(200, Math.min(b.w, W - 16)) : 0;
+    if (w) dock.style.setProperty('--ply-bw', w + 'px');
+    if (b.x == null) return;
+    const r = dock.getBoundingClientRect(), dw = w || r.width || 360, dh = r.height || 40;
+    dock.style.setProperty('--ply-bx', Math.max(0, Math.min(b.x, W - dw)) + 'px');
+    dock.style.setProperty('--ply-by', Math.max(0, Math.min(b.y, H - Math.min(dh, H))) + 'px');
+}
+function plyBoxSave() { try { GM_setValue('playerBox', plyBox); } catch (e) {} }
+function plyBoxArm(dock) {
+    addEventListener('resize', plyBoxApply, { passive: true });
+    dock.addEventListener('dblclick', ev => {
+        if (!ev.target.closest('.ply-mv')) return;
+        plyBox = null; plyBoxSave(); PLOG.info('the video goes back to its place and size'); plyBoxApply();
+    });
+    dock.addEventListener('pointerdown', ev => {
+        const h = ev.target.closest('.ply-mv,.ply-rs'); if (!h || ev.button !== 0) return;
+        ev.preventDefault();
+        const move = h.classList.contains('ply-mv'), r = dock.getBoundingClientRect(), x0 = ev.clientX, y0 = ev.clientY;
+        plyBox = { ...(plyBox || {}) };
+        if (move || plyBox.x == null) { plyBox.x = r.left; plyBox.y = r.top; }
+        if (!move && !plyBox.w) plyBox.w = r.width;
+        const bx = plyBox.x, by = plyBox.y, bw = plyBox.w || r.width;
+        h.setPointerCapture(ev.pointerId); dock.classList.add('ply-drag');
+        const go = e => {
+            if (move) { plyBox.x = bx + e.clientX - x0; plyBox.y = by + e.clientY - y0; }
+            else plyBox.w = Math.round(Math.max(200, Math.min(bw + e.clientX - x0, innerWidth - 16)));
+            plyBoxApply();
+        };
+        const end = () => {
+            h.removeEventListener('pointermove', go); h.removeEventListener('pointerup', end); h.removeEventListener('pointercancel', end);
+            dock.classList.remove('ply-drag');
+            const q = dock.getBoundingClientRect(); if (move) { plyBox.x = Math.round(q.left); plyBox.y = Math.round(q.top); }
+            plyBoxSave(); PLOG.debug('the video', move ? 'moved to' : 'resized to', plyBox);
+        };
+        h.addEventListener('pointermove', go); h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    });
+}
 // the controls: one element, at the bottom (A, the bar) or in the pinned header (B); outside the header, as a chip at the top right
 let plyCtl = null;
 let plyVgOpen = false;
@@ -15275,6 +15322,7 @@ function plyRoot() {
         root = document.createElement('div'); root.id = 'eh-ply'; root.className = 'mbu-ui';
         root.innerHTML = '<div class="ply-dock"></div>';
         document.documentElement.append(root);
+        plyBoxArm(root.querySelector('.ply-dock'));
     }
     if (!plyCtl) {
         plyCtl = document.createElement('div');
@@ -15311,7 +15359,8 @@ function plyDraw() {
     if (!S.player && ply.i >= 0) { plyClose(); return; }
     const t = ply.q[ply.i]; if (!t) return;
     const root = plyRoot(), bar = PLY_WINDOW || S.playerPlace !== 'chip';
-    root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '');
+    root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '');
+    plyBoxApply();
     plyCtl.className = 'mbu-ui ply-ctl pb' + (bar ? ' pa' : '');
     document.documentElement.classList.toggle('eh-ply-bar', bar);
     const p = t.srcs.find(x => x.key === ply.src) || t.srcs[0], lb = S.playerLb || S.playerScrobble;
@@ -16126,6 +16175,16 @@ html.eh-ply-win .ply-wl{order:2;flex:1;min-height:0;overflow:hidden auto;overscr
 .ply-ctl .ply-lb img,.ply-ctl .ply-lb svg{width:18px;height:18px;display:block}
 #eh-ply .ply-dock{position:fixed;right:16px;width:360px;max-width:calc(100vw - 32px);background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:8px;overflow:hidden}
 #eh-ply .ply-dock:empty{display:none}
+#eh-ply .ply-mv,#eh-ply .ply-rs{position:absolute;z-index:1;display:block;opacity:0;transition:opacity .15s;touch-action:none}
+#eh-ply .ply-mv{left:0;right:0;top:0;height:22px;cursor:move;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+#eh-ply .ply-mv::before{content:"";position:absolute;left:50%;top:7px;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:rgba(255,255,255,.8)}
+#eh-ply .ply-rs{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.8) 60%,transparent 60%,transparent 70%,rgba(255,255,255,.8) 70%,rgba(255,255,255,.8) 80%,transparent 80%)}
+#eh-ply .ply-dock:hover>.ply-mv,#eh-ply .ply-dock:hover>.ply-rs,#eh-ply .ply-dock.ply-drag>.ply-mv,#eh-ply .ply-dock.ply-drag>.ply-rs{opacity:1}
+#eh-ply .ply-dock.ply-drag iframe{pointer-events:none}
+#eh-ply.ply-novid .ply-mv,#eh-ply.ply-novid .ply-rs,html.eh-ply-win #eh-ply .ply-mv,html.eh-ply-win #eh-ply .ply-rs{display:none}
+#eh-ply.ply-vid .ply-dock iframe:not(.ply-nx):not(.ply-old){height:auto;aspect-ratio:16/9}
+html:not(.eh-ply-win) #eh-ply:not(.ply-novid) .ply-dock.ply-moved{left:var(--ply-bx);top:var(--ply-by);right:auto;bottom:auto}
+html:not(.eh-ply-win) #eh-ply:not(.ply-novid) .ply-dock.ply-sized{width:var(--ply-bw);max-width:calc(100vw - 16px)}
 #eh-ply .ply-dock iframe{display:block;width:100%;border:0}
 #eh-ply.ply-novid .ply-dock{width:1px;height:1px;opacity:0;pointer-events:none;border:0}
 #eh-ply .ply-dock iframe.ply-nx,#eh-ply .ply-dock iframe.ply-old{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
