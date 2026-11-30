@@ -262,12 +262,13 @@ test('Scribe tool: the lines changed against the release are marked', { tag: ['@
   check(r.tops.length === 2 && r.tops[0] === 6 + r.i * 16 && r.tops[1] === 6 + (r.i + 2) * 16, `the changed and the new line are marked (${JSON.stringify(r)})`);
 });
 
-test('Scribe tool: the signature ends the text, is not read, and the preview colours the changed lines', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+test('Scribe tool: the signature, then the release line, end the text; neither is read, and the preview colours the changed lines', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
   await openApollo(page, inject, { release: REL, tab: 'release' });
   await page.evaluate(() => window.__apolloEditor.openScribe());
   await page.waitForSelector('#tc-sbpop .tc-sb-none');
-  const last = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.trim().split('\n').pop());
-  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/milic\.info\/musicbrainz-userscripts\)\*<\/sub>$/.test(last), `the last line is the signature (${last})`);
+  const [sig, last] = await page.evaluate(() => document.querySelector('#tc-sbpop .tc-sb-ta').value.trim().split('\n').filter(Boolean).slice(-2));
+  check(/^<!-- release \S+ · format v1/.test(last), `the last line is the release line (${last})`);
+  check(/^<sub>\*Written with \[Apollo Editor\]\(https:\/\/milic\.info\/musicbrainz-userscripts\)\*<\/sub>$/.test(sig), `the signature comes before it (${sig})`);
   await page.evaluate(() => { const ta = document.querySelector('#tc-sbpop .tc-sb-ta'); ta.value = ta.value.replace(/^(- \*\*Title\*\*: .*)$/m, '$1 X'); ta.dispatchEvent(new Event('input')); });
   await page.click('#tc-sbpop .tc-sb-prevbtn');
   const pv = await page.evaluate(() => { const md = document.querySelector('#tc-sbpop .tc-sb-md');

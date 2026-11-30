@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.11.30.110951
+// @version      2026.11.30.112106
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -8569,6 +8569,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     .tc-ed-mk,.tc-ed-tgs{position:absolute;left:0;right:0;top:0;pointer-events:none}.tc-ed-tgs{z-index:2}.tc-ed-h{font-weight:bold;color:var(--mbu-accent-text)}.tc-ed mark{color:inherit;background:color-mix(in srgb,var(--mbu-warn) 45%,transparent);border-radius:2px}
     .tc-ed-tg{position:absolute;left:1px;width:20px;height:16px;padding:0;border:0;background:none;color:var(--mbu-text-weak);cursor:pointer;pointer-events:auto;display:flex;align-items:center;justify-content:center;opacity:.5}.tc-ed-tg:hover{opacity:1;color:var(--mbu-accent)}.tc-ed-tg.off{opacity:1}.tc-ed-tg.off svg{transform:rotate(-90deg)}
     .tc-ed-fold{cursor:pointer;user-select:none}.tc-ed-fold::after{content:" ⋯ " attr(data-n) " lines ";font-weight:normal;color:var(--mbu-text-dim);background:var(--mbu-bg-raised);border-radius:3px;margin-left:6px;padding:0 4px}.tc-ed-fold:hover::after{color:var(--mbu-accent)}
+    .tc-md-p,.tc-md-pb{color:var(--mbu-text-dim)}.tc-md-pb,.tc-md-b{font-weight:bold}.tc-md-i{font-style:italic}.tc-md-li,.tc-md-d{color:var(--mbu-accent);font-weight:bold}.tc-md-lt{color:var(--mbu-accent-text)}.tc-md-u,.tc-md-n{color:var(--mbu-text-weak)}.tc-md-code{background:var(--mbu-bg-raised);border-radius:2px}.tc-md-c{color:var(--mbu-text-dim);font-style:italic}
     .tc-ed-empty .tc-ed::before{content:attr(data-ph);position:absolute;color:var(--mbu-text-dim);pointer-events:none}
     .tc-sb-mk{position:absolute;left:0;right:0;height:16px;background:color-mix(in srgb,var(--mbu-accent) 14%,transparent);border-left:3px solid var(--mbu-accent)}
     .tc-sb-md .tc-sb-chg{background:color-mix(in srgb,var(--mbu-accent-text) 30%,transparent);box-shadow:inset 0 -2px 0 var(--mbu-accent-text);border-radius:3px;padding:0 4px;margin:0 -4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -11390,7 +11391,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const L = [], P = (...x) => L.push(...x), i = m.info;
     // the heading links its parts: each artist (the credit's references) and the title (the release)
     const h1c = sbEmitCredit(i.artist || {}), h1t = m.mbid ? `[${sbE(i.title)}](${ORIGIN}/release/${m.mbid})` : sbE(i.title);
-    P(i.title != null ? `# ${h1c ? h1c + ' — ' : ''}${h1t}` : `# ${sbE(m.h1)}`, '', `<!-- release ${m.mbid} · format v1 · DO NOT EDIT THIS LINE -->`, '');
+    P(i.title != null ? `# ${h1c ? h1c + ' — ' : ''}${h1t}` : `# ${sbE(m.h1)}`, '');
     P('## Release information', '');
     P(`- **Title**: ${sbE(i.title)}`, `- **Artist**: ${sbEmitCredit(i.artist)}`, `- **Release group**: ${i.releaseGroup ? `[${sbE(i.releaseGroup)}]` : ''}`);
     P(`- **Status**: ${i.status}`, `- **Language**: ${i.language}`, `- **Script**: ${i.script}`, `- **Barcode**: ${i.barcode}`, `- **Packaging**: ${i.packaging}`, `- **Disambiguation**: ${sbE(i.disambiguation)}`);
@@ -11405,7 +11406,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       P('');
     }
     P('<!-- references -->'); for (const [lbl, v] of m.refs) P(`[${sbE(lbl)}]: ${v.url}${v.main && v.main !== lbl ? ' (' + v.main + ')' : ''}`);
-    P('', SB_SIG);
+    // the release's line goes last, out of the way (texts from before have it under the heading; both read)
+    P('', SB_SIG, '', `<!-- release ${m.mbid} · format v1 · DO NOT EDIT THIS LINE -->`);
     return L.join('\n');
   }
   const SB_ST_URL = 'https://milic.info/musicbrainz-userscripts';
@@ -11420,7 +11422,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     let lines = String(md).replace(/\r/g, '').split('\n'); const m = { mbid: null, h1: '', info: {}, events: [], labels: [], annotation: null, links: [], media: [], refs: new Map(), sections: new Set(), extra: 0 };
     // a second release in the text (a release pasted beside the one in the box): only the first is read
     const marks = lines.map((l, i) => /^<!-- release \S+ · format/.test(l) ? i : -1).filter(i => i >= 0);
-    if (marks.length > 1) { let cut = marks[1]; for (let j = cut - 1; j > marks[0] && j >= cut - 3; j--) if (/^# /.test(lines[j])) { cut = j; break; } lines = lines.slice(0, cut); m.extra = marks.length - 1; }
+    // the release's line ends its text; in a text from before it sat under the heading, so the second release starts at its own heading
+    const top = k => lines.slice(Math.max(0, k - 3), k).some(l => /^# /.test(l));
+    if (marks.length > 1) { let cut = marks[0] + 1; if (top(marks[0])) { cut = marks[1]; for (let j = cut - 1; j > marks[0] && j >= cut - 3; j--) if (/^# /.test(lines[j])) { cut = j; break; } } lines = lines.slice(0, cut); m.extra = marks.length - 1; }
     const idm = md.match(/<!-- release (\S+) · format/); if (idm) m.mbid = idm[1] === 'null' ? null : idm[1];
     for (const ln of lines) { const r = ln.match(/^\[((?:\\.|[^\]])*)\]:\s+(\S+)(?:\s+\((.*)\))?\s*$/); if (r) m.refs.set(sbU(r[1]), { url: r[2], main: r[3] != null ? r[3] : sbU(r[1]) }); }
     const field = s => { const r = s.match(/^- \*\*[^*]+\*\*:\s?(.*)$/); return r ? r[1] : null; };
@@ -11753,6 +11757,27 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // focus, scrollTop, input events), plus edit(a, b, text) (an edit kept in Ctrl+Z), setMarks(ranges)
   // and setChanged(lines, deletedAt).
   const SB_CHEV = '<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>';
+  // a line's Markdown, a class per character ('' plain): p punctuation, pb bold's stars, li a list marker,
+  // b bold, i italic, code, lt a link's text or a reference, u a URL, d Scribe's delimiters, n a length,
+  // c a comment (and what follows a reference's URL)
+  function sbMdTok(l) {
+    const c = new Array(l.length).fill(''), put = (a, b, k) => { for (let i = a; i < b && i < l.length; i++) c[i] = k; };
+    const all = (re, f) => { let m; re.lastIndex = 0; while ((m = re.exec(l))) { if (!m[0].length) { re.lastIndex++; continue; } f(m, m.index); } };
+    let m;
+    if ((m = /^#{1,6}(?= )/.exec(l))) put(0, m[0].length, 'p');
+    else if ((m = /^(\s*)([-*+]|\d+\.)(?= )/.exec(l))) put(m[1].length, m[0].length, 'li');
+    else if ((m = /^>+/.exec(l))) put(0, m[0].length, 'p');
+    all(/\*\*(?=\S)(.+?)\*\*/g, (m, a) => { put(a, a + m[0].length, 'b'); put(a, a + 2, 'pb'); put(a + m[0].length - 2, a + m[0].length, 'pb'); });
+    all(/(?<![*\w\\])([*_])(?![\s*_])([^*_]+?)(?<!\s)\1(?![*\w])/g, (m, a) => { put(a, a + m[0].length, 'i'); put(a, a + 1, 'p'); put(a + m[0].length - 1, a + m[0].length, 'p'); });
+    all(/\[((?:\\.|[^\]\\])+)\](\([^)\s]*\))?/g, (m, a) => { const e = a + 1 + m[1].length; put(a, a + 1, 'p'); put(a + 1, e, 'lt'); put(e, e + 1, 'p'); if (m[2]) put(e + 1, a + m[0].length, 'u'); });
+    if ((m = /^(\[(?:\\.|[^\]\\])+\]:)(\s+)(\S+)/.exec(l))) { put(m[1].length + m[2].length, m[0].length, 'u'); put(m[0].length, l.length, 'c'); }
+    all(/`[^`]+`/g, (m, a) => put(a, a + m[0].length, 'code'));
+    all(/https?:\/\/[^\s)\]]+/g, (m, a) => { if (!c[a]) put(a, a + m[0].length, 'u'); });
+    all(/ (—|→) /g, (m, a) => put(a + 1, a + 2, 'd'));
+    all(/\(\d+:\d\d(?::\d\d)?\)/g, (m, a) => put(a, a + m[0].length, 'n'));
+    all(/<!--.*?(?:-->|$)/g, (m, a) => put(a, a + m[0].length, 'c'));
+    return c;
+  }
   function sbEditor(placeholder) {
     const w = document.createElement('div'); w.className = 'tc-lp-ta tc-sb-ta'; w.tabIndex = -1;
     w.innerHTML = '<div class="tc-ed-mk"></div><pre class="tc-ed" contenteditable="true" spellcheck="false"></pre><div class="tc-ed-tgs"></div>';
@@ -11765,11 +11790,17 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     const focused = () => document.activeElement === ed;
     function render() {
       const ls = text.split('\n'); let html = '', at = 0, mi = 0; fregs = [];
-      const line = (a, b) => {   // the text [a,b) with its marks
-        let s = '', p = a;
+      const line = (a, b) => {   // the text [a,b): its Markdown coloured, its matches marked
+        const l = text.slice(a, b), cls = sbMdTok(l), mk = new Uint8Array(l.length);
         while (mi < marks.length && marks[mi][1] <= a) mi++;
-        for (let k = mi; k < marks.length && marks[k][0] < b; k++) { const x = Math.max(marks[k][0], p), y = Math.min(marks[k][1], b); if (y <= x) continue; s += esc(text.slice(p, x)) + '<mark>' + esc(text.slice(x, y)) + '</mark>'; p = y; }
-        return s + esc(text.slice(p, b));
+        for (let k = mi; k < marks.length && marks[k][0] < b; k++) for (let x = Math.max(marks[k][0], a); x < Math.min(marks[k][1], b); x++) mk[x - a] = 1;
+        let s = '';
+        for (let i = 0; i < l.length;) {
+          let j = i + 1; while (j < l.length && cls[j] === cls[i] && mk[j] === mk[i]) j++;
+          let h = esc(l.slice(i, j)); if (mk[i]) h = '<mark>' + h + '</mark>'; if (cls[i]) h = `<span class="tc-md-${cls[i]}">${h}</span>`;
+          s += h; i = j;
+        }
+        return s;
       };
       for (let i = 0; i < ls.length; i++) {
         const lv = hd(ls[i]);
