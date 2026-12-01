@@ -6,7 +6,7 @@ const REL = 'https://musicbrainz.org/release/20d82991-89d9-4143-9f7e-5989e73759e
 test.describe('recent playlists', () => {
   test.use({ profile: 'fresh', gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true } } }, pageErrors: ['No valid solution has been found to play this item'] });
 
-  // a playlist a new one replaces is kept, listed in the menu by when it was made, and plays again from there
+  // a playlist a new one replaces is kept, listed in the menu by its release and when it was made, and plays again from there
   test('a replaced playlist is kept and comes back from the menu', { tag: '@prod' }, async ({ page, inject }, testInfo) => {
     await page.goto(REL);
     await inject('event_horizon');
@@ -20,8 +20,10 @@ test.describe('recent playlists', () => {
     await page.locator('#eh-ply [data-ply="lb"]').click();
     await page.locator('#eh-ply-menu [data-m="hist"]').click();
     const item = page.locator('#eh-ply-menu [data-k="0"]');
-    const text = await until(() => item.textContent().catch(() => ''), t => !!t);
-    check(/^\d{4}-\d\d-\d\dT\d\d:\d\d · \d+ tracks$/.test(text.trim()), 'the menu names it by its ISO 8601 time: ' + text);
+    const text = await until(() => item.locator('small').textContent().catch(() => ''), t => !!t);
+    check(/^\d{4}-\d\d-\d\dT\d\d:\d\d · \d+ tracks$/.test(text.trim()), 'the menu dates it by its ISO 8601 time: ' + text);
+    const name = (await item.locator('b').textContent()).trim();
+    check(name === 'Various Artists - Lagos Disco Inferno', 'the menu names it after its release: ' + name);
     await attachShot(testInfo, page.locator('#eh-ply-menu'), 'recent playlists');
     await item.click();
     check(await until(() => page.evaluate(() => window.__ehPlayerTest.state().q.length), v => v === n) === n, 'a click plays it again');

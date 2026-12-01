@@ -2,8 +2,8 @@ import { test, check, until, attachShot } from '../../../dev/test/harness.mjs';
 
 test.use({ gm: { name: 'Event Horizon' } });
 
-// the sandbox account's "Event Horizon test" collection, of five Miles Davis releases
-const COL = '7766058b-3ec5-440f-9798-f21035357e48';
+// the sandbox account's "Event Horizon test" collection, of five Miles Davis releases (remade 2026-12-01, the first was deleted)
+const COL = '2648bcb0-37af-44fc-af13-99aab1b4b796';
 
 test('a collection shows its facts and its releases, with the list\'s views and filter', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
   await page.goto(`https://test.musicbrainz.org/collection/${COL}`);
