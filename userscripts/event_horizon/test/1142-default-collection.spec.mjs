@@ -2,7 +2,7 @@ import { test, expect, pristine, requireLogin, attachShot } from '../../../dev/t
 
 test.use({ gm: { name: 'Event Horizon', persist: true } });
 
-// #1142: the header's collections menu has the player's default ring; a right-click on its button collects into that default
+// #1142: a right-click on a row of the header's collections menu makes it the default; a right-click on its button collects into that default
 test('header default collection per entity type, toggled by right-click', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
   const mb = 'https://test.musicbrainz.org';
   await page.goto(mb);
@@ -21,11 +21,11 @@ test('header default collection per entity type, toggled by right-click', { tag:
     // no default yet: a right-click opens the menu to choose one
     await trigger.click({ button: 'right' });
     await expect(pop).toBeVisible();
-    const ring = pop.locator(`[data-cd="${col}"]`), row = pop.locator(`[data-collchange="${col}"]`);
-    await expect(ring).toHaveAttribute('aria-pressed', 'false');
+    const row = pop.locator(`[data-collchange="${col}"]`);
+    await expect(row).not.toHaveClass(/(^| )def( |$)/);
     await expect(pop.locator('.coll-hint')).toBeVisible();
-    await ring.click();
-    await expect(ring).toHaveAttribute('aria-pressed', 'true');
+    await row.click({ button: 'right' });
+    await expect(row).toHaveClass(/(^| )def( |$)/); await expect(row.locator('.dtag')).toHaveText(/default/i); await expect(row).toHaveAttribute('aria-pressed', 'false');
     await expect(pop.locator('.coll-hint')).toHaveCount(0);
     await attachShot(testInfo, page, 'default-set');
     await page.keyboard.press('Escape');
@@ -46,8 +46,8 @@ test('header default collection per entity type, toggled by right-click', { tag:
     await expect(trigger).toHaveAttribute('data-tip', new RegExp('Right-click: add to "' + name + '"'));
     await trigger.click();
     await expect(row).toBeVisible();
-    await ring.click();
-    await expect(ring).toHaveAttribute('aria-pressed', 'false');
+    await row.click({ button: 'right' });
+    await expect(row).not.toHaveClass(/(^| )def( |$)/);
   } finally {
     await page.request.post(`${mb}/collection/${col}/own_collection/delete`, { form: {} });
   }

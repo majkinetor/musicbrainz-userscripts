@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.084819
+// @version      2026.12.01.113042
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4072,7 +4072,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 .kicker .srch>.ab,.kicker .ab.eh-home,.kicker .ab[data-ehsec],.kicker .ab[data-star]{background:none!important;border-color:transparent;filter:none!important}.kicker .srch>.ab,.kicker .ab[data-ehsec],.kicker .ab[data-star]{color:var(--chip-text)!important}
 .kicker .ab[data-star]{cursor:pointer}
 .eh-collections{position:relative;display:inline-flex;min-width:0}.eh-collections>button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}.eh-collections>button:hover{color:var(--accent)}.eh-collections>button::after{content:'▾';margin-left:5px;font-size:10px}.eh-collections .pop{letter-spacing:normal;text-transform:none;font-weight:400;font-size:13px;max-width:min(380px,calc(100vw - 32px));max-height:65vh;overflow:auto;white-space:normal}.eh-collections .row{width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;cursor:pointer}.eh-collections .row:hover{background:var(--chip)}.eh-collections .row[aria-pressed=true]{color:var(--accent)}.eh-collections .row:disabled{opacity:.5;cursor:wait}.eh-collections .h{padding:8px 12px}.eh-collections .row svg{flex:none;width:14px;height:14px}.eh-collections .row[aria-pressed=false] svg,.eh-collections .coll-ft .row{color:var(--muted)}.eh-collections .coll-ft{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}.eh-collections .coll-gh a{display:inline-flex;align-items:center;gap:6px}.eh-collections .coll-gh svg{width:13px;height:13px}.eh-collections>button .coll-i{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--muted)}.eh-collections>button .coll-i svg{width:12px;height:12px}.eh-collections>button.in .coll-i{color:var(--accent)}.eh-collections>button .coll-i{position:relative;align-items:center;vertical-align:middle}.eh-collections>button .coll-i svg{display:block}.eh-collections>button .coll-i .coll-n{background:none;color:var(--muted);font:inherit;font-weight:700;min-width:0;height:auto;padding:0;margin-left:5px;border-radius:0;line-height:1}.eh-collections .cn{display:flex;flex-direction:column;gap:6px;padding:4px 6px 6px}.eh-collections .cn .hd{padding:4px 3px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.eh-collections .cn input[type=text],.eh-collections .cn textarea{box-sizing:border-box;width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font:13px/1.35 system-ui,sans-serif;outline:0;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.eh-collections .cn input[type=text]:focus,.eh-collections .cn textarea:focus{border-color:var(--accent)}.eh-collections .cn .pb{display:flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer}.eh-collections .cn .pb input{margin:0;accent-color:var(--accent)}.eh-collections .cn .st{padding:0 3px;color:#c0392b}.eh-collections .cn .bt{display:flex;justify-content:flex-end;gap:6px}.eh-collections .cn .bt button{padding:5px 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:13px/1.3 system-ui,sans-serif;cursor:pointer}.eh-collections .cn .bt button:hover:not(:disabled){color:var(--text)}.eh-collections .cn .bt .ok{background:var(--accent);color:#fff}.eh-collections .cn .bt .ok:hover:not(:disabled){color:#fff;filter:brightness(1.1)}.eh-collections .cn .bt button:disabled{opacity:.6;cursor:default}.eh-collections>button .coll-i .coll-n{position:static;display:inline-block;margin-left:4px;align-self:center;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--accent);color:#fff;font:700 10px/15px system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:center;pointer-events:none}
-.eh-collections .cr{display:flex;align-items:center;gap:2px}.eh-collections .cr .row{flex:1;min-width:0}.eh-collections .cr .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-collections .dft{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer}.eh-collections .dft:hover{background:color-mix(in srgb,currentColor 10%,transparent);color:var(--text)}.eh-collections .dft.on{color:var(--accent)}.eh-collections .dft svg{width:16px;height:16px;overflow:visible}.eh-collections .coll-hint{color:var(--muted);font-size:12px}.eh-collections>button.indft{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+.eh-collections .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-collections .row.def{background:color-mix(in srgb,var(--accent) 12%,transparent)}.eh-collections .row.def:hover{background:color-mix(in srgb,var(--accent) 17%,transparent)}.eh-collections .row .dtag{flex:none;margin-left:auto;padding-left:10px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.eh-collections .coll-hint{color:var(--muted);font-size:12px}.eh-collections>button.indft{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
 .eh-collections .pop{scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}@supports selector(::-webkit-scrollbar){.eh-collections .pop{scrollbar-width:auto;scrollbar-color:auto}.eh-collections .pop::-webkit-scrollbar{width:6px;height:6px;background:transparent}.eh-collections .pop::-webkit-scrollbar-thumb{background:var(--mbu-border);border-radius:3px}.eh-collections .pop::-webkit-scrollbar-button{display:none}}
 
 .kicker .ab[data-star]:hover{border-color:var(--accent)}
@@ -13070,9 +13070,10 @@ function collectionPaint(key) {
         const own = first && ME, h = r.group !== group ? '<div class="h label coll-gh">' + (own ? '<a class="coll-me" href="' + MB + '/user/' + encodeURIComponent(ME) + '/collections" data-tip="Your collections">' + SVG(MK_COL) + esc(r.group) + '</a>' : esc(r.group)) + '</div>' : '';
         if (r.group !== group) first = false; group = r.group;
         const nm = names.get(r.label) || r.label;
-        return h + '<div class="cr"><button type="button" class="row opt" data-collkey="' + key + '" data-collchange="' + r.id + '" aria-pressed="' + r.on + '"' + (x.busy || x.loading ? ' disabled' : '') + (nm !== r.label ? ' data-tip="' + esc(r.label) + '"' : '') + '>' + SVG(r.on ? ICK : IPL) + '<span>' + esc(nm) + '</span></button>' + collDefBtn(r.id, !!(d && d.id === r.id), 'a right-click on ' + what) + '</div>';
+        const def = !!(d && d.id === r.id);
+        return h + '<button type="button" class="row opt' + (def ? ' def' : '') + '" data-collkey="' + key + '" data-collchange="' + r.id + '" aria-pressed="' + r.on + '"' + (x.busy || x.loading ? ' disabled' : '') + ' data-tip="' + esc(r.label + collDefTip(def)) + '">' + SVG(r.on ? ICK : IPL) + '<span>' + esc(nm) + '</span>' + collDefTag(def) + '</button>';
     }).join('')
-        + (x.rows && x.rows.some(r => r.id) && !d ? '<div class="h coll-hint">Pick a default with ◯ and a right-click on ' + esc(what) + ' collects into it</div>' : '') + (!x.rows ? '<div class="h">Loading collections…</div>' : !x.rows.some(r => r.id) ? '<div class="h">No collections of this type</div>' : '')
+        + (x.rows && x.rows.some(r => r.id) && !d ? '<div class="h coll-hint">Right-click a collection to make it the default for a right-click on ' + esc(what) + '</div>' : '') + (!x.rows ? '<div class="h">Loading collections…</div>' : !x.rows.some(r => r.id) ? '<div class="h">No collections of this type</div>' : '')
         + (x.error ? '<div class="h" role="alert">' + esc(x.error) + '</div>' : '')
         + '<div class="coll-ft">' + (cn ? plyCollNewHtml(cn) : rows.filter(r => !r.id).map(r => '<button type="button" class="row opt" data-cnew="1">' + SVG(IPL) + '<span>New collection…</span></button>').join('')
         + '<button type="button" class="row opt" data-collrefresh="' + key + '"' + (x.loading || x.busy ? ' disabled' : '') + '>' + SVG(IRF) + '<span>Refresh</span></button>') + '</div>';
@@ -13097,7 +13098,10 @@ function collHeadRight(b) {
     collDefApply(p.dataset.key, collHeadStore(p.dataset.key), open, () => collectionPaint(p.dataset.key));
 }
 document.addEventListener('contextmenu', ev => {
-    const b = ehOn && ev.target.closest && ev.target.closest('#app [data-pop="collections"],#eh-pin .pcol'); if (!b) return;
+    if (!ehOn || !ev.target.closest) return;
+    const row = ev.target.closest('#pop-collections [data-collchange]');
+    if (row) { ev.preventDefault(); const k = row.dataset.collkey; collDefToggle(k, collHeadStore(k), row.dataset.collchange); collectionPaint(k); return; }
+    const b = ev.target.closest('#app [data-pop="collections"],#eh-pin .pcol'); if (!b) return;
     ev.preventDefault(); collHeadRight(b);
 });
 async function collectionLoad(key, force = false) {
@@ -15599,10 +15603,9 @@ function plyCollDef(st) { try { return GM_getValue('plyColl', {})[collDefStore(s
 function plyCollDefSet(st, d) {
     try { const all = GM_getValue('plyColl', {}); if (d) all[collDefStore(st)] = d; else delete all[collDefStore(st)]; GM_setValue('plyColl', all); } catch (e) { LOG.debug('Collection: ' + e.message); }
 }
-// a picker row's default control: the ring, filled for the default; use says what the default is for
-function collDefBtn(id, def, use) {
-    return `<button type="button" class="ply-pa dft${def ? ' on' : ''}" data-cd="${esc(id)}" aria-pressed="${def}" data-tip="${esc(def ? 'The default: ' + use + ' uses it\nClick: clear the default' : 'Make this the default for ' + use)}">${SVG(def ? '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>' : '<circle cx="12" cy="12" r="8"/>')}</button>`;
-}
+// a picker row's default: the row tinted with DEFAULT at its end; a right-click on a row makes it the default or clears it
+const collDefTag = def => def ? '<span class="dtag">default</span>' : '';
+const collDefTip = def => '\nRight-click: ' + (def ? 'clear the default' : 'make this the default');
 // the ring's click: that row becomes the store's default, or the default is cleared
 function collDefToggle(key, st, id) {
     const x = COLLECTIONS.get(key), r = x && x.rows && x.rows.find(v => v.id === id), d = plyCollDef(st);
@@ -15700,9 +15703,13 @@ function plyCollPick(btn, type) {
     m.addEventListener('click', ev => {
         const b = ev.target.closest('button'); if (!b || b.disabled) return;
         if (b.dataset.cc) collectionChange(key, b.dataset.cc);
-        else if (b.dataset.cd) { collDefToggle(key, type, b.dataset.cd); plyCollDraw(m); plyHeadPaint(); } else if (b.dataset.cr) collectionLoad(key, true);
+        else if (b.dataset.cr) collectionLoad(key, true);
         else if (b.dataset.cnew) plyCollNewOpen(m);
         else if (b.dataset.cnx) { m._cn = null; plyCollDraw(m); }
+    });
+    m.addEventListener('contextmenu', ev => {
+        const b = ev.target.closest('[data-cc]'); if (!b) return;
+        ev.preventDefault(); collDefToggle(key, type, b.dataset.cc); plyCollDraw(m); plyHeadPaint();
     });
     m.addEventListener('submit', ev => { ev.preventDefault(); plyCollNewSave(m, ev.target); });
     plyCollDraw(m);
@@ -15788,11 +15795,11 @@ function plyCollDraw(m) {
         const own = r.group === rows[0].group && ME;
         const h = r.group !== group ? `<div class="hd">${own ? `<a class="coll-me" href="${MB}/user/${encodeURIComponent(ME)}/collections" target="_blank" rel="noopener" data-tip="Your collections">${SVG(MK_COL)}${esc(r.group)}</a>` : esc(r.group)}</div>` : ''; group = r.group;
         const def = d && d.id === r.id, nm = names.get(r.label) || r.label;
-        return h + `<div class="cr"><button type="button" class="it" role="menuitemcheckbox" data-cc="${esc(r.id)}" aria-checked="${r.on}"${off} data-tip="${esc((r.on ? 'Remove this ' : 'Add this ') + what + (r.on ? ' from ' : ' to ') + '"' + nm + '"')}">${SVG(r.on ? '<path d="m5 12 4 4L19 6"/>' : '<path d="M12 5v14M5 12h14"/>')}<span>${esc(nm)}</span></button>${collDefBtn(r.id, def, 'a click on Collect ' + what)}</div>`;
+        return h + `<button type="button" class="it${def ? ' def' : ''}" role="menuitemcheckbox" data-cc="${esc(r.id)}" aria-checked="${r.on}"${off} data-tip="${esc((r.on ? 'Remove this ' : 'Add this ') + what + (r.on ? ' from ' : ' to ') + '"' + nm + '"' + collDefTip(def))}">${SVG(r.on ? '<path d="m5 12 4 4L19 6"/>' : '<path d="M12 5v14M5 12h14"/>')}<span>${esc(nm)}</span>${collDefTag(def)}</button>`;
     }).join('')
         + (!x.rows ? `<div class="st">${x.error ? esc(x.error) : 'Reading your collections…'}</div>` : !rows.length ? `<div class="st">You have no ${what} collections</div>` : '')
         + (x.rows && x.error ? `<div class="st" role="alert">${esc(x.error)}</div>` : '')
-        + (rows.length && !d ? `<div class="st">Pick a default with ◯ and a click on the button collects into it</div>` : '')
+        + (rows.length && !d ? `<div class="st">Right-click a collection to make it the default for a click on the button</div>` : '')
         + '<hr>' + (cn ? plyCollNewHtml(cn) : (create ? `<button type="button" class="it ft" role="menuitem" data-cnew="1">${SVG('<path d="M12 5v14M5 12h14"/>')}<span>New collection…</span></button>` : '')
         + `<button type="button" class="it ft" role="menuitem" data-cr="1"${off}>${SVG('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>')}<span>Refresh</span></button>`);
     collNewPut(m, focus);
@@ -16117,7 +16124,7 @@ const PLY_CSS = `
 .ply-pa svg{width:18px;height:18px;overflow:visible}
 .coll-n{position:absolute;top:0;right:0;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--accent,#ba478f);color:#fff;font:700 10px/15px system-ui,sans-serif;letter-spacing:0;text-align:center;pointer-events:none}
 .ply-pa.on:not(.love){color:var(--accent,#ba478f)}
-.ply-pa.on:not(.love):not(.dft)::after{content:"";position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
+.ply-pa.on:not(.love)::after{content:"";position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
 .ply-pa.love.on{color:var(--mbu-bad,#c2413b)}.ply-pa.love.on svg{fill:currentColor}
 .ply-pa.love.hate{color:color-mix(in srgb,var(--text,#222) 55%,transparent)}.ply-pa.love.hate svg{fill:currentColor}
 .ply-menu .qv,.ply-wl .qv{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin:-2px -4px;border-radius:4px;color:var(--muted,#777);opacity:0;cursor:pointer}
@@ -16133,8 +16140,9 @@ svg .eh-hb{display:none}.hate svg .eh-hh{display:none}.hate svg .eh-hb{display:i
 .ply-menu .ply-ck>svg:last-child{margin-left:auto;color:var(--accent,#ba478f)}
 .ply-pa[aria-disabled]{opacity:.35;cursor:default}
 .ply-pa.busy{opacity:.55;cursor:progress}
-.ply-menu .cr{display:flex;align-items:center;gap:2px}.ply-menu .cr .it{flex:1;min-width:0}.ply-menu .cr .it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ply-menu .cr .dft svg{width:16px;height:16px}
+.ply-menu .it[data-cc] span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ply-menu .it.def{background:color-mix(in srgb,var(--accent,#ba478f) 12%,transparent)}.ply-menu .it.def:hover{background:color-mix(in srgb,var(--accent,#ba478f) 17%,transparent)}
+.ply-menu .it .dtag{flex:none;margin-left:auto;padding-left:10px;color:var(--accent,#ba478f);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 #eh-ply-coll{z-index:9997;width:min(300px,calc(100vw - 16px))}
 #eh-ply-coll .st{max-width:100%}
 .ply-menu .it[disabled]{opacity:.5;cursor:default}
@@ -16762,7 +16770,6 @@ function onClick(ev) {
     if (d.collrefresh) { collectionLoad(d.collrefresh, true); return; }
     const cpop = b.closest('#pop-collections');
     if (cpop && d.cnew) { plyCollNewOpen(cpop); return; }
-    if (cpop && d.cd) { collDefToggle(cpop.dataset.key, collHeadStore(cpop.dataset.key), d.cd); collectionPaint(cpop.dataset.key); return; }
     if (cpop && d.cnx) { cpop._cn = null; cpop._draw(); popFit(cpop); return; }
     if (d.picardgo) { kmkClose(b); picardSend(d.picardgo); return; }
     if (d.pop && b.classList.contains('kmk')) kmkFill(b);
