@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.224405
+// @version      2026.12.01.225152
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15440,6 +15440,8 @@ function plyCmd(play) {
     const k = ply.kind;
     if (play && ply.cold === ply.gen && ply.i >= 0) { PLOG.info('play: reloading the', k, 'widget loaded without a click'); plyGo(ply.i, ply.src); return; }
     PLOG.info(play ? 'play' : 'pause', 'asked of', k);
+    // the ended last track plays again from its start (an ended widget starts over)
+    const t = ply.q[ply.i]; if (play && t && t.done) { t.done = false; t.played = 0; plyWake(true); plyProg(); }
     if (ply.yt) plyPost(JSON.stringify({ event: 'command', func: play ? 'playVideo' : 'pauseVideo', args: [] }));
     else if (k === 'spotify') plyPost({ command: 'toggle' });
     else if (k === 'soundcloud') plyPost(JSON.stringify({ method: play ? 'play' : 'pause' }));
@@ -15505,6 +15507,8 @@ function plySeek(ms) {
     else if (k === 'soundcloud') plyPost(JSON.stringify({ method: 'seekTo', value: ms }));
     else plyPost({ ehPlyCmd: 'seek', pos: ms / 1000 });
     t.played = ms; plyProg(); plySave();
+    // the queue's last track, once ended, stays the current one: a seek back into it plays it again, with its clock and its end
+    if (t.done && (!t.len || ms < t.len - 500)) { PLOG.info('seek back into the ended track: plays it again'); t.done = false; plyWake(true); plyCmd(true); }
 }
 // what the widgets say. YouTube: its state, 0 ended, 1 playing, 2 paused. Spotify: ready, then playback_update with
 // isPaused, position and duration (it doesn't start on its own: told to toggle once ready). SoundCloud: ready, then the
