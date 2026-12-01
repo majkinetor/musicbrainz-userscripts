@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 11:30 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-01 11:39 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1054,6 +1054,8 @@ Single keys work on an entity's page, in the viewer or on MusicBrainz's. **Ctrl+
 | Space           | play or pause                                                                                                                |
 | ← / →           | 5 seconds back or forward                                                                                                    |
 | Ctrl+← / Ctrl+→ | previous or next track                                                                                                       |
+| M               | mute or unmute the player                                                                                                    |
+| Ctrl+↑ / Ctrl+↓ | louder or quieter, 5 a step                                                                                                  |
 | Ctrl+P          | toggle the player                                                                                                            |
 | Ctrl+Space      | the playlist: arrows pick, Enter plays                                                                                       |
 | Alt+1 / Alt+2   | the playing release / recording in or out of its default collection                                                          |

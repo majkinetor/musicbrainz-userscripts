@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.113042
+// @version      2026.12.01.113915
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15244,7 +15244,22 @@ function plyVolShow(v) {
     const r = plyCtl && plyCtl.querySelector('.ply-vol'); if (r) { if (+r.value !== v) r.value = v; r.style.setProperty('--p', v + '%'); }
     const n = plyCtl && plyCtl.querySelector('.ply-vn'); if (n) n.textContent = v;
     const b = plyCtl && plyCtl.querySelector('[data-ply="mute"]');
-    if (b) { b.innerHTML = plyVolIc(v); b.setAttribute('aria-pressed', String(!v)); b.dataset.tip = v ? 'Mute' : 'Unmute'; b.setAttribute('aria-label', b.dataset.tip); }
+    if (b) { b.innerHTML = plyVolIc(v); b.setAttribute('aria-pressed', String(!v)); b.dataset.tip = plyVolTip(v); b.setAttribute('aria-label', v ? 'Mute' : 'Unmute'); }
+}
+// the volume's keys, as the shortcuts have them now (rebound or turned off); the defaults are KEY_CMDS' own
+const PLY_VOL_KEYS = { mute: 'm', volup: 'ctrl+arrowup', voldn: 'ctrl+arrowdown' };
+function plyVolKey(id) {
+    const k = S.keysOn === false ? '' : S.keys && S.keys[id] != null ? S.keys[id] : PLY_VOL_KEYS[id];
+    const sym = { arrowleft: '←', arrowright: '→', arrowup: '↑', arrowdown: '↓' };
+    return k ? k.split('+').map(p => sym[p] || (p.length === 1 ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1))).join('+') : '';
+}
+// the speaker's tooltip: the volume, then what each click, wheel and key does to it
+function plyVolTip(v) {
+    const m = plyVolKey('mute'), up = plyVolKey('volup'), dn = plyVolKey('voldn');
+    return `Volume ${v}%`
+        + `\nClick${m ? ' / ' + m : ''}: ${v ? 'mute' : 'unmute'}`
+        + '\nWheel: louder or quieter'
+        + (up || dn ? `\n${[up, dn].filter(Boolean).join(' / ')}: ${up && dn ? 'louder or quieter' : up ? 'louder' : 'quieter'}` : '');
 }
 // a jump to ms into the track, in each widget's words
 function plySeek(ms) {
@@ -15432,7 +15447,7 @@ function plyDraw() {
         : PLY_RGCV.get(t.rg) !== '' ? `<a class="ply-cov" href="${MB}/recording/${t.rid}" target="_blank" rel="noopener" aria-label="Open the recording" data-tip="${esc(t.title + '\nClick: open the recording in a new tab\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"><img src="${esc(PLY_RGCV.get(t.rg) || caaSrc('release-group', t.rg))}" alt=""></a>` : '') : '';
     const prog = ply.ctl && t.len ? `<span class="ply-pr seek" data-ply="seek" aria-label="Position"><i></i>${bar ? '' : '<b class="ply-hv"></b>'}</span>` : '<span class="ply-pr" aria-hidden="true"><i></i></span>';
     const menu = `<button type="button" class="ply-b ply-lb${lb && t.ok != null ? ' sent' : ''}" data-ply="lb" aria-haspopup="menu" aria-label="Playing from ${esc(p.name)}" data-tip="Playing from ${esc(p.name)}${lb && t.ok != null ? '\nListen sent' : ''}\nClick: sources, ListenBrainz, stop">${icon(p, 18)}</button>`;
-    const v = +S.playerVol, vol = plyHasVol() ? `<span class="ply-vg"><button type="button" class="ply-b" data-ply="mute" aria-pressed="${!v}" aria-label="${v ? 'Mute' : 'Unmute'}" data-tip="${v ? 'Mute' : 'Unmute'}">${plyVolIc(v)}</button><span class="ply-vp"><b class="ply-vn">${v}</b><input type="range" class="ply-vol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume"></span></span>` : '';
+    const v = +S.playerVol, vol = plyHasVol() ? `<span class="ply-vg"><button type="button" class="ply-b" data-ply="mute" aria-pressed="${!v}" aria-label="${v ? 'Mute' : 'Unmute'}" data-tip="${esc(plyVolTip(v))}">${plyVolIc(v)}</button><span class="ply-vp"><b class="ply-vn">${v}</b><input type="range" class="ply-vol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume"></span></span>` : '';
     plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}`; });
     const im = plyCtl.querySelector('.ply-cov img');
     if (im?.dataset.plyrel) plyCoverWire(im); else if (im) im.onerror = () => im.closest('.ply-cov')?.remove();
@@ -16152,7 +16167,8 @@ svg .eh-hb{display:none}.hate svg .eh-hh{display:none}.hate svg .eh-hb{display:i
 .ply-menu .hd a.coll-me:hover{color:var(--accent,#ba478f);text-decoration:underline}
 .ply-menu .hd a.coll-me svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2}
 #eh-ply{position:fixed;z-index:9995;font:14px/1.3 system-ui,sans-serif;color:var(--text,#222)}
-#eh-ply:has(.ply-vg:hover,.ply-vg.vo){z-index:9997}
+#eh-ply:has(.ply-vg:hover,.ply-vg.vo,.ply-vg:focus-within){z-index:9997}
+#eh-pin:has(.ply-vg:hover,.ply-vg.vo,.ply-vg:focus-within){z-index:9997}
 .ply-ctl{text-transform:none;letter-spacing:normal;font-weight:normal;min-width:0}
 .ply-ctl .ply-g{display:inline-flex;align-items:center;gap:2px;flex:none}
 .ply-ctl .ply-b{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:none;color:inherit;cursor:pointer;text-decoration:none}
@@ -20464,6 +20480,10 @@ const KEY_CMDS = [
     ['prev', 'Previous track in the player', 'ctrl+arrowleft', () => { if (!plyKeyOn()) return false; plyStep(-1); return true; }],
     ['next', 'Next track in the player', 'ctrl+arrowright', () => { if (!plyKeyOn()) return false; plyStep(1); return true; }],
     // taking the key keeps the browser's print dialog shut
+    // the player's volume, 5 a step, as the wheel over the speaker; the speaker's tooltip names these keys
+    ['mute', 'Mute or unmute the player', 'm', () => { if (!plyKeyOn() || !plyHasVol()) return false; plyMute(); return true; }],
+    ['volup', 'Louder in the player', 'ctrl+arrowup', () => { if (!plyKeyOn() || !plyHasVol()) return false; plyVolSet(Math.min(100, +S.playerVol + 5)); return true; }],
+    ['voldn', 'Quieter in the player', 'ctrl+arrowdown', () => { if (!plyKeyOn() || !plyHasVol()) return false; plyVolSet(Math.max(0, +S.playerVol - 5)); return true; }],
     ['player', 'Toggle player', 'ctrl+p', () => { plyToggle(); return true; }],
     // the player's own buttons: the default release and recording collections, and ListenBrainz's love
     ['collrel', 'Collect the playing release', 'alt+1', () => plyKeyPa('rel')],
@@ -20490,7 +20510,7 @@ const plyKeyList = () => {
     (n?.querySelector('.qi[aria-current]') || n?.querySelector('.qi'))?.focus({ preventScroll: true });
     return true;
 };
-const KEY_REPEAT = new Set(['back5', 'fwd5']);
+const KEY_REPEAT = new Set(['back5', 'fwd5', 'volup', 'voldn']);
 // the head's buttons when the playlist shows them, else their actions without a button, with a toast to tell what happened
 const plyKeyPa = k => {
     const t = ply.q[ply.i]; if (!t) return false;
