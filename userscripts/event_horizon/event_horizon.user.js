@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.201322
+// @version      2026.12.01.203702
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16792,7 +16792,7 @@ function plyLbFilt() { ply.nxShuf = -1; if (ply.i >= 0) { lbFeedback(); plyDraw(
 // MBID), so the comparison doesn't take that one for a love taken back.
 const LB_COLL = 'ListenBrainz Loves';
 // the description it is made with; the Sync link is the collection page's (lbCollSyncNow)
-const LB_COLL_DESC = 'Your loved tracks on ListenBrainz. Managed by Event Horizon (https://github.com/majkinetor/musicbrainz-userscripts): loving or unloving a track in its player updates this collection. To bring in loves made elsewhere, play your loved tracks, or open this collection in Event Horizon and click Sync with ListenBrainz. Changes made here by hand are undone at the next sync.';
+const LB_COLL_DESC = "Your loved tracks on ListenBrainz, managed by [https://milic.info/musicbrainz-userscripts/|Event Horizon]. Loving or unloving a track in EH player updates this collection. To bring in loves made elsewhere, use player option ''Play your loved tracks'', or use ''Sync with ListenBrainz'' EH collection menu item. Changes made here by hand are undone at the next sync.";
 const LB_SYNC_I = '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3h3"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-3h-3"/>';
 // a collection page's collection is the user's loves one: the one remembered, or before any is, the user's own by that name
 function lbIsLoves(g) {
