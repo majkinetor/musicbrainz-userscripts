@@ -1,6 +1,10 @@
 # String Theory — Unified Documentation
 
+<<<<<<< HEAD
 *Built 2026-12-01 12:20 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+=======
+*Built 2026-12-01 12:23 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+>>>>>>> 953fa6988 (Platform Check: a Bandcamp result on a label's own domain is read at its bandcamp.com address (#1144))
 
 ## Table of contents
 

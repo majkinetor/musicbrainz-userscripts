@@ -15,7 +15,7 @@ test('Bandcamp standalone tracks are releases; album tracks and unreadable track
 });
 
 test('a track search keeps track pages, an album search album pages (#1144)', { tag: '@unit' }, async () => {
-  const source = await functionSource('platform_check', ['searchBandcampNative']);
+  const source = await functionSource('platform_check', ['searchBandcampNative', 'bandcampAddress']);
   const urls = ['https://artist.bandcamp.com/album/record', 'https://artist.bandcamp.com/track/song'];
   const body = urls.map((url, i) => `<a href="${url}?from=search&amp;search_item_id=${i + 1}&amp;search_item_type=x">result</a>`.repeat(3)).join('') + ' '.repeat(5000);
   let requested = '';
@@ -26,11 +26,19 @@ test('a track search keeps track pages, an album search album pages (#1144)', { 
   check(albums.length === 1 && albums[0] === urls[0] && requested.includes('item_type=a'), `album search: ${JSON.stringify(albums)} ${requested}`);
 });
 
-test('a result on a label domain is skipped (#1144)', { tag: '@unit' }, async () => {
-  const source = await functionSource('platform_check', ['searchBandcampNative']);
-  const body = '<a href="https://music.label.com/track/song?from=search&amp;search_item_id=7">result</a><a href="https://artist.bandcamp.com/track/song?from=search&amp;search_item_id=8">result</a>' + ' '.repeat(5000);
+test('a result on a label domain is read at its bandcamp.com address (#1144)', { tag: '@unit' }, async () => {
+  const source = await functionSource('platform_check', ['searchBandcampNative', 'bandcampAddress']);
+  const hit = id => `<a href="https://music.label.com/track/song?from=search&amp;search_item_id=${id}&amp;search_item_type=t">result</a>`.repeat(3);
+  const body = hit(7) + hit(8) + ' '.repeat(5000);
   const asked = [];
-  const search = new Function('gmGet', 'appendLog', `${source}; return searchBandcampNative;`)(async url => { asked.push(url); return { ok: true, status: 200, responseText: body, ms: 1 }; }, () => {});
+  const gmGet = async url => {
+    asked.push(url);
+    if (url.includes('/search?')) return { ok: true, status: 200, responseText: body, ms: 1 };
+    if (url.endsWith('track=7')) return { ok: true, status: 200, responseText: '{&quot;linkback&quot;:&quot;https://label.bandcamp.com/track/song&quot;}' };
+    return { ok: true, status: 200, responseText: '<title>Client Challenge</title>' };
+  };
+  const search = new Function('gmGet', 'appendLog', `${source}; return searchBandcampNative;`)(gmGet, () => {});
   const found = await search('Artist Song', 'Bandcamp', 't');
-  check(found.length === 1 && found[0] === 'https://artist.bandcamp.com/track/song' && asked.length === 1, `label domain: ${JSON.stringify(found)} ${JSON.stringify(asked)}`);
+  check(found.length === 1 && found[0] === 'https://label.bandcamp.com/track/song', `label domain: ${JSON.stringify(found)}`);
+  check(asked.filter(u => u.includes('EmbeddedPlayer')).length === 2, `one embed request per result: ${JSON.stringify(asked)}`);
 });

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.01.121055
+// @version      2026.12.01.122254
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -7844,13 +7844,33 @@ async function searchBandcampNative(query, label, type = 'a') {
         appendLog(label, `Native: blocked by Cloudflare challenge (cookie-less request) — falling through`, 'warn');
         return [];
     }
-    // Bandcamp's search-result anchors point at full *.bandcamp.com/album/<slug>
-    // URLs. Strip query strings and dedupe. #1144: a result on a label's own domain
-    // (music.monstercat.com) is skipped: only bandcamp.com addresses are offered.
-    const urls = [...res.responseText.matchAll(/href="(https?:\/\/[a-z0-9-]+\.bandcamp\.com\/(?:album|track)\/[^"?#]+)/gi)].map(m => m[1]).filter(u => (type === 't' ? /\/track\//i : /\/album\//i).test(u));
-    const unique = [...new Set(urls)];
+    // Bandcamp's search-result anchors point at the release page, ?from=search&search_item_id=<id>…;
+    // strip the query and dedupe. #1144: a label with its own domain (music.monstercat.com) is
+    // linked there, a host the script can't reach: its *.bandcamp.com page is read from the
+    // embed player on bandcamp.com, by the item's id. Only bandcamp.com addresses are offered.
+    const hits = [...res.responseText.matchAll(/href="(https?:\/\/[a-z0-9.-]+\/(album|track)\/[^"?#]+)\?from=search(?:&amp;|&)search_item_id=(\d+)/gi)]
+        .filter(m => m[2].toLowerCase() === (type === 't' ? 'track' : 'album'));
+    const unique = [], seen = new Set();
+    for (const [, u, kind, id] of hits) {
+        if (seen.has(id) || seen.size === 10) continue;
+        seen.add(id);
+        const real = /^https?:\/\/[a-z0-9-]+\.bandcamp\.com\//i.test(u) ? u : await bandcampAddress(u, kind.toLowerCase(), id, label);
+        if (real && !unique.includes(real)) unique.push(real);
+        if (unique.length === 5) break;
+    }
     appendLog(label, `Native: ${unique.length} unique release link(s)`, unique.length ? 'ok' : 'warn');
-    return unique.slice(0, 5);
+    return unique;
+}
+
+// The *.bandcamp.com address of a release that Bandcamp's search links on the label's own domain,
+// from the embed player's data ("linkback"); null when it names none (or Bandcamp's bot check answers).
+async function bandcampAddress(url, kind, id, label) {
+    const res = await gmGet(`https://bandcamp.com/EmbeddedPlayer/${kind}=${id}`);
+    const path = url.replace(/^https?:\/\/[^/]+/, '');
+    const esc = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const real = res.ok && res.responseText.match(new RegExp(`https?://[a-z0-9-]+\\.bandcamp\\.com${esc}(?=["&?#\\\\])`, 'i'))?.[0];
+    appendLog(label, real ? `Native: ${url} is ${real}` : `Native: no bandcamp.com address found for ${url}`, real ? 'info' : 'warn');
+    return real || null;
 }
 
 async function scanBandcamp({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists }) {
