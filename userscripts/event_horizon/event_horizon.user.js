@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.125530
+// @version      2026.12.01.131347
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14831,6 +14831,17 @@ const PLY_HIST = 5;
 function plyHist() { try { const h = GM_getValue('playerHistory', []); return Array.isArray(h) ? h.filter(x => x && Array.isArray(x.q) && x.q.length) : []; } catch (e) { return []; } }
 const plySig = q => q.map(t => t.rel + '/' + t.key).join(',');
 const plyStamp = t => { const d = new Date(t || Date.now()), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+// A kept playlist's name: its first release's "artist - title", else its first recording's, then "+N" for the other
+// releases and recordings in it
+function plyName(q) {
+    const seen = new Set(); let first = null;
+    for (const t of q) {
+        const rel = !(t.standalone || !('relAc' in t)) && t.rel, k = rel ? 'r:' + rel : 't:' + (t.rid || t.key);
+        if (seen.has(k)) continue; seen.add(k);
+        if (!first || (rel && !first.rel)) first = { rel, name: rel ? (t.relAc ? t.relAc + ' - ' : '') + (t.relTitle || 'Release') : (t.artist ? t.artist + ' - ' : '') + (t.title || 'Track') };
+    }
+    return first ? first.name + (seen.size > 1 ? ' +' + (seen.size - 1) : '') : '';
+}
 function plyArchive() {
     const q = ply.q; if (ply.i < 0 || !Array.isArray(q) || q.length < 2) return;
     const sig = plySig(q);
@@ -16019,6 +16030,8 @@ function plyMenu(btn, html, pick, align) {
     const m = document.createElement('div'); m.id = 'eh-ply-menu'; m.className = 'mbu-ui ply-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = html;
     document.documentElement.append(m);
+    // a submenu opens from its menu's button, which a redraw of the player can have replaced: a detached button sits at 0,0
+    if (!btn.isConnected && kind) btn = [...document.querySelectorAll(`[data-ply="${kind}"]`)].find(x => x.getClientRects().length) || btn;
     const r = btn.getBoundingClientRect(), player = align === 'player' && plyCtl ? plyCtl.getBoundingClientRect() : null;
     if (player) { m.style.minWidth = '0'; m.style.width = Math.min(player.width, innerWidth) + 'px'; }
     const h = m.offsetHeight, w = m.offsetWidth;
@@ -16146,7 +16159,7 @@ function plyLbMenu(btn) {
             : PLY_BUS ? `<button type="button" class="it" role="menuitem" data-m="win">${SVG(PLY_I.win)}<span>Open in window</span></button>` : '')
         + (plyHasVol() ? `<div class="ply-mvol"><button type="button" class="ply-b" data-m="mute" aria-label="${+S.playerVol ? 'Mute' : 'Unmute'}">${plyVolIc(+S.playerVol)}</button><input type="range" class="ply-mv" min="0" max="100" step="1" value="${+S.playerVol}" aria-label="Volume"></div>` : '')
         + `<button type="button" class="it" role="menuitem" data-m="x" style="color:var(--mbu-bad,#c2413b)">${SVG(PLY_I.x)}<span>Stop and close</span></button>`);
-    const pick = v => { if (v.k) plySrc(v.k); else if (v.m === 'lb') plyMenu(btn, lb, pick); else if (v.m === 'hist') plyMenu(btn, '<div class="hd">Recent playlists</div>' + hist.map((x, k) => `<button type="button" class="it" role="menuitem" data-k="${k}">${SVG(PLY_I.note)}<span>${plyStamp(x.made)} · ${x.q.length} tracks</span></button>`).join(''), w => plyRestore(+w.k)); else if (v.m === 'loved') plyLovedPlay(); else if (v.m === 'fltLoved' || v.m === 'fltHated') { const k = v.m === 'fltLoved' ? 'playerLoved' : 'playerHated'; S[k] = !plyLbOpt(k); save(); PLOG.info(k, S[k] ? 'on' : 'off'); toast((k === 'playerLoved' ? 'Only loved tracks: ' : 'Skip hated tracks: ') + (S[k] ? 'on' : 'off')); plyLbFilt(); } else if (v.m === 'loadcoll') plyLoadMenu(btn); else if (v.m === 'savecoll') plySaveMenu(btn); else if (v.m === 'video') plyVideo(); else if (v.m === 'win') plyToWindow(); else if (v.m === 'tab') { if (PLY_WINDOW) plyToTab(); else plyControl('to-tab', PLY_ID); } else if (v.m === 'x') plyClose(); else if (v.m === 'mute') plyMute(); };
+    const pick = v => { if (v.k) plySrc(v.k); else if (v.m === 'lb') plyMenu(btn, lb, pick); else if (v.m === 'hist') plyMenu(btn, '<div class="hd">Recent playlists</div>' + hist.map((x, k) => `<button type="button" class="it ph" role="menuitem" data-k="${k}">${SVG(PLY_I.note)}<span><b>${esc(plyName(x.q))}</b><small>${plyStamp(x.made)} · ${x.q.length} tracks</small></span></button>`).join(''), w => plyRestore(+w.k)); else if (v.m === 'loved') plyLovedPlay(); else if (v.m === 'fltLoved' || v.m === 'fltHated') { const k = v.m === 'fltLoved' ? 'playerLoved' : 'playerHated'; S[k] = !plyLbOpt(k); save(); PLOG.info(k, S[k] ? 'on' : 'off'); toast((k === 'playerLoved' ? 'Only loved tracks: ' : 'Skip hated tracks: ') + (S[k] ? 'on' : 'off')); plyLbFilt(); } else if (v.m === 'loadcoll') plyLoadMenu(btn); else if (v.m === 'savecoll') plySaveMenu(btn); else if (v.m === 'video') plyVideo(); else if (v.m === 'win') plyToWindow(); else if (v.m === 'tab') { if (PLY_WINDOW) plyToTab(); else plyControl('to-tab', PLY_ID); } else if (v.m === 'x') plyClose(); else if (v.m === 'mute') plyMute(); };
     plyMenu(btn, parts.join('<hr>'), pick);
     document.querySelector('#eh-ply-menu .ply-mv')?.addEventListener('input', ev => plyVolSet(+ev.target.value));
 }
@@ -16177,6 +16190,9 @@ svg .eh-hb{display:none}.hate svg .eh-hh{display:none}.hate svg .eh-hb{display:i
 .ply-menu .it .dtag{flex:none;margin-left:auto;padding-left:10px;color:var(--accent,#ba478f);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 #eh-ply-coll{z-index:9997;width:min(300px,calc(100vw - 16px))}
 #eh-ply-coll .st{max-width:100%}
+.ply-menu .it.ph span{display:flex;flex-direction:column;min-width:0}
+.ply-menu .it.ph b{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:inherit}
+.ply-menu .it.ph small{color:var(--muted,#777);font-size:12px}
 .ply-menu .it[disabled]{opacity:.5;cursor:default}
 .ply-menu .it[aria-checked=true]{color:var(--accent,#ba478f)}
 .ply-menu .it[aria-checked=false] svg,.ply-menu .it.ft{color:var(--muted,#777)}

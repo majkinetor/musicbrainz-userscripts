@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 13:09 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-01 13:14 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -964,7 +964,7 @@ Click the track name for the queue. Its head counts the releases and loose recor
 
 - **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it.
 - **Load collection** and **Save playlist as collection**.
-- **Recent playlists…**: the last five queues.
+- **Recent playlists…**: the last five queues. Each is named after its first release as "artist - title", or its first recording when it has no release. "+N" counts the other releases and recordings in it.
 
 **Send listens to ListenBrainz** scrobbles what plays, after half a track or four minutes. **Get token** opens ListenBrainz's settings for the token.
 
