@@ -54,10 +54,10 @@ test('right-drag picks collection rows and removes them', { tag: ['@sandbox', '@
     // a row's own remove shows on hover and takes that row out at once
     const two = await rows.nth(1).getAttribute('data-colrm');
     expect(two).not.toBe(keep);
-    const x = rows.nth(1).locator('[data-colrm-one]');
-    await expect(x).toHaveCSS('opacity', '0');
+    const x = rows.nth(1).locator('[data-colrm-one]'), xc = rows.nth(1).locator('td.crm-x');
+    await expect(xc).toHaveCSS('opacity', '0');
     await rows.nth(1).hover();
-    await expect(x).toHaveCSS('opacity', '1');
+    await expect(xc).toHaveCSS('opacity', '1');
     await x.click();
     await expect(rows).toHaveCount(1);
     await expect(page.locator(`#app tr[data-colrm="${two}"]`)).toHaveCount(0);
