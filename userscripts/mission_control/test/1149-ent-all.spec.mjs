@@ -15,7 +15,7 @@ test('#1149: take all artist links in and out', { tag: ['@sandbox'] }, async ({ 
     const send = (t, d) => document.dispatchEvent(new CustomEvent(t, { detail: JSON.stringify(d) }));
     const a = n => ({ type: 'artist', mbid: 'a' + n, name: 'Artist ' + n });
     const findings = [
-      { key: 'deezer', name: 'Deezer', url: 'https://www.deezer.com/album/1', state: 'new' },
+      { key: 'deezer', name: 'Deezer', url: 'https://www.deezer.com/album/1', state: 'new', barcode: '0123' },
       ...[1, 2, 3].map(n => ({ key: 'ent:artist:a' + n + ':sp', icon: 'spotify', name: 'Artist ' + n + ' · Spotify', url: 'https://open.spotify.com/artist/' + n, state: 'new', entity: a(n) })),
       { key: 'ent:artist:a4:am', icon: 'audiomack', name: 'Artist 4 · Audiomack', url: 'https://audiomack.com/a4', state: 'unsure', why: 'an account that may be the artist or the label', entity: a(4) },
       { key: 'ent:label:l1:bp', icon: 'beatport', name: 'Blue Note · Beatport', url: 'https://www.beatport.com/label/x/1', state: 'unsure', entity: { type: 'label', mbid: 'l1', name: 'Blue Note' } }];
@@ -42,7 +42,10 @@ test('#1149: take all artist links in and out', { tag: ['@sandbox'] }, async ({ 
   // the same look as a lane's button
   const font = l => l.evaluate(b => getComputedStyle(b).fontSize + ' ' + getComputedStyle(b).textTransform);
   const lane = page.locator('#mc-root [data-act="lane-all"]').first();
-  if (await lane.count()) check((await font(btn)) === (await font(lane)), `as a lane's button (${await font(btn)} vs ${await font(lane)})`);
+  const box = async l => { const r = await l.boundingBox(); return [await font(l), Math.round(r.height)].join(' '); };
+  check((await box(btn)) === (await box(lane)), `the same size as a lane's button (${await box(btn)} vs ${await box(lane)})`);
+  const inRow = await btn.evaluate(b => { const r = b.getBoundingClientRect(), p = b.closest('.mc-sub').getBoundingClientRect(); return r.top >= p.top && r.bottom <= p.bottom; });
+  check(inRow, 'inside its heading row');
 
   await btn.click();
   await waitOn(0);
