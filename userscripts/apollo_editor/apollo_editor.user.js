@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.01.122739
+// @version      2026.12.01.130928
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -3053,11 +3053,18 @@
   }
   // A badge inside a field reserves its room as padding. It is measured once per content (`key`), not on every
   // tick: measuring right after the tick's writes made the browser lay the whole release editor out, about 100 ms (#1095).
-  // The badge sits at a fixed distance from the field's right edge, so only its content changes the room it needs.
+  // The badge sits at a fixed distance from the field's right edge (its CSS `right`), so the room is that distance
+  // plus the badge's own width, never the field's geometry: measured against the field, a badge caught before its
+  // styles or its field's layout settled reserved half the field, and the cached room then cut the name short.
   function riBadgeRoom(inp, host, b, key) {
+    const cs = getComputedStyle(b);
+    if (cs.position !== 'absolute') return;   // its styles not applied yet: the next tick measures
+    const right = parseFloat(cs.right) || 0;
+    key += '\x01' + right;   // Mammoth's pin, arriving later, moves the badge left
     if (b._roomKey === key && inp.style.getPropertyValue('padding-right')) return;
-    const pr = Math.ceil(host.getBoundingClientRect().right - b.getBoundingClientRect().left) + 4;
-    if (pr <= 4) return;   // not laid out yet (a hidden tab): the next tick measures again
+    const w = b.getBoundingClientRect().width;
+    if (!w) return;   // not laid out yet (a hidden tab): the next tick measures again
+    const pr = Math.ceil(right + w) + 4;
     b._roomKey = key;
     if (inp.style.getPropertyValue('padding-right') !== pr + 'px') { inp.style.setProperty('box-sizing', 'border-box', 'important'); inp.style.setProperty('padding-right', pr + 'px', 'important'); }
     Log.cat('Release').debug('badge room:', inp.id, pr + 'px');
