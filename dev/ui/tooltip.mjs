@@ -64,6 +64,10 @@ const CSS = [
     'background:inherit;border:1px solid var(--mbu-border,#cfc6e6);border-right:0;border-bottom:0;transform:rotate(45deg)}',
     '#mbu-tip.mbu-tip-up::before{top:auto;bottom:-5px;border:1px solid var(--mbu-border,#cfc6e6);border-left:0;border-top:0}',
     '#mbu-tip.mbu-tip-card:not(.mbu-tip-up)::before{background:var(--mbu-bg-raised,#faf9fe)}',
+    // beside the element (place 'left' or 'right'): the arrow on the near edge, at --mbu-tip-ay
+    '#mbu-tip:is(.mbu-tip-l,.mbu-tip-r){transform:none}',
+    '#mbu-tip.mbu-tip-l::before{left:auto;right:-5px;top:calc(var(--mbu-tip-ay,50%) - 5px);border:1px solid var(--mbu-border,#cfc6e6);border-left:0;border-bottom:0}',
+    '#mbu-tip.mbu-tip-r::before{left:-5px;top:calc(var(--mbu-tip-ay,50%) - 5px);border:1px solid var(--mbu-border,#cfc6e6);border-right:0;border-top:0}',
     // the text form
     '#mbu-tip .mbu-tip-lead{font-weight:600;color:var(--mbu-text,#222)}',
     '#mbu-tip .mbu-tip-p{margin:0;color:var(--mbu-text-dim,#555)}',
@@ -320,7 +324,7 @@ function mbuTip(el, content, opts) {
 }
 // A rich tip for every element matching a selector, now and after any re-render:
 //   mbuTipOn('.tc-badge[data-slot]', function (el) { return html; }, { interactive: true, card: true })
-// opts: interactive (the pointer can move onto it), card (mbuTipCard markup), wide, place: 'above', delay (ms)
+// opts: interactive (the pointer can move onto it), card (mbuTipCard markup), wide, place: 'above', 'left' or 'right', delay (ms)
 function mbuTipOn(selector, fn, opts) {
     mbuTipS().prov.push({ sel: selector, fn: fn, opts: opts || {} });
     mbuTipStart();
@@ -440,6 +444,21 @@ function mbuTipPlace(t, a, place) {
     if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
     t.style.left = '0px'; t.style.top = '0px';
     var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
+    t.classList.remove('mbu-tip-l', 'mbu-tip-r');
+    // beside it, for an element whose own popup opens above or below (a volume slider): the other side when one has no room, else above or below
+    if (place === 'left' || place === 'right') {
+        var fitL = r.left - gap - w >= m, fitR = r.right + gap + w <= vw - m;
+        var side = place === 'left' ? (fitL ? 'l' : fitR ? 'r' : '') : (fitR ? 'r' : fitL ? 'l' : '');
+        if (side) {
+            var cy = r.top + r.height / 2, y = Math.max(m, Math.min(vh - h - m, Math.round(cy - h / 2)));
+            t.style.left = Math.round(side === 'l' ? r.left - gap - w : r.right + gap) + 'px';
+            t.style.top = y + 'px';
+            t.style.setProperty('--mbu-tip-ay', Math.max(12, Math.min(h - 12, Math.round(cy - y))) + 'px');
+            t.classList.remove('mbu-tip-up');
+            t.classList.add('mbu-tip-' + side);
+            return;
+        }
+    }
     var below = place !== 'above';
     if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= m) below = false;
     else if (!below && r.top - gap - h < m && r.bottom + gap + h <= vh - m) below = true;

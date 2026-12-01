@@ -19,6 +19,16 @@ test(`volume slider over the playlist, keys in its tooltip (${place})`, { tag: [
   expect(tip).toContain('Volume 100%');
   expect(tip).toContain('Click / M: mute');
   expect(tip).toContain('Ctrl+↑ / Ctrl+↓: louder or quieter');
+  // the tooltip opens beside the speaker, clear of the slider that opens under or over it
+  await mute.hover();
+  await expect(page.locator('#mbu-tip.mbu-tip-on')).toBeVisible();
+  await page.screenshot({ path: `test-results/player-volume-tip-${place}.png` });
+  const clear = await page.evaluate(() => {
+    const a = document.getElementById('mbu-tip').getBoundingClientRect(), b = [...document.querySelectorAll('.ply-vp')].find(x => x.getClientRects().length).getBoundingClientRect();
+    return a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+  });
+  expect(clear).toBe(true);
+  await page.mouse.move(5, 500);
   // the playlist open, then the speaker hovered: the slider is the top element where it shows
   await page.keyboard.press('Control+Space');
   await expect(page.locator('#eh-ply-menu:has(.ply-list-head)')).toBeVisible();
