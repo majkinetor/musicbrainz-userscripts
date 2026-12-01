@@ -38,6 +38,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = 'majkinetor/musicbrainz-userscripts';
+// Deprecated scripts: still in the repo, but a change to them is no news, so they get no changelog
+// entry and no release section (Scribe lives on as Apollo's tool).
+const RETIRED = new Set(['scribe']);
 const YES = process.argv.includes('--yes');
 const SILENT = process.argv.includes('--silent');
 const CI = !!process.env.CI;   // in the release workflow the PDF manual is required, not best-effort
@@ -138,7 +141,7 @@ function changedScripts() {
   const base = changedScripts.base = prev && tryRun(() => git('rev-parse', '--verify', '--quiet', `refs/tags/${prev.tag}`)) ? prev.tag : 'stable';
   const files = tryRun(() => git('diff', '--name-only', `${base}...main`)) || '';
   const dirs = new Set();
-  for (const f of files.split('\n')) { const m = f.match(/^userscripts\/([^/]+)\/.*\.user\.js$/); if (m && existsSync(resolve(ROOT, `userscripts/${m[1]}`))) dirs.add(m[1]); }   // a removed script has nothing to release
+  for (const f of files.split('\n')) { const m = f.match(/^userscripts\/([^/]+)\/.*\.user\.js$/); if (m && !RETIRED.has(m[1]) && existsSync(resolve(ROOT, `userscripts/${m[1]}`))) dirs.add(m[1]); }   // a removed or retired script has nothing to release
   return dirs;
 }
 
