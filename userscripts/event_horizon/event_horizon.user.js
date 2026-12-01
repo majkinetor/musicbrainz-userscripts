@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.122739
+// @version      2026.12.01.122800
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -20486,7 +20486,14 @@ const KEY_CMDS = [
     ['forward', 'Forward', 'ctrl+l', () => { history.forward(); return true; }],
     ['search', 'Search', 's', keySearch],
     // the page's own Play button: the release's, the recording's or the collection's, by the click setting
-    ['play', 'Play in the player', 'p', () => { const b = ehOn && document.querySelector('#app button[data-playall], #app button[data-playrec], #app button[data-colplay="all"]'); if (!b) return false; b.click(); return true; }],
+    // a folded tracklist draws no tools, so its release plays without the button
+    ['play', 'Play in the player', 'p', () => {
+        const b = ehOn && document.querySelector('#app button[data-playall], #app button[data-playrec], #app button[data-colplay="all"]');
+        if (b) { b.click(); return true; }
+        if (!(ehOn && S.player && data && data.rel && data.rel.media && document.querySelector('#app #s-tl'))) return false;
+        if (S.playerClick === 'append') plyAddRelease(data.rel); else plyStart(data.rel);
+        return true;
+    }],
     // while the player plays or waits; a focused button keeps its own Space
     ['playpause', 'Play or pause the player', 'space', () => { if (!(ply.i >= 0 || plyRemote) || document.activeElement?.closest?.('button,a[href],[role=button],summary')) return false; const play = !!ply.paused; plyCmd(play); ply.paused = !play; plyDraw(); return true; }],
     // #1083: while the player plays or waits; the seek keys only where the player can seek
