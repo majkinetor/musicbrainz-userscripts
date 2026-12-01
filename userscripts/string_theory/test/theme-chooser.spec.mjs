@@ -44,7 +44,8 @@ test.describe('theme chooser', () => {
   test('opened from the palette with a field focused, it takes the keys and gives the focus back', { tag: ['@sandbox'] }, async ({ page, inject }) => {
     await page.goto(`${SANDBOX}/search/edits`, { waitUntil: 'load', timeout: 60000 });
     await inject('string_theory');
-    await page.evaluate(() => { const f = document.querySelector('input[type=text], input:not([type])'); f.id ||= 'tc-field'; f.setAttribute('data-tc-field', ''); f.focus(); });
+    await page.evaluate(() => { const f = document.createElement('input'); f.setAttribute('data-tc-field', ''); document.body.prepend(f); f.focus(); });
+    check(await page.evaluate(() => document.activeElement.hasAttribute('data-tc-field')), 'a field has the focus');
     await page.keyboard.press('Control+k');
     await page.waitForSelector('#st-pal-q', { timeout: 10000 });
     await page.keyboard.type('theme chooser');
