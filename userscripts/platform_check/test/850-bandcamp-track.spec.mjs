@@ -3,11 +3,13 @@ import { test, check, functionSource } from '../../../dev/test/harness.mjs';
 test('Bandcamp standalone tracks are releases; album tracks and unreadable tracks are not', { tag: '@unit' }, async () => {
   const source = await functionSource('platform_check', ['fetchBandcampMeta']);
   const html = albumId => `<script data-tralbum="${JSON.stringify({ current: { type: 'track', title: 'Song', album_id: albumId }, trackinfo: [{ title: 'Song' }] }).replace(/"/g, '&quot;')}"></script><script type="application/ld+json">{"numTracks":1,"byArtist":{"name":"Artist"},"musicReleaseFormat":"DigitalFormat"}</script>`;
-  let body = html(null);
-  const read = new Function('gmGet', 'normBarcode', 'pcCreditsBandcamp', `${source}; return fetchBandcampMeta;`)(async () => ({ ok: true, responseText: body }), x => x, () => []);
+  let body = html(null), ua = null;
+  const read = new Function('gmGet', 'normBarcode', 'pcCreditsBandcamp', `${source}; return fetchBandcampMeta;`)(async (u, o) => { ua = o?.headers?.['User-Agent']; return { ok: true, responseText: body }; }, x => x, () => []);
   const url = 'https://artist.bandcamp.com/track/song';
   const single = await read(url);
   check(single?.tracks === 1 && single.title === 'Song' && single.format === 'Digital', `standalone track: ${JSON.stringify(single)}`);
+  // #1144: the script's own User-Agent gets a label-domain page redirected off bandcamp.com
+  check(ua === navigator.userAgent, `the page is read with the browser's User-Agent: ${ua}`);
   body = html(123);
   check(await read(url) === null, 'an album track is rejected');
   body = '<html>no track data</html>';
