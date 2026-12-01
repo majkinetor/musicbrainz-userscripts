@@ -3,7 +3,7 @@ import { test, expect } from '../../../dev/test/harness.mjs';
 // the window's playing iframe: since #1084 (2026-11-20) the next track preloads beside it (.ply-nx), and a crossfade keeps the old one a moment (.ply-old)
 const PLAYING = '#eh-ply iframe:not(.ply-nx):not(.ply-old)';
 
-test.use({ gm: { name: 'Event Horizon', persist: 'tabs', values: { view: { on: true, player: true }, plyWin: true } } });
+test.use({ gm: { name: 'Event Horizon', persist: 'tabs', values: { playerStallOff: true, view: { on: true, player: true }, plyWin: true } } });
 
 test('appending from a tab updates the window without restarting playback', { tag: '@sandbox' }, async ({ page, context, inject }) => {
   await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
@@ -93,7 +93,7 @@ test('separate player survives its opening tab and another tab controls it', { t
 });
 
 test.describe('tab player', () => {
-  test.use({ gm: { name: 'Event Horizon', persist: 'tabs', values: { view: { on: true, player: true }, plyWin: false } } });
+  test.use({ gm: { name: 'Event Horizon', persist: 'tabs', values: { playerStallOff: true, view: { on: true, player: true }, plyWin: false } } });
   test('starting playback in a second tab stops the first', { tag: '@sandbox' }, async ({ page, context, inject }) => {
     await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
     await page.goto('https://test.musicbrainz.org/');
