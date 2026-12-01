@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.181750
+// @version      2026.12.01.190733
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4135,7 +4135,7 @@ h1:has(>.disamb){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.25
 .by{font-size:16px;font-weight:600}
 .cs-list{display:flex;flex-wrap:wrap;gap:6px 8px;list-style:none;padding:0;margin:10px 0}.cs-u{display:inline-flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border-radius:999px;color:var(--text)!important;text-decoration:none!important}.cs-u:hover{background:var(--hover)}.cs-u .hm-av{width:28px;height:28px;font-size:13px}.cs-p{margin:8px 0;color:var(--muted)}.cs-p a{font-weight:600}.col-nav>a[aria-busy=true],.cs-p a[aria-busy=true]{opacity:.5;pointer-events:none}.col-nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}.col-nav>a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)!important;text-decoration:none!important}.col-nav>a:hover{color:var(--accent)!important}.col-nav svg{width:16px;height:16px;flex:none}
 .col-desc{margin-top:12px;max-width:80ch;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}.col-desc.cut{cursor:pointer}.col-desc.open{display:block}.col-desc>*{margin:0}.col-desc>*+*{margin-top:0}
-.colh .facts{margin-top:10px;padding-top:0;border-top:0}.colh .facts:empty{display:none}.colh .nocover .col-tmk{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--border);color:var(--accent);display:grid;place-items:center}.colh .col-tmk svg{width:18px;height:18px}
+.colh .eh-lbcov{display:grid;place-items:center;background:#2b2440}.colh .eh-lbcov svg{width:78%;height:78%;display:block}.colh .facts{margin-top:10px;padding-top:0;border-top:0}.colh .facts:empty{display:none}.colh .nocover .col-tmk{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:var(--bg);border:1px solid var(--border);color:var(--accent);display:grid;place-items:center}.colh .col-tmk svg{width:18px;height:18px}
 .hist{margin-top:24px}.hbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.hbar .lb{color:var(--muted);font-size:13px}
 .hist>.hbar{position:sticky;top:var(--eh-pin-h,0px);z-index:25;padding:2px 10px 14px;background:var(--eh-bar);box-shadow:0 -12px 0 var(--eh-bar);transition:top .18s}
 /* an open group's header pins under the Group bar, an open run's under it and an open edit's under those, so a group's
@@ -10333,11 +10333,14 @@ const COL_SIDE_I = [
 function colHero(d) {
     const g = d.g, side = g.side.filter(([, h]) => !/merge/i.test(h));
     const ico = h => { const p = new URL(h, MB).pathname, m = COL_SIDE_I.find(([r]) => r.test(p)); return m ? SVG(m[1]) : ''; };
-    const nav = side.length ? `<nav class="col-nav">${side.map(([t, h]) => `<a href="${esc(colActionHref(h, g.id))}">${ico(h)}<span>${esc(t)}</span></a>`).join('')}</nav>` : '';
+    // the loves collection, the owner's, gets the loves cover and a Sync link
+    const loves = lbIsLoves(g), sync = loves ? `<a href="${MB}/collection/${esc(g.id)}" role="button" data-lbsync data-tip="Bring this collection in line with your loves on ListenBrainz
+Adds the loves made elsewhere, removes the ones taken back">${SVG(LB_SYNC_I)}<span>Sync with ListenBrainz</span></a>` : '';
+    const nav = side.length || sync ? `<nav class="col-nav">${side.map(([t, h]) => `<a href="${esc(colActionHref(h, g.id))}">${ico(h)}<span>${esc(t)}</span></a>`).join('')}${sync}</nav>` : '';
     const desc = g.desc ? `<div class="col-desc">${g.desc}</div>` : '';
     // the cover is the collection icon, marked with the kind of entity it holds
     const t = (g.type || '').toLowerCase(), k = CL_IK.find(k => t.includes(k.replace(/-/g, ' '))) || g.ent;
-    const pic = g.cover ? `<div class="picw"><img class="cover mpic" src="${esc(g.cover)}" alt="${esc(g.title)}" referrerpolicy="no-referrer"></div>` : `<div class="nocover pg">${bigMk(MK_COL)}${k && MBU_ENT_ICONS[k] ? `<span class="col-tmk">${SVG(MBU_ENT_ICONS[k])}</span>` : ''}</div>`;
+    const pic = loves && !g.cover ? `<div class="picw"><div class="cover eh-lbcov" role="img" aria-label="${esc(g.title)}">${lbLovesArt()}</div></div>` : g.cover ? `<div class="picw"><img class="cover mpic" src="${esc(g.cover)}" alt="${esc(g.title)}" referrerpolicy="no-referrer"></div>` : `<div class="nocover pg">${bigMk(MK_COL)}${k && MBU_ENT_ICONS[k] ? `<span class="col-tmk">${SVG(MBU_ENT_ICONS[k])}</span>` : ''}</div>`;
     return pgHero(g, 'collection', MK_COL, g.type || 'Collection', [
         ...g.facts.map(([l, v]) => [l, v, 'wide']),
         ['MBID', `<span>${copyB(g.id)}</span>`, 'wide'],
@@ -16266,12 +16269,12 @@ function plySrcMenu(btn, t, pick) {
 }
 // a new recording collection of yours, made through MusicBrainz's form; its MBID
 // (rid: a recording it starts from, whose type, a recording collection, MusicBrainz's form then picks: its words are translated)
-async function colCreate(name, rid) {
+async function colCreate(name, rid, desc = '') {
     const form = await mbnFetch(`${MB}/collection/create?recording=${rid}`, { credentials: 'include' });
     if (!form.ok) throw new Error('MusicBrainz answered ' + form.status);
     const f = colnewParse(await form.text()), type = f && (f.cur.type || (f.types.find(t => t.on) || {}).v);
     if (!type) throw new Error('MusicBrainz did not provide a recording collection form');
-    const body = new URLSearchParams({ 'edit-list.name': name.trim(), 'edit-list.type_id': type, 'edit-list.description': '' });
+    const body = new URLSearchParams({ 'edit-list.name': name.trim(), 'edit-list.type_id': type, 'edit-list.description': desc });
     const created = await mbnFetch(MB + '/collection/create', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
     const gid = (new URL(created.url || MB).pathname.match(new RegExp('^/collection/(' + MBID.source + ')/?$', 'i')) || [])[1];
     if (!created.ok || !gid) throw new Error('MusicBrainz did not create the collection');
@@ -16697,6 +16700,52 @@ function plyLbFilt() { ply.nxShuf = -1; if (ply.i >= 0) { lbFeedback(); plyDraw(
 // recording MusicBrainz has since merged is kept under the recording it became (lbCollAlias, from a lookup of the old
 // MBID), so the comparison doesn't take that one for a love taken back.
 const LB_COLL = 'ListenBrainz Loves';
+// the description it is made with; the Sync link is the collection page's (lbCollSyncNow)
+const LB_COLL_DESC = 'Your loved tracks on ListenBrainz. Managed by Event Horizon (https://github.com/majkinetor/musicbrainz-userscripts): loving or unloving a track in its player updates this collection. To bring in loves made elsewhere, play your loved tracks, or open this collection in Event Horizon and click Sync with ListenBrainz. Changes made here by hand are undone at the next sync.';
+const LB_SYNC_I = '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3h3"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-3h-3"/>';
+// a collection page's collection is the user's loves one: the one remembered, or before any is, the user's own by that name
+function lbIsLoves(g) {
+    if (!ME || !g || g.owner !== ME) return false;
+    const c = GM_getValue('lbLovesColl', null), gid = c && c.me === ME ? c.gid : '';
+    return gid ? gid === g.id : g.title === LB_COLL;
+}
+// its cover: the ListenBrainz logo with a heart where the circuit is (the logo whole if its parts are not the seven known)
+function lbLovesArt() {
+    const s = ((ST_ICONS.listenbrainz || {}).svg || ''), p = s.match(/<path [^>]*\/>/g) || [];
+    if (p.length !== 7) return s;
+    const heart = '<path d="M12 21.3C6.2 16.6 2 13.2 2 8.6 2 5.5 4.4 3 7.5 3c1.8 0 3.4.9 4.5 2.3C13.1 3.9 14.7 3 16.5 3 19.6 3 22 5.5 22 8.6c0 4.6-4.2 8-10 12.7z" transform="translate(79.2 53.77) scale(2.15)" fill="#fffedb"/>';
+    return s.replace(/<path[\s\S]*<\/svg>$/, p[0] + p[1] + p[5] + p[6] + heart + '</svg>').replace('<svg', '<svg aria-hidden="true"');
+}
+// the collection page's Sync with ListenBrainz: the loved playlist's sync without playing, then the page again
+let lbSyncBusy = false;
+async function lbCollSyncNow() {
+    if (lbSyncBusy) return;
+    if (!lbToken()) { toast('Add your ListenBrainz token in the settings first'); return; }
+    const d = data; lbSyncBusy = true;
+    try {
+        toast('Reading your loved tracks from ListenBrainz…');
+        if (!await lbFeedback(true)) { toast('ListenBrainz didn\'t give your loved tracks'); return; }
+        const loved = LB_FB.list.filter(x => x.score === 1 && MBID.test(x.rid || '')).map(x => x.rid);
+        if (!loved.length) { toast('No loved tracks on ListenBrainz'); return; }
+        const have = await lbCollSync(loved); if (!have) return;
+        const x = have.diff || {}, said = [x.added ? x.added + ' added' : '', x.removed ? x.removed + ' removed' : ''].filter(Boolean).join(', ');
+        PLOG.info('synced the loves collection', x);
+        toast((said ? 'Synced with ListenBrainz: ' + said : 'Already in line with ListenBrainz') + (x.kept ? `; ${x.kept} not loved kept, too many to remove` : ''));
+        if (!x.added && !x.removed) return;
+        kpWrote();
+        if (d && d.kind === 'collection' && d.g) {
+            const y = await mbTab('collection', d.g.id, '');
+            if (data === d) { d.listsX = [y]; if (y.col) Object.assign(d.g, y.col); const sy = scrollY; render(); keepY(sy); }
+        }
+    } catch (e) { PLOG.warn('Sync with ListenBrainz: ' + e.message); toast('Sync with ListenBrainz failed: ' + e.message); }
+    finally { lbSyncBusy = false; }
+}
+document.addEventListener('click', ev => {
+    const b = ehOn && ev.target.closest && ev.target.closest('#app [data-lbsync]');
+    if (!b) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    lbCollSyncNow();
+}, true);
 let lbCollAsk = null;
 function lbLovesColl(rid) {
     if (!ME) return Promise.resolve('');
@@ -16705,7 +16754,7 @@ function lbLovesColl(rid) {
     return lbCollAsk || (lbCollAsk = (async () => {
         const j = JSON.parse(await wsText(`collection?editor=${encodeURIComponent(ME)}&inc=user-collections&limit=100`, true, PLOG));
         let gid = ((j.collections || []).find(x => x['entity-type'] === 'recording' && x.name === LB_COLL) || {}).id || '';
-        if (!gid) { if (!rid) return ''; gid = await colCreate(LB_COLL, rid); PLOG.info('made the collection', LB_COLL, gid); toast('Made the collection ' + LB_COLL + ' for your loves'); }
+        if (!gid) { if (!rid) return ''; gid = await colCreate(LB_COLL, rid, LB_COLL_DESC); PLOG.info('made the collection', LB_COLL, gid); toast('Made the collection ' + LB_COLL + ' for your loves'); }
         GM_setValue('lbLovesColl', { me: ME, gid });
         return gid;
     })().finally(() => { lbCollAsk = null; }));
@@ -16740,6 +16789,7 @@ async function lbCollSync(loved) {
     catch (e) { if (!/no such/i.test(e.message)) throw e; GM_setValue('lbLovesColl', null); gid = await lbLovesColl(loved[0]); if (!gid) return null; have = await lbCollRead(gid); }
     const alias = GM_getValue('lbCollAlias', {}) || {}, to = r => alias[r] || r;
     const add = [...new Set(loved.map(to))].filter(r => !have.has(r));
+    const before = have.size, diff = { added: 0, removed: 0, kept: 0 };
     if (add.length) {
         toast('Adding ' + add.length + ' loved tracks to the collection ' + LB_COLL + '…');
         await lbCollPut(gid, add, true);
@@ -16752,14 +16802,17 @@ async function lbCollSync(loved) {
             catch (e) { PLOG.debug('loved recording ' + r + ': ' + e.message); }
         }
         GM_setValue('lbCollAlias', alias);
+        diff.added = Math.max(0, have.size - before);
     }
     const want = new Set(loved.map(to)), del = [...have.keys()].filter(r => !want.has(r));
     // a removal of most of the collection is more likely a short answer from ListenBrainz than loves taken back
     if (del.length && (del.length <= 10 || del.length < have.size / 2)) {
         await lbCollPut(gid, del, false);
         for (const r of del) have.delete(r);
-    } else if (del.length) PLOG.warn('the loves collection holds ' + del.length + ' tracks not loved; not removed, too many');
+        diff.removed = del.length;
+    } else if (del.length) { PLOG.warn('the loves collection holds ' + del.length + ' tracks not loved; not removed, too many'); diff.kept = del.length; }
     for (const r of loved) if (alias[r] && have.has(alias[r])) have.set(r, have.get(alias[r]));
+    have.diff = diff;
     return have;
 }
 // a love or its take-back from the player, in the collection too

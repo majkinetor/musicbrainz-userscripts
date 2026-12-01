@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 18:18 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-01 19:07 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -971,7 +971,7 @@ Click the track name for the queue. Its head counts the releases and loose recor
 
 With the token, each track in the queue shows its ListenBrainz heart: red when you love it, grey when you hate it. Click the heart to love a track, right-click to hate it; on a loved or hated track the same click takes it back. The heart beside the playing release does the same. The source menu's **ListenBrainz…** submenu adds:
 
-- **Play your loved tracks**: a new queue of your loved tracks, the newest love first. Signed in to MusicBrainz, your loves are also kept in a recording collection, *ListenBrainz Loves* (made the first time), and the whole list plays at once from it. Each time you play your loved tracks, loves made or taken back elsewhere are brought over; a love from the player goes there right away. Signed out, each track's links are looked up when it is next. A track with nothing to play is passed over.
+- **Play your loved tracks**: a new queue of your loved tracks, the newest love first. Signed in to MusicBrainz, your loves are also kept in a recording collection, *ListenBrainz Loves* (made the first time), and the whole list plays at once from it. Each time you play your loved tracks, loves made or taken back elsewhere are brought over; a love from the player goes there right away. The collection's page shows a cover with a heart and a **Sync with ListenBrainz** link, which brings the loves over without playing them. Signed out, each track's links are looked up when it is next. A track with nothing to play is passed over.
 - **Only loved tracks** and **Skip hated tracks**: next, previous and shuffle pass over the other tracks. A track you pick still plays, and a track you hate while it plays is skipped.
 
 The hearts and the two options come from one ListenBrainz request, and play never waits for it.
