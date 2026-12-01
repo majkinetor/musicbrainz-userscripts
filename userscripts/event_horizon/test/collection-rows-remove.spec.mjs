@@ -3,7 +3,7 @@ import { test, expect, requireLogin, mbJson } from '../../../dev/test/harness.mj
 test.use({ gm: { name: 'Event Horizon', persist: true } });
 
 // Right-dragging over a collection's rows picks them for removal, without folding the page's sections,
-// and the header's Remove takes them out of the collection on MusicBrainz.
+// and the header's Remove takes them out of the collection on MusicBrainz; a row's hover remove takes out that one.
 test('right-drag picks collection rows and removes them', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
   const mb = 'https://test.musicbrainz.org';
   await page.goto(mb); await requireLogin(page);
@@ -51,10 +51,21 @@ test('right-drag picks collection rows and removes them', { tag: ['@sandbox', '@
     await expect(rows).toHaveCount(2);
     await expect(page.locator(`#app tr[data-colrm="${gone}"]`)).toHaveCount(0);
     await expect(page.locator(`#app tr[data-colrm="${keep}"]`)).toHaveCount(1);
+    // a row's own remove shows on hover and takes that row out at once
+    const two = await rows.nth(1).getAttribute('data-colrm');
+    expect(two).not.toBe(keep);
+    const x = rows.nth(1).locator('[data-colrm-one]');
+    await expect(x).toHaveCSS('opacity', '0');
+    await rows.nth(1).hover();
+    await expect(x).toHaveCSS('opacity', '1');
+    await x.click();
+    await expect(rows).toHaveCount(1);
+    await expect(page.locator(`#app tr[data-colrm="${two}"]`)).toHaveCount(0);
     // read back through a page: a bare request gets MusicBrainz's "Verifying your browser" page, which only a page passes
     await page.goto(`${mb}/collection/${gid}`);
     const html = await page.content();
     expect(html).not.toContain(`value="${gone}"`);
+    expect(html).not.toContain(`value="${two}"`);
     expect(html).toContain(`value="${keep}"`);
   } finally { await page.request.post(`${mb}/collection/${gid}/own_collection/delete`, { form: {} }); }
 });
