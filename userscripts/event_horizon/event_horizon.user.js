@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.221500
+// @version      2026.12.01.221929
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -207,10 +207,12 @@ if (window.top !== window && (location.hostname === 'bandcamp.com' && location.p
     };
     const onLevel = a => { if (vol >= 0 && Math.abs(a.volume - vol) > 0.005) a.volume = vol; };
     // a preloaded widget is tried silently (probe): played at volume 0 until its clock moves, then paused at its start, and
-    // the page hears 'probed'; a track that doesn't play (no audio, a region's block) never says it
+    // the page hears 'probed'; a track that doesn't play (no audio, a region's block) never says it.
+    // It is paused with the widget's own button: Bandcamp's plays again an <audio> paused behind its back, so the track
+    // went on silently and started in its middle when its turn came
     let probing = false;
     const onTime = a => {
-        if (probing && (!OWN || a === cur) && a.currentTime > 0.3) { probing = false; a.pause(); try { a.currentTime = 0; } catch (e) {} post('probed', a); return; }
+        if (probing && (!OWN || a === cur) && a.currentTime > 0.3) { probing = false; press(false); setTimeout(() => { if (a.paused) try { a.currentTime = 0; } catch (e) {} post('probed', a); }, 300); return; }
         if ((!OWN || a === cur) && Date.now() - last > 900) { last = Date.now(); post(a.paused ? 'pause' : 'time', a); }
     };
     for (const k of ['play', 'pause', 'ended']) document.addEventListener(k, ev => { if (ev.target instanceof HTMLMediaElement) onEv(k, ev.target); }, true);
