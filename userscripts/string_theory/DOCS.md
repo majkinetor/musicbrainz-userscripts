@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 12:11 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-01 12:20 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -890,7 +890,7 @@ A clean, modern redesign of MusicBrainz's pages, with themes, automatic light an
 - **[Background effects](#background-effects)**: Hexagons, Tron, Stars, Aurora and Rain over the cover, a glow, generated artwork or any picture.
 - **Sections**: a page's data in cards you fold, hide and reorder.
 - **Starred entities** keeps favourites on the homepage.
-- **Collections**: in-place interface to add an entity to your collections or remove it. Right-click a collection in its menu to make it the default for that kind of entity, marked DEFAULT, and a right-click on the collections button adds the entity to it or removes it. These defaults are apart from the player's.
+- **Collections**: in-place interface to add an entity to your collections or remove it. Right-click a collection in its menu to make it the default for that kind of entity, marked DEFAULT, and a right-click on the collections button adds the entity to it or removes it. The command palette's *Add to or remove from the default collection* does the same, and takes a key if you give it one. These defaults are apart from the player's.
 - **Recently opened** lists the pages you opened last on the homepage.
 - **[Tracklist](#tracklist-1)**: each track's credits and streaming links.
 - **[Player](#player)** plays recordings, releases and collections from their streaming links, and can send your listens to ListenBrainz.
