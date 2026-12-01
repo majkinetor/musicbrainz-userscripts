@@ -1,0 +1,838 @@
+{
+  "format": "mb-userscript-review",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T17:34:10.244Z",
+  "report": {
+    "reportId": "mb-userscripts-926",
+    "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+    "permanentUrl": "https://milic.info/musicbrainz-userscripts/third-party-comparison/reports/3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd.html",
+    "wikiRevision": 79510,
+    "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+    "sourceManifestSha256": "dfe48854716f3ecb535f9e232f3fe0ad1bcee0e43ff5c49e482f699b52af9473",
+    "collectedAt": "2026-11-07T18:55:51.247Z"
+  },
+  "purpose": "User review data for AI incorporation. Preserve source provenance, distinguish user preferences from verified evidence, and investigate corrections before replacing original findings.",
+  "scoringPolicy": {
+    "weights": [
+      [
+        0,
+        "Ignore"
+      ],
+      [
+        1,
+        "Minor"
+      ],
+      [
+        3,
+        "Normal"
+      ],
+      [
+        5,
+        "Important"
+      ],
+      [
+        10,
+        "Essential"
+      ]
+    ],
+    "coverageCredit": {
+      "Covered": 1,
+      "Partial": 0.5,
+      "Gap": 0
+    },
+    "unknown": "Any active unknown coverage yields Needs assessment",
+    "essential": "An essential feature not fully covered caps the weighted verdict at Partial overlap",
+    "manualVerdict": "proposedVerdict is the visitor-selected verdict; retain the weighted suggestion separately"
+  },
+  "entries": [
+    {
+      "id": "wiki-3c39ef682f472c092bae",
+      "name": "MusicBrainz: Ajax Collection Links",
+      "currentBasis": {
+        "name": "MusicBrainz: Ajax Collection Links",
+        "hash": "ae257769307108f237801faa0a75f82d9561667d7337298c2a3c2c17568c2444",
+        "wikiRevision": 79510,
+        "wikiRowHash": "5fd50a43e469b2de301f80220e7863b7ce76b095ef288b2c9cf2c0e8e3e9e928",
+        "sourceIdentity": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js",
+        "sourceUrl": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js",
+        "sourceVersion": "1.2.3",
+        "sourceHash": "0a3e53f095b7f4c32fb7a827a0ac07b7028d06948a89efb284cad2f5bae6c1fb",
+        "sourceCommit": null,
+        "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+        "baselineVerdict": "Not applicable",
+        "features": [
+          {
+            "id": "source.01f97afdbdc7",
+            "name": "Add/remove collection membership without reloading",
+            "coverage": "Partial",
+            "weight": 0,
+            "reason": "Event Horizon has its own collection actions, with different native-sidebar integration.",
+            "evidence": [
+              {
+                "url": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js#L75",
+                "label": "Source implementation",
+                "sha256": "0a3e53f095b7f4c32fb7a827a0ac07b7028d06948a89efb284cad2f5bae6c1fb",
+                "line": 75
+              }
+            ]
+          },
+          {
+            "id": "source.5dbdb6e8498e",
+            "name": "Update the sidebar action and collection counter",
+            "coverage": "Partial",
+            "weight": 0,
+            "reason": "The native counter/link patch is not the same as the suite’s collection view.",
+            "evidence": [
+              {
+                "url": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js#L114",
+                "label": "Source implementation",
+                "sha256": "0a3e53f095b7f4c32fb7a827a0ac07b7028d06948a89efb284cad2f5bae6c1fb",
+                "line": 114
+              }
+            ]
+          }
+        ],
+        "assessedInputs": null,
+        "observedInputs": null,
+        "acceptedReview": {
+          "submissionId": "D_kwDOSj7rds4Aq7Az",
+          "discussionNumber": 943,
+          "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/943",
+          "author": {
+            "id": "MDQ6VXNlcjg1NzY3",
+            "login": "majkinetor",
+            "url": "https://github.com/majkinetor"
+          },
+          "disposition": "accepted",
+          "verdict": "Not applicable",
+          "reviewedReport": "fecc728cb7991ae323753018b8717b466bc7fea9910c2fe1ad90aa421bfdf7ba"
+        },
+        "earlierHashes": [
+          "9154afdcf21f478e76beab724fe4c94731426db3c534d476854550e752bfdc81",
+          "329263da70d9318806486ac7797d1bdccd624c5e18e20c322ac44889b908ba65"
+        ]
+      },
+      "currentFinding": {
+        "summary": "A native collection-link convenience, excluded by the maintainer.",
+        "tools": [
+          "event horizon"
+        ],
+        "assessment": null
+      },
+      "review": {
+        "proposedVerdict": "Replaceable",
+        "note": "",
+        "draft": "",
+        "features": {},
+        "comments": [],
+        "deletedComments": [],
+        "basis": {
+          "name": "MusicBrainz: Ajax Collection Links",
+          "hash": "ae257769307108f237801faa0a75f82d9561667d7337298c2a3c2c17568c2444",
+          "wikiRevision": 79510,
+          "wikiRowHash": "5fd50a43e469b2de301f80220e7863b7ce76b095ef288b2c9cf2c0e8e3e9e928",
+          "sourceIdentity": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js",
+          "sourceUrl": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js",
+          "sourceVersion": "1.2.3",
+          "sourceHash": "0a3e53f095b7f4c32fb7a827a0ac07b7028d06948a89efb284cad2f5bae6c1fb",
+          "sourceCommit": null,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "baselineVerdict": "Not applicable",
+          "features": [
+            {
+              "id": "source.01f97afdbdc7",
+              "name": "Add/remove collection membership without reloading",
+              "coverage": "Partial",
+              "weight": 0,
+              "reason": "Event Horizon has its own collection actions, with different native-sidebar integration.",
+              "evidence": [
+                {
+                  "url": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js#L75",
+                  "label": "Source implementation",
+                  "sha256": "0a3e53f095b7f4c32fb7a827a0ac07b7028d06948a89efb284cad2f5bae6c1fb",
+                  "line": 75
+                }
+              ]
+            },
+            {
+              "id": "source.5dbdb6e8498e",
+              "name": "Update the sidebar action and collection counter",
+              "coverage": "Partial",
+              "weight": 0,
+              "reason": "The native counter/link patch is not the same as the suite’s collection view.",
+              "evidence": [
+                {
+                  "url": "https://update.greasyfork.org/scripts/552597/MusicBrainz%3A%20Ajax%20Collection%20Links.user.js#L114",
+                  "label": "Source implementation",
+                  "sha256": "0a3e53f095b7f4c32fb7a827a0ac07b7028d06948a89efb284cad2f5bae6c1fb",
+                  "line": 114
+                }
+              ]
+            }
+          ],
+          "assessedInputs": null,
+          "observedInputs": null,
+          "acceptedReview": {
+            "submissionId": "D_kwDOSj7rds4Aq7Az",
+            "discussionNumber": 943,
+            "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/943",
+            "author": {
+              "id": "MDQ6VXNlcjg1NzY3",
+              "login": "majkinetor",
+              "url": "https://github.com/majkinetor"
+            },
+            "disposition": "accepted",
+            "verdict": "Not applicable",
+            "reviewedReport": "fecc728cb7991ae323753018b8717b466bc7fea9910c2fe1ad90aa421bfdf7ba"
+          },
+          "earlierHashes": [
+            "9154afdcf21f478e76beab724fe4c94731426db3c534d476854550e752bfdc81",
+            "329263da70d9318806486ac7797d1bdccd624c5e18e20c322ac44889b908ba65"
+          ]
+        },
+        "reportAtReview": {
+          "reportId": "mb-userscripts-926",
+          "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+          "permanentUrl": "https://milic.info/musicbrainz-userscripts/third-party-comparison/reports/3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd.html",
+          "wikiRevision": 79510,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "sourceManifestSha256": "dfe48854716f3ecb535f9e232f3fe0ad1bcee0e43ff5c49e482f699b52af9473",
+          "collectedAt": "2026-11-07T18:55:51.247Z"
+        },
+        "updatedAt": "2026-12-01T17:33:13.103Z"
+      }
+    },
+    {
+      "id": "wiki-2a704d0139aa33d6b11d",
+      "name": "MusicBrainz Collection Exporter",
+      "currentBasis": {
+        "name": "MusicBrainz Collection Exporter",
+        "hash": "8c4fc42ddae0e5b7fae8970ed3ee93b81ee0c4048c3be9bbf5342e8c1e062484",
+        "wikiRevision": 79510,
+        "wikiRowHash": "10ea90099e32c7789457a2fb9d4a25e52655c482d524ab40b09b9854116d10ee",
+        "sourceIdentity": "https://gitlab.com/Goldmaster/musicbrainz-collection-exporter/-/raw/main/MusicBrainz%20Collection%20Exporter.js",
+        "sourceUrl": "https://gitlab.com/Goldmaster/musicbrainz-collection-exporter/-/blob/main/MusicBrainz%20Collection%20Exporter.js",
+        "sourceVersion": null,
+        "sourceHash": null,
+        "sourceCommit": null,
+        "toolsetCommit": "e27cbbf9746b626d6ce03cdb59d95e6964e9ead8",
+        "baselineVerdict": "No equivalent",
+        "features": [
+          {
+            "id": "wiki.main-workflow",
+            "name": "A simple userscript that allows users to export a MusicBrainz collection to a Markdown file.",
+            "coverage": "Unknown",
+            "weight": 5,
+            "reason": "Wiki description only. Source functionality and suite coverage have not been assessed."
+          }
+        ],
+        "assessedInputs": null,
+        "observedInputs": null,
+        "acceptedReview": {
+          "submissionId": "D_kwDOSj7rds4Aq6q2",
+          "discussionNumber": 941,
+          "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/941",
+          "author": {
+            "id": "MDQ6VXNlcjg1NzY3",
+            "login": "majkinetor",
+            "url": "https://github.com/majkinetor"
+          },
+          "disposition": "accepted",
+          "verdict": "No equivalent",
+          "reviewedReport": "0bbd5c4c064d6753e5e28f89e0deef382b850f5e95fed304c053e4ea56a2fb86"
+        },
+        "earlierHashes": [
+          "e2446d95abe4d8f46f97b94f5843b48b6fa96956b586df5e19079c23d0909ea2"
+        ]
+      },
+      "currentFinding": {
+        "summary": "The published source location returned 404. The maintainer verdict is retained, but no code-backed capability assessment is claimed.",
+        "tools": [],
+        "assessment": null
+      },
+      "review": {
+        "proposedVerdict": "Replaceable",
+        "note": "",
+        "draft": "",
+        "features": {},
+        "comments": [],
+        "deletedComments": [],
+        "basis": {
+          "name": "MusicBrainz Collection Exporter",
+          "hash": "8c4fc42ddae0e5b7fae8970ed3ee93b81ee0c4048c3be9bbf5342e8c1e062484",
+          "wikiRevision": 79510,
+          "wikiRowHash": "10ea90099e32c7789457a2fb9d4a25e52655c482d524ab40b09b9854116d10ee",
+          "sourceIdentity": "https://gitlab.com/Goldmaster/musicbrainz-collection-exporter/-/raw/main/MusicBrainz%20Collection%20Exporter.js",
+          "sourceUrl": "https://gitlab.com/Goldmaster/musicbrainz-collection-exporter/-/blob/main/MusicBrainz%20Collection%20Exporter.js",
+          "sourceVersion": null,
+          "sourceHash": null,
+          "sourceCommit": null,
+          "toolsetCommit": "e27cbbf9746b626d6ce03cdb59d95e6964e9ead8",
+          "baselineVerdict": "No equivalent",
+          "features": [
+            {
+              "id": "wiki.main-workflow",
+              "name": "A simple userscript that allows users to export a MusicBrainz collection to a Markdown file.",
+              "coverage": "Unknown",
+              "weight": 5,
+              "reason": "Wiki description only. Source functionality and suite coverage have not been assessed."
+            }
+          ],
+          "assessedInputs": null,
+          "observedInputs": null,
+          "acceptedReview": {
+            "submissionId": "D_kwDOSj7rds4Aq6q2",
+            "discussionNumber": 941,
+            "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/941",
+            "author": {
+              "id": "MDQ6VXNlcjg1NzY3",
+              "login": "majkinetor",
+              "url": "https://github.com/majkinetor"
+            },
+            "disposition": "accepted",
+            "verdict": "No equivalent",
+            "reviewedReport": "0bbd5c4c064d6753e5e28f89e0deef382b850f5e95fed304c053e4ea56a2fb86"
+          },
+          "earlierHashes": [
+            "e2446d95abe4d8f46f97b94f5843b48b6fa96956b586df5e19079c23d0909ea2"
+          ]
+        },
+        "reportAtReview": {
+          "reportId": "mb-userscripts-926",
+          "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+          "permanentUrl": "https://milic.info/musicbrainz-userscripts/third-party-comparison/reports/3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd.html",
+          "wikiRevision": 79510,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "sourceManifestSha256": "dfe48854716f3ecb535f9e232f3fe0ad1bcee0e43ff5c49e482f699b52af9473",
+          "collectedAt": "2026-11-07T18:55:51.247Z"
+        },
+        "updatedAt": "2026-12-01T17:33:25.913Z"
+      }
+    },
+    {
+      "id": "wiki-72794458cc4720e95ce7",
+      "name": "Batch Add to Collection",
+      "currentBasis": {
+        "name": "Batch Add to Collection",
+        "hash": "a0b85ec4415b83ab28eab4fbf5bfc72a74b86dd16f35d50e57db118c51b6540d",
+        "wikiRevision": 79510,
+        "wikiRowHash": "e73e7d18cfe0502c0cfef6b9464237aee7bf3d2bc8cd3d40875beede20054920",
+        "sourceIdentity": "github:y-young/userscripts/musicbrainz-batch-add-to-collection.user.js",
+        "sourceUrl": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js",
+        "sourceVersion": "2025.5.11",
+        "sourceHash": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+        "sourceCommit": "3085ae3e632375cdf50c2fbe10e9ffce15678062",
+        "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+        "baselineVerdict": "Partial overlap",
+        "features": [
+          {
+            "id": "source.5d83508d0652",
+            "name": "Add an entity to your collections",
+            "coverage": "Covered",
+            "weight": 5,
+            "reason": "Event Horizon’s Collections menu adds or removes the entity.",
+            "evidence": [
+              {
+                "url": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js#L188",
+                "label": "Source implementation",
+                "sha256": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+                "line": 188
+              }
+            ]
+          },
+          {
+            "id": "source.cba2208f1fe5",
+            "name": "Checkbox selection on lists and search results for batch add",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "No batch selection.",
+            "evidence": [
+              {
+                "url": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js#L374",
+                "label": "Source implementation",
+                "sha256": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+                "line": 374
+              }
+            ]
+          },
+          {
+            "id": "source.828763413d24",
+            "name": "Copy MBIDs and add MBIDs from the clipboard",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "Not in the suite.",
+            "evidence": [
+              {
+                "url": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js#L454",
+                "label": "Source implementation",
+                "sha256": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+                "line": 454
+              }
+            ]
+          }
+        ],
+        "assessedInputs": null,
+        "observedInputs": null,
+        "acceptedReview": {
+          "submissionId": "D_kwDOSj7rds4Aq7xW",
+          "discussionNumber": 945,
+          "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/945",
+          "author": {
+            "id": "MDQ6VXNlcjg1NzY3",
+            "login": "majkinetor",
+            "url": "https://github.com/majkinetor"
+          },
+          "disposition": "accepted",
+          "verdict": "Partial overlap",
+          "reviewedReport": "d5079ea591c46c4be942bc5ca0c1a8887485bce3daa5bedbea26edc0f83fffee"
+        },
+        "earlierHashes": [
+          "8748ad93307f9becc6757c4a9b25699728cf109e3d6abb1e00f9739a6b502ba4"
+        ]
+      },
+      "currentFinding": {
+        "summary": "Batch-adds checked entities to a collection and copies MBIDs; Event Horizon adds or removes one entity at a time.",
+        "tools": [
+          "event horizon"
+        ],
+        "assessment": null
+      },
+      "review": {
+        "proposedVerdict": "Replaceable",
+        "note": "",
+        "draft": "",
+        "features": {},
+        "comments": [],
+        "deletedComments": [],
+        "basis": {
+          "name": "Batch Add to Collection",
+          "hash": "a0b85ec4415b83ab28eab4fbf5bfc72a74b86dd16f35d50e57db118c51b6540d",
+          "wikiRevision": 79510,
+          "wikiRowHash": "e73e7d18cfe0502c0cfef6b9464237aee7bf3d2bc8cd3d40875beede20054920",
+          "sourceIdentity": "github:y-young/userscripts/musicbrainz-batch-add-to-collection.user.js",
+          "sourceUrl": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js",
+          "sourceVersion": "2025.5.11",
+          "sourceHash": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+          "sourceCommit": "3085ae3e632375cdf50c2fbe10e9ffce15678062",
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "baselineVerdict": "Partial overlap",
+          "features": [
+            {
+              "id": "source.5d83508d0652",
+              "name": "Add an entity to your collections",
+              "coverage": "Covered",
+              "weight": 5,
+              "reason": "Event Horizon’s Collections menu adds or removes the entity.",
+              "evidence": [
+                {
+                  "url": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js#L188",
+                  "label": "Source implementation",
+                  "sha256": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+                  "line": 188
+                }
+              ]
+            },
+            {
+              "id": "source.cba2208f1fe5",
+              "name": "Checkbox selection on lists and search results for batch add",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "No batch selection.",
+              "evidence": [
+                {
+                  "url": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js#L374",
+                  "label": "Source implementation",
+                  "sha256": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+                  "line": 374
+                }
+              ]
+            },
+            {
+              "id": "source.828763413d24",
+              "name": "Copy MBIDs and add MBIDs from the clipboard",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "Not in the suite.",
+              "evidence": [
+                {
+                  "url": "https://github.com/y-young/userscripts/blob/3085ae3e632375cdf50c2fbe10e9ffce15678062/musicbrainz-batch-add-to-collection.user.js#L454",
+                  "label": "Source implementation",
+                  "sha256": "e6317da72804ff9ada8ade7ae2a463124d9462cbe30252edf8dd344ef6d7a0a9",
+                  "line": 454
+                }
+              ]
+            }
+          ],
+          "assessedInputs": null,
+          "observedInputs": null,
+          "acceptedReview": {
+            "submissionId": "D_kwDOSj7rds4Aq7xW",
+            "discussionNumber": 945,
+            "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/945",
+            "author": {
+              "id": "MDQ6VXNlcjg1NzY3",
+              "login": "majkinetor",
+              "url": "https://github.com/majkinetor"
+            },
+            "disposition": "accepted",
+            "verdict": "Partial overlap",
+            "reviewedReport": "d5079ea591c46c4be942bc5ca0c1a8887485bce3daa5bedbea26edc0f83fffee"
+          },
+          "earlierHashes": [
+            "8748ad93307f9becc6757c4a9b25699728cf109e3d6abb1e00f9739a6b502ba4"
+          ]
+        },
+        "reportAtReview": {
+          "reportId": "mb-userscripts-926",
+          "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+          "permanentUrl": "https://milic.info/musicbrainz-userscripts/third-party-comparison/reports/3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd.html",
+          "wikiRevision": 79510,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "sourceManifestSha256": "dfe48854716f3ecb535f9e232f3fe0ad1bcee0e43ff5c49e482f699b52af9473",
+          "collectedAt": "2026-11-07T18:55:51.247Z"
+        },
+        "updatedAt": "2026-12-01T17:33:37.613Z"
+      }
+    },
+    {
+      "id": "wiki-a4e8084a9c69e8f1f96d",
+      "name": "Collection Highlighter",
+      "currentBasis": {
+        "name": "Collection Highlighter",
+        "hash": "0d330db6d66128bfcdd89696267e58791d69df5a453f4125da0655fb76477a82",
+        "wikiRevision": 79510,
+        "wikiRowHash": "b47427daa29eee5cc50ce0adde027e9ac95db09ddfdab1397098904347c00b73",
+        "sourceIdentity": "github:jesus2099/konami-command/mb_COLLECTION-HIGHLIGHTER.user.js",
+        "sourceUrl": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js",
+        "sourceVersion": "2026.10.6",
+        "sourceHash": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+        "sourceCommit": "619bfdf520a5162abc5467af32d5b2a386745b5e",
+        "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+        "baselineVerdict": "No equivalent",
+        "features": [
+          {
+            "id": "source.94e48eebe1cf",
+            "name": "Cache a collection’s releases and related entities",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "No equivalent persistent collection-wide entity membership index was established.",
+            "evidence": [
+              {
+                "url": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js#L356",
+                "label": "Source implementation",
+                "sha256": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+                "line": 356
+              }
+            ]
+          },
+          {
+            "id": "source.a0b356c5064c",
+            "name": "Update cached membership when collections change",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "No equivalent add/remove collection synchronization was established.",
+            "evidence": [
+              {
+                "url": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js#L655",
+                "label": "Source implementation",
+                "sha256": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+                "line": 655
+              }
+            ]
+          },
+          {
+            "id": "source.b9db42b102cd",
+            "name": "Highlight recordings and works associated with owned releases",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "No matching collection-derived recording/work highlighting was established.",
+            "evidence": [
+              {
+                "url": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js#L586",
+                "label": "Source implementation",
+                "sha256": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+                "line": 586
+              }
+            ]
+          }
+        ],
+        "assessedInputs": null,
+        "observedInputs": null,
+        "acceptedReview": {
+          "submissionId": "D_kwDOSj7rds4Aq7Az",
+          "discussionNumber": 943,
+          "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/943",
+          "author": {
+            "id": "MDQ6VXNlcjg1NzY3",
+            "login": "majkinetor",
+            "url": "https://github.com/majkinetor"
+          },
+          "disposition": "accepted",
+          "verdict": "No equivalent",
+          "reviewedReport": "fecc728cb7991ae323753018b8717b466bc7fea9910c2fe1ad90aa421bfdf7ba"
+        },
+        "earlierHashes": [
+          "a3907eab0bd0863c1ca92981c13b2a170b7115d7213f87b799c9ebfb8feab399",
+          "9982bc2a05710fdab2609164ace9f1bb75de7d1fbdc3d23a454b15fa1eb19edf"
+        ]
+      },
+      "currentFinding": {
+        "summary": "Persistent collection membership highlighting across related entities is a distinct workflow.",
+        "tools": [],
+        "assessment": null
+      },
+      "review": {
+        "proposedVerdict": "Replaceable",
+        "note": "",
+        "draft": "",
+        "features": {},
+        "comments": [],
+        "deletedComments": [],
+        "basis": {
+          "name": "Collection Highlighter",
+          "hash": "0d330db6d66128bfcdd89696267e58791d69df5a453f4125da0655fb76477a82",
+          "wikiRevision": 79510,
+          "wikiRowHash": "b47427daa29eee5cc50ce0adde027e9ac95db09ddfdab1397098904347c00b73",
+          "sourceIdentity": "github:jesus2099/konami-command/mb_COLLECTION-HIGHLIGHTER.user.js",
+          "sourceUrl": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js",
+          "sourceVersion": "2026.10.6",
+          "sourceHash": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+          "sourceCommit": "619bfdf520a5162abc5467af32d5b2a386745b5e",
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "baselineVerdict": "No equivalent",
+          "features": [
+            {
+              "id": "source.94e48eebe1cf",
+              "name": "Cache a collection’s releases and related entities",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "No equivalent persistent collection-wide entity membership index was established.",
+              "evidence": [
+                {
+                  "url": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js#L356",
+                  "label": "Source implementation",
+                  "sha256": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+                  "line": 356
+                }
+              ]
+            },
+            {
+              "id": "source.a0b356c5064c",
+              "name": "Update cached membership when collections change",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "No equivalent add/remove collection synchronization was established.",
+              "evidence": [
+                {
+                  "url": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js#L655",
+                  "label": "Source implementation",
+                  "sha256": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+                  "line": 655
+                }
+              ]
+            },
+            {
+              "id": "source.b9db42b102cd",
+              "name": "Highlight recordings and works associated with owned releases",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "No matching collection-derived recording/work highlighting was established.",
+              "evidence": [
+                {
+                  "url": "https://github.com/jesus2099/konami-command/blob/619bfdf520a5162abc5467af32d5b2a386745b5e/mb_COLLECTION-HIGHLIGHTER.user.js#L586",
+                  "label": "Source implementation",
+                  "sha256": "c443cb6d336c8fa9921ae931b01bed562252f9b65948c55466041253aa4f96ae",
+                  "line": 586
+                }
+              ]
+            }
+          ],
+          "assessedInputs": null,
+          "observedInputs": null,
+          "acceptedReview": {
+            "submissionId": "D_kwDOSj7rds4Aq7Az",
+            "discussionNumber": 943,
+            "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/943",
+            "author": {
+              "id": "MDQ6VXNlcjg1NzY3",
+              "login": "majkinetor",
+              "url": "https://github.com/majkinetor"
+            },
+            "disposition": "accepted",
+            "verdict": "No equivalent",
+            "reviewedReport": "fecc728cb7991ae323753018b8717b466bc7fea9910c2fe1ad90aa421bfdf7ba"
+          },
+          "earlierHashes": [
+            "a3907eab0bd0863c1ca92981c13b2a170b7115d7213f87b799c9ebfb8feab399",
+            "9982bc2a05710fdab2609164ace9f1bb75de7d1fbdc3d23a454b15fa1eb19edf"
+          ]
+        },
+        "reportAtReview": {
+          "reportId": "mb-userscripts-926",
+          "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+          "permanentUrl": "https://milic.info/musicbrainz-userscripts/third-party-comparison/reports/3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd.html",
+          "wikiRevision": 79510,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "sourceManifestSha256": "dfe48854716f3ecb535f9e232f3fe0ad1bcee0e43ff5c49e482f699b52af9473",
+          "collectedAt": "2026-11-07T18:55:51.247Z"
+        },
+        "updatedAt": "2026-12-01T17:33:44.865Z"
+      }
+    },
+    {
+      "id": "wiki-40c3ff78cf1da655ceff",
+      "name": "MB Release Collection to CSV",
+      "currentBasis": {
+        "name": "MB Release Collection to CSV",
+        "hash": "8077f0403942f0c50f92d457a1fcbbec3786afec1e48c4c53f0d5a7b09d73fbe",
+        "wikiRevision": 79510,
+        "wikiRowHash": "e85007ee375d56fa2128f5603eb186673b420bb93a1dd6096e6b93eef22bf2a0",
+        "sourceIdentity": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js",
+        "sourceUrl": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js",
+        "sourceVersion": "2024-08-23-5",
+        "sourceHash": "146d601b262c0f8bf668b2a7c1db3d525b91c3ecf69c18da98e607ebd1668717",
+        "sourceCommit": null,
+        "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+        "baselineVerdict": "No equivalent",
+        "features": [
+          {
+            "id": "source.a88b5bf615b4",
+            "name": "Fetch all releases of a collection with pagination and retries",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "No collection-wide export fetcher was established.",
+            "evidence": [
+              {
+                "url": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js#L33",
+                "label": "Source implementation",
+                "sha256": "146d601b262c0f8bf668b2a7c1db3d525b91c3ecf69c18da98e607ebd1668717",
+                "line": 33
+              }
+            ]
+          },
+          {
+            "id": "source.e4b82290248e",
+            "name": "Export release titles, dates and artist credits to CSV",
+            "coverage": "Gap",
+            "weight": 5,
+            "reason": "Scribe’s individual entity export does not establish a complete collection CSV export.",
+            "evidence": [
+              {
+                "url": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js#L86",
+                "label": "Source implementation",
+                "sha256": "146d601b262c0f8bf668b2a7c1db3d525b91c3ecf69c18da98e607ebd1668717",
+                "line": 86
+              }
+            ]
+          }
+        ],
+        "assessedInputs": null,
+        "observedInputs": null,
+        "acceptedReview": {
+          "submissionId": "D_kwDOSj7rds4Aq7Az",
+          "discussionNumber": 943,
+          "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/943",
+          "author": {
+            "id": "MDQ6VXNlcjg1NzY3",
+            "login": "majkinetor",
+            "url": "https://github.com/majkinetor"
+          },
+          "disposition": "accepted",
+          "verdict": "No equivalent",
+          "reviewedReport": "fecc728cb7991ae323753018b8717b466bc7fea9910c2fe1ad90aa421bfdf7ba"
+        },
+        "earlierHashes": [
+          "72c847f07519d38d921abc83fd9a2956d8ce1045701118d58cfe335a83832df3",
+          "08b0d3a73af1bb91632586379eaf01294b7c4306d436e96528a637756e7768aa"
+        ]
+      },
+      "currentFinding": {
+        "summary": "A complete collection CSV export is distinct from the suite’s individual-release exports.",
+        "tools": [],
+        "assessment": null
+      },
+      "review": {
+        "proposedVerdict": "Replaceable",
+        "note": "",
+        "draft": "",
+        "features": {},
+        "comments": [],
+        "deletedComments": [],
+        "basis": {
+          "name": "MB Release Collection to CSV",
+          "hash": "8077f0403942f0c50f92d457a1fcbbec3786afec1e48c4c53f0d5a7b09d73fbe",
+          "wikiRevision": 79510,
+          "wikiRowHash": "e85007ee375d56fa2128f5603eb186673b420bb93a1dd6096e6b93eef22bf2a0",
+          "sourceIdentity": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js",
+          "sourceUrl": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js",
+          "sourceVersion": "2024-08-23-5",
+          "sourceHash": "146d601b262c0f8bf668b2a7c1db3d525b91c3ecf69c18da98e607ebd1668717",
+          "sourceCommit": null,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "baselineVerdict": "No equivalent",
+          "features": [
+            {
+              "id": "source.a88b5bf615b4",
+              "name": "Fetch all releases of a collection with pagination and retries",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "No collection-wide export fetcher was established.",
+              "evidence": [
+                {
+                  "url": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js#L33",
+                  "label": "Source implementation",
+                  "sha256": "146d601b262c0f8bf668b2a7c1db3d525b91c3ecf69c18da98e607ebd1668717",
+                  "line": 33
+                }
+              ]
+            },
+            {
+              "id": "source.e4b82290248e",
+              "name": "Export release titles, dates and artist credits to CSV",
+              "coverage": "Gap",
+              "weight": 5,
+              "reason": "Scribe’s individual entity export does not establish a complete collection CSV export.",
+              "evidence": [
+                {
+                  "url": "https://gist.github.com/defvs/b9f43a6549b22430ccc46b5625e6b8be/raw/1b96504ac31e2fe12266d7ae1a6c52bef5c7ee9e/MB-release-collection-to-csv.user.js#L86",
+                  "label": "Source implementation",
+                  "sha256": "146d601b262c0f8bf668b2a7c1db3d525b91c3ecf69c18da98e607ebd1668717",
+                  "line": 86
+                }
+              ]
+            }
+          ],
+          "assessedInputs": null,
+          "observedInputs": null,
+          "acceptedReview": {
+            "submissionId": "D_kwDOSj7rds4Aq7Az",
+            "discussionNumber": 943,
+            "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/943",
+            "author": {
+              "id": "MDQ6VXNlcjg1NzY3",
+              "login": "majkinetor",
+              "url": "https://github.com/majkinetor"
+            },
+            "disposition": "accepted",
+            "verdict": "No equivalent",
+            "reviewedReport": "fecc728cb7991ae323753018b8717b466bc7fea9910c2fe1ad90aa421bfdf7ba"
+          },
+          "earlierHashes": [
+            "72c847f07519d38d921abc83fd9a2956d8ce1045701118d58cfe335a83832df3",
+            "08b0d3a73af1bb91632586379eaf01294b7c4306d436e96528a637756e7768aa"
+          ]
+        },
+        "reportAtReview": {
+          "reportId": "mb-userscripts-926",
+          "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+          "permanentUrl": "https://milic.info/musicbrainz-userscripts/third-party-comparison/reports/3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd.html",
+          "wikiRevision": 79510,
+          "toolsetCommit": "66b16aac9943fbe048b90f477bff26587cb6f3b1",
+          "sourceManifestSha256": "dfe48854716f3ecb535f9e232f3fe0ad1bcee0e43ff5c49e482f699b52af9473",
+          "collectedAt": "2026-11-07T18:55:51.247Z"
+        },
+        "updatedAt": "2026-12-01T17:33:56.145Z"
+      }
+    }
+  ]
+}

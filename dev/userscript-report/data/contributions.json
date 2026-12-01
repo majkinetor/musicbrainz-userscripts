@@ -160,6 +160,19 @@
       "disposition": "accepted",
       "acceptedBy": "majkinetor",
       "decision": "Maintainer verdict given in chat: vzell's ShowAllEntityData (SAED) is complementary."
+    },
+    {
+      "id": "D_kwDOSj7rds4Arqdt",
+      "discussionNumber": 1146,
+      "url": "https://github.com/majkinetor/musicbrainz-userscripts/discussions/1146",
+      "authorId": "MDQ6VXNlcjg1NzY3",
+      "createdAt": "2026-12-01T17:34:24Z",
+      "updatedAt": "2026-12-01T17:34:24Z",
+      "exportPath": "contributions/1146.json",
+      "reportVersion": "3d1a13f4b65d7b67b7dbb3b2454f47b3184b86d2067e13ee3b0cefaea59c7ebd",
+      "disposition": "accepted",
+      "acceptedBy": "majkinetor",
+      "decision": "Maintainer verdicts for five collection scripts: all fully replaceable."
     }
   ]
 }
