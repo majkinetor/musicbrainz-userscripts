@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.01
+// @version      2026.12.01.191859
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -8026,7 +8026,7 @@ async function tidalTokenFetch() {
         const json = m[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
         let j; try { j = JSON.parse(json); } catch (e) { return []; }
         let origin = ''; try { origin = new URL(j.url).origin; } catch (e) { origin = url.replace(/\/(?:album|track)\/.*$/, ''); }
-        return (j.trackinfo || []).map(ti => ({ title: ti.title || '', len: ti.duration == null ? null : Number(ti.duration), url: ti.title_link ? origin + ti.title_link : '' }));
+        return (j.trackinfo || []).map(ti => ({ title: ti.title || '', len: ti.duration == null ? null : Number(ti.duration), url: ti.title_link ? origin + ti.title_link : '', stream: !!(ti.streaming || ti.file) }));   // a track without audio (no file) doesn't play: no "free streaming" link
       })();
       const l = await S.bcP.catch(() => []);
       if (g === _albGen) { S.bcL = l; S.bcP = null; }
@@ -8082,7 +8082,15 @@ async function tidalTokenFetch() {
     }
     const bcBare = x => { const s = String(x || ''), i = s.lastIndexOf(' - '); return i > 0 ? s.slice(i + 3) : s; };
     const bcSame = (x, y) => { const a = _nrm(unfeat(x)); return !!a && a === _nrm(unfeat(y)); };
+    // a match that doesn't play gets no link: Bandcamp shows a track page, but "free streaming" would be wrong
     async function bcResolve(t) {
+      const url = await bcMatch(t);
+      if (!url) return null;
+      const e = (await bcAlbum(albAt(t).src)).find(x => x && x.url === url);
+      if (e && !e.stream) { Log.info('Bandcamp track "' + t.title + '": ' + url + ' has no audio (not streamable) — no link'); return null; }
+      return url;
+    }
+    async function bcMatch(t) {
       const A = albAt(t), idx = A.i;
       const list = await bcAlbum(A.src);
       const e = list[idx];
