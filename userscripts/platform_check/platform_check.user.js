@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.11.30.234503
+// @version      2026.12.01.104814
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -6484,7 +6484,7 @@ function decodeDdgRedirect(href) {
 //
 // Engines are sometimes rate-limited per IP. We try them in order and stop
 // at the first one that yields any usable result.
-async function searchWeb(query, urlFilter, label, maxN = 5) {
+async function searchWeb(query, urlFilter, label, maxN = 5, opts = {}) {
     const engines = [
         {
             name: 'Brave',
@@ -6494,7 +6494,7 @@ async function searchWeb(query, urlFilter, label, maxN = 5) {
             extract(html) {
                 // Brave embeds raw result URLs directly inside <a href="…"> — easy to
                 // pluck. We collect every external link and let `urlFilter` triage.
-                return [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(m => m[1]);
+                return [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map(m => ({ u: m[1], at: m.index }));
             },
         },
         {
@@ -6507,10 +6507,10 @@ async function searchWeb(query, urlFilter, label, maxN = 5) {
                 const out = [];
                 for (const m of html.matchAll(/href="(\/\/duckduckgo\.com\/l\/\?uddg=[^"]+)"/g)) {
                     const decoded = decodeDdgRedirect(m[1]);
-                    if (decoded) out.push(decoded);
+                    if (decoded) out.push({ u: decoded, at: m.index });
                 }
                 // Also fall through to direct URL matches (some result layouts).
-                for (const m of html.matchAll(/https?:\/\/[^\s"<>]+/g)) out.push(m[0]);
+                for (const m of html.matchAll(/https?:\/\/[^\s"<>]+/g)) out.push({ u: m[0], at: m.index });
                 return out;
             },
         },
@@ -6538,21 +6538,32 @@ async function searchWeb(query, urlFilter, label, maxN = 5) {
             searchCool(eng.name);
             continue;
         }
-        const all = eng.extract(res.responseText);
+        const html = res.responseText;
+        const all = eng.extract(html);
         const matches = [];
         const seen = new Set();
-        for (const u of all) {
-            if (!urlFilter(u)) continue;
-            // Strip query strings and "/intl-xx/" locale segments before dedup —
-            // the same album often surfaces 5+ times with different locale prefixes.
-            const norm = u.replace(/\/intl-[a-z-]+\//, '/').replace(/\?.*$/, '').replace(/#.*$/, '');
-            if (seen.has(norm)) continue;
-            seen.add(norm);
-            matches.push(norm);
+        // Strip query strings and "/intl-xx/" locale segments before dedup —
+        // the same album often surfaces 5+ times with different locale prefixes.
+        const normOf = u => u.replace(/\/intl-[a-z-]+\//, '/').replace(/\?.*$/, '').replace(/#.*$/, '');
+        const hits = all.filter(h => urlFilter(h.u)).map(h => ({ ...h, norm: normOf(h.u) })).sort((a, b) => a.at - b.at);
+        for (const h of hits) {
+            if (seen.has(h.norm)) continue;
+            seen.add(h.norm);
+            matches.push(h);
             if (matches.length >= maxN) break;
         }
         appendLog(label, `${eng.name}: ${all.length} total hrefs, ${matches.length} unique candidates after filter`);
-        if (matches.length) return matches;
+        // { context: true }: each hit also carries the result's text (its title and summary), read
+        // from its link up to the next hit's link, so a caller can check what the page is about
+        if (matches.length && opts.context) return matches.map(h => {
+            const next = hits.find(o => o.at > h.at && o.norm !== h.norm);
+            const text = html.slice(h.at, Math.min(next ? next.at : Infinity, h.at + 2000))
+                .replace(/<script[\s\S]*?(<\/script>|$)/gi, ' ').replace(/<[^>]*>?/g, ' ')
+                .replace(/&amp;/g, '&').replace(/&#0?39;|&apos;/g, '\'').replace(/&quot;/g, '"').replace(/&[a-z#0-9]+;/gi, ' ')
+                .replace(/\s+/g, ' ').trim();
+            return { url: h.norm, text };
+        });
+        if (matches.length) return matches.map(h => h.norm);
         appendLog(label, `${eng.name}: no candidate matched filter`, 'warn');
     }
     appendLog(label, `All search engines failed to match`, 'error');
@@ -9298,7 +9309,8 @@ async function scanBeatport({ artist, album, existingUrl, mbTracks, mbid, isVari
     if (!url && wikidataBeatportId) { url = `https://www.beatport.com/release/-/${wikidataBeatportId}`; source = 'Wikidata'; appendLog(label, `Wikidata answer: release ${wikidataBeatportId}`, 'ok'); }
     if (!url) {
         const q = `site:beatport.com/release/ ${searchTerms(artist)} ${searchTerms(album)}`;
-        const hits = await searchWeb(q, u => /^https?:\/\/(?:www\.)?beatport\.com\/release\/[^/]+\/\d+/i.test(u), label, 5);
+        const found = await searchWeb(q, u => /^https?:\/\/(?:www\.)?beatport\.com\/release\/[^/]+\/\d+/i.test(u), label, 5, { context: true });
+        const hits = found.map(h => h.url), textOf = new Map(found.map(h => [h.url, h.text]));
         if (!hits.length) {
             appendLog(label, `No match — no MB rel, no Wikidata P11312, no search hit`, 'warn');
             cacheSet(mbid, 'beatport', { url: null, tracks: null, year: null, label: null, source: 'search' });
@@ -9316,7 +9328,16 @@ async function scanBeatport({ artist, album, existingUrl, mbTracks, mbid, isVari
         // #1100 max-mode: the slug must match the whole title, not a word of it ("remix", "vol 1");
         // a one-word title is too common to trust unverified, so it needs the API check (logged in)
         const oneWord = normName(album).split(' ').filter(t => t.length >= 2).length < 2;
-        if (!oneWord || bpLoggedIn()) for (const h of hits) { if (tokenMatch(slugOf(h), album, 'max', 0.6)) { pick = h; break; } }
+        // The address names only the title, and a generic one ("Split EP") fits many releases: unless the
+        // API checks the hit (logged in), the search result's title or summary must name the artist too
+        const artistShown = h => isVariousArtists || bpLoggedIn() || tokenMatch(textOf.get(h) || '', artist, 'min', 0.8);
+        let noArtist = null;
+        if (!oneWord || bpLoggedIn()) for (const h of hits) {
+            if (!tokenMatch(slugOf(h), album, 'max', 0.6)) continue;
+            if (artistShown(h)) { pick = h; break; }
+            noArtist = noArtist || h;
+        }
+        if (!pick && noArtist) appendLog(label, `Search hit ${noArtist} has the title, but its search result doesn't name ${artist} — skipping it`, 'warn');
         if (!pick) {
             appendLog(label, `Search hits didn't match “${album}” (top: ${slugOf(hits[0])}) — skipping to avoid a wrong release (#380)`, 'warn');
             cacheSet(mbid, 'beatport', { url: null, tracks: null, year: null, label: null, source: 'search' });
