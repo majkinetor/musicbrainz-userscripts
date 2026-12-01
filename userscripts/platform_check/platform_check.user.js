@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.01.104814
+// @version      2026.12.01.115153
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -7830,8 +7830,9 @@ async function fetchBandcampMeta(albumUrl) {
 // web-search engines: when both are available it's faster, lower-noise (only
 // relevant results), and not subject to Brave/DDG rate-limits. Falls through to
 // `searchWeb` if Cloudflare's bot challenge fires from a cookie-less context.
-async function searchBandcampNative(query, label, includeTracks = false) {
-    const url = `https://bandcamp.com/search?q=${encodeURIComponent(query)}${includeTracks ? '' : '&item_type=a'}`;
+// `type` is Bandcamp's item_type: 'a' finds album pages, 't' track pages.
+async function searchBandcampNative(query, label, type = 'a') {
+    const url = `https://bandcamp.com/search?q=${encodeURIComponent(query)}&item_type=${type}`;
     appendLog(label, `Native: ${url}`);
     const res = await gmGet(url, { headers: { 'Accept': 'text/html,application/xhtml+xml' } });
     appendLog(label, `Native: status=${res.status} ${res.responseText.length}b in ${res.ms}ms`);
@@ -7845,7 +7846,7 @@ async function searchBandcampNative(query, label, includeTracks = false) {
     }
     // Bandcamp's search-result anchors point at full *.bandcamp.com/album/<slug>
     // URLs. Strip query strings and dedupe.
-    const urls = [...res.responseText.matchAll(/href="(https?:\/\/[a-z0-9-]+\.bandcamp\.com\/(?:album|track)\/[^"?#]+)/gi)].map(m => m[1]).filter(u => includeTracks || /\/album\//i.test(u));
+    const urls = [...res.responseText.matchAll(/href="(https?:\/\/[a-z0-9-]+\.bandcamp\.com\/(?:album|track)\/[^"?#]+)/gi)].map(m => m[1]).filter(u => (type === 't' ? /\/track\//i : /\/album\//i).test(u));
     const unique = [...new Set(urls)];
     appendLog(label, `Native: ${unique.length} unique release link(s)`, unique.length ? 'ok' : 'warn');
     return unique.slice(0, 5);
@@ -7880,7 +7881,10 @@ async function scanBandcamp({ artist, album, mbTracks, existingUrl, mbid, isVari
         const albumT  = searchTerms(album);
         const artistT = searchTerms(artist);
         const nativeQ = isVariousArtists ? albumT : `${artistT} ${albumT}`;
-        let candidates = await searchBandcampNative(nativeQ, label, mbTracks === 1);
+        // #1144: a one-track release is often a standalone track page, which Bandcamp's mixed
+        // search ("all") ranked below albums, artists and labels: search tracks, then albums
+        let candidates = await searchBandcampNative(nativeQ, label, 'a');
+        if (mbTracks === 1) candidates = [...(await searchBandcampNative(nativeQ, label, 't')).slice(0, 3), ...candidates.slice(0, 3)];
         let candidateSource = 'native';
         if (!candidates.length) {
             // Priority 2: generic web search. Punctuation-stripped tokens, no
@@ -10259,7 +10263,7 @@ async function runScansInner() {
     const searchUrls = {
         spotify:  `https://open.spotify.com/search/${encodeURIComponent(`${artist} ${album}`)}`,
         discogs:  `https://www.discogs.com/search/?q=${encodeURIComponent(`${isVariousArtists ? 'Various' : artist} ${album}`)}&type=release`,
-        bandcamp: `https://bandcamp.com/search?q=${encodeURIComponent(`${artist} ${album}`)}&item_type=a`,
+        bandcamp: `https://bandcamp.com/search?q=${encodeURIComponent(`${artist} ${album}`)}&item_type=${mbTracks === 1 ? 't' : 'a'}`,
         deezer:   `https://www.deezer.com/search/${encodeURIComponent(`${artist} ${album}`)}`,
         apple:    `https://music.apple.com/us/search?term=${encodeURIComponent(`${artist} ${album}`)}`,
         tidal:    `https://tidal.com/search?q=${encodeURIComponent(`${artist} ${album}`)}`,
