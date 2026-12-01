@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.190733
+// @version      2026.12.01.194201
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14841,6 +14841,8 @@ document.addEventListener('contextmenu', ev => {
     const c = ev.target.closest && ev.target.closest('.ply-menu .ply-grid .ply-sc[data-grel]');
     if (c) { ev.preventDefault(); ev.stopPropagation(); plyRemoveRel(c.dataset.grel); return; }
     if (ev.target.closest?.('.qv')) return;
+    const pu = ev.target.closest?.('.ply-menu .qp[data-pu],.ply-wl .qp[data-pu]');
+    if (pu) { ev.preventDefault(); ev.stopPropagation(); PLOG.info('opening a playlist track on its source', pu.dataset.pu); window.open(pu.dataset.pu, '_blank', 'noopener'); return; }
     const x = ev.target.closest && ev.target.closest('.ply-menu .qi,.ply-wl .qi,.ply-menu .ply-group[data-qx],.ply-wl .ply-group[data-qx]'); if (!x) return;
     const [a, b] = (x.dataset.qx || (x.dataset.k || '').replace(/^q/, '') || x.dataset.i || '').split('-').map(Number);
     if (!Number.isInteger(a)) return;
@@ -15619,7 +15621,7 @@ function plyRoot() {
         // the pointer on the volume keeps its pop-up open through a redraw, which a browser's hover would lose until the mouse moves
         plyCtl.addEventListener('pointerover', ev => { const g = ev.target.closest('.ply-vg'); if (g) { plyVgOpen = true; g.classList.add('vo'); } });
         plyCtl.addEventListener('pointerout', ev => { const g = ev.target.closest('.ply-vg'); if (g && !(ev.relatedTarget && g.contains(ev.relatedTarget))) { plyVgOpen = false; g.classList.remove('vo'); } });
-        plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
+        plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); return; } if (ev.target.closest('[data-ply="lb"]')) { const t = ply.q[ply.i], p = t && (t.srcs.find(x => x.key === ply.src) || t.srcs[0]); if (plySrcOpen(p)) ev.preventDefault(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
     return root;
 }
 // a reload hides the resumed player until it stands in its place in Event Horizon's colours, so it doesn't blip elsewhere first
@@ -15669,7 +15671,7 @@ function plyDraw() {
         ? `<a class="ply-cov" href="${MB}/release/${t.rel}" target="_blank" rel="noopener" aria-label="Open the release" data-tip="${esc((t.relTitle || 'Release') + '\nClick: open the release in a new tab\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"><img${PLY_CV.has(t.rel) ? ` src="${esc(PLY_CV.get(t.rel))}"` : t.front ? ` src="${esc(caaSrc('release', t.rel))}"` : ''} data-plyrel="${t.rel}" alt=""></a>`
         : PLY_RGCV.get(t.rg) !== '' ? `<a class="ply-cov" href="${MB}/recording/${t.rid}" target="_blank" rel="noopener" aria-label="Open the recording" data-tip="${esc(t.title + '\nClick: open the recording in a new tab\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"><img src="${esc(PLY_RGCV.get(t.rg) || caaSrc('release-group', t.rg))}" alt=""></a>` : '') : '';
     const prog = ply.ctl && t.len ? `<span class="ply-pr seek" data-ply="seek" aria-label="Position"><i></i>${bar ? '' : '<b class="ply-hv"></b>'}</span>` : '<span class="ply-pr" aria-hidden="true"><i></i></span>';
-    const menu = `<button type="button" class="ply-b ply-lb${lb && t.ok != null ? ' sent' : ''}" data-ply="lb" aria-haspopup="menu" aria-label="Playing from ${esc(p.name)}" data-tip="Playing from ${esc(p.name)}${lb && t.ok != null ? '\nListen sent' : ''}\nClick: sources, ListenBrainz, stop">${icon(p, 18)}</button>`;
+    const menu = `<button type="button" class="ply-b ply-lb${lb && t.ok != null ? ' sent' : ''}" data-ply="lb" aria-haspopup="menu" aria-label="Playing from ${esc(p.name)}" data-tip="Playing from ${esc(p.name)}${lb && t.ok != null ? '\nListen sent' : ''}\nClick: sources, ListenBrainz, stop${plySrcUrl(p) ? '\nRight-click: open on ' + esc(p.name) : ''}">${icon(p, 18)}</button>`;
     const v = +S.playerVol, vol = plyHasVol() ? `<span class="ply-vg"><button type="button" class="ply-b" data-ply="mute" aria-pressed="${!v}" aria-label="${v ? 'Mute' : 'Unmute'}" data-tip="${esc(plyVolTip(v))}" data-tip-place="left">${plyVolIc(v)}</button><span class="ply-vp"><b class="ply-vn">${v}</b><input type="range" class="ply-vol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume"></span></span>` : '';
     plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}`; });
     const im = plyCtl.querySelector('.ply-cov img');
@@ -15780,7 +15782,10 @@ function plyClick(ev) {
 const plyNo = (t, i = ply.q.indexOf(t)) => String(i + 1);
 // the queue: a click plays that track
 // a row's platform: the one playing for the current track, the one a click would play from for the rest
-const plyRowSrc = (x, i) => { const p = x.srcs && x.srcs.length ? (i === ply.i && x.srcs.find(q => q.key === ply.src)) || plyPick(x, ply.pref) : null; return p ? `<span class="qp" data-tip="${esc(p.name)}">${icon(p, 16)}</span>` : ''; };
+// a source's first web link, opened by a right-click on its icon
+const plySrcUrl = p => { const u = p && p.urls && p.urls[0] && p.urls[0].url; return u && /^https?:\/\//i.test(u) ? u : ''; };
+const plySrcOpen = p => { const u = plySrcUrl(p); if (!u) return false; PLOG.info('opening the track on', p.name, u); window.open(u, '_blank', 'noopener'); return true; };
+const plyRowSrc = (x, i) => { const p = x.srcs && x.srcs.length ? (i === ply.i && x.srcs.find(q => q.key === ply.src)) || plyPick(x, ply.pref) : null; if (!p) return ''; const u = plySrcUrl(p); return `<span class="qp"${u ? ` data-pu="${esc(u)}"` : ''} data-tip="${esc(p.name)}${u ? '&#10;Right-click: open on ' + esc(p.name) : ''}">${icon(p, 16)}</span>`; };
 // the release the playing track comes from: cover, title, artist and year, linked to its page
 // the head's cover: the front's thumbnail, else (no thumbnail yet, or no image flagged front) the archive's full image, as the release page shows it
 // a release's head cover once found, so reopening the playlist draws it at once instead of looking again

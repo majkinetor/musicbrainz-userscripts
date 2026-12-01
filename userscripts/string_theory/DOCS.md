@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 19:19 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-01 19:42 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -890,7 +890,7 @@ A clean, modern redesign of MusicBrainz's pages, with themes, automatic light an
 - **[Background effects](#background-effects)**: Hexagons, Tron, Stars, Aurora and Rain over the cover, a glow, generated artwork or any picture.
 - **Sections**: a page's data in cards you fold, hide and reorder.
 - **Starred entities** keeps favourites on the homepage.
-- **Collections**: in-place interface to add an entity to your collections or remove it. Right-click a collection in its menu to make it the default for that kind of entity, marked DEFAULT, and a right-click on the collections button adds the entity to it or removes it. The command palette's *Add to or remove from the default collection* does the same, and takes a key if you give it one. These defaults are apart from the player's.
+- **Collections**: in-place interface to add an entity to your collections or remove it. Right-click a collection in its menu to make it the default for that kind of entity, marked DEFAULT, and a right-click on the collections button adds the entity to it or removes it. The command palette's _Add to or remove from the default collection_ does the same, and takes a key if you give it one. These defaults are apart from the player's.
 - **Recently opened** lists the pages you opened last on the homepage.
 - **[Tracklist](#tracklist-1)**: each track's credits and streaming links.
 - **[Player](#player)** plays recordings, releases and collections from their streaming links, and can send your listens to ListenBrainz.
@@ -915,7 +915,7 @@ On a page Event Horizon can show, its dock button replaces MusicBrainz's page. L
 - **Search**: a type's letter and a space search that type, e.g. `w yesterday` searches works.
 - **Logged out**: the corner logo turns grey with an amber dot; click it to log in and come back.
 - **Collections**: a public release group, release or recording collection lists each item's links, up to its first 1000 items.
-- **Collection import and export**: *Import/Export* in a collection's More menu saves every item to a CSV or JSON file: MBID, name, and the artist, type, date and disambiguation where there are some (a private collection gives MBID and name only). Importing a CSV or JSON file adds what it names: its `mbid` column or field, else each line's MBID or MusicBrainz link. It first says how many are already in the collection, and **Add** adds the rest.
+- **Collection import and export**: _Import/Export_ in a collection's More menu saves every item to a CSV or JSON file: MBID, name, and the artist, type, date and disambiguation where there are some (a private collection gives MBID and name only). Importing a CSV or JSON file adds what it names: its `mbid` column or field, else each line's MBID or MusicBrainz link. It first says how many are already in the collection, and **Add** adds the rest.
 - **Copy menu**: click the entity icon in the header to copy its MBID or "Artist - Title - Year". It also copies, one per line, the MBIDs of what the page has loaded: a release's recordings, or the releases of a release group, artist, label, series or collection, and a collection's recordings. On a label or a release group it copies only the releases the filter shows.
 - **Pinned header**: once the header scrolls away, a bar keeps the cover, title, artist and actions in reach.
 
@@ -971,7 +971,7 @@ Click the track name for the queue. Its head counts the releases and loose recor
 
 With the token, each track in the queue shows its ListenBrainz heart: red when you love it, grey when you hate it. Click the heart to love a track, right-click to hate it; on a loved or hated track the same click takes it back. The heart beside the playing release does the same. The source menu's **ListenBrainz…** submenu adds:
 
-- **Play your loved tracks**: a new queue of your loved tracks, the newest love first. Signed in to MusicBrainz, your loves are also kept in a recording collection, *ListenBrainz Loves* (made the first time), and the whole list plays at once from it. Each time you play your loved tracks, loves made or taken back elsewhere are brought over; a love from the player goes there right away. The collection's page shows a cover with a heart and a **Sync with ListenBrainz** link, which brings the loves over without playing them. Signed out, each track's links are looked up when it is next. A track with nothing to play is passed over.
+- **Play your loved tracks**: a new queue of your loved tracks, the newest love first. Signed in to MusicBrainz, your loves are also kept in a recording collection, _ListenBrainz Loves_ (made the first time), and the whole list plays at once from it. Each time you play your loved tracks, loves made or taken back elsewhere are brought over; a love from the player goes there right away. The collection's page shows a cover with a heart and a **Sync with ListenBrainz** link, which brings the loves over without playing them. Signed out, each track's links are looked up when it is next. A track with nothing to play is passed over.
 - **Only loved tracks** and **Skip hated tracks**: next, previous and shuffle pass over the other tracks. A track you pick still plays, and a track you hate while it plays is skipped.
 
 The hearts and the two options come from one ListenBrainz request, and play never waits for it.
@@ -1036,7 +1036,7 @@ With **Show pending changes** on, titles, tracks, credits and links with open ed
 
 ### Keyboard shortcuts
 
-Single keys work on an entity's page, in the viewer or on MusicBrainz's. **Ctrl+/** lists them; click a key there to change it, right-click it to remove it. With [String Theory](../string_theory/README.md), they are also String Theory's *Command palette* commands, which show and change the same keys, and Ctrl+/ lists the palette's keys in a section of their own, where the palette's hotkey and your own command keys change the same way; the theme chooser's and Network log's keys only show.
+Single keys work on an entity's page, in the viewer or on MusicBrainz's. **Ctrl+/** lists them; click a key there to change it, right-click it to remove it. With [String Theory](../string_theory/README.md), they are also String Theory's _Command palette_ commands, which show and change the same keys, and Ctrl+/ lists the palette's keys in a section of their own, where the palette's hotkey and your own command keys change the same way; the theme chooser's and Network log's keys only show.
 
 | Key             | Does                                                                                                                         |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -1106,19 +1106,20 @@ Right-click the corner icon.
 
 ### Shortcuts
 
-| Key         | Where                                  |                      |
-| ----------- | -------------------------------------- | -------------------- |
-| Right-click | corner icon                            | settings             |
-| Right-click | home icon                              | your profile         |
-| Right-click | alias or tag pencil                    | open its page        |
-| Right-click | a card, group or row                   | fold its siblings    |
-| Right-click | a platform icon with a dot             | its links            |
-| Right-click | a release or recording icon            | send it to Picard    |
-| Right-click | a play button                          | add to the queue     |
-| Right-click | player Play or Pause                   | cycle repeat         |
-| Right-click | a platform in the player's source menu | open the track there |
-| Wheel       | player                                 | wind the track       |
-| Click       | the entity icon in the header          | copy menu            |
+| Key         | Where                                               |                      |
+| ----------- | --------------------------------------------------- | -------------------- |
+| Right-click | corner icon                                         | settings             |
+| Right-click | home icon                                           | your profile         |
+| Right-click | alias or tag pencil                                 | open its page        |
+| Right-click | a card, group or row                                | fold its siblings    |
+| Right-click | a platform icon with a dot                          | its links            |
+| Right-click | a release or recording icon                         | send it to Picard    |
+| Right-click | a play button                                       | add to the queue     |
+| Right-click | player Play or Pause                                | cycle repeat         |
+| Right-click | the player's source icon, or a platform in its menu | open the track there |
+| Right-click | a source icon in the queue                          | open the track there |
+| Wheel       | player                                              | wind the track       |
+| Click       | the entity icon in the header                       | copy menu            |
 
 ### Notes
 
