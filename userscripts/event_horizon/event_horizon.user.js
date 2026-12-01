@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.194446
+// @version      2026.12.01.194814
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -19590,6 +19590,11 @@ function build() {
         // the entity icon sends to Picard
         const km = ev.target.closest('.kmk[data-picard]');
         if (km) { ev.preventDefault(); picardSend(km.dataset.picard); return; }
+        // a platform icon with more links: right-click opens its menu, the dot beside it is a small target (majkinetor)
+        const q = ehOn && ev.target.closest && ev.target.closest('.qk');
+        if (q && q.querySelector('.kn')) { ev.preventDefault(); q.querySelector('.kn').click(); return; }
+        // a link keeps the browser's own menu (open in a new tab, copy the address), never a fold
+        if (ev.target.closest('a[href]')) return;
         // a release row's tracks chevron: every row's tracklist, shown one after another, or all hidden
         const er = ev.target.closest('tr.ed-r, tr.ed-x');
         const erow = er && (er.matches('.ed-r') ? er : er.previousElementSibling);
@@ -19601,9 +19606,6 @@ function build() {
             else { ids.forEach(i => edOpen.add(i)); edBatch(bs.map(x => [x.dataset.edtr, x.dataset.edrg])); }
             return;
         }
-        // a platform icon with more links: right-click opens its menu, the dot beside it is a small target (majkinetor)
-        const q = ehOn && ev.target.closest && ev.target.closest('.qk');
-        if (q && q.querySelector('.kn')) { ev.preventDefault(); q.querySelector('.kn').click(); return; }
         // In a track, the recording/work facts are foldable; the credits below belong to the track.
         const detailGroup = ev.target.closest('.detail .grp');
         const inTrack = detailGroup && detailGroup.closest('.tl > .detail');
