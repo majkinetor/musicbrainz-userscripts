@@ -84,6 +84,8 @@ The player is on unless **Enable player** is turned off in the settings. The pla
 
 It plays from the sources in [Player sources](#player-sources). When a track has links to several of them, **Sources** in the settings decides which one plays: drag a source to move it, click it to turn it off. The tracklist's link order does not matter. The next track loads ahead, and **Crossfade** blends the two tracks, except from one SoundCloud track into another.
 
+A source that doesn't play a track is skipped: a Bandcamp track without audio, a video that is blocked in your country or taken down, a widget that stays silent for 20 seconds (40 in a background tab). The track then plays from its next source, or the player goes on to the next track. The next track is tried silently while it loads ahead, so a source that doesn't play it is passed over before its turn; Spotify and SoundCloud are checked only when they play. A skipped source stays skipped until you reload the page.
+
 Click the track name for the queue. Its head counts the releases and loose recordings: the releases count shows their covers as a grid in place of the tracks, and a cover jumps to its release, right-click removes its tracks; the recordings count jumps to them. While a collection loads, the head shows how many of its entries are loaded. Right-click Play to cycle repeat; **Shuffle** plays each track once in random order; the wheel winds five seconds. The source menu also has:
 
 - **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it.

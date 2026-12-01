@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.194201
+// @version      2026.12.01.194446
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -206,7 +206,13 @@ if (window.top !== window && (location.hostname === 'bandcamp.com' && location.p
         if (k === 'play' && vol >= 0) a.volume = vol; if (k === 'play' && restoring && !restoreReady) { if (restoreMute === null) restoreMute = a.muted; a.muted = true; } if (k === 'play') mediaSetup(); post(k, a);
     };
     const onLevel = a => { if (vol >= 0 && Math.abs(a.volume - vol) > 0.005) a.volume = vol; };
-    const onTime = a => { if ((!OWN || a === cur) && Date.now() - last > 900) { last = Date.now(); post(a.paused ? 'pause' : 'time', a); } };
+    // a preloaded widget is tried silently (probe): played at volume 0 until its clock moves, then paused at its start, and
+    // the page hears 'probed'; a track that doesn't play (no audio, a region's block) never says it
+    let probing = false;
+    const onTime = a => {
+        if (probing && (!OWN || a === cur) && a.currentTime > 0.3) { probing = false; a.pause(); try { a.currentTime = 0; } catch (e) {} post('probed', a); return; }
+        if ((!OWN || a === cur) && Date.now() - last > 900) { last = Date.now(); post(a.paused ? 'pause' : 'time', a); }
+    };
     for (const k of ['play', 'pause', 'ended']) document.addEventListener(k, ev => { if (ev.target instanceof HTMLMediaElement) onEv(k, ev.target); }, true);
     for (const k of ['playing', 'loadedmetadata']) document.addEventListener(k, ev => { if (ev.target instanceof HTMLMediaElement) onLevel(ev.target); }, true);
     document.addEventListener('timeupdate', ev => { if (ev.target instanceof HTMLMediaElement) onTime(ev.target); }, true);
@@ -246,6 +252,8 @@ if (window.top !== window && (location.hostname === 'bandcamp.com' && location.p
         if (ev.source !== window.parent || !ev.data || typeof ev.data.ehPlyCmd !== 'string') return;
         if (!armed) { armed = true; post('hello'); note('armed', 'first word from the page'); }
         if (ev.data.ehPlyCmd === 'media') { media = ev.data.media; mediaSetup(); return; }
+        if (ev.data.ehPlyCmd === 'probe') { if (!probing) { probing = true; vol = 0; press(true); } return; }
+        if (ev.data.ehPlyCmd === 'play' || ev.data.ehPlyCmd === 'pause') probing = false;   // the page took it over
         if (ev.data.v >= 0) vol = Math.min(1, ev.data.v);
         if (ev.data.ehPlyCmd === 'vol') { const a = aud(); if (a && vol >= 0) a.volume = vol; return; }
         if (ev.data.ehPlyCmd === 'seek') { const a = aud(); if (a && ev.data.pos >= 0) a.currentTime = ev.data.pos; return; }
@@ -14435,6 +14443,16 @@ const PLY_NAME = { youtube: 'YouTube', ytmusic: 'YouTube Music', spotify: 'Spoti
 const plyOrder = () => [...S.playerSrc.filter(k => PLY_SRC.includes(k)), ...PLY_SRC.filter(k => !S.playerSrc.includes(k))];
 const plyRanked = ps => { const o = plyOrder(); return ps.filter(p => !S.playerSrcOff.includes(p.key)).sort((a, b) => o.indexOf(a.key) - o.indexOf(b.key)); };
 // the widgets run through the bridge (top of the script); Amazon Music's hosts are the ones in its @match lines
+// a source that doesn't play a track: no audio (Bandcamp's track without a file), a region's block, a withdrawn video.
+// Found when its widget is asked to play and its clock never moves, when a preloaded widget tried silently doesn't
+// play, or before (Bandcamp's page, YouTube's error). Kept for the tab's session: the player passes over the source,
+// and over a track none of whose sources play
+const PLY_DEAD = new Map();   // the source's link -> why
+const plySrcDead = p => PLY_DEAD.has(p.urls[0].url);
+const plyAllDead = t => !!(t && t.srcs && t.srcs.length && t.srcs.every(plySrcDead));
+const plyDeadMark = (p, t, why) => { PLY_DEAD.set(p.urls[0].url, why); PLOG.warn(p.name + ' does not play', t.title, p.urls[0].url, '(' + why + ')'); };
+// how long a widget asked to play may stay silent; a hidden page's widgets start slower (Apple's draws its button in up to 15 s)
+const plyStallMs = () => document.hidden ? 40000 : 20000;
 const PLY_BRIDGE = ['bandcamp', 'deezer', 'apple', 'tidal', 'amazonmusic'];
 const PLY_AMAZON = ['music.amazon.com', 'music.amazon.co.uk', 'music.amazon.de', 'music.amazon.fr', 'music.amazon.it', 'music.amazon.es', 'music.amazon.ca', 'music.amazon.co.jp', 'music.amazon.com.au', 'music.amazon.com.br', 'music.amazon.com.mx', 'music.amazon.in'];
 // a release's cover with the hover play button, as on a collection's table; c = its cell's class
@@ -14702,7 +14720,8 @@ function plyRelChanged(r) {
     if (plyRemote && !PLY_WINDOW) plyControl('queue', { rel: r.id, q: plyQueue(r, true) });
     else if (!PLY_WINDOW) plyRequeue(r.id, plyQueue(r, true));
 }
-const plyPick = (t, want) => { const ss = plyRanked([...t.srcs]); return t.srcs.find(p => p.key === want) || ss.find(p => p.key === ply.pref) || ss[0] || t.srcs[0]; };
+// the source a track plays from; null when none of its sources plays it (PLY_DEAD)
+const plyPick = (t, want) => { const live = t.srcs.filter(p => !plySrcDead(p)), ss = plyRanked(live); return live.find(p => p.key === want) || ss.find(p => p.key === ply.pref) || ss[0] || live[0] || null; };
 // an Internet Archive item's files (archive.org/metadata, open to any page): the track's best file the browser plays.
 // Each source file and its derivatives are one track; a file with no track number is not a track and is skipped.
 // Best first: FLAC, then MP3 by bitrate, with Ogg Vorbis above the low MP3s
@@ -14766,7 +14785,10 @@ function plyBandcamp(u) {
             try {
                 const m = (r.responseText || '').match(/<meta name="bc-page-properties" content="([^"]+)"/);
                 const j = m && JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
-                if (j && j.item_type === 't' && j.item_id) v = `https://bandcamp.com/EmbeddedPlayer/track=${j.item_id}/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/artwork=small/transparent=true/`;
+                const tm = (r.responseText || '').match(/data-tralbum="([^"]+)"/);
+                let ti = null; try { ti = tm && (JSON.parse(tm[1].replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&')).trackinfo || [])[0]; } catch (e) {}
+                if (ti && !ti.file) PLOG.warn('Bandcamp has no audio for this track', u);
+                else if (j && j.item_type === 't' && j.item_id) v = `https://bandcamp.com/EmbeddedPlayer/track=${j.item_id}/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/artwork=small/transparent=true/`;
                 else PLOG.warn('Bandcamp page names no track', u, j && j.item_type);
             } catch (e) { PLOG.warn('Bandcamp page unreadable', u, e.message); }
             if (v) BC_IDS.set(u, v);
@@ -15075,7 +15097,15 @@ function plyGo(i, want) {
         return;
     }
     if (!t.srcs.length) return;
+    if (!plyPick(t, want)) {
+        PLOG.info('no source plays', t.title);
+        const ok = plyOkFn(), k = ply.q.findIndex((x, j) => j > i && ok(x));
+        toast('Nothing plays ' + t.title);
+        if (k >= 0) plyGo(k, want);
+        return;
+    }
     const p = plyPick(t, want), e = plyEmbed(p), gen = ++ply.gen;
+    ply.goAt = Date.now(); ply.held = 0;   // the stall watch (plyStall) counts from here
     // a hidden page (a phone in the background) can't start a new YouTube widget: the next video loads in the one playing (#1104)
     const ytKeep = e && e.yt && ply.yt && document.hidden ? plyFrame() : null;
     // the next track's widget, loaded in advance (#1084): taken when it is this track from the same source, else dropped
@@ -15117,8 +15147,7 @@ function plyGo(i, want) {
         plyIaFile(e.ia).then(url => {
             if (gen !== ply.gen) return;
             if (url) { plyDock({ iaUrl: url }); return; }
-            toast('The Internet Archive has no file for ' + t.title);
-            plyEnded('no Internet Archive file');
+            plyFail('no Internet Archive file');
         });
         return;
     }
@@ -15127,8 +15156,7 @@ function plyGo(i, want) {
     plyBandcamp(e.bc).then(url => {
         if (gen !== ply.gen) return;
         if (url) { PLOG.info('Bandcamp widget', url); plyDock({ url, h: e.h }); return; }
-        toast('Bandcamp has no player for ' + t.title);
-        plyEnded('no Bandcamp player');
+        plyFail('no Bandcamp player');
     });
 }
 // a locked phone: a hidden page may go on playing what it plays, but not start a new widget's audio, and its
@@ -15202,6 +15230,38 @@ document.addEventListener('visibilitychange', () => {
     catch (e) { LOG.warn('player: Media Session status failed:', e.message); }
 });
 // the track is over: the next one, or the player stops at the last
+// the playing track's source doesn't play it: its next source plays it, or with none left, the next track
+function plyFail(why) {
+    const t = ply.q[ply.i]; if (!t || t.done) return;
+    const p = t.srcs.find(x => x.key === ply.src); if (!p) return;
+    plyDeadMark(p, t, why);
+    const n = plyPick(t);
+    if (n) { toast(p.name + " doesn't play " + t.title + ', trying ' + n.name); plyGo(ply.i, n.key); return; }
+    toast('Nothing plays ' + t.title + ': skipped');
+    t.done = true;
+    const k = S.playerRepeat === 'one' ? -1 : plyNextIdx();
+    if (k >= 0 && k !== ply.i) plyGo(k); else { if (plyWakeEl) plyWakeEl.pause(); ply.paused = false; plyState(true); }
+}
+// the widget's clock moved a second since the track started: it plays (pos in seconds)
+const plyMoved = pos => {
+    if (!(pos >= 0) || ply.moved === ply.gen) return;
+    if (ply.pos0?.gen !== ply.gen) { ply.pos0 = { gen: ply.gen, pos }; return; }
+    if (Math.abs(pos - ply.pos0.pos) >= 1) ply.moved = ply.gen;
+};
+// every second: a track whose widget hasn't played a second since it was asked (and not held by a pause, or a load with
+// no click behind it) doesn't play from that source. A preloaded widget tried silently that never played is dropped.
+function plyStall() {
+    if (plyRemote && !PLY_WINDOW) return;
+    const nx = ply.nx;
+    if (nx && nx.probeAt && !nx.ok && Date.now() - nx.probeAt > plyStallMs()) {
+        const p = nx.t.srcs.find(x => x.key === nx.key);
+        if (p) plyDeadMark(p, nx.t, 'the preloaded widget did not play');
+        nx.f?.remove(); ply.nx = null; ply.nxTried = '';
+    }
+    const t = ply.q[ply.i];
+    if (!t || t.done || !ply.goAt || ply.moved === ply.gen || ply.cold === ply.gen || ply.held === ply.gen) return;
+    if (Date.now() - ply.goAt > plyStallMs()) plyFail('silent ' + Math.round((Date.now() - ply.goAt) / 1000) + ' s after it was asked to play');
+}
 function plyEnded(why) {
     const t = ply.q[ply.i]; if (!t || t.done) return;
     t.done = true;
@@ -15328,7 +15388,7 @@ function plyPreload() {
     if (ply.nx && (ply.nx.i !== n || ply.nx.t !== nt)) { PLOG.debug('preload dropped: the next track changed'); ply.nx.f?.remove(); ply.nx = null; }
     if (ply.nx || n < 0 || n === ply.i || !nt || (t.played || 0) < 3000) return;
     if (nt.lazy || !nt.srcs.length) return;
-    const p = plyPick(nt), e = plyEmbed(p); if (!e || !PLY_PRE.includes(p.key)) return;
+    const p = plyPick(nt), e = p && plyEmbed(p); if (!e || !PLY_PRE.includes(p.key)) return;
     // a hidden page's next YouTube video loads in the widget that plays (plyGo): a second one would not start
     if (e.yt && ply.yt && document.hidden) return;
     const tried = ply.gen + ':' + n; if (ply.nxTried === tried) return; ply.nxTried = tried;
@@ -15351,7 +15411,8 @@ function plyPreload() {
         plyIaFile(e.ia).then(url => {
             const dock = plyRoot().querySelector('.ply-dock');
             if (ply.nx !== nx) return;
-            if (!url || !dock) { ply.nx = null; return; }
+            if (!url) { plyDeadMark(p, nt, 'no Internet Archive file'); ply.nx = null; ply.nxTried = ''; return; }
+            if (!dock) { ply.nx = null; return; }
             dock.insertAdjacentHTML('beforeend', '<iframe class="ply-nx" height="0" title="Player"></iframe>');
             nx.f = dock.lastElementChild; plyAudio(nx.f, url);
             nx.loaded = nx.ready = true;
@@ -15362,7 +15423,15 @@ function plyPreload() {
     if (e.yt) make(e.url.replace('autoplay=1', 'autoplay=0'));
     else if (p.key === 'soundcloud') make(e.url.replace('auto_play=true', 'auto_play=false'));
     else if (!e.bc) make(e.url.replace('autoplay=true', 'autoplay=false'));   // Deezer's would start on its own
-    else plyBandcamp(e.bc).then(url => { if (url) make(url); else if (ply.nx === nx) ply.nx = null; });
+    else plyBandcamp(e.bc).then(url => { if (url) make(url); else if (ply.nx === nx) { plyDeadMark(p, nt, 'no Bandcamp player'); ply.nx = null; ply.nxTried = ''; } });
+}
+// a preloaded widget is tried silently once it answers: YouTube's muted, the bridged ones at volume 0 (the bridge's probe).
+// Spotify's and SoundCloud's aren't (one SoundCloud widget that plays pauses the others): the stall watch finds theirs
+function plyProbe(nx) {
+    if (!nx.f || !(nx.yt || PLY_BRIDGE.includes(nx.key))) return;
+    nx.probeAt = Date.now();
+    if (nx.yt) { plyTell(nx.f, JSON.stringify({ event: 'command', func: 'mute', args: [] }), true); plyTell(nx.f, JSON.stringify({ event: 'command', func: 'playVideo', args: [] }), true); }
+    else plyTell(nx.f, { ehPlyCmd: 'probe' }, false);
 }
 // the crossfade starts when the current track has fade seconds left and the next widget answered
 function plyFadeCheck() {
@@ -15428,6 +15497,7 @@ const plyHeard = f => {
 function plyCmd(play) {
     if (plyRemote && !PLY_WINDOW) { plyControl('play', play); return; }
     if (!play) plyFadeStop(true);
+    if (!play) ply.held = ply.gen; else if (ply.held === ply.gen) { ply.held = 0; ply.goAt = Date.now(); }
     const k = ply.kind;
     if (play && ply.cold === ply.gen && ply.i >= 0) { PLOG.info('play: reloading the', k, 'widget loaded without a click'); plyGo(ply.i, ply.src); return; }
     PLOG.info(play ? 'play' : 'pause', 'asked of', k);
@@ -15504,7 +15574,18 @@ window.addEventListener('message', ev => {
     // the preloaded widget's first word: it is ready to start
     if (ply.nx && ply.nx.f && ev.source === ply.nx.f.contentWindow) {
         if (ply.nx.key === 'spotify' || ply.nx.key === 'soundcloud') { let d = ev.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch (e) {} if (!d || (ply.nx.key === 'spotify' ? d.type : d.method) !== 'ready') return; }   // Spotify's toggle waits for its ready
-        plyHeard(ply.nx.f); if (!ply.nx.ready) { ply.nx.ready = true; PLOG.debug('the preloaded', ply.nx.key, 'widget answers'); } return; }
+        plyHeard(ply.nx.f); if (!ply.nx.ready) { ply.nx.ready = true; PLOG.debug('the preloaded', ply.nx.key, 'widget answers'); plyProbe(ply.nx); }
+        let d = ev.data; if (typeof d === 'string') try { d = JSON.parse(d); } catch (e) {}
+        const nx = ply.nx;
+        if (d && nx.yt && d.event === 'onError') {
+            const p = nx.t.srcs.find(x => x.key === nx.key); if (p) plyDeadMark(p, nx.t, 'YouTube error ' + d.info);
+            nx.f.remove(); ply.nx = null; ply.nxTried = ''; return;
+        }
+        if (d && !nx.ok && (d.ehPly === 'probed' || (nx.yt && d.event === 'infoDelivery' && d.info && d.info.currentTime > 0.3))) {
+            nx.ok = true; PLOG.debug('the preloaded', nx.key, 'widget plays', nx.t.title);
+            if (nx.yt) { plyTell(nx.f, JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), true); plyTell(nx.f, JSON.stringify({ event: 'command', func: 'seekTo', args: [0, true] }), true); }
+        }
+        return; }
     const f = plyFrame(), t = ply.q[ply.i];
     if (!f || !t || (ev.source !== f.contentWindow && !(f.ehIa && ev.data && ev.data.ehIa === f.ehIa))) return;
     let m = ev.data; if (typeof m === 'string') { try { m = JSON.parse(m); } catch (e) { return; } }
@@ -15513,6 +15594,9 @@ window.addEventListener('message', ev => {
     // the widget's own clock, for the crossfade's start
     const pi = m.event === 'infoDelivery' && m.info ? m.info : typeof m.ehPly === 'string' ? { currentTime: m.pos, duration: m.dur }
         : m.type === 'playback_update' && m.payload && k === 'spotify' ? { currentTime: m.payload.position / 1000, duration: m.payload.duration / 1000 } : null;
+    if (pi && typeof pi.currentTime === 'number') plyMoved(pi.currentTime);
+    if (k === 'soundcloud' && m.method === 'playProgress' && m.value) plyMoved((m.value.currentPosition || 0) / 1000);
+    if (ply.yt && m.event === 'onError') { plyFail('YouTube error ' + m.info); return; }
     if (pi && typeof pi.currentTime === 'number') ply.pos = { gen: ply.gen, pos: pi.currentTime, dur: pi.duration > 0 ? pi.duration : ply.pos?.gen === ply.gen ? ply.pos.dur : 0, when: Date.now() };
     if (pi) setTimeout(plyFadeCheck);
     if (PLY_BRIDGE.includes(k) || ply.yt) {
@@ -16693,8 +16777,8 @@ document.addEventListener('contextmenu', ev => {
 const plyLbOpt = k => { try { const v = GM_getValue('view', null); if (v && k in v) return !!v[k]; } catch (e) {} return !!S[k]; };
 function plyOkFn() {
     const loved = plyLbOpt('playerLoved'), hated = plyLbOpt('playerHated');
-    if (!(loved || hated) || !LB_FB.ok || !lbToken()) return t => !!t && !t.dead;
-    return t => !!t && !t.dead && (loved ? LB_FB.map.get(t.rid) === 1 : LB_FB.map.get(t.rid) !== -1);
+    if (!(loved || hated) || !LB_FB.ok || !lbToken()) return t => !!t && !t.dead && !plyAllDead(t);
+    return t => !!t && !t.dead && !plyAllDead(t) && (loved ? LB_FB.map.get(t.rid) === 1 : LB_FB.map.get(t.rid) !== -1);
 }
 // a filter switched: the next track is chosen again
 function plyLbFilt() { ply.nxShuf = -1; if (ply.i >= 0) { lbFeedback(); plyDraw(); plyPublish(); } }
@@ -16982,6 +17066,7 @@ setInterval(() => {
             const r = ply.q[ply.i]; if (r && r.key === v.key && v.played > 3000) r.resume = v.played;
         } else if (!v) plyResumed = true;
     }
+    plyStall();
     const t = ply.q[ply.i]; if (!t || ply.paused || !t.at || t.done) return;
     t.played += 1000;
     // the saved place is sought once the widget has played a moment, so it is ready to take it
