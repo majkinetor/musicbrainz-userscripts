@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.155918
+// @version      2026.12.01.181750
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -9685,7 +9685,7 @@ async function loadWork(id, step = () => {}) {
 }
 // a collection's row starts with a way back to its owner's collections
 const colBack = () => { const o = data && data.g && data.g.owner; return o ? `<a class="ab ov" href="${MB}/user/${encodeURIComponent(o)}/collections" data-tip="${esc(o)}'s collections" aria-label="Collections">${SVG('<path d="M19 12H5M12 19l-7-7 7-7"/>')}</a>` : ''; };
-const pgActs = (type, id) => (type === 'collection' ? colBack() : '') + actionRow((type === 'collection' ? COL_ACTS.filter(a => a[0] !== 'own_collection/edit' || (data && data.g && data.g.owner === ME)) : type === 'event' ? [AR_ACTS[0], ['event-art', 'Art', 'Event art', ACTS.find(x => x[0] === 'cover-art')[3]], ...AR_ACTS.slice(1)] : AR_ACTS), type, id) + (type === 'collection' ? colIoBtn() : '') + SRCH();
+const pgActs = (type, id) => (type === 'collection' ? colBack() : '') + actionRow((type === 'collection' ? COL_ACTS.filter(a => a[0] !== 'own_collection/edit' || (data && data.g && data.g.owner === ME)) : type === 'event' ? [AR_ACTS[0], ['event-art', 'Art', 'Event art', ACTS.find(x => x[0] === 'cover-art')[3]], ...AR_ACTS.slice(1)] : AR_ACTS), type, id) + (type === 'collection' ? colIoBtn(id) : '') + SRCH();
 const bigMk = d => mkSvg(d).replace('width="15" height="15"', 'width="96" height="96"').replace('stroke-width="2"', 'stroke-width=".7"');
 // the one big mark for an entity without a picture: a release's format (fk), a group's layers, else its kind's mark
 const bigMark = (type, fk) => type === 'release' ? fmtSvg(fk, 96, 1.4) : type === 'release-group' ? LAYERS(96, 1) : bigMk(type === 'url' ? MK_URL : (HM_KIND[type] || ['', CI_TAG])[1]);
@@ -10470,7 +10470,8 @@ async function colRemove(b, ids) {
 const COL_PL = { 'release-group': 'release-groups', release: 'releases', recording: 'recordings', artist: 'artists', label: 'labels', work: 'works', event: 'events', place: 'places', area: 'areas', instrument: 'instruments', series: 'series' };
 const COL_IO_IC = '<path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/>';
 const COL_IO_COLS = ['mbid', 'name', 'artist', 'type', 'date', 'disambiguation'];
-const colIoBtn = () => `<button type="button" class="ab" data-menu-key="import-export" data-menu-tip="Import or export the collection" data-colio>${SVG(COL_IO_IC)}<span>Import/Export</span></button>`;
+// a link like More's other items, so it takes their look; the click opens the window and never follows it
+const colIoBtn = id => `<a class="ab" role="button" data-menu-key="import-export" data-menu-tip="Import or export the collection" data-colio href="${MB}/collection/${id}">${SVG(COL_IO_IC)}<span>Import/Export</span></a>`;
 const colIoTxt = h => new DOMParser().parseFromString(h, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
 function colIoItem(x) {
     const o = { mbid: x.id, name: x.title || x.name || '' };
@@ -10630,7 +10631,7 @@ async function colIo() {
 document.addEventListener('click', ev => {
     const b = ehOn && ev.target.closest && ev.target.closest('#app [data-colio],#eh-pin [data-colio]');
     if (!b) return;
-    ev.preventDefault(); ev.stopPropagation();
+    ev.preventDefault(); ev.stopImmediatePropagation();
     const more = b.closest('details'); if (more) more.open = false;
     colIo();
 }, true);
