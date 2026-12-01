@@ -36,7 +36,8 @@ test('header default collection per entity type, toggled by right-click', { tag:
     expect(html).toContain(`/artist/${id}`);
     await expect(trigger).toHaveAttribute('data-tip', new RegExp('Right-click: remove from "' + name + '"'));
     // its tooltip is a card: the count and the names apart from the mouse rows
-    await trigger.hover();
+    if (await pop.isVisible()) await page.keyboard.press('Escape');
+    await page.mouse.move(0, 0); await trigger.hover();
     const tip = page.locator('#mbu-tip.mbu-tip-card');
     await expect(tip.locator('.eh-ctin')).toHaveText(/^In \d+ collections?$/);
     await expect(tip.locator('.eh-ctnm')).toContainText(name);
