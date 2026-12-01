@@ -2,7 +2,7 @@ import { test, expect, pristine, requireLogin } from '../../../dev/test/harness.
 
 // the volume's slider shows over the open playlist, on the bottom bar and the top one, and the speaker's tooltip names the volume keys, which work
 for (const place of ['bar', 'chip']) test.describe(place, () => {
-test.use({ gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true, playerPlace: place } } } });
+test.use({ gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true, playerPlace: place } } } });
 test(`volume slider over the playlist, keys in its tooltip (${place})`, { tag: ['@sandbox', '@login'] }, async ({ page, context, inject }) => {
   const mb = 'https://test.musicbrainz.org';
   await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
