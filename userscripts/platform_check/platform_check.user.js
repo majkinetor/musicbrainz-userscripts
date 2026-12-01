@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.01.120456
+// @version      2026.12.01.120551
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -7886,30 +7886,27 @@ async function scanBandcamp({ artist, album, mbTracks, existingUrl, mbid, isVari
         let candidates = await searchBandcampNative(nativeQ, label, 'a');
         if (mbTracks === 1) candidates = [...(await searchBandcampNative(nativeQ, label, 't')).slice(0, 3), ...candidates.slice(0, 3)];
         let candidateSource = 'native';
-        const verify = async list => {
-            if (!list.length) return null;
-            appendLog(label, `Verifying ${list.length} candidate(s) by tracks + title + artist…`);
-            return pickBestCandidate(list, fetchBandcampMeta, mbTracks, album, label, artist, isVariousArtists);
-        };
-        let best = await verify(candidates);
-        if (!best || best.score < 120) {
-            // Priority 2: generic web search, also when Bandcamp's own hits all fail the check (#1144:
-            // its track search gave only another album's track, not the single). Punctuation-stripped
-            // tokens, no exact-phrase quotes — MB's "Foo: Bar!" and Bandcamp's
+        if (!candidates.length) {
+            // Priority 2: generic web search. Punctuation-stripped tokens, no
+            // exact-phrase quotes — MB's "Foo: Bar!" and Bandcamp's
             // "Foo - Bar" still hit each other this way; the verifier handles
             // the rest. Bandcamp candidate pages are ~300 KB so cap at 3.
-            if (candidates.length) appendLog(label, 'No verifiable match from Bandcamp search — trying web search', 'warn');
             const site = mbTracks === 1 ? 'site:bandcamp.com' : 'site:bandcamp.com/album/';
             // a hit whose address shares no word with the album or the artist is not fetched: DuckDuckGo
             // gave a spam album and an unrelated artist's page for a search it had nothing for
             const words = bandcampWords(`${isVariousArtists ? '' : artist} ${album}`);
             const related = u => !words.size || [...bandcampWords(u.replace(/^https?:\/\//, '').replace(/\.bandcamp\.com\/(?:album|track)\//i, ' '))].some(w => words.has(w));
             const q = isVariousArtists ? `${site} ${albumT}` : `${site} ${artistT} ${albumT}`;
-            const tried = new Set(candidates);
-            const web = await searchWeb(q, u => /^https?:\/\/[a-z0-9-]+\.bandcamp\.com\/(?:album|track)\//i.test(u) && (mbTracks === 1 || /\/album\//i.test(u)) && related(u) && !tried.has(u), label, 3);
-            const webBest = await verify(web);
-            if (webBest && (!best || webBest.score > best.score)) { best = webBest; candidateSource = 'search'; }
+            candidates = await searchWeb(q, u => /^https?:\/\/[a-z0-9-]+\.bandcamp\.com\/(?:album|track)\//i.test(u) && (mbTracks === 1 || /\/album\//i.test(u)) && related(u), label, 3);
+            candidateSource = 'search';
         }
+        if (!candidates.length) {
+            cacheSet(mbid, 'bandcamp', { url: null, tracks: null, year: null, label: null, source: 'search' });
+            updateRow('bandcamp', { url: null, mbTracks, remoteTracks: null });
+            return;
+        }
+        appendLog(label, `Verifying ${candidates.length} candidate(s) by tracks + title + artist…`);
+        const best = await pickBestCandidate(candidates, fetchBandcampMeta, mbTracks, album, label, artist, isVariousArtists);
         if (!best || best.score < 120) {
             appendLog(label, `No verifiable match (best score=${best?.score ?? 'n/a'}) — leaving URL unset`, 'warn');
             cacheSet(mbid, 'bandcamp', { url: null, tracks: null, year: null, label: null, source: 'search' });
