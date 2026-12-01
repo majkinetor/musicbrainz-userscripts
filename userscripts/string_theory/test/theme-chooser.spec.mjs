@@ -41,6 +41,23 @@ test.describe('theme chooser', () => {
     check(saved.mode === 'dark' && saved.dark === name, `Enter keeps it (${JSON.stringify(saved)})`);
     await page.screenshot({ path: 'test-results/theme-chooser.png' });
   });
+  test('opened from the palette with a field focused, it takes the keys and gives the focus back', { tag: ['@sandbox'] }, async ({ page, inject }) => {
+    await page.goto(`${SANDBOX}/search/edits`, { waitUntil: 'load', timeout: 60000 });
+    await inject('string_theory');
+    await page.evaluate(() => { const f = document.querySelector('input[type=text], input:not([type])'); f.id ||= 'tc-field'; f.setAttribute('data-tc-field', ''); f.focus(); });
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#st-pal-q', { timeout: 10000 });
+    await page.keyboard.type('theme chooser');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#st-tc', { timeout: 5000 });
+    await until(() => page.evaluate(() => document.getElementById('st-tc').contains(document.activeElement)), v => v, { timeout: 3000 });
+    const first = await page.textContent('#st-tc .st-tc-n');
+    await page.keyboard.press('ArrowRight');
+    check(await page.textContent('#st-tc .st-tc-n') !== first, 'the arrow steps');
+    await page.keyboard.press('Escape');
+    check(!(await page.$('#st-tc')), 'Escape closes it');
+    check(await page.evaluate(() => document.activeElement.hasAttribute('data-tc-field')), 'the field has the focus back');
+  });
   test('the settings header opens it', { tag: ['@sandbox'] }, async ({ page, inject }) => {
     await page.goto(`${SANDBOX}/search/edits`, { waitUntil: 'load', timeout: 60000 });
     await inject('string_theory');

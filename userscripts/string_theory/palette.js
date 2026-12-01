@@ -858,7 +858,7 @@ var ST_TC_CSS = ''
   + '#st-tc button{margin:0;height:30px;border:0!important;background:none!important;box-shadow:none!important;color:inherit;cursor:pointer}'
   + '#st-tc button:hover,#st-tc button:focus-visible{color:var(--mbu-accent-text,var(--mbu-accent))}'
   + '#st-tc .st-tc-n{min-width:170px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;user-select:none}#st-tc .st-tc-n:hover{color:var(--mbu-accent-text,var(--mbu-accent))}'
-  + '#st-tc .st-tc-v{color:var(--mbu-text-weak)}'
+  + '#st-tc:focus{outline:0}#st-tc .st-tc-v{color:var(--mbu-text-weak)}'
   + '#st-tc .st-tc-i{color:var(--mbu-text-weak);font-size:12px;min-width:36px;text-align:center;cursor:pointer;user-select:none}#st-tc .st-tc-i:hover{color:var(--mbu-accent-text,var(--mbu-accent))}'
   // the effect: a flat dropdown, set off from the theme by a thin rule
   + '#st-tc select{margin:0 0 0 2px;height:30px;max-width:180px;padding:0 4px 0 10px;border:0!important;border-left:1px solid var(--mbu-border)!important;border-radius:0;background:none!important;box-shadow:none!important;color:inherit;font:inherit;cursor:pointer!important}'
@@ -904,6 +904,10 @@ function stThemeChooser() {
   bar.className = 'mbu-ui';
   bar.setAttribute('role', 'toolbar');
   bar.setAttribute('aria-label', 'Theme chooser');
+  // it takes the focus, so its keys work whatever had it (a field, the palette's put-back focus), and gives it back on close
+  bar.tabIndex = -1;
+  var focusBack = document.activeElement;
+  var grab = function () { try { bar.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } };
   bar.innerHTML = '<button type="button" id="st-tc-f" aria-label="Themes to step through">' + { all: 'All', light: 'Light', dark: 'Dark' }[only] + '</button>'
     + '<span class="st-tc-n" aria-live="polite" data-tip="The theme on show&#10;Left: the previous theme&#10;Right: the next theme&#10;Click: the next theme&#10;Right-click: the previous theme"></span><span class="st-tc-i" data-th-i></span>'
     + (fx.length ? '<select id="st-tc-e" aria-label="Event Horizon effect this theme brings" data-tip="The Event Horizon effect this theme brings&#10;It stays as you step to other themes&#10;Up: the previous effect&#10;Down: the next effect&#10;Click: the next effect, on its count&#10;Right-click: the previous effect, on its count"></select>'
@@ -915,12 +919,16 @@ function stThemeChooser() {
   if (top) bar.setAttribute('popover', 'manual');
   var raise = function () {
     if (!bar.isConnected) return;
-    if (!top) { if (bar !== html.lastElementChild) html.appendChild(bar); return; }
-    try { if (bar.matches(':popover-open')) bar.hidePopover(); bar.showPopover(); } catch (e) { /* not shown */ }
+    // moved or hidden, the bar loses the focus it held
+    var had = bar.contains(document.activeElement);
+    if (!top) { if (bar !== html.lastElementChild) html.appendChild(bar); }
+    else try { if (bar.matches(':popover-open')) bar.hidePopover(); bar.showPopover(); } catch (e) { /* not shown */ }
+    if (had && !bar.contains(document.activeElement)) grab();
   };
   html.appendChild(bar);   // outside the body, which Event Horizon swaps
   stTcEl = bar;
   raise();
+  grab();
   // something new on the page or its body (a popup, Event Horizon's swapped body) puts the bar back on top
   var watch = new MutationObserver(function (ms) {
     if (ms.some(function (m) {
@@ -968,7 +976,9 @@ function stThemeChooser() {
     window.removeEventListener('keydown', onKey, true);
     watch.disconnect();
     __stTheme.chooserPut(null);
+    var held = bar.contains(document.activeElement);
     bar.remove();
+    if (held && focusBack && focusBack !== document.body && focusBack.isConnected && focusBack.focus) try { focusBack.focus({ preventScroll: true }); } catch (e) { /* gone */ }
     if (!keep) { __stTheme.preview(null); return; }
     var t = all[i], p = {}; p[t[0]] = t[1];
     // the kept theme's effect only, and only once one was picked or the theme is another; what was picked for the others is dropped
