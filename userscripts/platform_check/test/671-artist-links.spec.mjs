@@ -272,7 +272,7 @@ test('Artists & labels shows how many links it would add, from one lookup', { ta
 // #671 (reopened): a ✓ that barcode or format confidence withholds still gives its artists and labels.
 // Another edition of the album has the same ones; only the release link waits for confidence.
 test('a match withheld by link confidence still gives artists and labels', { tag: '@unit' }, async ({ page }) => {
-  const src = await functionSource('platform_check', ['pcConfirmedCredits']);
+  const src = await functionSource('platform_check', ['pcConfirmedCredits', 'pcOtherRelease']);
   const cr = { artists: [{ name: 'A', url: 'https://x/a' }], labels: [], tracks: [] };
   const store = { deezer: { url: 'https://www.deezer.com/album/1', source: 'search', credits: cr }, qobuz: { url: 'https://www.qobuz.com/x/1', source: 'search', credits: cr }, tidal: { url: 'https://tidal.com/album/1', source: 'search', credits: cr } };
   await page.setContent('<span id="ico-deezer">✓</span><span id="ico-qobuz">✓</span><span id="ico-tidal">?</span>');
