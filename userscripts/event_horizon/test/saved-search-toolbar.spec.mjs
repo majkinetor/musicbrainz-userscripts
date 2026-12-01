@@ -1,7 +1,7 @@
 import {test,expect,idle} from '../../../dev/test/harness.mjs';
 test.use({gm:{name:'Event Horizon',persist:true}});
 
-test('one saved-search name supports rename, copy, filtering and deletion', {tag:'@sandbox'}, async({page,inject})=>{
+test('one saved-search name supports rename, copy, filtering and deletion', {tag:['@sandbox','@flaky']}, async({page,inject})=>{
   await page.goto('https://test.musicbrainz.org/search/edits?conditions.0.field=id&conditions.0.operator=%3D&conditions.0.args.0=4');
   await idle(page);await inject('event_horizon');
   const bar=page.locator('.eh-es-saved'),name=bar.getByLabel('Search name',{exact:true});
