@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.131347
+// @version      2026.12.01.131447
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4056,6 +4056,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 .art .thumbs img,.art .thumbs a,.art .thumbs button{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:grid;place-items:center;background:var(--chip);font-weight:700;font-size:14px}
 .art .thumbs img{color:transparent;font-size:0}
 .facts-col{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px;padding-top:2px}
+.eh-ctin{display:flex;align-items:center;gap:6px;color:var(--mbu-accent-text,#5f3ec0)}.eh-ctin svg{width:14px;height:14px;flex:none}.eh-ctin b{color:inherit}.eh-ctnm{padding-left:20px;color:var(--mbu-text-dim,#555)}.eh-ctsep{margin-top:3px;padding-top:8px;border-top:1px solid var(--mbu-border-soft,#e2dcef)}
 .eh-pctip{display:flex;align-items:center;gap:6px;margin-top:4px}.eh-pcic{flex:none}
 .kicker{display:flex;align-items:center;gap:10px;min-width:0;font-size:18px}
 .kicker>span:not(.acts){white-space:nowrap}
@@ -13042,8 +13043,15 @@ function collectionParse(doc, key) {
 }
 // A row's label is one translated sentence ("Add to X"): the name is the part the sentences of one kind don't share.
 // the collections an entity is in, by name, for a count badge and its tooltip
-// the tooltip's line on them, a sentence and not "In 2 collections: …", which the tooltip draws as a labelled row
-const collectionsInTip = ins => ins.length ? '\nIn ' + (q => q.length > 1 ? q.slice(0, -1).join(', ') + ' and ' + q[q.length - 1] : q[0])(ins.map(v => '"' + v + '"')) : '';
+// the tooltip's line on them, "In 2 collections: a, b"; a button with data-colltip shows its tip as a card (collTipCard)
+const collectionsInTip = ins => ins.length ? '\nIn ' + ins.length + (ins.length === 1 ? ' collection: ' : ' collections: ') + ins.join(', ') : '';
+// a collections button's tip as a card: what it is in the head, the collections it is in, then the mouse rows under a rule
+function collTipCard(el) {
+    const ls = (el.dataset.tip || '').split('\n'), ci = ls.findIndex((l, i) => i && /^In \d+ collections?: /.test(l));
+    const m = ci > 0 && /^(In \d+ collections?): ([\s\S]*)$/.exec(ls[ci]), keys = ls.filter((l, i) => i && i !== ci).join('\n');
+    return mbuTipCard({ title: ls[0], body: (m ? `<div class="eh-ctin">${SVG(MK_COL)}<b>${esc(m[1])}</b></div><div class="eh-ctnm">${esc(m[2])}</div>` : '') + (keys ? `<div class="eh-ctk${m ? ' eh-ctsep' : ''}">${mbuTipText(keys)}</div>` : '') });
+}
+mbuTipOn('[data-colltip]', collTipCard, { card: true });
 function collectionsIn(x) { const rows = (x && x.rows) || [], nm = collectionNames(rows); return rows.filter(r => r.id && r.on).map(r => nm.get(r.label) || r.label); }
 const collBadge = n => n ? '<span class="coll-n">' + (n > 99 ? '99+' : n) + '</span>' : '';
 // a release group's primary and secondary types, as "Album + Live"
@@ -13103,7 +13111,7 @@ function collectionPaint(key) {
         const dr = d && x.rows.find(r => r.id === d.id), dn = dr && plyCollName(d, x);
         t.classList.toggle('in', n > 0); t.classList.toggle('indft', !!(dr && dr.on));
         const ci = t.querySelector('.coll-i'); if (ci) ci.innerHTML = SVG(MK_COL) + collBadge(n);
-        t.dataset.tip = (t.dataset.kick || '') + (dn ? ' · "' + dn + '"' : '') + collectionsInTip(ins) + '\nClick: add to or remove from your collections' + (dr ? '\nRight-click: ' + (dr.on ? 'remove from "' : 'add to "') + dn + '"' : '\nRight-click: choose a default collection');
+        t.dataset.colltip = ''; t.dataset.tip = (t.dataset.kick || '') + (dn ? ' · "' + dn + '"' : '') + collectionsInTip(ins) + '\nClick: add to or remove from your collections' + (dr ? '\nRight-click: ' + (dr.on ? 'remove from "' : 'add to "') + dn + '"' : '\nRight-click: choose a default collection');
         pinColl();
     }
 }
@@ -15683,7 +15691,7 @@ function plyHeadBtns(t) {
         const what = type === 'rel' ? 'release' : 'recording', d = plyCollDef(type), x = COLLECTIONS.get(key);
         const row = d && x && x.rows && x.rows.find(r => r.id === d.id), on = !!(row && row.on), ins = collectionsIn(x);
         const tip = 'Collect ' + what + (d ? ' · "' + plyCollName(d, x) + '"' : '') + collectionsInTip(ins) + (d ? '\nClick: ' + (on ? 'remove' : 'add') + ' this ' + what : '\nClick: choose a collection') + '\nRight-click: your ' + what + ' collections';
-        h += `<button type="button" class="ply-pa${on ? ' on' : ''}${x && (x.busy || x.loading) ? ' busy' : ''}" data-pa="${type}" aria-pressed="${on}" aria-label="Collect ${what}" data-tip="${esc(tip)}">${SVG(PLY_I['c' + type])}${collBadge(ins.length)}</button>`;
+        h += `<button type="button" class="ply-pa${on ? ' on' : ''}${x && (x.busy || x.loading) ? ' busy' : ''}" data-pa="${type}" aria-pressed="${on}" aria-label="Collect ${what}" data-colltip data-tip="${esc(tip)}">${SVG(PLY_I['c' + type])}${collBadge(ins.length)}</button>`;
     }
     if (t.rid) {
         const tok = lbToken(), sc = lbScore(t.rid), tip = !tok ? 'Love this track on ListenBrainz\nAdd your ListenBrainz token in the settings to use it' : plyMkTip(sc);
