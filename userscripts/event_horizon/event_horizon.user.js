@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01
+// @version      2026.12.01.155918
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4154,7 +4154,7 @@ h1:has(>.disamb){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.25
 .hgh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 12px;cursor:pointer}.hgi{display:flex;flex:1 1 280px;min-width:0;flex-wrap:wrap;align-items:center;gap:8px}.hga{display:flex;flex:none;align-items:center;gap:12px;margin-left:auto}.hgh .t{font-weight:700}.hgh .m{color:var(--muted);font-size:12px}.hgh .sp{flex:1}.hnav{display:inline-flex;align-items:center;gap:2px;margin-left:auto}.hnav a{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 7px;border-radius:7px;color:var(--soft);font-size:13px;text-decoration:none}.hnav a:hover{color:var(--accent);background:var(--surface)}.hql:empty{display:none}#edit-search.eh-es .eh-es-head>.eh-es-new{display:none!important}
 .hav{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
 .htc{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--soft)}.htc svg{width:16px;height:16px}.htc b{font-weight:600}
-.hbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-3px 0 -3px auto;font-size:13px;align-self:center}.hbar .hbr{width:60px!important}.hbar~.id{margin-left:0!important;align-self:center}.hbar .htl{display:flex;align-items:center;gap:8px;color:var(--muted);font-variant-numeric:tabular-nums}.hbar .hbr{display:flex;width:90px;height:6px;border-radius:3px;overflow:hidden;background:var(--border)}.hbar .hbr i{display:block;height:100%}.hbar .hvote{margin:0 0 0 auto}.hseg{gap:0!important;border:1px solid var(--border);border-radius:4px;overflow:hidden}.hseg button{border:0!important;border-radius:0!important;border-right:1px solid var(--border)!important;min-height:24px!important;padding:1px 10px!important;font-size:13px!important;display:inline-flex;gap:6px;align-items:center}.hseg button:last-child{border-right:0!important}.hseg .v1{color:#2e8b57}.hseg .v0{color:#c0392b}.hseg .v-1{color:var(--muted)}.hseg button.on{color:#fff}.hseg button:not(.on){background:transparent}.hseg .hvn{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.8}.hseg .hvn.z{opacity:.4}:is(.hbar a,button).hcx2{background:none;cursor:pointer;font-family:inherit;flex:none;margin-left:auto;display:inline-flex;align-items:center;min-height:24px;padding:1px 10px;box-sizing:border-box;border:1px solid var(--border);border-radius:4px;color:#c0392b;font-weight:600;font-size:13px;text-decoration:none}:is(.hbar a,button).hcx2.busy{position:relative;color:transparent!important;pointer-events:none}:is(.hbar a,button).hcx2.busy::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--border);border-top-color:#c0392b;border-radius:50%;animation:hv-spin .7s linear infinite}:is(.hbar a,button).hcx2:hover{border-color:#c0392b;background:#c0392b;color:#fff}.hed[data-lean]{box-shadow:inset 3px 0 var(--lean)}.hed[data-lean=yes]{--lean:#2e8b57}.hed[data-lean=no]{--lean:#c0392b}.hed[data-lean=tie]{--lean:var(--border)}.hvote{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}.hgh .hgv{margin:0;gap:4px;flex-wrap:nowrap;white-space:nowrap}.hgh .hgv button{min-height:26px;padding:2px 8px;border-radius:4px}.hvote .lb{color:var(--muted);font-weight:600;margin-right:4px}.hvote button{min-height:30px;padding:4px 14px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}.hvote button:hover{border-color:var(--accent)}.hvote button[disabled]{opacity:.5;cursor:default}.hvote button.on{color:#fff;border-color:transparent}.hvote .v1.on{background:#2e8b57}.hvote .v0.on{background:#c0392b}.hvote .v-1.on{background:#888}.hvote .v-2.on{background:var(--accent)}.hvote button.busy{position:relative;opacity:1;color:transparent;border-color:var(--accent)}.hvote button.busy::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:hv-spin .7s linear infinite}@keyframes hv-spin{to{transform:rotate(360deg)}}.eh-cf :is(.eh-cf-no,.eh-cf-ok){min-height:30px;padding:4px 16px;border-radius:9px;border:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text);font:inherit;font-weight:600;cursor:pointer}.eh-cf :is(.eh-cf-no,.eh-cf-ok):is(:hover,:focus-visible){border-color:var(--mbu-accent);outline:none}.eh-cf .eh-cf-ok{background:var(--mbu-accent);border-color:transparent;color:#fff}.eh-cf .eh-cx-ok{background:#c0392b}.eh-cf textarea{width:100%;box-sizing:border-box;min-height:90px;margin:0 0 14px;padding:8px 10px;border-radius:8px;border:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text);font:inherit;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.eh-cf p a{color:var(--mbu-accent)}.eh-cf .eh-cx-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--mbu-border);border-radius:8px;font-size:13px}.eh-cx-hd:has(+.eh-cx-hd){margin-bottom:4px}.eh-cf .eh-cx-hd svg{width:16px;height:16px}.eh-cf .mmth-wrap{margin:0 0 14px;max-width:none;gap:10px}.eh-cf .mmth-wrap textarea{margin:0}.eh-cf .mmth-vsep{display:none}.eh-cf textarea:focus{outline:none;border-color:var(--mbu-accent)}
+.hbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-3px 0 -3px auto;font-size:13px;align-self:center}.hbar .hbr{width:60px!important}.hbar~.id{margin-left:0!important;align-self:center}.hbar .htl{display:flex;align-items:center;gap:8px;color:var(--muted);font-variant-numeric:tabular-nums}.hbar .hbr{display:flex;width:90px;height:6px;border-radius:3px;overflow:hidden;background:var(--border)}.hbar .hbr i{display:block;height:100%}.hbar .hvote{margin:0 0 0 auto}.hseg{gap:0!important;border:1px solid var(--border);border-radius:4px;overflow:hidden}.hseg button{border:0!important;border-radius:0!important;border-right:1px solid var(--border)!important;min-height:24px!important;padding:1px 10px!important;font-size:13px!important;display:inline-flex;gap:6px;align-items:center}.hseg button:last-child{border-right:0!important}.hseg .v1{color:#2e8b57}.hseg .v0{color:#c0392b}.hseg .v-1{color:var(--muted)}.hseg button.on{color:#fff}.hseg button:not(.on){background:transparent}.hseg .hvn{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.8}.hseg .hvn.z{opacity:.4}:is(.hbar a,button).hcx2{background:none;cursor:pointer;font-family:inherit;flex:none;margin-left:auto;display:inline-flex;align-items:center;min-height:24px;padding:1px 10px;box-sizing:border-box;border:1px solid var(--border);border-radius:4px;color:#c0392b;font-weight:600;font-size:13px;text-decoration:none}:is(.hbar a,button).hcx2.busy{position:relative;color:transparent!important;pointer-events:none}:is(.hbar a,button).hcx2.busy::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--border);border-top-color:#c0392b;border-radius:50%;animation:hv-spin .7s linear infinite}:is(.hbar a,button).hcx2:hover{border-color:#c0392b;background:#c0392b;color:#fff}.hed[data-lean]{box-shadow:inset 3px 0 var(--lean)}.hed[data-lean=yes]{--lean:#2e8b57}.hed[data-lean=no]{--lean:#c0392b}.hed[data-lean=tie]{--lean:var(--border)}.hvote{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}.hgh .hgv{margin:0;gap:4px;flex-wrap:nowrap;white-space:nowrap}.hgh .hgv button{min-height:26px;padding:2px 8px;border-radius:4px}.hvote .lb{color:var(--muted);font-weight:600;margin-right:4px}.hvote button{min-height:30px;padding:4px 14px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}.hvote button:hover{border-color:var(--accent)}.hvote button[disabled]{opacity:.5;cursor:default}.hvote button.on{color:#fff;border-color:transparent}.hvote .v1.on{background:#2e8b57}.hvote .v0.on{background:#c0392b}.hvote .v-1.on{background:#888}.hvote .v-2.on{background:var(--accent)}.hvote button.busy{position:relative;opacity:1;color:transparent;border-color:var(--accent)}.hvote button.busy::after{content:"";position:absolute;inset:0;margin:auto;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:hv-spin .7s linear infinite}@keyframes hv-spin{to{transform:rotate(360deg)}}.eh-cf :is(.eh-cf-no,.eh-cf-ok){min-height:30px;padding:4px 16px;border-radius:9px;border:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text);font:inherit;font-weight:600;cursor:pointer}.eh-cf :is(.eh-cf-no,.eh-cf-ok):is(:hover,:focus-visible){border-color:var(--mbu-accent);outline:none}.eh-cf .eh-cf-ok{background:var(--mbu-accent);border-color:transparent;color:#fff}.eh-cf .eh-cx-ok{background:#c0392b}.eh-cf textarea{width:100%;box-sizing:border-box;min-height:90px;margin:0 0 14px;padding:8px 10px;border-radius:8px;border:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text);font:inherit;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.eh-cf p a{color:var(--mbu-accent)}.eh-cio{width:min(480px,calc(100vw - 32px));font:14px/1.45 var(--mbu-font)}.eh-cio h4{margin:4px 0 4px;font-size:14px}.eh-cio h4~h4{margin-top:18px}.eh-cio p{margin:0 0 10px;color:var(--mbu-text-dim)}.eh-cio-row{display:flex;flex-wrap:wrap;gap:8px}.eh-cio-row button{min-height:30px;padding:4px 14px;border:1px solid var(--mbu-border);border-radius:9px;background:none;box-shadow:none;color:var(--mbu-text);font:inherit;cursor:pointer}.eh-cio-row button:hover:not(:disabled){border-color:var(--mbu-accent);color:var(--mbu-accent-text)}.eh-cio-row button.submit{background:var(--mbu-accent);border-color:var(--mbu-accent);color:var(--mbu-text-on-accent)}.eh-cio-row button:disabled{opacity:.5;cursor:default}.eh-cio-nm{font-weight:400;color:var(--mbu-text-dim);margin-left:6px}.eh-cio .eh-cio-st{margin:14px 0 0;min-height:1.4em;color:var(--mbu-text)}.eh-cio .eh-cio-st.bad{color:var(--mbu-error)}.eh-cf .eh-cx-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--mbu-border);border-radius:8px;font-size:13px}.eh-cx-hd:has(+.eh-cx-hd){margin-bottom:4px}.eh-cf .eh-cx-hd svg{width:16px;height:16px}.eh-cf .mmth-wrap{margin:0 0 14px;max-width:none;gap:10px}.eh-cf .mmth-wrap textarea{margin:0}.eh-cf .mmth-vsep{display:none}.eh-cf textarea:focus{outline:none;border-color:var(--mbu-accent)}
 .hdt a:has(>img),.hdt a:has(>span>img){font-size:0}
 /* a single edit on a phone: no indent eating the width, the header on full-width rows, the vote a full-width bar of three (majkinetor) */
 @media (max-width:600px){.hist:has(.hed.one){margin-top:10px}.hist .hed>summary,.hist .hrun>summary,.hist .hrun .hed>summary{padding:6px 8px 6px 22px;gap:4px 8px;font-size:13px}.hist .hed>summary>.d,.hist .hrun>summary>.hed>.d{min-width:0!important;font-size:12px;color:var(--muted)}.hist .hed>summary .hbar{flex:1 1 100%;margin:2px 0 0;gap:4px 10px}.hist .hed>summary .hbar .hseg{display:flex;flex:1 1 auto}.hist .hed>summary .hbar .hseg button{flex:1 1 0;justify-content:center}.hist .hed>.hdt{padding:4px 8px 10px 22px}.hed.one>summary{padding:8px 10px 8px 24px;gap:6px 8px}.hed.one>summary>.d{min-width:0!important}.hed.one>summary .hbar{flex:1 1 100%;margin:4px 0 0;gap:6px 10px}.hed.one>summary .hbar .hseg{display:flex;width:100%}.hed.one>summary .hbar .hseg button{flex:1 1 0;justify-content:center;min-height:34px!important;padding:1px 6px!important}.hnote{padding:8px 10px}.hnote>summary.hnh{flex-wrap:wrap;gap:2px 8px}.hnote>summary.hnh>*{white-space:nowrap}}
@@ -5921,9 +5921,9 @@ function menuKey(p) {
     if (p === '/release/add?release-group=') return 'add-release';
     return p;
 }
-const MENU_MORE = ['details', 'aliases', 'tags', 'recordings', 'works', 'events', 'discids', 'edit_annotation'];
+const MENU_MORE = ['details', 'aliases', 'tags', 'recordings', 'works', 'events', 'discids', 'edit_annotation', 'import-export'];
 function menuCatalog() {
-    const labels = [['edit', 'Edit'], ['artwork', 'Artwork'], ['cover-art', 'Art'], ['artists', 'Artists'], ['labels', 'Labels'], ['releases', 'Releases'], ['relationships', 'Relationships'], ['add-release', 'Add release'], ['edits', 'History'], ['details', 'Details'], ['aliases', 'Aliases'], ['tags', 'Tags'], ['recordings', 'Recordings'], ['works', 'Works'], ['events', 'Events'], ['discids', 'Disc IDs'], ['edit_annotation', 'Annotation']];
+    const labels = [['edit', 'Edit'], ['artwork', 'Artwork'], ['cover-art', 'Art'], ['artists', 'Artists'], ['labels', 'Labels'], ['releases', 'Releases'], ['relationships', 'Relationships'], ['add-release', 'Add release'], ['edits', 'History'], ['details', 'Details'], ['aliases', 'Aliases'], ['tags', 'Tags'], ['recordings', 'Recordings'], ['works', 'Works'], ['events', 'Events'], ['discids', 'Disc IDs'], ['edit_annotation', 'Annotation'], ['import-export', 'Import/Export']];
     const seen = new Set(labels.map(x => x[0]));
     document.querySelectorAll('button[data-mbu-menu-item]').forEach(b => {
         const id = 'external:' + b.dataset.mbuMenuItem, name = b.dataset.mbuMenuTitle?.trim();
@@ -9685,7 +9685,7 @@ async function loadWork(id, step = () => {}) {
 }
 // a collection's row starts with a way back to its owner's collections
 const colBack = () => { const o = data && data.g && data.g.owner; return o ? `<a class="ab ov" href="${MB}/user/${encodeURIComponent(o)}/collections" data-tip="${esc(o)}'s collections" aria-label="Collections">${SVG('<path d="M19 12H5M12 19l-7-7 7-7"/>')}</a>` : ''; };
-const pgActs = (type, id) => (type === 'collection' ? colBack() : '') + actionRow((type === 'collection' ? COL_ACTS.filter(a => a[0] !== 'own_collection/edit' || (data && data.g && data.g.owner === ME)) : type === 'event' ? [AR_ACTS[0], ['event-art', 'Art', 'Event art', ACTS.find(x => x[0] === 'cover-art')[3]], ...AR_ACTS.slice(1)] : AR_ACTS), type, id) + SRCH();
+const pgActs = (type, id) => (type === 'collection' ? colBack() : '') + actionRow((type === 'collection' ? COL_ACTS.filter(a => a[0] !== 'own_collection/edit' || (data && data.g && data.g.owner === ME)) : type === 'event' ? [AR_ACTS[0], ['event-art', 'Art', 'Event art', ACTS.find(x => x[0] === 'cover-art')[3]], ...AR_ACTS.slice(1)] : AR_ACTS), type, id) + (type === 'collection' ? colIoBtn() : '') + SRCH();
 const bigMk = d => mkSvg(d).replace('width="15" height="15"', 'width="96" height="96"').replace('stroke-width="2"', 'stroke-width=".7"');
 // the one big mark for an entity without a picture: a release's format (fk), a group's layers, else its kind's mark
 const bigMark = (type, fk) => type === 'release' ? fmtSvg(fk, 96, 1.4) : type === 'release-group' ? LAYERS(96, 1) : bigMk(type === 'url' ? MK_URL : (HM_KIND[type] || ['', CI_TAG])[1]);
@@ -10466,6 +10466,174 @@ async function colRemove(b, ids) {
         b.removeAttribute('aria-busy'); if (tr) tr.classList.remove('crm-busy'); toast('Removing failed');
     }
 }
+// #1145 Import/Export: the whole collection to a CSV or JSON file, and a file's MBIDs added to it
+const COL_PL = { 'release-group': 'release-groups', release: 'releases', recording: 'recordings', artist: 'artists', label: 'labels', work: 'works', event: 'events', place: 'places', area: 'areas', instrument: 'instruments', series: 'series' };
+const COL_IO_IC = '<path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/>';
+const COL_IO_COLS = ['mbid', 'name', 'artist', 'type', 'date', 'disambiguation'];
+const colIoBtn = () => `<button type="button" class="ab" data-menu-key="import-export" data-menu-tip="Import or export the collection" data-colio>${SVG(COL_IO_IC)}<span>Import/Export</span></button>`;
+const colIoTxt = h => new DOMParser().parseFromString(h, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+function colIoItem(x) {
+    const o = { mbid: x.id, name: x.title || x.name || '' };
+    if (Array.isArray(x['artist-credit'])) o.artist = x['artist-credit'].map(c => (c.name || (c.artist && c.artist.name) || '') + (c.joinphrase || '')).join('');
+    const type = x['primary-type'] || x.type; if (type) o.type = type;
+    const date = x.date || x['first-release-date'] || (x['life-span'] && x['life-span'].begin); if (date) o.date = date;
+    if (x.disambiguation) o.disambiguation = x.disambiguation;
+    return o;
+}
+// every item: ws/2's browse, 100 a request; a private collection (401) from MusicBrainz's own pages, MBID and name only
+async function colIoRead(id, ent, prog) {
+    const items = [], pl = COL_PL[ent];
+    try {
+        for (let off = 0; ;) {
+            const j = JSON.parse(await wsText(`${ent}?collection=${id}${COL_LK_ENT[ent] ? '&inc=artist-credits' : ''}&limit=100&offset=${off}`, true));
+            const xs = j[pl] || [], total = +j[ent + '-count'] || 0;
+            items.push(...xs.map(colIoItem)); off += xs.length; prog(items.length, total);
+            if (!xs.length || off >= total) return items;
+        }
+    } catch (e) {
+        if (e.status !== 401 && e.status !== 403) throw e;
+        LOG.info('Import/Export: ws/2 answered ' + e.status + ', reading the collection\'s pages');
+    }
+    items.length = 0;
+    const re = new RegExp('href="[^"]*/' + ent + '/(' + MBID.source + ')"[^>]*>([\\s\\S]*?)</a>', 'i'), seen = new Set();
+    for (let page = 1; ; page++) {
+        const x = await mbTab('collection', id, '', page);
+        for (const row of x.rows) { const m = Array.isArray(row) && row.join(' ').match(re), g = m && m[1].toLowerCase(); if (g && !seen.has(g)) { seen.add(g); items.push({ mbid: g, name: colIoTxt(m[2]) }); } }
+        prog(items.length, page === 1 ? +x.total || 0 : 0);
+        if (!x.more) return items;
+    }
+}
+const colIoCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function colIoCsv(items) {
+    const cols = COL_IO_COLS.filter(c => c === 'mbid' || c === 'name' || items.some(x => x[c]));
+    return '﻿' + [cols.join(','), ...items.map(x => cols.map(c => colIoCell(x[c])).join(','))].join('\r\n') + '\r\n';
+}
+// CSV rows: quoted cells with doubled quotes and line breaks; the delimiter (comma, semicolon or tab) is the header line's commonest
+function colIoRows(t) {
+    const first = t.split(/\r?\n/, 1)[0], dl = [',', ';', '\t'].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+        else if (c === '"') q = true;
+        else if (c === dl) { row.push(cell); cell = ''; }
+        else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+        else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim()));
+}
+// a file's MBIDs: the mbid (id, gid) column or field, else each line's first link to this kind of entity or bare MBID;
+// a link to another kind of entity is passed over
+function colIoParse(text, ent) {
+    const typed = new RegExp('/' + ent + '/(' + MBID.source + ')', 'i'), other = new RegExp('/(?:' + COL_ENT.filter(e => e !== ent).join('|') + ')/' + MBID.source, 'i');
+    const pick = v => { const s = String(v ?? ''), m = s.match(typed) || (!other.test(s) && s.match(MBID)); return m ? (m[1] || m[0]).toLowerCase() : ''; };
+    const t = text.replace(/^﻿/, '').trim(), out = [];
+    if (/^[[{]/.test(t)) {
+        let j; try { j = JSON.parse(t); } catch (e) { throw new Error('The file is not valid JSON'); }
+        const arr = Array.isArray(j) ? j : j && Array.isArray(j.items) ? j.items : j && Array.isArray(j[COL_PL[ent]]) ? j[COL_PL[ent]] : null;
+        if (!arr) throw new Error('The JSON has no list of items');
+        for (const x of arr) out.push(pick(x && typeof x === 'object' ? x.mbid || x.id || x.gid || x.url || '' : x));
+    } else {
+        const rows = colIoRows(t), head = (rows[0] || []).map(h => h.trim().toLowerCase()), col = ['mbid', 'id', 'gid'].map(k => head.indexOf(k)).find(i => i >= 0);
+        for (const r of col === undefined ? rows : rows.slice(1)) out.push(pick(col === undefined ? r.join(' ') : r[col]));
+    }
+    return { lines: out.length, ids: [...new Set(out.filter(Boolean))] };
+}
+function colIoSave(name, ext, type, body) {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([body], { type }));
+    a.href = url; a.download = (name.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').replace(/\s+/g, ' ').trim() || 'collection') + '.' + ext;
+    document.documentElement.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function colIo() {
+    const d = data; if (!d || d.kind !== 'collection' || !d.g || document.getElementById('eh-colio')) return;
+    const id = d.id, name = d.g.title || 'Collection';
+    let ent = d.g.ent;
+    const ov = document.createElement('div'); ov.className = 'mbu-ov'; ov.id = 'eh-colio';
+    ov.innerHTML = '<div class="mbu-ov-panel mbu-ui eh-cio" role="dialog" aria-modal="true" aria-label="Import/Export"><div class="mbu-ov-h"><span class="mbu-ov-title">Import/Export <span class="eh-cio-nm"></span></span><button type="button" class="mbu-ov-x" aria-label="Close">✕</button></div><div class="mbu-ov-body">'
+        + '<h4>Export</h4><p class="eh-cio-ex">Every item, with its MBID and name, and its artist, type, date and disambiguation where it has them.</p><div class="eh-cio-row"><button type="button" data-cio-exp="csv">CSV</button><button type="button" data-cio-exp="json">JSON</button></div>'
+        + '<h4>Import</h4><p>Adds the entities a CSV or JSON file names: its <code>mbid</code> column or field, else the MBID or MusicBrainz link on each line.</p><div class="eh-cio-row"><button type="button" data-cio-pick>Choose a file…</button><input type="file" accept=".csv,.json,.txt,text/csv,application/json,text/plain" hidden><button type="button" class="submit" data-cio-add hidden></button></div>'
+        + '<p class="eh-cio-st" aria-live="polite"></p></div></div>';
+    ov.querySelector('.eh-cio-nm').textContent = name;
+    document.documentElement.append(ov);
+    const st = ov.querySelector('.eh-cio-st'), add = ov.querySelector('[data-cio-add]'), file = ov.querySelector('input[type=file]');
+    const say = (m, bad) => { st.textContent = m; st.classList.toggle('bad', !!bad); };
+    let busy = false, have = null, todo = [];
+    const lock = on => { busy = on; ov.querySelectorAll('button:not(.mbu-ov-x)').forEach(b => { b.disabled = on; }); };
+    const close = () => { if (busy && !confirm('Close? What is being read or added goes on in the background.')) return; ov.remove(); removeEventListener('keydown', key, true); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    addEventListener('keydown', key, true);
+    ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+    ov.querySelector('.mbu-ov-x').onclick = close;
+    // an empty collection's page names no entity: ws/2 knows its type (a private one answers 401)
+    const kind = async () => {
+        if (ent) return ent;
+        try { const j = JSON.parse(await wsText('collection/' + id, true)); ent = j['entity-type'] ? j['entity-type'].replace('_', '-') : ''; } catch (e) { LOG.info('Import/Export: no collection type, ' + e.message); }
+        if (!COL_PL[ent]) throw new Error('This collection is empty and MusicBrainz doesn\'t say its type');
+        return ent;
+    };
+    const readAll = async () => {
+        if (have) return have;
+        const e = await kind();
+        have = await colIoRead(id, e, (n, total) => say(`Reading the collection: ${n}${total ? ' of ' + total : ''}…`));
+        LOG.info('Import/Export: read', have.length, 'items of', id);
+        return have;
+    };
+    ov.addEventListener('click', async e => {
+        const ex = e.target.closest('[data-cio-exp]');
+        if (ex && !busy) {
+            lock(true);
+            try {
+                const items = await readAll(), f = ex.dataset.cioExp;
+                if (f === 'csv') colIoSave(name, 'csv', 'text/csv;charset=utf-8', colIoCsv(items));
+                else colIoSave(name, 'json', 'application/json', JSON.stringify({ collection: { mbid: id, name, entity: ent }, items }, null, 2) + '\n');
+                say(`Exported ${items.length} ${items.length === 1 ? 'item' : 'items'} as ${f.toUpperCase()}`);
+            } catch (err) { LOG.err('Export failed: ' + err.message); say('Export failed: ' + err.message, true); }
+            lock(false);
+        } else if (e.target.closest('[data-cio-pick]') && !busy) file.click();
+        else if (e.target.closest('[data-cio-add]') && !busy && todo.length) {
+            lock(true);
+            try {
+                for (let k = 0; k < todo.length; k += 100) {
+                    say(`Adding ${Math.min(k + 100, todo.length)} of ${todo.length}…`);
+                    const r = await mbnFetch(`${MB}/ws/2/collection/${id}/${COL_PL[ent]}/${todo.slice(k, k + 100).join(';')}?client=EventHorizon-${encodeURIComponent(VERSION)}`, { method: 'PUT', credentials: 'include' }, { reason: 'collection import' });
+                    if (!r || !r.ok) throw new Error(r && (r.status === 401 || r.status === 403) ? 'MusicBrainz doesn\'t let you change this collection' : 'MusicBrainz answered ' + (r ? r.status : 'nothing') + (k ? ` after ${k} were added` : ''));
+                }
+                LOG.info('Import/Export: added', todo.length, 'to', id);
+                const n = todo.length; todo = []; have = null; add.hidden = true;
+                say(`Added ${n} to the collection`); toast(`Added ${n} to the collection`);
+                kpWrote();
+                const y = await mbTab('collection', id, '');
+                if (data === d) { d.listsX = [y]; if (y.col && d.g) Object.assign(d.g, y.col); const sy = scrollY; render(); keepY(sy); }
+            } catch (err) { LOG.err('Import failed: ' + err.message); say('Import failed: ' + err.message, true); }
+            lock(false); add.disabled = false;
+        }
+    });
+    file.onchange = async () => {
+        const f = file.files && file.files[0]; file.value = ''; if (!f || busy) return;
+        add.hidden = true; todo = [];
+        if (!ME) { say('Log in to MusicBrainz to import', true); return; }
+        lock(true);
+        try {
+            const e = await kind(), p = colIoParse(await f.text(), e);
+            LOG.info('Import/Export:', f.name, 'has', p.ids.length, 'MBIDs in', p.lines, 'items');
+            if (!p.ids.length) throw new Error(`${f.name} names no ${e.replace('-', ' ')}`);
+            const inside = new Set((await readAll()).map(x => x.mbid));
+            todo = p.ids.filter(x => !inside.has(x));
+            const already = p.ids.length - todo.length;
+            say(`${f.name}: ${p.ids.length} ${p.ids.length === 1 ? 'MBID' : 'MBIDs'}${already ? `, ${already} already in the collection` : ''}${todo.length ? '' : ', nothing to add'}`);
+            add.textContent = `Add ${todo.length}`; add.hidden = !todo.length;
+        } catch (err) { LOG.warn('Import: ' + err.message); say(err.message, true); }
+        lock(false);
+    };
+}
+document.addEventListener('click', ev => {
+    const b = ehOn && ev.target.closest && ev.target.closest('#app [data-colio],#eh-pin [data-colio]');
+    if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const more = b.closest('details'); if (more) more.open = false;
+    colIo();
+}, true);
 // a release group, release or recording collection's links per item, from ws/2's browse. Its order is by MBID, not the page's,
 // so its pages don't line up with MusicBrainz's: it's read whole in the background, ten pages at most, and each row's
 // links fill in as their page comes. A private collection answers 401: its rows get no column

@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 14:59 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-01 15:59 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -915,6 +915,7 @@ On a page Event Horizon can show, its dock button replaces MusicBrainz's page. L
 - **Search**: a type's letter and a space search that type, e.g. `w yesterday` searches works.
 - **Logged out**: the corner logo turns grey with an amber dot; click it to log in and come back.
 - **Collections**: a public release group, release or recording collection lists each item's links, up to its first 1000 items.
+- **Collection import and export**: *Import/Export* in a collection's More menu saves every item to a CSV or JSON file: MBID, name, and the artist, type, date and disambiguation where there are some (a private collection gives MBID and name only). Importing a CSV or JSON file adds what it names: its `mbid` column or field, else each line's MBID or MusicBrainz link. It first says how many are already in the collection, and **Add** adds the rest.
 - **Copy menu**: click the entity icon in the header to copy its MBID or "Artist - Title - Year". It also copies, one per line, the MBIDs of what the page has loaded: a release's recordings, or the releases of a release group, artist, label, series or collection, and a collection's recordings. On a label or a release group it copies only the releases the filter shows.
 - **Pinned header**: once the header scrolls away, a bar keeps the cover, title, artist and actions in reach.
 
