@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.231034
+// @version      2026.12.01.231228
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15748,6 +15748,7 @@ document.addEventListener('contextmenu', e => {
 addEventListener('resize', () => plyFit());
 // the clock and the line under the track
 function plyProg() {
+    plyTotPaint();
     const t = ply.q[ply.i]; if (!t || !plyCtl) return;
     const at = plyCtl.querySelector('[data-tm="at"]'); if (at) at.textContent = dur(t.played || 0);
     const i = plyCtl.querySelector('.ply-pr i'); if (i) i.style.width = t.len ? Math.min(100, (t.played || 0) / t.len * 100) + '%' : '0';
@@ -16112,7 +16113,34 @@ function plyGrid() {
         return `<button type="button" class="ply-sc" role="listitem" data-grel="${x.rel}"${x.rel === cur ? ' aria-current="true"' : ''} aria-label="${esc(x.relTitle || 'Release')}" data-tip="${esc((x.relTitle || 'Release') + (x.relYear ? ' · ' + x.relYear : '') + '\nClick: go to its tracks\nRight-click: remove it from the playlist')}">${SVG(MK_RELEASE)}<img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"></button>`;
     }).join('') + '</div>';
 }
+// the playlist's total length and what is left of it: the playing track's rest and the tracks after it, with shuffle
+// on the ones it has not played yet; a track without a length adds a "+"
+function plyTotParts() {
+    const cur = ply.q[ply.i], sh = S.playerShuffle;
+    let tot = 0, left = 0, miss = 0;
+    ply.q.forEach((x, i) => {
+        if (!x.len) { miss++; return; }
+        tot += x.len;
+        if (x === cur) left += Math.max(0, x.len - (x.played || 0));
+        else if (sh ? !x.sh : i > ply.i) left += x.len;
+    });
+    if (!tot) return null;
+    const p = miss ? '+' : '';
+    return {
+        html: `<span class="ply-sep">·</span>${dur(tot)}${p}${left >= 1000 ? `<span class="ply-sep">·</span>${dur(left)}${p} left` : ''}`,
+        tip: `Total length ${dur(tot)}\n${dur(left)} left${sh ? ', of the tracks shuffle has not played' : ''}${miss ? `\n${miss} track${miss === 1 ? ' has' : 's have'} no length` : ''}`,
+    };
+}
+function plyTot() { const t = plyTotParts(); return t ? `<span class="ply-tot" data-tip="${esc(t.tip)}">${t.html}</span>` : '<span class="ply-tot"></span>'; }
+// the open playlist's head follows the play: called with the bar's clock, and when the queue changes
+function plyTotPaint() {
+    const o = document.querySelector('#eh-ply-menu .ply-top .hd .ply-tot'); if (!o) return;
+    const t = plyTotParts(), h = t ? t.html : '';
+    if (o.innerHTML !== h) o.innerHTML = h;
+    if (t) { if (o.dataset.tip !== t.tip) o.dataset.tip = t.tip; } else o.removeAttribute('data-tip');
+}
 function plyCountsPaint(m, open) {
+    plyTotPaint();
     const hd = m.querySelector('.ply-top .hd'), old = hd?.querySelector('.ply-cnt'); if (!old) return;
     m.querySelector('.ply-grid')?.remove();
     old.outerHTML = plyCounts(open);
@@ -16175,7 +16203,7 @@ function plyListPaint() {
     plyHeadLoad(ply.q[ply.i]);
 }
 function plyListMenu(btn) {
-    plyMenu(btn, '<div class="ply-top"><div class="ply-list-head">' + plyRelHead(ply.q[ply.i]) + '</div><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyLoadHead() + (ply.q.length > 1 ? '<button type="button" class="qfb" aria-label="Filter the playlist" aria-expanded="false" data-tip="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" class="qf" tabindex="-1" placeholder="Filter" aria-label="Filter the playlist" autocomplete="off">' : '') + '<button type="button" class="qfb ply-share" aria-label="Copy a share link of the playlist" data-tip="Copy a share link&#10;Plays this playlist in Event Horizon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="mbu-ov-x ply-x" aria-label="Close" data-tip="Close">✕</button></div></div>' + plyRows(true),
+    plyMenu(btn, '<div class="ply-top"><div class="ply-list-head">' + plyRelHead(ply.q[ply.i]) + '</div><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyTot() + plyLoadHead() + (ply.q.length > 1 ? '<button type="button" class="qfb" aria-label="Filter the playlist" aria-expanded="false" data-tip="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" class="qf" tabindex="-1" placeholder="Filter" aria-label="Filter the playlist" autocomplete="off">' : '') + '<button type="button" class="qfb ply-share" aria-label="Copy a share link of the playlist" data-tip="Copy a share link&#10;Plays this playlist in Event Horizon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="mbu-ov-x ply-x" aria-label="Close" data-tip="Close">✕</button></div></div>' + plyRows(true),
         ({ k }) => { const i = +String(k).slice(1); if (i >= 0 && i < ply.q.length && i !== ply.i) { PLOG.info('picked from the playlist', i + 1); plyGo(i, ply.pref); } }, 'player');
     document.getElementById('eh-ply-menu')._sig = plyQSig();
     plyListPaint();
@@ -16559,7 +16587,9 @@ html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu .ply-grid .ply-sc[aria-current]{outline:2px solid var(--accent,#ba478f);outline-offset:2px}
 .ply-menu:has(.ply-grid):not(:has(.hd.qo)) :is(.qi,.ply-group,.ply-loading){display:none}.ply-menu:has(.hd.qo) .ply-grid{display:none}
 .ply-menu .hd .ply-load{display:inline-flex;align-items:center;gap:6px;margin-left:8px;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}.ply-menu .hd .ply-load[hidden]{display:none}
-.ply-menu .hd.qo .ply-cnt,.ply-menu .hd.qo .ply-load{display:none}
+.ply-menu .hd .ply-tot{display:inline-flex;align-items:center;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}.ply-menu .hd .ply-tot:empty{display:none}
+.ply-menu .hd .ply-sep{margin:0 6px;opacity:.6}.ply-menu .hd .ply-cnt:empty+.ply-tot{margin-left:10px}.ply-menu .hd .ply-cnt:empty+.ply-tot>.ply-sep:first-child{display:none}
+.ply-menu .hd.qo .ply-cnt,.ply-menu .hd.qo .ply-load,.ply-menu .hd.qo .ply-tot{display:none}
 .ply-group.ply-flash{animation:ply-flash 1.2s ease-out}
 @keyframes ply-flash{from{background:color-mix(in srgb,var(--accent,#ba478f) 25%,transparent)}to{background:transparent}}
 .ply-top{position:sticky;top:-5px;z-index:1;margin:-5px -5px 0;padding:5px 5px 0;background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);backdrop-filter:blur(10px)}

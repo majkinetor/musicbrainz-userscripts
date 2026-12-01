@@ -19,6 +19,8 @@ test('queues releases and recordings and restores the last queue', { tag: '@sand
   await expect(page.locator('#eh-ply-menu .qi .qn')).toHaveText(['1', '2', '3', '4']);
   // the head counts the releases and the loose recordings; each jumps to its part of the playlist
   await expect(page.locator('#eh-ply-menu .ply-cb')).toHaveText(['2', '1']);
+  // and its length: the total and what is left to play, a "+" for the recording without a length
+  await expect(page.locator('#eh-ply-menu .ply-tot')).toHaveText('·5:00+·5:00+ left');
   await page.locator('#eh-ply-menu .ply-cb[data-pc="rec"]').click();
   await expect(page.locator('#eh-ply-menu .ply-group[data-pg="rec"]')).toHaveClass(/ply-flash/);
   await page.locator('#eh-ply-menu .ply-cb[data-pc="rel"]').click();
