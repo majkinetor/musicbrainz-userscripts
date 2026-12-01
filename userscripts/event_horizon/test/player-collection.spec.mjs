@@ -1,6 +1,6 @@
 import { test, expect, pristine, requireLogin } from '../../../dev/test/harness.mjs';
 
-test.use({ gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true } } } });
+test.use({ gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true } } } });
 
 test('saves the queue to a new recording collection', { tag: ['@sandbox', '@login'] }, async ({ page, context, inject }) => {
   const mb = 'https://test.musicbrainz.org';

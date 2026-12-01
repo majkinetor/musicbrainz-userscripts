@@ -1,6 +1,6 @@
 import { test, expect, SANDBOX } from '../../../dev/test/harness.mjs';
 
-test.use({ gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true } } } });
+test.use({ gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true } } } });
 
 // #1125: the player's sources are ordered in its settings, not by the tracklist's link order
 test('Player sources reorder by drag and turn off by click', { tag: ['@sandbox'] }, async ({ page, inject }) => {
