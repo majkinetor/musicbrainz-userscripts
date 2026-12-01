@@ -1,5 +1,11 @@
 # ISRC Scout Changelog
 
+## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
+
+### Features
+
+1. Standalone recordings ISRC import ([#1132](https://github.com/majkinetor/musicbrainz-userscripts/issues/1132))
+
 ## [2026.11.27](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.11.27)
 
 - Small improvements

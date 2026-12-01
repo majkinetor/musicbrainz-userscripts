@@ -1,5 +1,78 @@
 # String Theory Changelog
 
+## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
+
+### [Apollo Editor](../apollo_editor/README.md)
+
+#### Features
+
+1. Scribe editor improvements ([#1138](https://github.com/majkinetor/musicbrainz-userscripts/issues/1138))
+1. Scribe tool: edit/import/export whole release as Markdown ([#1136](https://github.com/majkinetor/musicbrainz-userscripts/issues/1136))
+1. Pattern parser: linked artists as Markdown links ([#1135](https://github.com/majkinetor/musicbrainz-userscripts/issues/1135))
+
+### [Art Station](../art_station/README.md)
+
+#### Features
+
+1. Crop a cover to a selected rectangle ([#1130](https://github.com/majkinetor/musicbrainz-userscripts/issues/1130))
+1. Auto size commit dialog ([#1127](https://github.com/majkinetor/musicbrainz-userscripts/issues/1127))
+
+### [Credit Hoarder](../credit_hoarder/README.md)
+
+1. Small improvements
+
+### [Event Horizon](../event_horizon/README.md)
+
+#### Features
+
+1. Default collection per entity type, toggled by right-click ([#1142](https://github.com/majkinetor/musicbrainz-userscripts/issues/1142))
+1. Player: loved track improvements ([#1141](https://github.com/majkinetor/musicbrainz-userscripts/issues/1141))
+1. Copy related MBIDs ([#1134](https://github.com/majkinetor/musicbrainz-userscripts/issues/1134))
+
+### [Falcon](../falcon/README.md)
+
+1. Small improvements
+
+### [First Contact](../first_contact/README.md)
+
+1. Small improvements
+
+### [Fusion](../fusion/README.md)
+
+1. Small improvements
+
+### [Fuzzy Logic](../fuzzy_logic/README.md)
+
+1. Small improvements
+
+### [Group Therapy](../group_therapy/README.md)
+
+1. Small improvements
+
+### [ISRC Scout](../isrc_scout/README.md)
+
+#### Features
+
+1. Standalone recordings ISRC import ([#1132](https://github.com/majkinetor/musicbrainz-userscripts/issues/1132))
+
+### [Mammoth](../mammoth/README.md)
+
+1. Small improvements
+
+### [Mission Control](../mission_control/README.md)
+
+1. Small improvements
+
+### [Platform Check](../platform_check/README.md)
+
+#### Features
+
+1. Handle barcode collisions for different releases ([#1140](https://github.com/majkinetor/musicbrainz-userscripts/issues/1140))
+
+#### Fixes
+
+1. Singles not found on Bandcamp ([#1144](https://github.com/majkinetor/musicbrainz-userscripts/issues/1144))
+
 ## [2026.11.27](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.11.27)
 
 ### Features

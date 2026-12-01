@@ -1,5 +1,12 @@
 # Art Station Changelog
 
+## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
+
+### Features
+
+1. Crop a cover to a selected rectangle ([#1130](https://github.com/majkinetor/musicbrainz-userscripts/issues/1130))
+1. Auto size commit dialog ([#1127](https://github.com/majkinetor/musicbrainz-userscripts/issues/1127))
+
 ## [2026.11.27](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.11.27)
 
 ### Features

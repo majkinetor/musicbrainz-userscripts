@@ -1,5 +1,13 @@
 # Event Horizon Changelog
 
+## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
+
+### Features
+
+1. Default collection per entity type, toggled by right-click ([#1142](https://github.com/majkinetor/musicbrainz-userscripts/issues/1142))
+1. Player: loved track improvements ([#1141](https://github.com/majkinetor/musicbrainz-userscripts/issues/1141))
+1. Copy related MBIDs ([#1134](https://github.com/majkinetor/musicbrainz-userscripts/issues/1134))
+
 ## [2026.11.27](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.11.27)
 
 ### Features

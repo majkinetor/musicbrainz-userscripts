@@ -1,5 +1,13 @@
 # Apollo Editor Changelog
 
+## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
+
+### Features
+
+1. Scribe editor improvements ([#1138](https://github.com/majkinetor/musicbrainz-userscripts/issues/1138))
+1. Scribe tool: edit/import/export whole release as Markdown ([#1136](https://github.com/majkinetor/musicbrainz-userscripts/issues/1136))
+1. Pattern parser: linked artists as Markdown links ([#1135](https://github.com/majkinetor/musicbrainz-userscripts/issues/1135))
+
 ## [2026.11.27](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.11.27)
 
 ### Fixes

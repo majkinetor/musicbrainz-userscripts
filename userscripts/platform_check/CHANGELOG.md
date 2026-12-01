@@ -1,5 +1,15 @@
 # Platform Check Changelog
 
+## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
+
+### Features
+
+1. Handle barcode collisions for different releases ([#1140](https://github.com/majkinetor/musicbrainz-userscripts/issues/1140))
+
+### Fixes
+
+1. Singles not found on Bandcamp ([#1144](https://github.com/majkinetor/musicbrainz-userscripts/issues/1144))
+
 ## [2026.11.27](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.11.27)
 
 - Small improvements
