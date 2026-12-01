@@ -4,7 +4,7 @@ import { test, check, until, attachShot } from '../../../dev/test/harness.mjs';
 const REL = 'https://musicbrainz.org/release/20d82991-89d9-4143-9f7e-5989e73759e7';
 
 test.describe('shuffle', () => {
-  test.use({ profile: 'fresh', gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true } } }, pageErrors: ['No valid solution has been found to play this item'] });
+  test.use({ profile: 'fresh', gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true } } }, pageErrors: ['No valid solution has been found to play this item'] });
 
   // shuffle plays every track once in a random order, previous walks back through it, and it is remembered
   test('shuffle plays each track once, and previous goes back the way it came', { tag: '@prod' }, async ({ page, inject }, testInfo) => {

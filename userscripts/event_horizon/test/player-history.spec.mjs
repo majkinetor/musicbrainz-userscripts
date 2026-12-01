@@ -4,7 +4,7 @@ import { test, check, until, attachShot } from '../../../dev/test/harness.mjs';
 const REL = 'https://musicbrainz.org/release/20d82991-89d9-4143-9f7e-5989e73759e7';
 
 test.describe('recent playlists', () => {
-  test.use({ profile: 'fresh', gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true } } }, pageErrors: ['No valid solution has been found to play this item'] });
+  test.use({ profile: 'fresh', gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true } } }, pageErrors: ['No valid solution has been found to play this item'] });
 
   // a playlist a new one replaces is kept, listed in the menu by its release and when it was made, and plays again from there
   test('a replaced playlist is kept and comes back from the menu', { tag: '@prod' }, async ({ page, inject }, testInfo) => {

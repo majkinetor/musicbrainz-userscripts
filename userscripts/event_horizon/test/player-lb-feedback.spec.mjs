@@ -8,7 +8,7 @@ const REL = PROD + '/release/' + ID;
 test.describe('ListenBrainz loves and hates in the player', () => {
   test.use({
     profile: 'fresh',
-    gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true, playerHated: true }, lbToken: 'test-token', lbUser: { tok: 'test-token', name: 'eh-tester' } } },
+    gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true, playerHated: true }, lbToken: 'test-token', lbUser: { tok: 'test-token', name: 'eh-tester' } } },
     pageErrors: ['No valid solution has been found to play this item'],
   });
 

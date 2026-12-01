@@ -5,7 +5,7 @@ import { test, check, until, answerGm, requireLogin, SANDBOX } from '../../../de
 // ListenBrainz is answered here; the collection is a real one on the sandbox.
 test.describe('the ListenBrainz Loves collection', () => {
   test.use({
-    gm: { name: 'Event Horizon', persist: true, values: { playerStallOff: true, view: { on: true, player: true }, lbToken: 'test-token', lbUser: { tok: 'test-token', name: 'eh-tester' } } },
+    gm: { name: 'Event Horizon', persist: true, values: { view: { on: true, player: true }, lbToken: 'test-token', lbUser: { tok: 'test-token', name: 'eh-tester' } } },
     pageErrors: ['No valid solution has been found to play this item'],
   });
 
