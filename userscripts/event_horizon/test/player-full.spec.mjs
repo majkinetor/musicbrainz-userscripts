@@ -71,3 +71,19 @@ test.describe('a phone', () => {
     await expect(page.locator('html.eh-ply-c')).toHaveCount(0);
   });
 });
+
+test.describe('a narrow phone', () => {
+  test.use({ viewport: { width: 248, height: 600 } });
+  test('fits the full page controls and playlist head in the screen', { tag: '@sandbox' }, async ({ page, context, inject }) => {
+    await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
+    await page.goto('https://test.musicbrainz.org/');
+    await inject('event_horizon', { waitFor: '__ehPlayerTest' });
+    const src = [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }];
+    await page.evaluate(s => window.__ehPlayerTest.startRelease({ id: 'one', title: 'First', ac: [{ name: 'Artist' }], media: [{ tracks: [1, 2].map(n => ({ n, title: 'T' + n, rid: 'r' + n, lenMs: 100000, links: s })) }] }), src);
+    await page.locator('.ply-c .ply-t').click();
+    await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(2);
+    const out = await page.evaluate(() => [...document.querySelectorAll('#eh-ply .ply-f>.ply-g .ply-b, #eh-ply .ply-wl>.ply-top .hd>*')]
+      .filter(e => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 0.5).map(e => e.className + ' ' + (e.dataset.ply || '')));
+    expect(out).toEqual([]);
+  });
+});
