@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.01
+// @version      2026.12.02.105332
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -2519,6 +2519,15 @@ function mbuShared(key, value) {
     return value;
 }
 
+// Discogs' API answers 401 to every request without a token since 2026-12. The user's personal
+// token, set in Platform Check's Authentication, is the shared setting discogsToken; without one,
+// the suite's built-in token (Apollo's and Credit Hoarder's since 2026-05). Spread this into the
+// headers of every api.discogs.com request: a header, not ?token=, so no log shows the token.
+var MBU_DISCOGS_TOKEN = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
+function mbuDiscogsHeaders() {
+    return { Authorization: 'Discogs token=' + (mbuShared('discogsToken') || MBU_DISCOGS_TOKEN) };
+}
+
 // Corner slots (#468). Every floating launcher (Apollo Editor, Art Station, Falcon,
 // Fusion, Scribe) tags its element with data-mb-corner (which screen corner: 'br',
 // 'bl', 'tr', 'tl') and data-mb-corner-order (lower sits closer to the corner), and
@@ -5012,6 +5021,18 @@ providerModal.innerHTML = `
       </div>
       <button id="mb-qb-logout" style="display: none; padding: 5px 12px; background: var(--mbu-bg-sunken); border: none; border-radius: 4px; font-size: 12px; cursor: pointer; margin-top: 6px;">Sign out</button>
     </div>
+    <div id="mb-dg-acct" style="padding: 4px; margin-top: 10px; border-top: 1px solid var(--mbu-border); padding-top: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mbu-text);">
+        <span style="font-weight: 600;">Discogs token</span>
+        <span id="mb-dg-status" style="font-size: 11px; color: var(--mbu-text-weak); margin-left: auto;"></span>
+      </div>
+      <div style="font-size: 11px; color: var(--mbu-text-weak); margin: 3px 0 7px;">Optional — Discogs' API answers only requests with a token, so every script that reads Discogs uses a built-in one. Your own personal token, from <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">Discogs' developer settings</a>, is used instead when set here, by all the scripts on this site.</div>
+      <div id="mb-dg-form" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+        <input id="mb-dg-token" type="password" placeholder="personal access token" autocomplete="off" style="flex: 1 1 220px; min-width: 0; padding: 6px 8px; border: 1px solid var(--mbu-border); border-radius: 4px; font-size: 12px;">
+        <button id="mb-dg-save" style="padding: 6px 12px; background: #333; border: none; border-radius: 4px; color: #FFF; font-size: 12px; cursor: pointer;">Save</button>
+      </div>
+      <button id="mb-dg-remove" style="display: none; padding: 5px 12px; background: var(--mbu-bg-sunken); border: none; border-radius: 4px; font-size: 12px; cursor: pointer; margin-top: 6px;">Remove</button>
+    </div>
   </div>
 </div>`;
 
@@ -5400,7 +5421,7 @@ document.getElementById('pc-cfg-log').addEventListener('click', () => { closeAll
 function pcSetupBadges() {
     const o = document.getElementById('mb-order-badge'), a = document.getElementById('mb-auth-badge');
     if (o) o.textContent = `${PROVIDER_ORDER.filter(p => GM_getValue(`pc:prov_${p}`, true)).length} on ›`;
-    if (a) a.textContent = `${[bpLoggedIn(), qbLoggedIn()].filter(Boolean).length} of 2 ›`;
+    if (a) a.textContent = `${[bpLoggedIn(), qbLoggedIn(), !!mbuShared('discogsToken')].filter(Boolean).length} of 3 ›`;
 }
 function bpRefreshSetupUI(msg, isErr) {
     const st = document.getElementById('mb-bp-status'), form = document.getElementById('mb-bp-form'), out = document.getElementById('mb-bp-logout');
@@ -5441,6 +5462,34 @@ document.getElementById('mb-qb-login').addEventListener('click', async () => {
     qbRefreshSetupUI(r.ok ? 'signed in ✓ — ↻ to re-scan Qobuz here; ISRC Scout & Credit Hoarder can use it too' : `failed: ${r.error}`, !r.ok);
 });
 document.getElementById('mb-qb-logout').addEventListener('click', () => { qbWrite(null); document.getElementById('mb-qb-user').value = ''; qbRefreshSetupUI('signed out'); });
+// Discogs token: shared with every script as mbu.discogsToken (mbuDiscogsHeaders), checked against /oauth/identity before it's kept
+function dgRefreshSetupUI(msg, isErr) {
+    const st = document.getElementById('mb-dg-status'), form = document.getElementById('mb-dg-form'), out = document.getElementById('mb-dg-remove');
+    if (!st) return;
+    const own = !!mbuShared('discogsToken');
+    pcSetupBadges();
+    form.style.display = own ? 'none' : 'flex';
+    out.style.display = own ? 'inline-block' : 'none';
+    st.textContent = msg || (own ? 'your token' : 'built-in token');
+    st.style.color = isErr ? 'var(--mbu-error)' : (own ? 'var(--mbu-ok)' : 'var(--mbu-text-weak)');
+}
+document.getElementById('mb-dg-save').addEventListener('click', async () => {
+    const inp = document.getElementById('mb-dg-token'), t = inp.value.trim();
+    if (!t) { dgRefreshSetupUI('paste a token', true); return; }
+    dgRefreshSetupUI('checking…');
+    const r = await gmGetRaw('https://api.discogs.com/oauth/identity', { headers: { Authorization: 'Discogs token=' + t }, scan: null });
+    let who = null; try { who = JSON.parse(r.responseText || 'null'); } catch { who = null; }
+    if (!r.ok || !who || !who.username) {
+        appendLog('Discogs', `token rejected — HTTP ${r.status}`, 'error');
+        dgRefreshSetupUI(r.status === 401 ? 'Discogs rejected the token' : `failed: HTTP ${r.status}`, true);
+        return;
+    }
+    inp.value = '';
+    mbuShared('discogsToken', t);
+    appendLog('Discogs', `token of ${who.username} stored for every script`, 'ok');
+    dgRefreshSetupUI(`saved ✓ — ${who.username}`);
+});
+document.getElementById('mb-dg-remove').addEventListener('click', () => { mbuShared('discogsToken', null); dgRefreshSetupUI('removed, built-in token in use'); });
 document.getElementById('mb-token-setup-btn').addEventListener('click', () => {
     PROVIDER_ORDER.forEach(p => { document.getElementById(`mb-toggle-${p}`).checked = GM_getValue(`pc:prov_${p}`, true); });
     document.getElementById('mb-show-icons').checked = GM_getValue('pc:show-icons', true);
@@ -5465,6 +5514,7 @@ document.getElementById('mb-token-setup-btn').addEventListener('click', () => {
     providerModal.querySelectorAll('input[name="format-marker"]').forEach(r => { r.checked = r.value === fmtMarkerMode; });
     bpRefreshSetupUI();
     qbRefreshSetupUI();
+    dgRefreshSetupUI();
     pcSetupSync();
     showSetupView('main');   // #188 always open on the main view
     pcOpenModal(providerModal, provCardEl(), 440, false);
@@ -5689,6 +5739,8 @@ function gmGetRaw(url, { responseType, headers, timeout = 15000, anonymous, reas
                 // searchWeb() overrides to "Mozilla/5.0" for its calls only.
                 'User-Agent': 'PlatformCheck/12 (https://github.com/majkinetor/mb-userscripts)',
                 'Accept-Language': 'en-US,en;q=0.9',
+                // Discogs' API wants a token since 2026-12: the one this script's Authentication shares
+                ...(String(url).startsWith('https://api.discogs.com/') ? mbuDiscogsHeaders() : {}),
                 ...headers,
             },
             timeout,

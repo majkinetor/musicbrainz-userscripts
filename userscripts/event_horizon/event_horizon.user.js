@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.091031
+// @version      2026.12.02.105332
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -1661,6 +1661,15 @@ function mbuShared(key, value) {
         if (value == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(value));
     } catch (e) { /* storage blocked */ }
     return value;
+}
+
+// Discogs' API answers 401 to every request without a token since 2026-12. The user's personal
+// token, set in Platform Check's Authentication, is the shared setting discogsToken; without one,
+// the suite's built-in token (Apollo's and Credit Hoarder's since 2026-05). Spread this into the
+// headers of every api.discogs.com request: a header, not ?token=, so no log shows the token.
+var MBU_DISCOGS_TOKEN = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
+function mbuDiscogsHeaders() {
+    return { Authorization: 'Discogs token=' + (mbuShared('discogsToken') || MBU_DISCOGS_TOKEN) };
 }
 
 // Corner slots (#468). Every floating launcher (Apollo Editor, Art Station, Falcon,
@@ -8677,9 +8686,11 @@ const mbuAliasEditor = (() => {
               const gm = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : typeof GM !== 'undefined' && GM.xmlHttpRequest;
               if (!gm) { reject(new Error('No cross-site request support')); return; }
               // through the gate's mbnGm, so String Theory's network log shows it
+              // the API wants a token since 2026-12: the one Platform Check's Authentication shares
               mbnGm({ method: 'GET', url: 'https://api.discogs.com/artists/' + id, timeout: 20000,
+                headers: typeof mbuDiscogsHeaders === 'function' ? mbuDiscogsHeaders() : {},
                 onload: r => {
-                  if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status)); return; }
+                  if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status + (r.status === 401 ? ': set a Discogs token in Platform Check\'s settings, Authentication' : ''))); return; }
                   try { resolve(JSON.parse(r.responseText)); } catch (e) { reject(e); }
                 },
                 onerror: () => reject(new Error('Request failed')), ontimeout: () => reject(new Error('Request timed out')) }, gm);
@@ -9302,7 +9313,8 @@ function aliasesLoad(n, d) {
     }).catch(e => { LOG.warn('alias editor failed', e.message); if (live()) { d.err = e.message; render(); } });
 }
 // Tidal's and Apple Music's pages send no CORS headers, nor does Deezer's API: the manager fetches them
-const gmFetch = (u, t0 = performance.now()) => new Promise((ok, no) => mbnGm({ method: 'GET', url: u, onerror: () => { fetchLog(u, t0, null, 'network'); no(new Error('network')); }, ontimeout: () => { fetchLog(u, t0, null, 'timeout'); no(new Error('timeout')); }, timeout: 15000,
+// Discogs' API wants a token since 2026-12: the one Platform Check's Authentication shares
+const gmFetch = (u, t0 = performance.now()) => new Promise((ok, no) => mbnGm({ method: 'GET', url: u, headers: String(u).startsWith('https://api.discogs.com/') ? mbuDiscogsHeaders() : {}, onerror: () => { fetchLog(u, t0, null, 'network'); no(new Error('network')); }, ontimeout: () => { fetchLog(u, t0, null, 'timeout'); no(new Error('timeout')); }, timeout: 15000,
     onload: x => { fetchLog(u, t0, x); ok({ ok: x.status >= 200 && x.status < 300, status: x.status, url: x.finalUrl, text: async () => x.responseText, json: async () => JSON.parse(x.responseText) }); } }));
 const gmBlob = u => new Promise(ok => mbnGm({ method: 'GET', url: u, responseType: 'blob', timeout: 15000,
     onload: r => ok(r.status >= 200 && r.status < 300 ? r.response : null), onerror: () => ok(null), ontimeout: () => ok(null), onabort: () => ok(null) }));

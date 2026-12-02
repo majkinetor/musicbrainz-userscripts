@@ -32,7 +32,7 @@ test('main view, sub-views, sizes, and the new-tab setting', { tag: ['@sandbox']
   check(await page.inputValue('#mb-icon-size') === '30' && await page.evaluate(() => GM_getValue('pc:icon-size')) === 30, '+ stops at the largest size');
   await page.click('#mb-row-gap ~ button');
   check(await page.evaluate(() => GM_getValue('pc:row-gap')) === 6, `+ steps the row spacing and saves it (${await page.evaluate(() => GM_getValue('pc:row-gap'))})`);
-  check(/^\d+ on ›$/.test(await page.textContent('#mb-order-badge')) && /^\d of 2 ›$/.test(await page.textContent('#mb-auth-badge')), 'the Platforms and Logins buttons show their counts');
+  check(/^\d+ on ›$/.test(await page.textContent('#mb-order-badge')) && /^\d of 3 ›$/.test(await page.textContent('#mb-auth-badge')), 'the Platforms and Logins buttons show their counts');
 
   await page.click('#mb-view-order');
   const order = await shown();
@@ -44,6 +44,7 @@ test('main view, sub-views, sizes, and the new-tab setting', { tag: ['@sandbox']
   await page.click('#mb-view-auth');
   const auth = await shown();
   check(auth.auth && !auth.main && await page.locator('#mb-bp-form').count(), `#188: so does "Authentication", with the Beatport login (${JSON.stringify(auth)})`);
+  check(await page.isVisible('#mb-dg-form') && await page.textContent('#mb-dg-status') === 'built-in token', `#1150: and the Discogs token, the built-in one until one is saved (${await page.textContent('#mb-dg-status')})`);
   await attachShot(testInfo, card, 'authentication');
   await page.click('#mb-setup-auth .pc-setup-back');
 

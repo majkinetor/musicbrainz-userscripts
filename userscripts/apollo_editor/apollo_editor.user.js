@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.01
+// @version      2026.12.02.105332
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -6010,6 +6010,15 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
           if (value == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(value));
       } catch (e) { /* storage blocked */ }
       return value;
+  }
+
+  // Discogs' API answers 401 to every request without a token since 2026-12. The user's personal
+  // token, set in Platform Check's Authentication, is the shared setting discogsToken; without one,
+  // the suite's built-in token (Apollo's and Credit Hoarder's since 2026-05). Spread this into the
+  // headers of every api.discogs.com request: a header, not ?token=, so no log shows the token.
+  var MBU_DISCOGS_TOKEN = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
+  function mbuDiscogsHeaders() {
+      return { Authorization: 'Discogs token=' + (mbuShared('discogsToken') || MBU_DISCOGS_TOKEN) };
   }
 
   // Corner slots (#468). Every floating launcher (Apollo Editor, Art Station, Falcon,
@@ -20626,9 +20635,11 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
                 const gm = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : typeof GM !== 'undefined' && GM.xmlHttpRequest;
                 if (!gm) { reject(new Error('No cross-site request support')); return; }
                 // through the gate's mbnGm, so String Theory's network log shows it
+                // the API wants a token since 2026-12: the one Platform Check's Authentication shares
                 mbnGm({ method: 'GET', url: 'https://api.discogs.com/artists/' + id, timeout: 20000,
+                  headers: typeof mbuDiscogsHeaders === 'function' ? mbuDiscogsHeaders() : {},
                   onload: r => {
-                    if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status)); return; }
+                    if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status + (r.status === 401 ? ': set a Discogs token in Platform Check\'s settings, Authentication' : ''))); return; }
                     try { resolve(JSON.parse(r.responseText)); } catch (e) { reject(e); }
                   },
                   onerror: () => reject(new Error('Request failed')), ontimeout: () => reject(new Error('Request timed out')) }, gm);

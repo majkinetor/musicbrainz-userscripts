@@ -62,9 +62,11 @@ const mbuAliasEditor = (() => {
               const gm = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : typeof GM !== 'undefined' && GM.xmlHttpRequest;
               if (!gm) { reject(new Error('No cross-site request support')); return; }
               // through the gate's mbnGm, so String Theory's network log shows it
+              // the API wants a token since 2026-12: the one Platform Check's Authentication shares
               mbnGm({ method: 'GET', url: 'https://api.discogs.com/artists/' + id, timeout: 20000,
+                headers: typeof mbuDiscogsHeaders === 'function' ? mbuDiscogsHeaders() : {},
                 onload: r => {
-                  if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status)); return; }
+                  if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status + (r.status === 401 ? ': set a Discogs token in Platform Check\'s settings, Authentication' : ''))); return; }
                   try { resolve(JSON.parse(r.responseText)); } catch (e) { reject(e); }
                 },
                 onerror: () => reject(new Error('Request failed')), ontimeout: () => reject(new Error('Request timed out')) }, gm);
