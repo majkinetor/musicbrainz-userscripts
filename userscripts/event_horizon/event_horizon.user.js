@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.195649
+// @version      2026.12.02.201242
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6229,11 +6229,18 @@ function plyShare() {
     navigator.clipboard.writeText(md).then(() => toast('Copied the playlist share link'), () => toast('Could not copy the share link'));
 }
 // ?eh-play=1 on a collection: press its Play once the list renders, then drop the parameter so a reload doesn't replay
-function ehSharePlay() {
-    const u = new URL(location.href);
+// a share link clicked inside Event Horizon's page (a collection's description, an annotation) opens in place, so it is read here, not at load
+function ehShareClick(href) {
+    const u = new URL(href, location.href);
+    if (u.origin !== location.origin || !(u.pathname === '/' && u.searchParams.get('eh-list') || u.searchParams.get('eh-play') === '1' && /^\/collection\//.test(u.pathname))) return false;
+    ehSharePlay(u.href);
+    return true;
+}
+function ehSharePlay(href) {
+    const u = new URL(href || location.href);
     const list = (u.searchParams.get('eh-list') || '').split(',').map(x => x.match(/^([lr])([0-9a-f-]{36})$/i)).filter(Boolean).map(m => [m[1] === 'l' ? 'release' : 'recording', m[2].toLowerCase()]);
     if (list.length) {
-        u.searchParams.delete('eh-list'); history.replaceState(history.state, '', u.href);
+        u.searchParams.delete('eh-list'); if (!href) history.replaceState(history.state, '', u.href);
         LOG.info('Share link: a playlist of', list.length, 'items');
         const go = () => { if (!S.player) { S.player = true; save(); } plyCollection(null, 'release', '', false, list); };
         // the script runs at document-start: wait for Event Horizon's page before starting the player or showing the message
@@ -6244,9 +6251,11 @@ function ehSharePlay() {
         return;
     }
     if (u.searchParams.get('eh-play') !== '1' || !/^\/collection\//.test(u.pathname)) return;
-    u.searchParams.delete('eh-play'); history.replaceState(history.state, '', u.href);
+    u.searchParams.delete('eh-play');
+    if (!href) history.replaceState(history.state, '', u.href);
+    else { const k = inTab(u.href); if (!k) { location.href = u.href + (u.search ? '&' : '?') + 'eh-play=1'; return; } document.querySelectorAll('#app button[data-colplay]').forEach(b => { b.dataset.ehOld = '1'; }); ehPush(u.href); show(k); }
     const t0 = Date.now(), iv = setInterval(() => {
-        const b = ehOn && document.querySelector('#app button[data-colplay="all"]');
+        const b = ehOn && document.querySelector('#app button[data-colplay="all"]:not([data-eh-old])');
         if (b) { clearInterval(iv); ehSharePress(b); }
         else if (Date.now() - t0 > 20000) { clearInterval(iv); LOG.warn('Share link: no Play button on this collection'); }
     }, 300);
@@ -17509,6 +17518,7 @@ function onClick(ev) {
     const sub = !ev.defaultPrevented && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey && data && data.g && (data.kind === 'collection' || data.kind === 'colsubs') && ev.target.closest('#app a[href*="/account/subscriptions/collection/"]');
     if (sub) { ev.preventDefault(); colSubToggle(sub); return; }
     const nav = !ev.defaultPrevented && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey && !ev.target.closest('a[href] button') && ev.target.closest('a[href]');
+    if (nav && !nav.target && ehShareClick(nav.href)) { ev.preventDefault(); return; }
     const navId = nav && !nav.target && inTab(nav.href);
     if (navId) { ev.preventDefault(); ehPush(nav.href); show(navId); return; }
     // a click anywhere on a section's header row, outside its tools, folds the section
