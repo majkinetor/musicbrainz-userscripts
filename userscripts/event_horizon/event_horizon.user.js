@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.120542
+// @version      2026.12.02.122441
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4219,7 +4219,7 @@ h1:has(>.disamb){display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.25
 .lab .cat{font-size:13px;font-weight:500;margin:0}
 .kicker a.tx.tx.tx[href*="listenbrainz.org/artist"]{display:inline-flex!important;align-items:center!important;gap:4px;line-height:1!important;text-transform:none!important;letter-spacing:normal!important;font-size:13px!important;font-weight:600!important;color:var(--accent)!important;text-decoration:none}.kicker a.tx.tx.tx[href*="listenbrainz.org/artist"]>svg{display:block;flex:none}a.tx.tx[href*="listenbrainz.org/"],button.tx.tx[data-playall]{display:inline-flex;align-items:center;gap:4px;color:var(--accent);margin-right:6px;padding-right:12px;border-right:1px solid var(--line);border-bottom:0}button.tx.tx[data-playall]>svg{width:14px;height:14px;flex:none}a.tx.tx[href*="listenbrainz.org/"]:hover,button.tx.tx[data-playall]:hover{color:var(--text)}button.tx.tx[data-playrec]{display:inline-flex;align-items:center;gap:4px}button.tx.tx[data-playrec]>svg{width:14px;height:14px;flex:none}button.tx{all:unset;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:4px 2px;border-bottom:2px solid transparent}.tx>.txi{display:none}@media (max-width:700px){.tx:has(>.txi){display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px}.tx>.txi{display:block}.tx:has(>.txi)>.txl{display:none}}
 button.tx:hover{color:var(--text)}
-.ed-t tbody tr.crm-on td,.ed-t tbody tr.crm-on:hover td{background:color-mix(in srgb,var(--accent) 22%,transparent)}button.tx.crm-go{color:var(--accent);margin-right:6px}button.tx.crm-go[hidden]{display:none}button.tx.crm-go[aria-busy]{opacity:.5;cursor:progress}.ed-t td.crm-x{width:30px;padding:0 4px;text-align:right;vertical-align:middle}.ed-t td.crm-x{opacity:0}.ed-t td.crm-x>button{width:26px;height:26px}.ed-t tr:hover td.crm-x,.ed-t td.crm-x:focus-within,.ed-t tr.crm-busy td.crm-x{opacity:1}.ed-t td.crm-x>button[aria-busy]{cursor:progress}.ed-t tr.crm-busy td{opacity:.45}.ed-t td.crm-x svg{width:14px;height:14px}
+.ed-t tbody tr.crm-on td,.ed-t tbody tr.crm-on:hover td{background:color-mix(in srgb,var(--accent) 22%,transparent)}button.tx.crm-go{color:var(--accent);margin-right:6px}button.tx.crm-go[hidden]{display:none}button.tx.crm-go[aria-busy]{opacity:.5;cursor:progress}.ed-t td.crm-x{width:30px;padding:0 4px;text-align:right;vertical-align:middle;white-space:nowrap}.ed-t td.crm-x>button.crm-ul{color:var(--mbu-bad,#c2413b)}.ed-t td.crm-x>button.crm-ul svg{fill:currentColor;stroke:none}.ed-t td.crm-x{opacity:0}.ed-t td.crm-x>button{width:26px;height:26px}.ed-t tr:hover td.crm-x,.ed-t td.crm-x:focus-within,.ed-t tr.crm-busy td.crm-x{opacity:1}.ed-t td.crm-x>button[aria-busy]{cursor:progress}.ed-t tr.crm-busy td{opacity:.45}.ed-t td.crm-x svg{width:14px;height:14px}
 button.tx[data-colplay] svg{width:14px;height:14px;vertical-align:middle}
 .ed-t a.tt,.disco a,.ed-t td.tc,.ed-t td.pb{position:relative}.cvp{position:absolute;inset:0 0 auto;aspect-ratio:1;display:grid;place-items:center;pointer-events:none}.ed-t td.tc>.cvp{inset:0;aspect-ratio:auto}.cvp>button.tx[data-colplay]{pointer-events:auto;width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.62)!important;color:#fff!important;border:0;visibility:hidden}.cvp>button.tx[data-colplay]:hover{background:rgba(0,0,0,.82)!important}.ed-t td.pb{padding-left:28px}.ed-t td.pb>.cvp{inset:0 auto 0 0;width:28px;aspect-ratio:auto}.ed-t td.pb>.cvp>button.tx[data-colplay]{background:none!important;color:inherit!important}tr:hover .cvp>button.tx[data-colplay],.disco a:hover .cvp>button.tx[data-colplay],.cvp-on .cvp>button.tx[data-colplay],.cvp>button.tx[data-colplay]:focus-visible{visibility:visible}@media (hover:none){.cvp>button.tx[data-colplay]{pointer-events:none}.cvp-on .cvp>button.tx[data-colplay]{pointer-events:auto}}
 button.tx.plcfg{font-size:17px;line-height:1;margin-left:4px}
@@ -10122,7 +10122,10 @@ function tabSect(sid, name, x, href, cv) {
     const pbt = r => { const m = playable && Array.isArray(r) && r.join(' ').match(new RegExp('/' + ent + '/(' + MBID.source + ')', 'i')); return m ? `<span class="cvp"><button type="button" class="tx" data-colplay="${m[1]}" data-tip="${plyClickTip('Play this ' + ent)}" aria-label="Play this ${ent}">${SVG(PLY_I.play)}</button></span>` : ''; };
     const rid = sid === 'cp' && x.ids && new Map(x.rows.map((r, i) => [r, x.ids[i]]));
     // a row of a collection its viewer can change ends with a remove that shows on hover, taking that one item out at once
-    const crmTd = r => { if (!rid) return ''; const id = rid.get(r); return id ? `<td class="crm-x"><button type="button" class="mbu-ov-x" data-colrm-one="${esc(id)}" aria-label="Remove from the collection" data-tip="Remove from the collection">${SVG('<path d="M6 6l12 12M18 6 6 18"/>')}</button></td>` : '<td></td>'; };
+    // on the user's ListenBrainz Loves collection, a row's recording also gets Remove love, which takes the love back
+    const ulv = rid && data.g && lbIsLoves(data.g) && lbToken(), ulvRe = new RegExp('/recording/(' + MBID.source + ')', 'i');
+    const ulvB = r => { const m = ulv && r.join(' ').match(ulvRe); return m ? `<button type="button" class="mbu-ov-x crm-ul" data-lbunlove="${m[1]}" aria-label="Remove love" data-tip="Remove love&#10;Takes the love back on ListenBrainz and removes the track from this collection">${SVG('<path d="M12 20.6 4.6 13.4C3 11.9 2.2 10.4 2.2 8.6 2.2 5.8 4.4 3.6 7.1 3.6c1.9 0 3.6.9 4.9 2.6 1.3-1.7 3-2.6 4.9-2.6 2.7 0 4.9 2.2 4.9 5 0 1.8-.8 3.3-2.4 4.8z"/>')}</button>` : ''; };
+    const crmTd = r => { if (!rid) return ''; const id = rid.get(r); return id ? `<td class="crm-x">${ulvB(r)}<button type="button" class="mbu-ov-x" data-colrm-one="${esc(id)}" aria-label="Remove from the collection" data-tip="Remove from the collection">${SVG('<path d="M6 6l12 12M18 6 6 18"/>')}</button></td>` : '<td></td>'; };
     const trO = r => { const id = rid && rid.get(r); return id ? `<tr data-colrm="${esc(id)}"${COLRM.has(id) ? ' class="crm-on"' : ''}>` : '<tr>'; };
     // a release group's count of releases: the last column of whole numbers (MusicBrainz translates its heading)
     const rc = cv === 'release-group' ? [...cols].reverse().find(i => i !== cols[0] && rs.every(r => /^\d+$/.test(txt(r[i])))) : undefined;
@@ -10469,6 +10472,29 @@ document.addEventListener('click', ev => {
     if (!one && !COLRM.size) return;
     ev.preventDefault(); ev.stopPropagation();
     colRemove(t, one ? [one] : [...COLRM]);
+}, true);
+// Remove love on the loves collection: the love goes on ListenBrainz first, then the row leaves the collection
+document.addEventListener('click', ev => {
+    const t = ehOn && ev.target.closest && ev.target.closest('#app [data-lbunlove]');
+    if (!t || !data || data.kind !== 'collection' || t.getAttribute('aria-busy')) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const rid = t.dataset.lbunlove, id = t.parentNode.querySelector('[data-colrm-one]')?.dataset.colrmOne, tr = t.closest('tr');
+    const title = tr?.querySelector('a[href*="/recording/"]')?.textContent.trim() || rid;
+    t.setAttribute('aria-busy', 'true'); tr?.classList.add('crm-busy');
+    lbApi('feedback/recording-feedback', { recording_mbid: rid, score: 0 }).then(r => {
+        if (r.status !== 200) {
+            t.removeAttribute('aria-busy'); tr?.classList.remove('crm-busy');
+            PLOG.warn('ListenBrainz feedback said ' + r.status, r.j && r.j.error || '');
+            toast(r.status === 401 ? 'ListenBrainz refused the token: check it in the settings' : "ListenBrainz didn't take it");
+            return;
+        }
+        PLOG.info('ListenBrainz no longer loved', title);
+        if (LB_FB.ok) lbFbSet(rid, 0);
+        plySend({ type: 'lbfb', rid, score: 0 });
+        toast('No longer loved on ListenBrainz: ' + title);
+        t.removeAttribute('aria-busy');
+        if (id) colRemove(t, [id]);
+    });
 }, true);
 async function colRemove(b, ids) {
     const d = data, n = showing;
