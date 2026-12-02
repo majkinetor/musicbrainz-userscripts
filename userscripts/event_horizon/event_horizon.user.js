@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.173948
+// @version      2026.12.02.191255
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14527,6 +14527,8 @@ const PLY_I = {
     win: '<rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="M13 3h8v8M21 3l-8 8"/>',
     full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    list: '<path d="M4 6h16M4 12h16M4 18h10"/>',
     back: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
     vol: '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
     vol1: '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6"/>',
@@ -15480,7 +15482,7 @@ function plyClose() {
     document.getElementById('eh-ply')?.remove();
     document.getElementById('eh-ply-menu')?.remove();
     if (plyCtl) { plyCtl.remove(); plyCtl.innerHTML = ''; }
-    document.documentElement.classList.remove('eh-ply-bar', 'eh-ply-full');
+    document.documentElement.classList.remove('eh-ply-bar', 'eh-ply-full', 'eh-ply-c');
     plyPin();
     plyMark();
     if (PLY_WINDOW) { plySend({ type: 'closed', id: PLY_ID }); window.close(); }
@@ -15829,6 +15831,11 @@ function plyRoot() {
         // the pointer on the volume keeps its pop-up open through a redraw, which a browser's hover would lose until the mouse moves
         plyCtl.addEventListener('pointerover', ev => { const g = ev.target.closest('.ply-vg'); if (g) { plyVgOpen = true; g.classList.add('vo'); } });
         plyCtl.addEventListener('pointerout', ev => { const g = ev.target.closest('.ply-vg'); if (g && !(ev.relatedTarget && g.contains(ev.relatedTarget))) { plyVgOpen = false; g.classList.remove('vo'); } });
+        plyCtl.addEventListener('pointerdown', ev => {
+            if (ev.pointerType !== 'touch' || !plyCtl.classList.contains('ply-c')) return;
+            const y0 = ev.clientY, up = e => { if (y0 - e.clientY > 40) { PLOG.info('the bar swiped up'); plyFullSet(true); } };
+            plyCtl.addEventListener('pointerup', up, { once: true });
+        });
         plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); return; } if (ev.target.closest('[data-ply="lb"]')) { const t = ply.q[ply.i], p = t && (t.srcs.find(x => x.key === ply.src) || t.srcs[0]); if (plySrcOpen(p)) ev.preventDefault(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
     return root;
 }
@@ -15838,7 +15845,7 @@ const plyUnhold = () => document.documentElement.removeAttribute('data-eh-ply-ho
 function plyPin() {
     if (ehOn && document.documentElement.hasAttribute('data-eh-theme')) plyUnhold();
     const t = ply.q[ply.i], pin = document.getElementById('eh-pin'), html = document.documentElement;
-    const id = t && plyCtl && S.playerPlace === 'chip' && !plyFull && ehOn && pin && !pin.hidden ? pin.querySelector('.pident') : null;
+    const id = t && plyCtl && plyPlace() === 'chip' && !plyFull && ehOn && pin && !pin.hidden ? pin.querySelector('.pident') : null;
     if (pin) pin.classList.toggle('eh-ply', !!id);
     html.classList.toggle('eh-ply-pin', !!id);
     if (id) { if (id.nextElementSibling !== plyCtl) id.after(plyCtl); }
@@ -15852,17 +15859,38 @@ function plyPin() {
     if (pin && window.ResizeObserver && !pin.ehPinRo) { pin.ehPinRo = new window.ResizeObserver(pinH); pin.ehPinRo.observe(pin); }
 }
 // the tab's full page player: the window's layout (controls, video, playlist) over the whole tab, kept for the tab's session.
+// a phone always has the bottom bar: the top bar's chip is too small to tap there
+function plyPlace() { return matchMedia('(max-width: 600px)').matches ? 'bar' : S.playerPlace; }
+matchMedia('(max-width: 600px)').addEventListener('change', () => { if (plyCtl) { plyDraw(); plyPin(); } });
 // var and a function declaration: plyDraw can run while the script starts
 var plyFull = (() => { try { return sessionStorage.getItem('eh-ply-full') === '1'; } catch (e) { return false; } })();
-function plyFullSet(on) {
+let plyPopSkip = false;
+function plyFullSet(on, fromPop) {
     if (PLY_WINDOW) return;
+    if (!!on === plyFull) return;
     plyFull = !!on;
+    try {
+        if (plyFull && !history.state?.ehPly) history.pushState(Object.assign({}, history.state, { ehPly: 1 }), '', location.href);
+        else if (!plyFull && !fromPop && history.state?.ehPly) { plyPopSkip = true; history.back(); }
+    } catch (e) {}
     try { if (plyFull) sessionStorage.setItem('eh-ply-full', '1'); else sessionStorage.removeItem('eh-ply-full'); } catch (e) {}
     PLOG.info(plyFull ? 'the player fills the tab' : 'the player goes back to its bar');
     document.querySelector('#eh-ply-menu .ply-x')?.click();
     if (!plyFull) document.querySelectorAll('#eh-ply > .ply-wl,#eh-ply > .ply-wh').forEach(n => n.remove());
     if (ply.i >= 0) plyDraw();
 }
+// Back leaves the full page and nothing else: Event Horizon's own handler, which would draw the page again, doesn't see it.
+// Capture on the window runs before its listener
+addEventListener('popstate', ev => {
+    if (plyPopSkip) { plyPopSkip = false; ev.stopImmediatePropagation(); return; }
+    if (plyFull && !history.state?.ehPly) { ev.stopImmediatePropagation(); plyFullSet(false, true); }
+}, true);
+// on a touch screen a tap on a cover never opens a new tab, which happened by accident: the top bar's cover opens the full page
+document.addEventListener('click', ev => {
+    const c = ev.target.closest?.('#eh-ply a.ply-cov,.ply-rh img,.ply-rhi'); if (!c || !matchMedia('(hover: none)').matches) return;
+    ev.preventDefault(); ev.stopPropagation();
+    if (c.matches('a.ply-cov')) plyFullSet(true);
+}, true);
 // Esc leaves the full page, unless something else on it took the key
 document.addEventListener('keydown', ev => {
     if (ev.key !== 'Escape' || ev.defaultPrevented || !plyFull || ply.i < 0 || PLY_WINDOW || document.getElementById('eh-ply-menu')) return;
@@ -15876,11 +15904,14 @@ const plyDue = t => Math.min(t.len ? t.len / 2 : 240000, 240000);
 function plyDraw() {
     if (!S.player && ply.i >= 0) { plyClose(); return; }
     const t = ply.q[ply.i]; if (!t) return;
-    const full = plyFull && !PLY_WINDOW, root = plyRoot(), bar = PLY_WINDOW || full || S.playerPlace !== 'chip';
+    const full = plyFull && !PLY_WINDOW, root = plyRoot(), bar = PLY_WINDOW || full || plyPlace() !== 'chip';
+    // cb: the bottom bar, in three zones (the track, the controls with the seek bar, the rest)
+    const cb = bar && !full && !PLY_WINDOW;
     document.documentElement.classList.toggle('eh-ply-full', full);
+    document.documentElement.classList.toggle('eh-ply-c', cb);
     root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '');
     plyBoxApply();
-    plyCtl.className = 'mbu-ui ply-ctl pb' + (bar ? ' pa' : '');
+    plyCtl.className = 'mbu-ui ply-ctl pb' + (bar ? ' pa' : '') + (cb ? ' ply-c' : '') + (full ? ' ply-f' : '');
     document.documentElement.classList.toggle('eh-ply-bar', bar);
     const p = t.srcs.find(x => x.key === ply.src) || t.srcs[0], lb = S.playerLb || S.playerScrobble;
     const rep = S.playerRepeat === 'one' ? 'Repeat one' : S.playerRepeat === 'all' ? 'Repeat all' : 'Play once';
@@ -15890,22 +15921,33 @@ function plyDraw() {
     const nav = plyB('prev', back ? (ply.ctl ? 'Restart track, then previous track' : 'Previous track') : 'Restart track', back || ply.ctl ? '' : ' disabled')
         + (ply.ctl ? play : '')
         + plyB('next', sh ? 'Next track, at random' : 'Next track', more ? '' : ' disabled')
-        + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`);
+        + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`)
+        + (cb ? plyB('list', 'Playlist', ' aria-haspopup="menu"') : '');
     const rl = t.relTitle || (!t.rel && t.rg && t.rgRel) || '', ry = t.relTitle ? t.relYear : t.rgYear;
-    const name = `<button type="button" class="ply-t" data-ply="list" aria-haspopup="menu" data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}\nClick: the playlist">${S.playerNo ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
+    const name = `<button type="button" class="ply-t" data-ply="${cb ? 'full' : 'list'}"${cb ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}\nClick: ${cb ? 'full page' : 'the playlist'}">${S.playerNo ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
     // the top bar's cover: the release's front, else the release group's for a recording on none; a click opens it
-    const cov = !bar && S.playerCover && (t.rel || t.rg) && !(t.rel && PLY_CV.get(t.rel) === '') ? (t.rel
-        ? `<a class="ply-cov" href="${MB}/release/${t.rel}" target="_blank" rel="noopener" aria-label="Open the release" data-tip="${esc((t.relTitle || 'Release') + '\nClick: open the release in a new tab\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"><img${PLY_CV.has(t.rel) ? ` src="${esc(PLY_CV.get(t.rel))}"` : t.front ? ` src="${esc(caaSrc('release', t.rel))}"` : ''} data-plyrel="${t.rel}" alt=""></a>`
-        : PLY_RGCV.get(t.rg) !== '' ? `<a class="ply-cov" href="${MB}/recording/${t.rid}" target="_blank" rel="noopener" aria-label="Open the recording" data-tip="${esc(t.title + '\nClick: open the recording in a new tab\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"><img src="${esc(PLY_RGCV.get(t.rg) || caaSrc('release-group', t.rg))}" alt=""></a>` : '') : '';
-    const prog = ply.ctl && t.len ? `<span class="ply-pr seek" data-ply="seek" aria-label="Position"><i></i>${bar ? '' : '<b class="ply-hv"></b>'}</span>` : '<span class="ply-pr" aria-hidden="true"><i></i></span>';
+    const covA = (href, what, tip) => cb
+        ? `<button type="button" class="ply-cov" data-ply="full" aria-label="Full page" data-tip="${esc(tip + '\nClick: full page\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"${what === 'release' ? ' data-relcov' : ''}>`
+        : `<a class="ply-cov" href="${href}" target="_blank" rel="noopener" aria-label="Open the ${what}" data-tip="${esc(tip + '\nClick: open the ' + what + ' in a new tab\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"${what === 'release' ? ' data-relcov' : ''}>`;
+    const covZ = cb ? '</button>' : '</a>';
+    const cov = (!bar || cb) && S.playerCover && (t.rel || t.rg) && !(t.rel && PLY_CV.get(t.rel) === '') ? (t.rel
+        ? `${covA(MB + '/release/' + t.rel, 'release', t.relTitle || 'Release')}<img${PLY_CV.has(t.rel) ? ` src="${esc(PLY_CV.get(t.rel))}"` : t.front ? ` src="${esc(caaSrc('release', t.rel))}"` : ''} data-plyrel="${t.rel}" alt="">${covZ}`
+        : PLY_RGCV.get(t.rg) !== '' ? `${covA(MB + '/recording/' + t.rid, 'recording', t.title)}<img src="${esc(PLY_RGCV.get(t.rg) || caaSrc('release-group', t.rg))}" alt="">${covZ}` : '') : '';
+    const prog0 = ply.ctl && t.len ? `<span class="ply-pr seek" data-ply="seek" aria-label="Position"><i></i>${bar && !cb && !full ? '' : '<b class="ply-hv"></b>'}</span>` : '<span class="ply-pr" aria-hidden="true"><i></i></span>';
+    // the bottom bar and the full page: a seek bar with the time on each side
+    const prog = cb || full ? `<span class="ply-sk"><span class="ply-tm" data-tm="at">${dur(t.played || 0)}</span>${prog0}<span class="ply-tm" data-tm="len">${t.len ? dur(t.len) : ''}</span></span>` : prog0;
     const menu = `<button type="button" class="ply-b ply-lb${lb && t.ok != null ? ' sent' : ''}" data-ply="lb" aria-haspopup="menu" aria-label="Playing from ${esc(p.name)}" data-tip="Playing from ${esc(p.name)}${lb && t.ok != null ? '\nListen sent' : ''}\nClick: sources, ListenBrainz, stop${plySrcUrl(p) ? '\nRight-click: open on ' + esc(p.name) : ''}">${icon(p, 18)}</button>`;
     const v = +S.playerVol, vol = plyHasVol() ? `<span class="ply-vg"><button type="button" class="ply-b" data-ply="mute" aria-pressed="${!v}" aria-label="${v ? 'Mute' : 'Unmute'}" data-tip="${esc(plyVolTip(v))}" data-tip-place="left">${plyVolIc(v)}</button><span class="ply-vp"><b class="ply-vn">${v}</b><input type="range" class="ply-vol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume"></span></span>` : '';
-    const unfull = full ? plyB('unfull', 'Back to the bar\nEsc') : '';
-    plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}${unfull}`; });
+    const unfull = full ? plyB('unfull', 'Back to the bar\nEsc') + `<button type="button" class="ply-b ply-down" data-ply="unfull" aria-label="Back to the bar" data-tip="Back to the bar">${SVG(PLY_I.down)}</button>` : '';
+    const html = cb
+        ? `<span class="ply-z1">${cov}${name}<span class="ply-ra"></span></span><span class="ply-z2"><span class="ply-g">${nav}</span>${prog}</span><span class="ply-z3">${vol}${menu}${plyB('full', 'Full page\nThe player fills the tab')}</span>`
+        : `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}${unfull}`;
+    plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = html; });
     const im = plyCtl.querySelector('.ply-cov img');
     if (im?.dataset.plyrel) plyCoverWire(im); else if (im) im.onerror = () => im.closest('.ply-cov')?.remove();
     if (plyVgOpen) plyCtl.querySelector('.ply-vg')?.classList.add('vo');
     if (cov) plyCovNext();
+    if (cb) { plyHeadPaint(); plyHeadLoad(t); }
     plyBarColl(t);
     plyProg();
     plyPin();
@@ -15949,7 +15991,7 @@ function plyWinList(root) {
 }
 // the chip's position bar spans the title only, not the buttons beside it
 function plyFit() {
-    const pr = plyCtl && plyCtl.classList.contains('pb') && plyCtl.querySelector('.ply-pr'), n = pr && plyCtl.querySelector('.ply-t');
+    const pr = plyCtl && plyCtl.classList.contains('pb') && !plyCtl.querySelector('.ply-sk') && plyCtl.querySelector('.ply-pr'), n = pr && plyCtl.querySelector('.ply-t');
     if (!n) return;
     pr.style.left = n.offsetLeft + 'px';
     pr.style.right = Math.max(0, plyCtl.clientWidth - n.offsetLeft - n.offsetWidth) + 'px';
@@ -15973,10 +16015,11 @@ function plyProg() {
     plyTotPaint();
     const t = ply.q[ply.i]; if (!t || !plyCtl) return;
     const at = plyCtl.querySelector('[data-tm="at"]'); if (at) at.textContent = dur(t.played || 0);
+    const ln = plyCtl.querySelector('[data-tm="len"]'), lt = t.len ? dur(t.len) : ''; if (ln && ln.textContent !== lt) ln.textContent = lt;
     const i = plyCtl.querySelector('.ply-pr i'); if (i) i.style.width = t.len ? Math.min(100, (t.played || 0) / t.len * 100) + '%' : '0';
     // the chip has no clock: the title's tooltip tells the time
     const n = plyCtl.classList.contains('pb') && plyCtl.querySelector('.ply-t');
-    if (n) n.dataset.tip = plyNo(t) + '. ' + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + '\nClick: the playlist' + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
+    if (n) n.dataset.tip = plyNo(t) + '. ' + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : '\nClick: the playlist') + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
 }
 // the wheel over the volume sets it, anywhere else on the player winds the track
 function plyWheel(ev) {
@@ -16016,6 +16059,7 @@ function plyClick(ev) {
     else if (k === 'lb' || k === 'more') plyLbMenu(b);
     else if (k === 'list') plyListMenu(b);
     else if (k === 'unfull') plyFullSet(false);
+    else if (k === 'full') plyFullSet(true);
 }
 // a track's number, with its disc's when the release has more than one
 const plyNo = (t, i = ply.q.indexOf(t)) => String(i + 1);
@@ -16145,8 +16189,8 @@ function plyBarColl(t) {
 }
 function plyBarMark() {
     const t = ply.q[ply.i], rel = t && t.rel && plyCollOn(t, 'rel'), rec = t && plyCollOn(t, 'rec');
-    const cv = plyCtl?.querySelector('.ply-cov[href*="/release/"]'), b = plyCtl?.querySelector('.ply-t .ply-line b');
-    if (cv) { cv.classList.toggle('in', !!(rel && rel.on)); cv.dataset.tip = (t.relTitle || 'Release') + (rel && rel.on ? '\nIn your collection "' + rel.name + '"' : '') + '\nClick: open the release in a new tab'; }
+    const cv = plyCtl?.querySelector('.ply-cov[data-relcov]'), b = plyCtl?.querySelector('.ply-t .ply-line b');
+    if (cv) { cv.classList.toggle('in', !!(rel && rel.on)); cv.dataset.tip = (t.relTitle || 'Release') + (rel && rel.on ? '\nIn your collection "' + rel.name + '"' : '') + (cv.tagName === 'A' ? '\nClick: open the release in a new tab' : '\nClick: full page'); }
     if (b) b.classList.toggle('in', !!(rec && rec.on));
 }
 function plyHeadPaint() {
@@ -16717,8 +16761,26 @@ html[data-eh-ply-hold] #eh-ply{visibility:hidden}
 .ply-ctl .ply-vol:focus-visible{outline:2px solid var(--accent,#ba478f);outline-offset:3px}
 .ply-ctl .ply-sc[disabled]{cursor:default}
 .ply-ctl .mbu-ov-x{position:static;flex:none}
-html.eh-ply-bar #eh-secfab{bottom:76px}
-html.eh-ply-bar body{padding-bottom:48px}
+html.eh-ply-c{--eh-ply-h:64px}
+html.eh-ply-c #eh-secfab{bottom:calc(var(--eh-ply-h) + 28px)}
+html.eh-ply-c body{padding-bottom:var(--eh-ply-h)}
+/* the corner launchers sit above the bottom bar: a margin moves a fixed element up from the bottom the stacking set */
+html.eh-ply-c [data-mb-corner^="b"]{margin-bottom:var(--eh-ply-h)!important}
+html.eh-ply-c :is(#toast,#mbu-toast){margin-bottom:var(--eh-ply-h)}
+#eh-ply>.ply-ctl.ply-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1.3fr) minmax(0,1fr);gap:16px;height:var(--eh-ply-h);padding:0 16px}
+.ply-c .ply-z1{display:flex;align-items:center;gap:10px;min-width:0}
+.ply-c .ply-z1 .ply-cov{align-self:center;width:44px;height:44px;margin:0;border:0;padding:0;cursor:pointer}
+.ply-c .ply-z1 .ply-t{flex:0 1 auto;max-width:none}
+.ply-c .ply-z1 .ply-t b{font-size:14px}
+.ply-c .ply-ra{display:inline-flex;align-items:center;gap:2px;flex:none}
+.ply-c .ply-z2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0}
+.ply-c .ply-z2 .ply-g{gap:6px}
+.ply-c .ply-z3{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.ply-sk{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.ply-sk .ply-tm{min-width:2.6em}.ply-sk .ply-tm:first-child{text-align:right}
+.pb .ply-sk .ply-pr{position:relative;left:auto!important;right:auto!important;flex:1;min-width:40px;border-radius:2px}
+.pb .ply-sk .ply-pr i{border-radius:2px}
+.ply-f .ply-down{display:none}
 html.eh-ply-win,html.eh-ply-win body,html.eh-ply-full,html.eh-ply-full body{overflow:hidden!important}
 html.eh-ply-win body{padding:0!important}
 :is(html.eh-ply-win,html.eh-ply-full) #eh-ply{inset:0;display:flex;flex-direction:column;background:var(--surface,#fff)}
@@ -16726,7 +16788,9 @@ html.eh-ply-win body{padding:0!important}
 :is(html.eh-ply-win,html.eh-ply-full) .pa .ply-vp{bottom:auto;top:100%}
 :is(html.eh-ply-win,html.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock{position:static;order:1;flex:none;width:auto;max-width:none;margin:8px;}
 :is(html.eh-ply-win,html.eh-ply-full) .ply-wl{order:2;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
-html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{padding:0 max(16px,calc((100% - 1100px) / 2))}
+html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{gap:10px;height:56px;padding:0 max(16px,calc((100% - 1100px) / 2))}
+html.eh-ply-full .ply-f .ply-t{flex:0 1 auto;max-width:260px}
+html.eh-ply-full .ply-f .ply-sk{flex:1;width:auto}
 html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{margin:8px}
 html.eh-ply-full .ply-wh{order:1;flex:none}
 @media(min-width:800px){
@@ -16796,6 +16860,7 @@ html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-si
 #eh-ply.ply-novid .ply-dock{width:1px;height:1px;opacity:0;pointer-events:none;border:0}
 #eh-ply .ply-dock iframe.ply-nx,#eh-ply .ply-dock iframe.ply-old{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 #eh-ply.ply-bar .ply-dock{bottom:56px}
+html.eh-ply-c #eh-ply.ply-bar .ply-dock{bottom:calc(var(--eh-ply-h) + 8px)}
 #eh-ply.ply-chip .ply-dock{top:132px}
 html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu{position:fixed;z-index:9996;min-width:230px;max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;box-sizing:border-box;padding:5px;background:color-mix(in srgb,var(--surface,#fff) 55%,transparent);backdrop-filter:blur(10px);color:var(--text,#222);border:1px solid var(--line,#ddd);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.12);font:13px/1.3 system-ui,sans-serif}
@@ -16875,6 +16940,45 @@ html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu .st{display:flex;align-items:center;gap:8px;padding:5px 9px;color:var(--muted,#777);font-size:12px}
 .ply-menu .st .d{width:7px;height:7px;border-radius:50%;background:#3fa56b;flex:none}
 @media(max-width:720px){.pb .ply-t{max-width:110px}}
+@media(max-width:600px){
+html.eh-ply-c{--eh-ply-h:58px}
+#eh-ply>.ply-ctl.ply-c{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 6px 0 10px}
+.ply-c .ply-z2{display:contents}
+.ply-c .ply-z3,.ply-c .ply-g [data-ply=prev],.ply-c .ply-g [data-ply=shuffle],.ply-c .ply-g [data-ply=list],.ply-c .ply-ra [data-pa=rel],.ply-c .ply-ra [data-pa=rec],.ply-c .ply-sk .ply-tm{display:none}
+.ply-c .ply-g .ply-b,.ply-c .ply-g .ply-b.big,.ply-c .ply-g .ply-b.big:hover{width:36px;height:36px}
+.ply-c .ply-sk{position:absolute;left:0;right:0;top:-1px}
+.pb.ply-c .ply-sk .ply-pr{flex:1;height:2px;padding:0;border-radius:0}
+.ply-c .ply-z1 .ply-cov{width:40px;height:40px}
+.pa.pb.ply-c .ply-t{max-width:none}
+}
+@media(hover:none){
+.ply-c{touch-action:none}
+.ply-c::before{content:"";position:absolute;left:50%;top:5px;width:28px;height:3px;margin-left:-14px;border-radius:2px;background:color-mix(in srgb,currentColor 25%,transparent)}
+}
+@media(max-width:799px){
+html.eh-ply-full [data-mb-corner]{visibility:hidden}
+html.eh-ply-full #eh-ply{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-content:start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
+html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{display:contents}
+html.eh-ply-full .ply-f>*{grid-column:1/-1}
+html.eh-ply-full .ply-f>.ply-down{display:inline-flex;grid-column:1;grid-row:1;margin:9px 0 9px 8px}
+html.eh-ply-full .ply-f>[data-ply=unfull]:not(.ply-down){display:none}
+html.eh-ply-full .ply-f>.ply-vg{grid-column:3;grid-row:1;align-self:center}
+html.eh-ply-full .ply-f>.ply-lb{grid-column:4;grid-row:1;align-self:center;margin-right:8px}
+html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{grid-column:1/-1;grid-row:2;margin:0 12px}
+html.eh-ply-full .ply-wh{grid-column:1/-1;grid-row:3;padding:12px 12px 0}
+html.eh-ply-full .ply-f>.ply-t{grid-row:4;max-width:none;margin:10px 12px 0}
+html.eh-ply-full .ply-f>.ply-t b{font-size:18px}
+html.eh-ply-full .ply-f>.ply-sk{grid-row:5;width:auto;margin:4px 12px 0}
+html.eh-ply-full .ply-f>.ply-g{grid-row:6;position:sticky;top:0;z-index:1;justify-content:space-between;padding:6px 20px 10px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)}
+html.eh-ply-full .ply-f>.ply-g .ply-b,html.eh-ply-full .ply-f>.ply-g .ply-b.big:hover{width:44px;height:44px}
+html.eh-ply-full .ply-f>.ply-g .ply-b.big{width:52px;height:52px}
+html.eh-ply-full .ply-f>.ply-g .ply-b.big svg{width:20px;height:20px}
+html.eh-ply-full .ply-wl{grid-column:1/-1;grid-row:7;overflow:visible;padding:4px 8px 24px}
+html.eh-ply-full .ply-wh .ply-rhw{border:0}
+html.eh-ply-full #eh-ply:not(.ply-vid) .ply-wh .ply-rhw{flex-direction:column;align-items:stretch}
+html.eh-ply-full #eh-ply:not(.ply-vid) .ply-wh .ply-rh{flex-direction:column;align-items:stretch;gap:10px;padding:0}
+html.eh-ply-full #eh-ply:not(.ply-vid) .ply-wh .ply-rh img,html.eh-ply-full #eh-ply:not(.ply-vid) .ply-wh .ply-rhi{width:min(100%,420px);height:auto;aspect-ratio:1;margin:0 auto;border-radius:8px}
+}
 @media(max-width:600px){#eh-ply .ply-dock{right:8px;max-width:calc(100vw - 16px)}#eh-ply>.ply-ctl.pb{right:8px;left:8px;max-width:none}#eh-ply>.ply-ctl.pb.pa{left:0;right:0;padding:0 8px}.pa.pb .ply-t{max-width:none}}
 `;
 // is this release's track the one playing
@@ -20379,7 +20483,7 @@ function cfgBody() {
             + ckRow('pending', 'Show pending changes', 'Mark what has edits open, as MusicBrainz does\nTakes one extra MusicBrainz request per page, sent last')
             + `<div class="keys">${ckRow('keysOn', 'Keyboard shortcuts', 'Single keys open the page\'s edit, relationships, history and more\nCtrl+/ lists them\nOn MusicBrainz\'s pages and in Event Horizon alike')}<button type="button" class="btn" data-keys-open>Change keys…</button></div>`,
         player: ckRow('player', 'Enable player', 'A play button on each track of a release that has it on a streaming site\nPlays the release from there, track after track')
-            + row('Player place', [['bar', 'Bottom bar'], ['chip', 'Top bar']].map(([v, l]) => chip('playerPlace', v, S.playerPlace === v, l)).join(''), 'Where the player shows')
+            + row('Player place', [['bar', 'Bottom bar'], ['chip', 'Top bar']].map(([v, l]) => chip('playerPlace', v, S.playerPlace === v, l)).join(''), 'Where the player shows\nA phone always has the bottom bar')
             + ckRow('playerCover', 'Show cover', 'The playing track\'s cover before its title, when the player is in the top bar\nClick it: open the release')
             + ckRow('playerNo', 'Show playlist track number', 'The playing track\'s number in the playlist, before its title')
             + row('Left click', [['replace', 'Replace queue'], ['append', 'Add to queue']].map(([v, l]) => chip('playerClick', v, S.playerClick === v, l)).join(''), 'Right-click does the other action')

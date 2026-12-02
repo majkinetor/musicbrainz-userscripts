@@ -86,7 +86,17 @@ It plays from the sources in [Player sources](#player-sources). When a track has
 
 Click the track name for the queue. Drag a track to move it, or a release heading to move all its tracks. Its head counts the releases and loose recordings: the releases count shows their covers as a grid in place of the tracks, and a cover jumps to its release, drag moves its tracks, right-click removes them; the recordings count jumps to them. Next to the counts it shows the total length and how much of it is left to play. While a collection loads, the head shows how many of its entries are loaded. Right-click Play to cycle repeat; **Shuffle** plays each track once in random order; the wheel winds five seconds.
 
-**Full page**, the corner arrows in the playlist's head, makes the player fill the tab: the controls on top, the playing release with a large cover on the left, and the playlist beside it. The tab keeps it until it closes. **Esc** or the arrows in the controls bring back the bar.
+The bottom bar has the playing track on the left, the controls with the seek bar and the times in the middle, and the volume and the menus on the right. Other scripts' corner buttons move up above it. A phone always has the bottom bar, whatever **Player place** says. There it keeps the cover, the title, the heart, play and next, and the seek line runs along its top edge.
+
+**Full page** makes the player fill the tab: the playing release with a large cover on the left, and the playlist beside it, grouped by release. To open it, do one of these:
+
+- Click the corner arrows at the right of the bar, or in the playlist's head.
+- Click the cover or the title in the bar.
+- On a phone, swipe the bar up.
+
+On a phone, the full page shows the cover or the video, the title, the seek bar and large controls, and the playlist below. The controls stay at the top while the playlist scrolls. To leave the full page, press **Esc**, click the inward arrows or the down arrow, or go Back. Back closes only the full page, not the MusicBrainz page. The tab keeps the full page until the tab closes.
+
+On a phone, a tap on a cover never opens it in a new tab, because that happened by accident too often.
 
 The source menu also has:
 
@@ -204,32 +214,32 @@ Compatible scripts show under **More (⋯)** in the header. Inside Event Horizon
 
 Right-click the corner icon.
 
-| Setting                               | Default                                                   |                                               |
-| ------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| Release → Info                        | released, labels, barcode, length, links                  | facts beside the cover                        |
-| Release → Under the cover             | Other covers, Rating, Genres                              | what shows under the cover                    |
-| Tracklist → Tracks                    | Alternating colors, Artist column by itself               | shading; the Artist column per release        |
-| Platforms → Show                      | off                                                       | **Names** beside icons; **Gray icons**        |
-| Platforms → Icon size                 | 22px                                                      | platform icon size                            |
-| Platforms → Platforms                 | Spotify, Apple Music, Tidal, Qobuz, Deezer, YouTube Music | which show, in what order                     |
-| Artist → Artist images                | all sources                                               | which sources, in what order                  |
-| Annotation → Show annotation on hover | on                                                        | preview a folded annotation                   |
-| General → Page width                  | Wide                                                      | how wide the page grows                       |
-| General → Show pending changes        | off                                                       | [mark open edits](#pending-changes)           |
-| General → Keyboard shortcuts          | on                                                        | [the keys](#keyboard-shortcuts)               |
-| Effects                               | Cover aura                                                | [background and effects](#background-effects) |
-| Menu → Show menu titles               | off                                                       | text beside main menu icons                   |
-| Menu → Responsive                     | off                                                       | items from More move up when they fit         |
-| Player → Enable player                | on                                                        | the [player](#player)                         |
-| Player → Player place                 | Bottom bar                                                | **Bottom bar** or **Top bar**                 |
-| Player → Show cover                   | on                                                        | the playing track's cover, in the top bar     |
-| Player → Show playlist track number   | off                                                       | the playing track's number in the playlist    |
-| Player → Left click                   | Replace queue                                             | replace the queue or add to it                |
-| Player → Crossfade                    | 5 s                                                       | **Off** for none                              |
-| Player → Sources                      | as in [Player sources](#player-sources)                   | which plays first; a click turns one off      |
-| Player → Collection playlist limit    | 1000                                                      | most tracks taken from a collection           |
-| Player → Show ListenBrainz menu       | on                                                        | the ListenBrainz item in the player menu      |
-| Player → Send listens to ListenBrainz | off                                                       | with the **LB token** beside it               |
+| Setting                               | Default                                                   |                                                                  |
+| ------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| Release → Info                        | released, labels, barcode, length, links                  | facts beside the cover                                           |
+| Release → Under the cover             | Other covers, Rating, Genres                              | what shows under the cover                                       |
+| Tracklist → Tracks                    | Alternating colors, Artist column by itself               | shading; the Artist column per release                           |
+| Platforms → Show                      | off                                                       | **Names** beside icons; **Gray icons**                           |
+| Platforms → Icon size                 | 22px                                                      | platform icon size                                               |
+| Platforms → Platforms                 | Spotify, Apple Music, Tidal, Qobuz, Deezer, YouTube Music | which show, in what order                                        |
+| Artist → Artist images                | all sources                                               | which sources, in what order                                     |
+| Annotation → Show annotation on hover | on                                                        | preview a folded annotation                                      |
+| General → Page width                  | Wide                                                      | how wide the page grows                                          |
+| General → Show pending changes        | off                                                       | [mark open edits](#pending-changes)                              |
+| General → Keyboard shortcuts          | on                                                        | [the keys](#keyboard-shortcuts)                                  |
+| Effects                               | Cover aura                                                | [background and effects](#background-effects)                    |
+| Menu → Show menu titles               | off                                                       | text beside main menu icons                                      |
+| Menu → Responsive                     | off                                                       | items from More move up when they fit                            |
+| Player → Enable player                | on                                                        | the [player](#player)                                            |
+| Player → Player place                 | Bottom bar                                                | **Bottom bar** or **Top bar**. A phone always has the bottom bar |
+| Player → Show cover                   | on                                                        | the playing track's cover, in the top bar                        |
+| Player → Show playlist track number   | off                                                       | the playing track's number in the playlist                       |
+| Player → Left click                   | Replace queue                                             | replace the queue or add to it                                   |
+| Player → Crossfade                    | 5 s                                                       | **Off** for none                                                 |
+| Player → Sources                      | as in [Player sources](#player-sources)                   | which plays first; a click turns one off                         |
+| Player → Collection playlist limit    | 1000                                                      | most tracks taken from a collection                              |
+| Player → Show ListenBrainz menu       | on                                                        | the ListenBrainz item in the player menu                         |
+| Player → Send listens to ListenBrainz | off                                                       | with the **LB token** beside it                                  |
 
 ## Shortcuts
 

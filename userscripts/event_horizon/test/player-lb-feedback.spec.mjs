@@ -76,6 +76,7 @@ test.describe('ListenBrainz loves and hates in the player', () => {
 
     // the loved tracks as a new playlist, newest love first
     await page.locator('#eh-ply [data-ply="lb"]').click();
+    await page.locator('#eh-ply-menu [data-m="lb"]').click();
     await page.locator('#eh-ply-menu [data-m="loved"]').click();
     const lovedQ = await until(async () => (await state()).q.map(t => t.rid).join(','), v => v.split(',').length === 2, { timeout: 30_000 });
     check(lovedQ === [rids[3], rids[2]].join(','), 'the loved tracks play, newest first: ' + lovedQ);
