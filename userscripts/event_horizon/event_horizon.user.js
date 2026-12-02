@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.122441
+// @version      2026.12.02.123953
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -3877,7 +3877,7 @@ const CSS = `
   --bg:#17131b;--surface:#211b27;--text:#efe9f3;--muted:#a596b0;--soft:#c3b6cc;--border:#362d3e;--line:#2c2434;
   --chip:#2c2434;--chip-text:#d9cde2;--accent:#d062a8;--link:#e891c8;--link-hover:#f6c0e1;
   --isrc-bg:#3a261a;--isrc:#f3a36f;--isrc-dim:#a7724f;--hover:#271f2e;--shadow:rgba(0,0,0,.5);
-  --warn-bg:#3d1c1c;--warn:#f19a9a;--toast-bg:#efe9f3;--toast-text:#17131b;color-scheme:dark;
+  --warn-bg:#3d1c1c;--warn:#f19a9a;--toast-bg:#2c2434;--toast-text:#efe9f3;color-scheme:dark;
   /* the shared settings dialog takes Event Horizon's pink, not its own deep violet, which sinks into a dark page; accent-deep stays deep, it is the toast's fill under white text */
   --mbu-accent:#d062a8;--mbu-accent-hover:#e07cbb;--mbu-accent-deep:#8f3a72;--mbu-accent-text:#e891c8;--mbu-accent-deep-text:#f6c0e1;--mbu-accent-soft:color-mix(in srgb,#d062a8 22%,transparent);--mbu-border-strong:#7d5a72}
 /* a scrollbar that comes and goes (a section hidden from the contents) would shift the whole page sideways; keep its gutter */
@@ -4610,7 +4610,7 @@ body.col-dragging,body.col-dragging *{cursor:grabbing!important;user-select:none
 .rga-busy{color:var(--muted)}.rga-big{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .ed-art{all:unset;cursor:pointer;white-space:nowrap;font-size:13px;color:var(--soft)}.ed-art:hover{color:var(--text)}.ed-art b{color:var(--text)}
 
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-text);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:40;box-shadow:0 10px 30px var(--shadow)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-text);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;z-index:40;box-shadow:0 10px 30px var(--shadow)}:root[data-eh-theme=dark] .toast{border:1px solid var(--border)}
 
 @media (max-width:600px){.detail .grp{grid-template-columns:fit-content(9em) minmax(0,1fr);gap:3px 10px}}
 @media (max-width:700px){
@@ -10479,7 +10479,7 @@ document.addEventListener('click', ev => {
     if (!t || !data || data.kind !== 'collection' || t.getAttribute('aria-busy')) return;
     ev.preventDefault(); ev.stopPropagation();
     const rid = t.dataset.lbunlove, id = t.parentNode.querySelector('[data-colrm-one]')?.dataset.colrmOne, tr = t.closest('tr');
-    const title = tr?.querySelector('a[href*="/recording/"]')?.textContent.trim() || rid;
+    const title = [...(tr?.querySelectorAll('a[href*="/recording/"]') || [])].map(a => a.textContent.trim()).find(Boolean) || rid;   // the first link is the cover's, without text
     t.setAttribute('aria-busy', 'true'); tr?.classList.add('crm-busy');
     lbApi('feedback/recording-feedback', { recording_mbid: rid, score: 0 }).then(r => {
         if (r.status !== 200) {

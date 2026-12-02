@@ -36,7 +36,15 @@ test('Remove love on a loves collection row', { tag: ['@sandbox', '@login'] }, a
     await row.hover();
     await expect(row.locator('td.crm-x')).toHaveCSS('opacity', '1');
     await attachShot(testInfo, page.locator('#app .ed-t'), 'remove love on hover');
+    const name = (await row.locator('a[href*="/recording/"]').allTextContents()).map(t => t.trim()).find(Boolean);
+    // the theme follows the page's background, which a dark userstyle sets; here it is set directly
+    await page.evaluate(() => document.documentElement.setAttribute('data-eh-theme', 'dark'));
     await ul.click();
+    // the toast names the track, not its MBID, dark on the dark theme
+    const toast = page.locator('#toast');
+    await expect(toast).toContainText(name);
+    await expect(toast).toHaveCSS('background-color', 'rgb(44, 36, 52)');
+    await attachShot(testInfo, toast, 'toast');
     await expect(rows).toHaveCount(1);
     expect(writes).toEqual([{ recording_mbid: rid, score: 0 }]);
     await expect(page.locator(`#app [data-lbunlove="${rid}"]`)).toHaveCount(0);
