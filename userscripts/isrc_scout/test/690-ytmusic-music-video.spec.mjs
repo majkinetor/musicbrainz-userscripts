@@ -86,12 +86,13 @@ async function run(page, context, inject, { link, web = 200, pageSize = 0, premi
     },
   });
   await page.waitForFunction(() => !!window.__isrcScoutTest466, null, { timeout: 5000 });
-  const urls = await page.evaluate(async ts => {
-    const yt = window.__isrcScoutTest466.PROV.find(p => p.code === 'yt');
-    const out = [];
-    for (let i = 0; i < ts.length; i++) out.push(await yt.resolve(null, { title: ts[i].title, dur: ts[i].dur }, i));
+  // the release's own tracks, as Find links passes them: a provider finds a track's place on the album from it
+  const urls = await page.evaluate(async () => {
+    const h = window.__isrcScoutTest466, yt = h.PROV.find(p => p.code === 'yt');
+    const ts = h.release().tracks.filter(t => !t.other).slice(0, 3), out = [];
+    for (let i = 0; i < ts.length; i++) out.push(await yt.resolve(null, ts[i], i));
     return out;
-  }, tracks.slice(0, 3).map(t => ({ title: t.title, dur: mmss(t.length) })));
+  });
   const log = (await logText(page)).split('\n').filter(l => /YouTube/.test(l));
   console.log(JSON.stringify({ urls, calls, log }, null, 1));
   return { urls, calls, log };
