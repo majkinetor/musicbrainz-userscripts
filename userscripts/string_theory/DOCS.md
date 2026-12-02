@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-01 23:12 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-02 07:26 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -961,7 +961,7 @@ The player is on unless **Enable player** is turned off in the settings. The pla
 
 It plays from the sources in [Player sources](#player-sources). When a track has links to several of them, **Sources** in the settings decides which one plays: drag a source to move it, click it to turn it off. The tracklist's link order does not matter. The next track loads ahead, and **Crossfade** blends the two tracks, except from one SoundCloud track into another.
 
-Click the track name for the queue. Its head counts the releases and loose recordings: the releases count shows their covers as a grid in place of the tracks, and a cover jumps to its release, right-click removes its tracks; the recordings count jumps to them. Next to the counts it shows the total length and how much of it is left to play. While a collection loads, the head shows how many of its entries are loaded. Right-click Play to cycle repeat; **Shuffle** plays each track once in random order; the wheel winds five seconds. The source menu also has:
+Click the track name for the queue. Drag a track to move it, or a release heading to move all its tracks. Its head counts the releases and loose recordings: the releases count shows their covers as a grid in place of the tracks, and a cover jumps to its release, right-click removes its tracks; the recordings count jumps to them. Next to the counts it shows the total length and how much of it is left to play. While a collection loads, the head shows how many of its entries are loaded. Right-click Play to cycle repeat; **Shuffle** plays each track once in random order; the wheel winds five seconds. The source menu also has:
 
 - **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it.
 - **Load collection** and **Save playlist as collection**.
@@ -1118,6 +1118,7 @@ Right-click the corner icon.
 | Right-click | player Play or Pause                                | cycle repeat         |
 | Right-click | the player's source icon, or a platform in its menu | open the track there |
 | Right-click | a source icon in the queue                          | open the track there |
+| Drag        | a track or release heading in the queue             | move it              |
 | Wheel       | player                                              | wind the track       |
 | Click       | the entity icon in the header                       | copy menu            |
 

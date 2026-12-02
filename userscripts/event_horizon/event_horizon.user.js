@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.01.231228
+// @version      2026.12.02.072615
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14570,6 +14570,7 @@ if (PLY_BUS) {
             else if (m.action === 'to-tab') { plyToTab(m.value); return; }
             else if (m.action === 'queue') plyRequeue(m.value && m.value.rel, m.value && m.value.q);
             else if (m.action === 'append') plyAppend(m.value);
+            else if (m.action === 'move' && m.value) plyMove(m.value.from, m.value.to, m.value.at);
             else if (m.action === 'remove' && m.value) { if (m.value.rel) plyRemoveRel(m.value.rel); else plyRemove(m.value.from, m.value.to); }
             plyPublish(); return;
             }
@@ -14845,6 +14846,78 @@ function plyRemoveRel(rel) {
     ply.q = q; ply.i = q.indexOf(cur);
     plyKeep(); plySave(); plyDraw(); plyPublish();
 }
+// Move tracks q[from..to) to sit before q[at] (at = the length puts them last), a drag in the playlist. The playing track goes on playing.
+function plyMove(from, to, at) {
+    if (![from, to, at].every(Number.isInteger) || from < 0 || to <= from || to > ply.q.length || at < 0 || at > ply.q.length || (at >= from && at <= to)) return;
+    if (plyRemote && !PLY_WINDOW) { plyControl('move', { from, to, at }); return; }
+    const cur = ply.q[ply.i], part = ply.q.slice(from, to), q = ply.q.filter((_, i) => i < from || i >= to);
+    q.splice(at > from ? at - part.length : at, 0, ...part);
+    PLOG.info('moved in the playlist', from + 1, to - from, 'to', at > from ? at - part.length + 1 : at + 1);
+    ply.q = q; ply.i = q.indexOf(cur); ply.nxShuf = -1;
+    plyKeep(); plySave(); plyDraw(); plyPublish();
+}
+// Drag a row, or a release heading with all its tracks, to reorder the playlist. Pointer events rather than HTML drag
+// and drop, which won't drag a button in every browser; a touch scrolls the list as before.
+(() => {
+    const SEL = '.ply-menu .qi,.ply-wl .qi,.ply-menu .ply-group[data-qx],.ply-wl .ply-group[data-qx]';
+    const span = el => { const s = el.dataset.qx || (el.dataset.k || '').replace(/^q/, '') || el.dataset.i || ''; const [a, b] = s.split('-').map(Number); return Number.isInteger(a) ? [a, Number.isInteger(b) ? b : a + 1] : null; };
+    let d = null;
+    const mark = () => { d.box.querySelectorAll('.ply-dt,.ply-db').forEach(x => x.classList.remove('ply-dt', 'ply-db')); };
+    // where a drop lands: before or after the row under the pointer; a release heading drops its tracks next to whole releases
+    const aim = (x, y) => {
+        const t = document.elementFromPoint(x, y)?.closest?.(SEL);
+        if (!t || !d.box.contains(t) || t.hidden) return null;
+        const r = t.getBoundingClientRect(), low = y > r.top + r.height / 2, g = t.classList.contains('ply-group');
+        const s = span(t); if (!s) return null;
+        if (!d.group) return g ? { el: t, at: s[0], low: false } : { el: t, at: low ? s[1] : s[0], low };
+        // a release goes before or after the whole group under the pointer
+        let h = t; while (h && !h.matches('.ply-group[data-qx]')) h = h.previousElementSibling;
+        if (!h) return null;
+        let last = h; for (let n = h.nextElementSibling; n && n.matches('.qi'); n = n.nextElementSibling) if (!n.hidden) last = n;
+        const hs = span(h), mid = (h.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2;
+        return y > mid ? { el: last, at: hs[1], low: true } : { el: h, at: hs[0], low: false };
+    };
+    const scroll = () => {
+        if (!d || !d.on) return;
+        const r = d.box.getBoundingClientRect(), top = d.box.querySelector('.ply-top')?.getBoundingClientRect().bottom || r.top, e = 36;
+        const v = d.y < top + e ? -Math.ceil((top + e - d.y) / 4) : d.y > r.bottom - e ? Math.ceil((d.y - r.bottom + e) / 4) : 0;
+        if (v) { d.box.scrollTop += v; show(); }
+        d.raf = requestAnimationFrame(scroll);
+    };
+    const show = () => { mark(); d.to = aim(d.x, d.y); if (d.to) d.to.el.classList.add(d.to.low ? 'ply-db' : 'ply-dt'); };
+    const end = ev => {
+        document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', end, true); document.removeEventListener('pointercancel', end, true);
+        if (!d) return;
+        const was = d; d = null;
+        if (!was.on) return;
+        cancelAnimationFrame(was.raf);
+        was.box.classList.remove('ply-dragging'); was.el.classList.remove('ply-drag');
+        was.box.querySelectorAll('.ply-dt,.ply-db').forEach(x => x.classList.remove('ply-dt', 'ply-db'));
+        // the click that ends a drag neither plays the row nor opens the release
+        const eat = e => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', eat, true); setTimeout(() => document.removeEventListener('click', eat, true));
+        if (ev.type === 'pointerup' && was.to) { PLOG.debug('playlist drag', was.from, was.to.at); plyMove(was.from[0], was.from[1], was.to.at); }
+    };
+    const move = ev => {
+        if (!d) return;
+        d.x = ev.clientX; d.y = ev.clientY;
+        if (!d.on) {
+            if (Math.abs(d.x - d.x0) + Math.abs(d.y - d.y0) < 6) return;
+            d.on = true; d.box.classList.add('ply-dragging'); d.el.classList.add('ply-drag');
+            PLOG.debug('playlist drag started', d.group ? 'a release' : 'a track', d.from);
+            d.raf = requestAnimationFrame(scroll);
+        }
+        ev.preventDefault(); show();
+    };
+    document.addEventListener('pointerdown', ev => {
+        if (ev.button !== 0 || ev.pointerType === 'touch' || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        const el = ev.target.closest?.(SEL); if (!el || ev.target.closest('.qv,.qp')) return;
+        const box = el.closest('#eh-ply-menu,.ply-wl'), from = span(el); if (!box || !from || ply.q.length < 2) return;
+        d = { el, box, from, group: el.classList.contains('ply-group'), x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, to: null, raf: 0 };
+        document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+    }, true);
+    // a release heading is a link: the browser's own link drag would start instead
+    document.addEventListener('dragstart', ev => { if (ev.target.closest?.('.ply-menu .ply-group,.ply-wl .ply-group')) ev.preventDefault(); }, true);
+})();
 // a right-click on a playlist row removes its track, on a release heading or a cover in the head's grid all its tracks
 document.addEventListener('contextmenu', ev => {
     const c = ev.target.closest && ev.target.closest('.ply-menu .ply-grid .ply-sc[data-grel]');
@@ -16089,9 +16162,9 @@ document.addEventListener('contextmenu', ev => {
 function plyGroupHead(x, group, n, i) {
     if (n < 0) n = ply.q.length - i;
     const rm = ` data-qx="${i}-${i + n}"`;
-    if (group === 'recordings' || !x.rel) return `<div class="ply-group"${rm}${group === 'recordings' ? ' data-pg="rec"' : ''} data-tip="Right-click to remove these ${n} from the playlist"><span>${esc(group === 'recordings' ? 'Recordings' : x.relTitle || 'Release')}</span></div>`;
+    if (group === 'recordings' || !x.rel) return `<div class="ply-group"${rm}${group === 'recordings' ? ' data-pg="rec"' : ''} data-tip="Drag to move these ${n}; right-click removes them from the playlist"><span>${esc(group === 'recordings' ? 'Recordings' : x.relTitle || 'Release')}</span></div>`;
     const src = PLY_CV.has(x.rel) ? PLY_CV.get(x.rel) : x.front ? caaSrc('release', x.rel) : '';
-    return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; right-click removes its ${n} from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"><span>${esc(x.relTitle || 'Release')}<small>${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span></a>`;
+    return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; drag to move its ${n}, right-click removes them from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"><span>${esc(x.relTitle || 'Release')}<small>${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span></a>`;
 }
 // the playlist head's counts: its releases (a click shows their covers as a grid in place of the rows, a cover's click goes to its release)
 // and its loose recordings (a click goes to their section, the next one on each click)
@@ -16591,6 +16664,8 @@ html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu .hd .ply-sep{margin:0 6px;opacity:.6}.ply-menu .hd .ply-cnt:empty+.ply-tot{margin-left:10px}.ply-menu .hd .ply-cnt:empty+.ply-tot>.ply-sep:first-child{display:none}
 .ply-menu .hd.qo .ply-cnt,.ply-menu .hd.qo .ply-load,.ply-menu .hd.qo .ply-tot{display:none}
 .ply-group.ply-flash{animation:ply-flash 1.2s ease-out}
+.ply-dragging{cursor:grabbing;user-select:none}.ply-dragging :is(.qi,.ply-group){cursor:grabbing}.ply-drag{opacity:.4}
+.ply-dt{box-shadow:inset 0 2px 0 var(--accent,#ba478f)}.ply-db{box-shadow:inset 0 -2px 0 var(--accent,#ba478f)}
 @keyframes ply-flash{from{background:color-mix(in srgb,var(--accent,#ba478f) 25%,transparent)}to{background:transparent}}
 .ply-top{position:sticky;top:-5px;z-index:1;margin:-5px -5px 0;padding:5px 5px 0;background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);backdrop-filter:blur(10px)}
 .ply-rhw{display:flex;align-items:center;gap:4px;margin-bottom:2px;border-bottom:1px solid var(--line,#ddd)}
