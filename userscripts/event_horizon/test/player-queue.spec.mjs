@@ -16,7 +16,7 @@ test('queues releases and recordings and restores the last queue', { tag: '@sand
   expect(state.q.map(t => t.title)).toEqual(['First1', 'First2', 'Second2', 'Single']);
   await page.locator('.ply-ctl [data-ply="list"]').click();
   await expect(page.locator('#eh-ply-menu .ply-group')).toContainText(['First', 'Second', 'Recordings']);
-  await expect(page.locator('#eh-ply-menu .qi .qn')).toHaveText(['1', '2', '3', '4']);
+  await expect(page.locator('#eh-ply-menu .qi .qn')).toHaveText(['1', '2', '2', '']);
   // the head counts the releases and the loose recordings; each jumps to its part of the playlist
   await expect(page.locator('#eh-ply-menu .ply-cb')).toHaveText(['2', '1']);
   // and its length: the total and what is left to play, a "+" for the recording without a length

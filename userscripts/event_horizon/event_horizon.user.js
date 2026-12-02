@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.195337
+// @version      2026.12.02.195649
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14746,7 +14746,7 @@ function plyQueue(r, all) {
     if (!r || !r.media) return [];
     const relAc = acText(r.ac || []), relYear = ((r.events || []).map(v => v.date || '').filter(Boolean).sort()[0] || '').slice(0, 4), batch = Math.random().toString(36).slice(2);
     let pos = 0;
-    return r.media.flatMap((m, mi) => (m.tracks || []).map(t => ({ key: (mi + 1) + '-' + t.n, n: t.n, title: t.title, rid: t.rid, artist: t.ac ? acText(t.ac) : relAc, len: t.lenMs, srcs: plySources(t, r, ++pos), rel: r.id, relTitle: r.title, relAc, relYear, front: r.front, batch })))
+    return r.media.flatMap((m, mi) => (m.tracks || []).map(t => ({ key: (mi + 1) + '-' + t.n, n: t.n, discs: r.media.length, title: t.title, rid: t.rid, artist: t.ac ? acText(t.ac) : relAc, len: t.lenMs, srcs: plySources(t, r, ++pos), rel: r.id, relTitle: r.title, relAc, relYear, front: r.front, batch })))
         .filter(t => all || t.srcs.length);
 }
 // a release redrawn after another script's write (ISRC Scout adding links): the queue playing from it takes the new
@@ -15075,7 +15075,7 @@ function plyListGrow() {
     const m = document.querySelector('#eh-ply-menu:has(.ply-list-head)'); if (!m) return;
     const old = m.querySelector('.ply-loading'), have = m.querySelectorAll('.qi').length, at = old || null;
     const tmp = document.createElement('div');
-    tmp.innerHTML = ply.q.slice(have).map((x, j) => `<button type="button" class="it qi" role="menuitem" data-k="q${have + j}">${plyMk(x)}<span class="qn">${esc(plyNo(x, have + j))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, have + j)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`).join('') + plyLoaderRow();
+    tmp.innerHTML = ply.q.slice(have).map((x, j) => `<button type="button" class="it qi" role="menuitem" data-k="q${have + j}">${plyMk(x)}<span class="qn">${esc(plyNo(x))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, have + j)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`).join('') + plyLoaderRow();
     const parent = old ? old.parentNode : m.querySelector('.qi')?.parentNode; if (!parent) return;
     for (const n of [...tmp.childNodes]) parent.insertBefore(n, at);
     if (old) old.remove();
@@ -15924,7 +15924,7 @@ function plyDraw() {
         + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`)
         + (cb ? plyB('list', 'Playlist', ' aria-haspopup="menu"') : '');
     const rl = t.relTitle || (!t.rel && t.rg && t.rgRel) || '', ry = t.relTitle ? t.relYear : t.rgYear;
-    const name = `<button type="button" class="ply-t" data-ply="${cb ? 'full' : 'list'}"${cb ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}\nClick: ${cb ? 'full page' : 'the playlist'}">${S.playerNo ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
+    const name = `<button type="button" class="ply-t" data-ply="${cb ? 'full' : 'list'}"${cb ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}\nClick: ${cb ? 'full page' : 'the playlist'}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
     // the top bar's cover: the release's front, else the release group's for a recording on none; a click opens it
     const covA = (href, what, tip) => cb
         ? `<button type="button" class="ply-cov" data-ply="full" aria-label="Full page" data-tip="${esc(tip + '\nClick: full page\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"${what === 'release' ? ' data-relcov' : ''}>`
@@ -16021,7 +16021,7 @@ function plyProg() {
     const i = plyCtl.querySelector('.ply-pr i'); if (i) i.style.width = t.len ? Math.min(100, (t.played || 0) / t.len * 100) + '%' : '0';
     // the chip has no clock: the title's tooltip tells the time
     const n = plyCtl.classList.contains('pb') && plyCtl.querySelector('.ply-t');
-    if (n) n.dataset.tip = plyNo(t) + '. ' + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : '\nClick: the playlist') + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
+    if (n) n.dataset.tip = (plyNo(t) ? plyNo(t) + '. ' : '') + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : '\nClick: the playlist') + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
 }
 // the wheel over the volume sets it, anywhere else on the player winds the track
 function plyWheel(ev) {
@@ -16064,7 +16064,8 @@ function plyClick(ev) {
     else if (k === 'full') plyFullSet(true);
 }
 // a track's number, with its disc's when the release has more than one
-const plyNo = (t, i = ply.q.indexOf(t)) => String(i + 1);
+// a track's number on its release, with its disc's when the release has more than one; none for a loose recording
+const plyNo = t => !t || t.standalone || !('relAc' in t) || t.n == null || t.n === '' ? '' : (t.discs > 1 ? String(t.key).split('-')[0] + '.' : '') + t.n;
 // the queue: a click plays that track
 // a row's platform: the one playing for the current track, the one a click would play from for the rest
 // a source's first web link, opened by a right-click on its icon
@@ -16482,7 +16483,7 @@ function plyRows(menu) {
         const group = x.standalone || !('relAc' in x) ? 'recordings' : 'release:' + x.rel + ':' + (x.batch || '');
         const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i, qc) : '';
         previous = group;
-        return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}>${plyMk(x)}<span class="qn">${esc(plyNo(x, i))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}${qc ? plyQc(x, 'rec') : ''}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
+        return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}>${plyMk(x)}<span class="qn">${esc(plyNo(x))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}${qc ? plyQc(x, 'rec') : ''}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
     }).join('') + (menu ? plyLoaderRow() : '');
 }
 const plyQSig = () => ply.q.map(t => t.key + ' ' + t.rel + ' ' + (t.batch || '')).join('|');
@@ -20552,7 +20553,7 @@ function cfgBody() {
         player: ckRow('player', 'Enable player', 'A play button on each track of a release that has it on a streaming site\nPlays the release from there, track after track')
             + row('Player place', [['bar', 'Bottom bar'], ['chip', 'Top bar']].map(([v, l]) => chip('playerPlace', v, S.playerPlace === v, l)).join(''), 'Where the player shows\nA phone always has the bottom bar')
             + ckRow('playerCover', 'Show cover', 'The playing track\'s cover before its title, when the player is in the top bar\nClick it: open the release')
-            + ckRow('playerNo', 'Show playlist track number', 'The playing track\'s number in the playlist, before its title')
+            + ckRow('playerNo', 'Show track number', 'The playing track\'s number on its release, before its title. A recording without a release has none')
             + row('Left click', [['replace', 'Replace queue'], ['append', 'Add to queue']].map(([v, l]) => chip('playerClick', v, S.playerClick === v, l)).join(''), 'Right-click does the other action')
             + row('Crossfade', [[0, 'Off'], [1, '1 s'], [2, '2 s'], [3, '3 s'], [5, '5 s'], [8, '8 s']].map(([n, l]) => chip('playerFade', n, S.playerFade === n, l)).join(''), 'Fades one track into the next\nFrom one SoundCloud track into another, the next starts without a fade')
             + row('Sources', plyOrder().map(k => { const off = S.playerSrcOff.includes(k), i = plyOrder().filter(x => !S.playerSrcOff.includes(x)).indexOf(k); return `<button type="button" class="chip p" data-g="plySrc" data-k="${k}" aria-pressed="${!off}" data-tip="${off ? 'Not used' : i ? 'Tried ' + (i + 1) + (i === 1 ? 'nd' : i === 2 ? 'rd' : 'th') : 'Played first'}\nClick to ${off ? 'use' : 'turn off'}, drag to reorder">${icon({ key: k, name: PLY_NAME[k] }, 16)}${esc(PLY_NAME[k])}${off ? '' : `<span class="ord">${i + 1}</span>`}</button>`; }).join(''), 'Which source a track plays from, when it has several')

@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-02 19:53 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-02 19:57 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1110,7 +1110,7 @@ Right-click the corner icon.
 | Player → Enable player                | on                                                        | the [player](#player)                                            |
 | Player → Player place                 | Bottom bar                                                | **Bottom bar** or **Top bar**. A phone always has the bottom bar |
 | Player → Show cover                   | on                                                        | the playing track's cover, in the top bar                        |
-| Player → Show playlist track number   | off                                                       | the playing track's number in the playlist                       |
+| Player → Show track number            | off                                                       | the playing track's number on its release                        |
 | Player → Left click                   | Replace queue                                             | replace the queue or add to it                                   |
 | Player → Crossfade                    | 5 s                                                       | **Off** for none                                                 |
 | Player → Sources                      | as in [Player sources](#player-sources)                   | which plays first; a click turns one off                         |
