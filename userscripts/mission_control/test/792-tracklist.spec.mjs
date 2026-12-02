@@ -38,10 +38,11 @@ async function setup(page, inject) {
     });
     send('mc:provider', { id: 'pc', name: 'Platform Check', version: 1, release, capabilities: ['probe', 'apply'] });
     // Amazon: another version (the same titles, lengths far off); YouTube Music: the titles transliterated, the
-    // lengths the same; Qobuz: the release's barcode, though its titles and lengths are another's
+    // lengths the same; Qobuz: the release's barcode, though all but its first title and every length are another's
+    // (with no title and no length of the release's, the same barcode is another release, #1140)
     const other = ['PITORESUKU', 'OOTONOMII', 'OYASUMI', 'KEKKYOKU', 'SAIGO'];
     const tracks = k => titles.map((t, i) => ({
-      title: k === 'qobuz' ? other[i] : k === 'ytmusic' ? 'ラッシング ' + (i + 1) : t,
+      title: k === 'qobuz' ? (i ? other[i] : t) : k === 'ytmusic' ? 'ラッシング ' + (i + 1) : t,
       lengthMs: k === 'amazonmusic' || k === 'qobuz' ? lens[i] - 60000 - i * 7000 : lens[i] + (k === 'ytmusic' ? 600 : 0),
       credit: [{ name: 'Mind.In.A.Box', join: '' }] }));
     const relOf = k => ({ title: 'Rushing Pictures', credit: [{ name: 'Mind.In.A.Box', join: '' }], types: ['EP'], date: { year: 2008 }, barcode: k === 'deezer' || k === 'qobuz' ? bc : null,
