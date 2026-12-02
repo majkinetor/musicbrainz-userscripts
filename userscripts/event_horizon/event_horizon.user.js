@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.232627
+// @version      2026.12.03.000100
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16875,10 +16875,10 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-group.cv{text-decoration:none}
 .ply-group:not(.cv){display:flex;align-items:center;gap:6px}
 .ply-group:not(.cv)>span:first-child{flex:1;min-width:0}
-.ply-group.cv:hover>span{color:var(--text,#ddd);text-decoration:underline}
+.ply-group.cv:hover>span:not(.qc){color:var(--text,#ddd);text-decoration:underline}
 .ply-group.cv{display:flex;align-items:center;gap:10px;padding:12px 9px 6px}
 .ply-group.cv img{width:40px;height:40px;object-fit:cover;border-radius:3px;flex:none}
-.ply-group.cv>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ply-group.cv>span:not(.qc){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ply-group.cv small{font-weight:400;text-transform:none;letter-spacing:0}
 .ply-loading{display:flex;align-items:center;gap:8px;padding:9px 12px;color:var(--muted,#777);font-size:12px}.ply-menu .it.pend:disabled{opacity:1}.coll-spin{flex:none;margin-left:auto;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:coll-spin .8s linear infinite;color:var(--accent)}@keyframes coll-spin{to{transform:rotate(360deg)}}.ply-spin{width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ply-spin .8s linear infinite}@keyframes ply-spin{to{transform:rotate(360deg)}}
 .ply-wl .qi:hover,.ply-wl .qi:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent);outline:0}
@@ -16896,6 +16896,7 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-wl .qc.on{opacity:1;color:var(--accent,#ba478f)}
 .ply-wl .qc.on::after{content:"";position:absolute;left:6px;right:6px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
 .ply-wl .qc.busy{opacity:.55;cursor:progress}
+.ply-wl .ply-group.cv>.qc{margin-right:38px}
 @media(max-width:799px){.ply-wl .qc{display:none}}
 .ply-wl .ql{flex:none;min-width:2.6em;text-align:right;color:var(--muted,#777);font-size:12px;font-variant-numeric:tabular-nums}
 .ply-ctl.pb{position:relative;display:flex;align-items:center;gap:6px;flex:0 1 auto;padding:0 10px;margin:0 6px;border-left:1px solid var(--line,#ddd);border-right:1px solid var(--line,#ddd);font-size:13px}
