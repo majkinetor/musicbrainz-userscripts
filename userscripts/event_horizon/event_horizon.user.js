@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.114652
+// @version      2026.12.02.120410
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -19689,7 +19689,9 @@ function build() {
         const fm = ev.target; if (!ehOn || ev.defaultPrevented || !fm.action || !/^\/otherlookup\/[\w-]+$/.test(new URL(fm.action).pathname)) return;
         ev.preventDefault();
         const u = new URL(fm.action); u.search = new URLSearchParams(new FormData(fm)).toString();
-        try { const r = await mbnFetch(u.href), k = r.ok && r.url && navTo(r.url); if (k) { ehPush(r.url); show(k); return; } } catch (e) { LOG.warn('Other lookup: ' + e.message); }
+        // a barcode or catalog number lands on a release search, whose page MusicBrainz answers a script with 403:
+        // the viewer draws its own search, so where the redirect went is enough
+        try { const r = await mbnFetch(u.href), k = (r.ok || r.redirected) && r.url && navTo(r.url); if (k) { ehPush(r.url); show(k); return; } } catch (e) { LOG.warn('Other lookup: ' + e.message); }
         location.assign(u.href);
     });
     listFilters(document);

@@ -108,7 +108,7 @@ test('empty edit search keeps every native field, ranges and voter values', { ta
   await input.fill('France');
   await expect(page.locator('.ui-autocomplete:visible .ui-menu-item').first()).toBeVisible();
   // The sandbox's indexed lookup can be empty; MusicBrainz offers its direct database lookup.
-  const direct = page.locator('.ui-autocomplete:visible .ui-menu-item').filter({ hasText: 'Try again with direct search' });
+  const direct = page.locator('.ui-autocomplete:visible .ui-menu-item').filter({ hasText: /direct search/i });
   if (await direct.count()) await direct.click();
   await page.locator('.ui-autocomplete:visible .ui-menu-item').filter({ hasText: /^France/ }).first().click();
   await expect(page.locator('.condition .autocomplete input.id')).not.toHaveValue('');
