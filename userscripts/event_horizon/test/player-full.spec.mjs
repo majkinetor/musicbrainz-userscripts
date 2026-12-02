@@ -14,6 +14,9 @@ test('the playlist turns the player into a full page and Esc brings the bar back
   await expect(page.locator('#eh-ply-menu')).toHaveCount(0);
   await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(3);
   await expect(page.locator('#eh-ply .ply-wh .ply-rh')).toBeVisible();
+  // the playlist already shows, so the title opens no playlist menu over it
+  await page.locator('#eh-ply .ply-ctl .ply-t').click();
+  await expect(page.locator('#eh-ply-menu')).toHaveCount(0);
   await page.locator('#eh-ply .ply-wl .qi[data-i="2"]').click();
   await expect.poll(() => page.evaluate(() => window.__ehPlayerTest.state().i)).toBe(2);
   await page.keyboard.press('Escape');

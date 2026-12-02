@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.202147
+// @version      2026.12.02.202643
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15933,7 +15933,7 @@ function plyDraw() {
         + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`)
         + (cb ? plyB('list', 'Playlist', ' aria-haspopup="menu"') : '');
     const rl = t.relTitle || (!t.rel && t.rg && t.rgRel) || '', ry = t.relTitle ? t.relYear : t.rgYear;
-    const name = `<button type="button" class="ply-t" data-ply="${cb ? 'full' : 'list'}"${cb ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}\nClick: ${cb ? 'full page' : 'the playlist'}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
+    const name = `<button type="button" class="ply-t" data-ply="${full ? '' : cb ? 'full' : 'list'}"${cb || full ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}${full ? '' : '\nClick: ' + (cb ? 'full page' : 'the playlist')}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
     // the top bar's cover: the release's front, else the release group's for a recording on none; a click opens it
     const covA = (href, what, tip) => cb
         ? `<button type="button" class="ply-cov" data-ply="full" aria-label="Full page" data-tip="${esc(tip + '\nClick: full page\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"${what === 'release' ? ' data-relcov' : ''}>`
@@ -16839,6 +16839,7 @@ html.eh-ply-c :is(#toast,#mbu-toast){margin-bottom:var(--eh-ply-h)}
 .pb .ply-sk .ply-pr{position:relative;left:auto!important;right:auto!important;flex:1;min-width:40px;border-radius:2px}
 .pb .ply-sk .ply-pr i{border-radius:2px}
 .ply-f .ply-down{display:none}
+.ply-t[data-ply=""]{cursor:default}
 .ply-f .ply-rt,.ply-f .ply-rl{display:none}
 html.eh-ply-win,html.eh-ply-win body,html.eh-ply-full,html.eh-ply-full body{overflow:hidden!important}
 html.eh-ply-win body{padding:0!important}
