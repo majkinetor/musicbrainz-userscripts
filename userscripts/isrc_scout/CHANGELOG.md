@@ -1,5 +1,11 @@
 # ISRC Scout Changelog
 
+## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
+
+### Features
+
+1. Regular YouTube Music playlists support ([#1151](https://github.com/majkinetor/musicbrainz-userscripts/issues/1151))
+
 ## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
 
 ### Features

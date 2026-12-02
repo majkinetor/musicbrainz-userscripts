@@ -1,5 +1,76 @@
 # String Theory Changelog
 
+## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
+
+### Features
+
+1. Discogs authentication ([#1150](https://github.com/majkinetor/musicbrainz-userscripts/issues/1150))
+
+### [Apollo Editor](../apollo_editor/README.md)
+
+1. Small improvements
+
+### [Art Station](../art_station/README.md)
+
+1. Small improvements
+
+### [Credit Hoarder](../credit_hoarder/README.md)
+
+1. Small improvements
+
+### [Event Horizon](../event_horizon/README.md)
+
+#### Features
+
+1. Full page player interface ([#1152](https://github.com/majkinetor/musicbrainz-userscripts/issues/1152))
+1. Collection import and export ([#1145](https://github.com/majkinetor/musicbrainz-userscripts/issues/1145))
+
+### [Falcon](../falcon/README.md)
+
+1. Small improvements
+
+### [First Contact](../first_contact/README.md)
+
+#### Features
+
+1. Regular YouTube Music playlists support ([#1151](https://github.com/majkinetor/musicbrainz-userscripts/issues/1151))
+
+### [Fusion](../fusion/README.md)
+
+1. Small improvements
+
+### [Fuzzy Logic](../fuzzy_logic/README.md)
+
+1. Small improvements
+
+### [Group Therapy](../group_therapy/README.md)
+
+1. Small improvements
+
+### [ISRC Scout](../isrc_scout/README.md)
+
+#### Features
+
+1. Regular YouTube Music playlists support ([#1151](https://github.com/majkinetor/musicbrainz-userscripts/issues/1151))
+
+### [Mammoth](../mammoth/README.md)
+
+1. Small improvements
+
+### [Mission Control](../mission_control/README.md)
+
+#### Features
+
+1. "Take all in/out" for Artists and Labels under "Release and Entity links" ([#1149](https://github.com/majkinetor/musicbrainz-userscripts/issues/1149))
+
+#### Fixes
+
+1. Existing MB release not found ([#1154](https://github.com/majkinetor/musicbrainz-userscripts/issues/1154))
+
+### [Platform Check](../platform_check/README.md)
+
+1. Small improvements
+
 ## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
 
 ### [Apollo Editor](../apollo_editor/README.md)

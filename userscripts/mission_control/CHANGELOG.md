@@ -1,5 +1,15 @@
 # Mission Control Changelog
 
+## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
+
+### Features
+
+1. "Take all in/out" for Artists and Labels under "Release and Entity links" ([#1149](https://github.com/majkinetor/musicbrainz-userscripts/issues/1149))
+
+### Fixes
+
+1. Existing MB release not found ([#1154](https://github.com/majkinetor/musicbrainz-userscripts/issues/1154))
+
 ## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
 
 - Small improvements

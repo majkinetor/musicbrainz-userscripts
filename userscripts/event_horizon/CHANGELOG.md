@@ -1,5 +1,12 @@
 # Event Horizon Changelog
 
+## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
+
+### Features
+
+1. Full page player interface ([#1152](https://github.com/majkinetor/musicbrainz-userscripts/issues/1152))
+1. Collection import and export ([#1145](https://github.com/majkinetor/musicbrainz-userscripts/issues/1145))
+
 ## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
 
 ### Features

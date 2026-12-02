@@ -1,5 +1,9 @@
 # Art Station Changelog
 
+## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
+
+- Small improvements
+
 ## [2026.12.01](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.01)
 
 ### Features
