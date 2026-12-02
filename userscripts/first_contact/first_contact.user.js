@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         First Contact
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.02.111256
+// @version      2026.12.02.114813
 // @description  Import a release into MusicBrainz from the platform's album page with one click: the release editor opens with the title, tracklist, artists, date, label, barcode and link filled in. Each artist's platform link is handed to Apollo Editor for matching. A second button sends the album to Harmony instead. By default the album page is also saved on the Internet Archive (it sends each imported URL to archive.org; off in the settings), and the edit note links the snapshot. Platforms: Deezer, Bandcamp, Discogs, Apple Music, Tidal, Qobuz, Beatport, Spotify, YouTube Music, Volumo, HDtracks, SoundCloud, Amazon Music, Amazon (CDs, vinyl and MP3 albums in its store), Audiomack, 7digital, Ototoy, mora, Melon, Bugs, Internet Archive (audio items), Presto Music, RateYourMusic, Album of the Year, VGMdb.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GaXJzdCBDb250YWN0PC90aXRsZT4KPGxpbmVhckdyYWRpZW50IGlkPSJmYy1kIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmFlNmZkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImZjLWIiIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjdjYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2YzQzMSIvPjwvcmFkaWFsR3JhZGllbnQ+PHBhdGggZD0iTTUwIDQyIEw3OCA0MiBMMTA0IDExMiBMMjQgMTEyIFoiIGZpbGw9IiNmNmM0MzEiIG9wYWNpdHk9Ii45Ii8+PHBhdGggZD0iTTU2IDQyIEw3MiA0MiBMODggMTEyIEw0MCAxMTIgWiIgZmlsbD0iI2ZkZTY4YSIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTQiIHJ4PSI0MiIgcnk9IjgiIGZpbGw9IiMxZTIzNDYiIHN0cm9rZT0iI2M5Y2RmMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGVsbGlwc2UgY3g9IjY0IiBjeT0iMTEzIiByeD0iMjYiIHJ5PSI0LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y2YzQzMSIgc3Ryb2tlLXdpZHRoPSIyLjQiLz48cGF0aCBkPSJNNDIgMjggQTIyIDE4IDAgMCAxIDg2IDI4IFoiIGZpbGw9InVybCgjZmMtZCkiIHN0cm9rZT0iI2M5Y2RmMiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUwLjM2IDE5LjkgQTE1LjM5OTk5OTk5OTk5OTk5OSAxMy41IDAgMCAxIDYxLjggMTEuOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOSIvPjxlbGxpcHNlIGN4PSI2NCIgY3k9IjMyIiByeD0iNTYiIHJ5PSIxMiIgZmlsbD0iIzFlMjM0NiIgc3Ryb2tlPSIjYzljZGYyIiBzdHJva2Utd2lkdGg9IjMiLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSI0MCIgcng9IjIyIiByeT0iNiIgZmlsbD0idXJsKCNmYy1iKSIgc3Ryb2tlPSIjYzljZGYyIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxjaXJjbGUgY3g9IjIyIiBjeT0iMzEiIHI9IjQiIGZpbGw9IiNmNmM0MzEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMxIiByPSI0IiBmaWxsPSIjZjZjNDMxIi8+PGNpcmNsZSBjeD0iODgiIGN5PSIzMSIgcj0iNCIgZmlsbD0iI2Y2YzQzMSIvPjxjaXJjbGUgY3g9IjEwNiIgY3k9IjMxIiByPSI0IiBmaWxsPSIjZjZjNDMxIi8+PHBhdGggZD0iTTY0IDU4IEw4NCA2OS41IEw4NCA5Mi41IEw2NCAxMDQgTDQ0IDkyLjUgTDQ0IDY5LjUgWiIgZmlsbD0iIzdiNGZkNiIvPjxwYXRoIGQ9Ik02NCA1OCBMODQgNjkuNSBMNjQgODEgTDQ0IDY5LjUgWiIgZmlsbD0iIzliNzJlYSIvPjxwYXRoIGQ9Ik02MCA3MiBMNzQgNjkgTDc0IDg5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTYwIDcyIEw2MCA5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNCIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9IjkyIiByeD0iNC42IiByeT0iMy42IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iODkiIHJ4PSI0LjYiIHJ5PSIzLjYiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==
@@ -1622,8 +1622,14 @@ const YTMUSIC = {
     albumId(loc) {
         const b = loc.pathname.match(/^\/browse\/(MPREb_[\w-]+)\/?$/);
         if (b) return b[1];
-        const l = loc.pathname === '/playlist' && String(loc.search || '').match(/[?&]list=(OLAK5uy_[\w-]+)/);
-        return l ? 'list:' + l[1] : null;
+        if (loc.pathname !== '/playlist') return null;
+        const q = String(loc.search || '');
+        const l = q.match(/[?&]list=(OLAK5uy_[\w-]+)/);
+        if (l) return 'list:' + l[1];
+        // #1151: any other public playlist (a user's PL…, YouTube Music's own RDCLAK5uy_…), on
+        // music.youtube.com only: www.youtube.com's playlists are mostly not music (#679)
+        const p = loc.hostname !== 'www.youtube.com' && q.match(/[?&]list=((?:PL|RDCLAK5uy_)[\w-]+)/);
+        return p ? 'pl:' + p[1] : null;
     },
     API: 'https://music.youtube.com/youtubei/v1/',
     CLIENT: { clientName: 'WEB_REMIX', clientVersion: '1.20250101.01.00', hl: 'en', gl: 'US' },
@@ -1647,17 +1653,119 @@ const YTMUSIC = {
     },
     text: t => (t && t.runs ? t.runs.map(x => x.text).join('') : (t && t.simpleText) || ''),
     walk(o, fn) { if (!o || typeof o !== 'object') return; fn(o); for (const k in o) this.walk(o[k], fn); },
-    // the artists a run list links: "Daft Punk, Pharrell Williams & Nile Rodgers", each with its channel
+    // the artists a run list links: "Daft Punk, Pharrell Williams & Nile Rodgers", each with its channel.
+    // An uploader's own channel (a user channel, on an uploaded video) is not an artist.
     artists(t) {
         return ((t && t.runs) || []).filter(r => {
             const b = r.navigationEndpoint && r.navigationEndpoint.browseEndpoint;
-            return b && /^UC/.test(b.browseId || '');
+            const type = b && (((b.browseEndpointContextSupportedConfigs || {}).browseEndpointContextMusicConfig || {}).pageType || '');
+            return b && /^UC/.test(b.browseId || '') && !/USER_CHANNEL/.test(type);
         }).map(r => ({ name: r.text.trim(), url: `https://music.youtube.com/channel/${r.navigationEndpoint.browseEndpoint.browseId}` }));
+    },
+    // #1151: an uploaded video's title dressed for YouTube, "Cvet starog samuraja - (Audio 1974) HD":
+    // drop the trailing (Official Video), [HD], (Audio 1974), HD/HQ/4K and dangling dashes; a year
+    // found in what was dropped is returned too. "(Remix)", "(Live)" and the like stay.
+    JUNK: /official|video|audio|lyrics?|visuali[sz]er|\bhd\b|\bhq\b|\b4k\b|remaster(?:ed)?\s*\d{4}|\balbum\b|full|^\s*(?:19|20)\d\d\s*$/i,
+    untag(s) {
+        let t = String(s || '').trim(), year = null, m;
+        for (;;) {
+            if ((m = t.match(/\s*[-–|]?\s*(\(([^()]*)\)|\[([^[\]]*)\])\s*$/)) && this.JUNK.test(m[2] || m[3])) {
+                const y = (m[2] || m[3]).match(/\b(19|20)\d\d\b/);
+                if (y && !year) year = +y[0];
+                t = t.slice(0, m.index).trim();
+            } else if ((m = t.match(/\s*(?:\b(?:HD|HQ|4K)\b|[-–|])\s*$/i)) && m[0].trim()) t = t.slice(0, m.index).trim();
+            else break;
+        }
+        return { title: t || String(s || '').trim(), year };
+    },
+    // the rows of a playlist page and of its continuations, 100 a page
+    async playlistRows(first, list) {
+        const rows = [];
+        let j = first;
+        for (let page = 0; page < 30; page++) {
+            let tok = null;
+            this.walk(j, o => {
+                if (o.musicResponsiveListItemRenderer) rows.push(o.musicResponsiveListItemRenderer);
+                if (!tok && o.continuationItemRenderer) tok = ((((o.continuationItemRenderer.continuationEndpoint || {}).continuationCommand) || {}).token) || null;
+            });
+            if (!tok) return rows;
+            Log.debug(`YouTube Music playlist ${list}: ${rows.length} row(s) so far, next page`);
+            j = await this.call('browse', { continuation: tok });
+        }
+        Log.warn(`YouTube Music playlist ${list}: stopped at ${rows.length} rows`);
+        return rows;
+    },
+
+    // #1151: a playlist that isn't an album's. It has a title and tracks, and no kind, label or
+    // release year (its year is when it was made). An uploader's playlist of an album's videos
+    // ("Trio Dag - Cvet starog samuraja - (Audio 1974) HD", uploaded by the label's channel)
+    // names the artist only in each title: when every title starts with the same "Artist - ",
+    // that is the artist, and the playlist title loses it too.
+    async fetchPlaylist(list, progress) {
+        const j = await this.call('browse', { browseId: 'VL' + list });
+        let h = null;
+        this.walk(j, o => { if (!h && o.musicResponsiveHeaderRenderer) h = o.musicResponsiveHeaderRenderer; });
+        const micro = (j.microformat && j.microformat.microformatDataRenderer) || {};
+        const rawTitle = (h && this.text(h.title)) || micro.title || '';
+        const rows = await this.playlistRows(j, list);
+        if (!rawTitle && !rows.length) throw new Error(`YouTube Music: no playlist ${list} (it may be private)`);
+        Log.info(`YouTube Music playlist ${list}: "${rawTitle}" · ${h ? this.text(h.secondSubtitle) : ''} · ${rows.length} row(s)`);
+
+        const parsed = rows.map(r => {
+            const cols = (r.flexColumns || []).map(c => c.musicResponsiveListItemFlexColumnRenderer && c.musicResponsiveListItemFlexColumnRenderer.text);
+            const vid = ((((cols[0] || {}).runs || [])[0] || {}).navigationEndpoint || {}).watchEndpoint;
+            const len = this.hms(this.text((((r.fixedColumns || [])[0] || {}).musicResponsiveListItemFixedColumnRenderer || {}).text));
+            return { name: this.text(cols[0]), listed: this.artists(cols[1]), len, vid };
+        }).filter(p => p.name);
+        // the "Artist - " every title without a listed artist starts with
+        const bare = parsed.filter(p => !p.listed.length);
+        const lead = p => (p.name.match(/^(.+?)\s+[-–]\s+\S/) || [])[1];
+        const common = bare.length && bare.every(p => lead(p) && normName(lead(p)) === normName(lead(bare[0]))) ? lead(bare[0]) : null;
+        if (common) Log.info(`YouTube Music playlist ${list}: every uploaded title starts with "${common} - "`);
+        const cut = (s, who) => who && normName(s.slice(0, who.length)) === normName(who) ? s.slice(who.length).replace(/^\s*[-–]\s*/, '') : s;
+
+        const tracks = parsed.map((p, i) => {
+            const own = p.listed.length ? null : common || lead(p) || null;
+            const u = this.untag(own ? cut(p.name, own) : p.name);
+            const tf = splitFeat(u.title);
+            const credit = p.listed.length ? creditFromTitle(p.listed, tf.feat) : own ? creditFromTitle([{ name: own }], tf.feat) : [];
+            progress && progress(i + 1, parsed.length);
+            Log.debug(`track ${i + 1}: "${p.name}" → "${tf.title}" — ${credit.map(c => c.name + c.join).join('') || 'no artist'} (${p.len || '?'} ms)`);
+            return { title: tf.title, lengthMs: p.len, isrc: null, url: p.vid && p.vid.videoId ? `https://music.youtube.com/watch?v=${p.vid.videoId}` : null, credit };
+        });
+
+        // the release's artist: the one every track credits, else Various Artists
+        const key = c => c.map(a => normName(a.name) + a.join).join('');
+        const one = tracks.length && tracks[0].credit.length && tracks.every(t => key(t.credit) === key(tracks[0].credit));
+        const credit = one ? tracks[0].credit.map(a => Object.assign({}, a))
+            : tracks.some(t => t.credit.length) ? [{ name: 'Various Artists', mbid: VARIOUS_ARTISTS_MBID, join: '' }] : [];
+        const head = one && credit.filter(a => !/feat/.test(a.join)).length === 1 ? credit[0].name : common;
+        const rt = this.untag(cut(rawTitle, head));
+        const af = splitFeat(rt.title);
+        const url = `https://music.youtube.com/playlist?list=${list}`;
+        Log.info(`YouTube Music playlist ${list}: release "${af.title}" by ${credit.map(c => c.name + c.join).join('') || 'nobody'}${rt.year ? ' · ' + rt.year + ' (from its title)' : ''}`);
+        return {
+            source: this.id,
+            annotation: notesText(h ? this.text(h.description && h.description.musicDescriptionShelfRenderer && h.description.musicDescriptionShelfRenderer.description) : ''),
+            url,
+            title: af.title,
+            credit,
+            types: [],
+            status: 'official',
+            packaging: 'None',
+            date: { year: rt.year, month: null, day: null },
+            country: 'XW',
+            barcode: null,
+            labels: [],
+            urls: [{ url, linkType: 85 }],   // 85 = stream for free
+            mediums: [{ format: 'Digital Media', name: '', tracks }],
+        };
     },
     hms(s) { const p = String(s || '').trim().split(':').map(Number); return p.length > 1 && p.every(Number.isFinite) ? p.reduce((a, n) => a * 60 + n, 0) * 1000 : null; },
 
     async fetchRelease(key, progress) {
         let id = key;
+        if (/^pl:/.test(key)) return this.fetchPlaylist(key.slice(3), progress);
         if (/^list:/.test(key)) {
             const list = key.slice(5);
             const pl = await this.call('browse', { browseId: 'VL' + list });

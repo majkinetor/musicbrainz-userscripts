@@ -30,6 +30,28 @@ test('a YouTube Music album: kind, year, tracks with lengths, artists with their
   check(viaList.title === rel.title && viaList.mediums[0].tracks.length === 13, `an album playlist page reads the same album (${viaList.title}, ${viaList.mediums[0].tracks.length})`);
 });
 
+// #1151: a user's playlist on music.youtube.com. PLIUHMuuuACiMu2_tzmibSwBeUDUzrGyNX is the label's
+// upload of Trio Dag's 1974 album: no artist column (the uploader's channel isn't one), every title
+// "Trio Dag - <title> - (Audio 1974) HD", the playlist "Trio Dag - Secanja - (Album 1974)".
+test('a YouTube Music user playlist: artist and year from uploaded titles, every page of rows', { tag: ['@web'] }, async ({ page, inject }) => {
+  await page.goto(SANDBOX + '/', { waitUntil: 'domcontentloaded' });
+  await inject('first_contact', { waitFor: '__fcTest' });
+  const { id, rel, many } = await page.evaluate(async () => {
+    const yt = window.__fcTest.providers.find(p => p.id === 'ytmusic');
+    const id = yt.albumId({ hostname: 'music.youtube.com', pathname: '/playlist', search: '?list=PLIUHMuuuACiMu2_tzmibSwBeUDUzrGyNX' });
+    const rel = await yt.fetchRelease(id);
+    const big = await yt.fetchRelease('pl:PL15B1E77BB5708555');
+    return { id, rel, many: { n: big.mediums[0].tracks.length, va: big.credit[0].name } };
+  });
+  const text = c => c.map(a => a.name + a.join).join('');
+  check(id === 'pl:PLIUHMuuuACiMu2_tzmibSwBeUDUzrGyNX', `a PL… playlist on music.youtube.com is read: ${id}`);
+  check(rel.title === 'Secanja' && text(rel.credit) === 'Trio Dag' && rel.date.year === 1974, `title, artist, year: ${rel.title} — ${text(rel.credit)} ${rel.date.year}`);
+  const tracks = rel.mediums[0].tracks;
+  check(tracks.length === 8 && tracks[0].title === 'Cvet starog samuraja' && tracks.every(t => text(t.credit) === 'Trio Dag' && t.lengthMs > 0), `8 clean tracks by Trio Dag: ${tracks.map(t => t.title).join(' | ')}`);
+  check(rel.urls[0].url === 'https://music.youtube.com/playlist?list=PLIUHMuuuACiMu2_tzmibSwBeUDUzrGyNX' && rel.types.length === 0, `the playlist link, no type: ${JSON.stringify(rel.urls)} ${rel.types}`);
+  check(many.n > 1000 && many.va === 'Various Artists', `a long playlist comes in whole, as Various Artists: ${many.n} ${many.va}`);
+});
+
 // YouTube Music enforces Trusted Types: a plain innerHTML is refused ("This document requires
 // 'TrustedHTML' assignment"), which kept the button off the page until mbuHtml. It also turns
 // away a headless browser's user agent, so the test borrows a desktop one.
@@ -52,7 +74,7 @@ test.describe('on the live page', () => {
     await page.goto('https://www.youtube.com/playlist?list=' + LIST, { waitUntil: 'domcontentloaded' });
     const shown = await page.locator('#fc-root .fc-go').waitFor({ state: 'visible', timeout: 30000 }).then(() => true, () => false);
     check(shown, 'the button is on the www.youtube.com album playlist');
-    const id = await page.evaluate(() => window.__fcTest && window.__fcTest.providers.find(p => p.id === 'ytmusic').albumId({ pathname: '/playlist', search: '?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI' }));
+    const id = await page.evaluate(() => window.__fcTest && window.__fcTest.providers.find(p => p.id === 'ytmusic').albumId({ hostname: 'www.youtube.com', pathname: '/playlist', search: '?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI' }));
     check(id == null, `a user playlist (PL…) is not an album: ${id}`);
   });
 });

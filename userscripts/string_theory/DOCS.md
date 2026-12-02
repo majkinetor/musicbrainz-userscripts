@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-02 11:46 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-02 11:48 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1582,12 +1582,15 @@ Pages: `open.spotify.com/album/<id>`
 
 #### YouTube Music
 
-Pages: `music.youtube.com/browse/MPREb_…`, `music.youtube.com/playlist?list=OLAK5uy_…`
+Pages: `music.youtube.com/browse/MPREb_…`, `music.youtube.com/playlist?list=…` (an album's playlist or anyone's)
 
 - Every artist has its YouTube Music channel.
 - Featured artists come from the title's _feat._: YouTube Music lists them as main artists.
 - The type (Album, EP, Single) is YouTube Music's; the date is the year only.
 - The link is the album playlist.
+- A playlist that isn't an album's becomes a release of its tracks, with no type. Its artist is the one all the tracks share, else Various Artists.
+- In a playlist of uploaded videos, a title like _Trio Dag - Ljubav - (Audio 1974) HD_ gives the artist (Trio Dag) and the track (Ljubav). The year comes from the playlist's title, as in _(Album 1974)_.
+- On `www.youtube.com`, only an album's playlist.
 
 #### Volumo
 
