@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.111256
+// @version      2026.12.02.104636
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -10483,7 +10483,16 @@ async function colRemove(b, ids) {
         LOG.info('collection: removed', ids.length);
         for (const i of ids) COLRM.delete(i);
         if (n !== showing || data !== d) return;
-        d.listsX = [y]; if (y.col && d.g) Object.assign(d.g, y.col);
+        // with more than the first page loaded, the loaded rows stay, less the removed ones: page 1 alone would shorten the
+        // list and move the page; the pages after them moved up by as many, which the next Load more makes up (tabMore)
+        const x = d.listsX && d.listsX[0];
+        if (x && x.ids && x.page > 1) {
+            const gone = new Set(ids), keep = x.ids.map(i => !gone.has(i)), k = keep.filter(v => !v).length;
+            x.per = x.per || Math.round(x.rows.length / x.page);
+            x.rows = x.rows.filter((_, i) => keep[i]); x.ids = x.ids.filter((_, i) => keep[i]);
+            x.shift = (x.shift || 0) + k; x.col = y.col; x.total = y.total;
+        } else d.listsX = [y];
+        if (y.col && d.g) Object.assign(d.g, y.col);
         const sy = scrollY; render(); keepY(sy);
         toast(`Removed ${ids.length} from the collection`);
     } catch (e) {
@@ -13181,6 +13190,17 @@ async function tabMore(d, sid) {
     const x = TABX[sid];
     if (!x || !x.more) return;
     if (x.recs) { await recsMore(d); return; }
+    // items removed from the collection moved the later pages up (colRemove): the pages they reach back into are read
+    // again first, without the rows already in
+    if (x.shift && x.per && x.ids) {
+        const seen = new Set(x.ids);
+        for (let p = Math.max(1, x.page - Math.ceil(x.shift / x.per) + 1); p <= x.page; p++) {
+            const z = await mbTab(...x.src, p);
+            if (data !== d) return;
+            (z.ids || []).forEach((id, i) => { if (id && !seen.has(id)) { seen.add(id); x.ids.push(id); x.rows.push(z.rows[i]); } });
+        }
+        x.shift = 0;
+    }
     const y = await mbTab(...x.src, x.page + 1);
     if (data !== d) return;
     if (x.ids || y.ids) x.ids = (x.ids || x.rows.map(() => '')).concat(y.ids || y.rows.map(() => ''));
