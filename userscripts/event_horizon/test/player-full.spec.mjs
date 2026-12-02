@@ -39,6 +39,8 @@ test.describe('the bottom bar', () => {
     const url = page.url();
     await page.locator('.ply-c .ply-z3 [data-ply="full"]').click();
     await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(2);
+    // the full page has the playlist menu's head
+    await expect(page.locator('.ply-wl > .ply-top .hd .ply-share')).toBeVisible();
     await page.goBack();
     await expect(page.locator('html.eh-ply-full')).toHaveCount(0);
     await expect(page.locator('html.eh-ply-c')).toHaveCount(1);

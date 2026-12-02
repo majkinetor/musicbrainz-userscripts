@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.191255
+// @version      2026.12.02.192749
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15967,6 +15967,7 @@ function plyWinList(root) {
         root.append(l);
     }
     // the header and the rows are redrawn only when they change, so the cover doesn't reload with every track
+    if (plyFull && !PLY_WINDOW) plyWlHead(l); else l.querySelector(':scope>.ply-top')?.remove();
     let at = l;
     if (plyFull && !PLY_WINDOW) {
         at = root.querySelector('.ply-wh');
@@ -15987,6 +15988,7 @@ function plyWinList(root) {
         plyKeepCovers(l, () => { l.querySelectorAll('.qi,.ply-group').forEach(b => b.remove()); l.insertAdjacentHTML('beforeend', rows); });
         l.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
         plyGroupCovers(l);
+        if (l.querySelector(':scope>.ply-top')) { plyCountsPaint(l, !!l.querySelector('.ply-grid')); plyLoadPaint(l); }
     }
 }
 // the chip's position bar spans the title only, not the buttons beside it
@@ -16401,10 +16403,12 @@ function plyTotParts() {
 function plyTot() { const t = plyTotParts(); return t ? `<span class="ply-tot" data-tip="${esc(t.tip)}">${t.html}</span>` : '<span class="ply-tot"></span>'; }
 // the open playlist's head follows the play: called with the bar's clock, and when the queue changes
 function plyTotPaint() {
-    const o = document.querySelector('#eh-ply-menu .ply-top .hd .ply-tot'); if (!o) return;
+    const os = document.querySelectorAll(':is(#eh-ply-menu,.ply-wl) .ply-top .hd .ply-tot'); if (!os.length) return;
     const t = plyTotParts(), h = t ? t.html : '';
-    if (o.innerHTML !== h) o.innerHTML = h;
-    if (t) { if (o.dataset.tip !== t.tip) o.dataset.tip = t.tip; } else o.removeAttribute('data-tip');
+    for (const o of os) {
+        if (o.innerHTML !== h) o.innerHTML = h;
+        if (t) { if (o.dataset.tip !== t.tip) o.dataset.tip = t.tip; } else o.removeAttribute('data-tip');
+    }
 }
 function plyCountsPaint(m, open) {
     plyTotPaint();
@@ -16431,8 +16435,8 @@ function plyListTo(m, el) {
     el.classList.remove('ply-flash'); void el.offsetWidth; el.classList.add('ply-flash');
 }
 document.addEventListener('click', ev => {
-    const b = ev.target.closest?.('#eh-ply-menu [data-pc],#eh-ply-menu .ply-sc'); if (!b) return;
-    const m = b.closest('#eh-ply-menu'); ev.preventDefault();
+    const b = ev.target.closest?.(':is(#eh-ply-menu,.ply-wl) :is([data-pc],.ply-sc)'); if (!b) return;
+    const m = b.closest('#eh-ply-menu,.ply-wl'); ev.preventDefault();
     if (b.dataset.pc === 'rel') { const open = b.getAttribute('aria-expanded') !== 'true'; PLOG.debug('release covers in the playlist head', open ? 'shown' : 'hidden'); plyCountsPaint(m, open); m.querySelector('.ply-cb[data-pc="rel"]')?.focus({ preventScroll: true }); return; }
     if (b.dataset.pc === 'rec') {
         const top = m.querySelector('.ply-top').getBoundingClientRect().bottom, all = [...m.querySelectorAll('.ply-group[data-pg="rec"]')];
@@ -16469,8 +16473,24 @@ function plyListPaint() {
     m.querySelectorAll('.qi').forEach(b => { if (b.dataset.k === 'q' + ply.i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     plyHeadLoad(ply.q[ply.i]);
 }
+// the playlist head's filter and share buttons, in the playlist menu and on the full page
+function plyQfB() { return '<button type="button" class="qfb" aria-label="Filter the playlist" aria-expanded="false" data-tip="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" class="qf" tabindex="-1" placeholder="Filter" aria-label="Filter the playlist" autocomplete="off">'; }
+function plyShareB() { return '<button type="button" class="qfb ply-share" aria-label="Copy a share link of the playlist" data-tip="Copy a share link&#10;Plays this playlist in Event Horizon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>'; }
+// the full page's playlist gets the menu's head: the counts, the lengths, the filter and the share link, sticky over the rows
+function plyWlHead(l) {
+    if (l.querySelector(':scope>.ply-top')) return;
+    l.insertAdjacentHTML('afterbegin', '<div class="ply-top"><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyTot() + plyLoadHead() + (ply.q.length > 1 ? plyQfB() : '') + plyShareB() + '</div></div>');
+    const qf = l.querySelector('.ply-top .qf'); if (!qf) return;
+    const hd = qf.parentElement, qb = hd.querySelector('.qfb');
+    const fold = x => String(x).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    qf.addEventListener('input', () => { const w = fold(qf.value).trim().split(/\s+/).filter(Boolean); for (const r of l.querySelectorAll('.qi')) { const tx = fold(r.textContent); r.hidden = !w.every(x => tx.includes(x)); } });
+    qf.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); [...l.querySelectorAll('.qi')].find(r => !r.hidden)?.click(); } else if (ev.key === 'Escape') { ev.stopPropagation(); qf.value = ''; qf.dispatchEvent(new Event('input')); qf.blur(); } });
+    const open = on => { hd.classList.toggle('qo', on); qb.setAttribute('aria-expanded', on); qf.tabIndex = on ? 0 : -1; if (on) qf.focus({ preventScroll: true }); };
+    qb.addEventListener('click', () => open(true));
+    qf.addEventListener('blur', () => setTimeout(() => { if (!qf.value && document.activeElement !== qb) open(false); }));
+}
 function plyListMenu(btn) {
-    plyMenu(btn, '<div class="ply-top"><div class="ply-list-head">' + plyRelHead(ply.q[ply.i]) + '</div><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyTot() + plyLoadHead() + (ply.q.length > 1 ? '<button type="button" class="qfb" aria-label="Filter the playlist" aria-expanded="false" data-tip="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" class="qf" tabindex="-1" placeholder="Filter" aria-label="Filter the playlist" autocomplete="off">' : '') + '<button type="button" class="qfb ply-share" aria-label="Copy a share link of the playlist" data-tip="Copy a share link&#10;Plays this playlist in Event Horizon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>' + (PLY_WINDOW ? '' : '<button type="button" class="qfb ply-full" aria-label="Full page" data-tip="Full page&#10;The player fills the tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PLY_I.full + '</svg></button>') + '<button type="button" class="mbu-ov-x ply-x" aria-label="Close" data-tip="Close">✕</button></div></div>' + plyRows(true),
+    plyMenu(btn, '<div class="ply-top"><div class="ply-list-head">' + plyRelHead(ply.q[ply.i]) + '</div><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyTot() + plyLoadHead() + (ply.q.length > 1 ? plyQfB() : '') + plyShareB() + (PLY_WINDOW ? '' : '<button type="button" class="qfb ply-full" aria-label="Full page" data-tip="Full page&#10;The player fills the tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PLY_I.full + '</svg></button>') + '<button type="button" class="mbu-ov-x ply-x" aria-label="Close" data-tip="Close">✕</button></div></div>' + plyRows(true),
         ({ k }) => { const i = +String(k).slice(1); if (i >= 0 && i < ply.q.length && i !== ply.i) { PLOG.info('picked from the playlist', i + 1); plyGo(i, ply.pref); } }, 'player');
     document.getElementById('eh-ply-menu')._sig = plyQSig();
     plyListPaint();
@@ -16532,7 +16552,7 @@ function plyRec(g, eds, append = false) {
 // a press anywhere outside it closes it, its own button too (which then doesn't reopen it), and so does a click into the
 // player's frame, which the page never sees but which takes the focus from the window
 let plyMenuShut = { k: '', t: 0 };
-document.addEventListener('click', ev => { if (ev.target.closest?.('#eh-ply-menu .ply-share')) { ev.preventDefault(); ev.stopPropagation(); plyShare(); } }, true);
+document.addEventListener('click', ev => { if (ev.target.closest?.(':is(#eh-ply-menu,.ply-wl) .ply-share')) { ev.preventDefault(); ev.stopPropagation(); plyShare(); } }, true);
 function plyMenu(btn, html, pick, align) {
     const kind = btn.dataset.ply || '';
     if (kind && plyMenuShut.k === kind && Date.now() - plyMenuShut.t < 700) { plyMenuShut.k = ''; return; }
@@ -16799,7 +16819,10 @@ html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{grid-column:1/-1;grid-row:1}
 html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply.ply-novid .ply-dock{grid-column:1;grid-row:2;align-self:start}
 html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{margin:20px 0 0}
 html.eh-ply-full .ply-wh{grid-column:1;grid-row:3;align-self:start;padding-top:20px}
-html.eh-ply-full .ply-wl{grid-column:2;grid-row:2/4;padding:16px 0}
+html.eh-ply-full .ply-wl{grid-column:2;grid-row:2/4;padding:0 0 16px}
+.ply-wl>.ply-top{top:0;margin:0;padding:10px 0 6px;background:var(--surface,#fff);backdrop-filter:none}
+.ply-wl>.ply-top .hd{padding:6px 9px}
+@media(max-width:799px){html.eh-ply-full .ply-wl>.ply-top{position:static}}
 html.eh-ply-full .ply-wh .ply-rhw{flex-direction:column;align-items:stretch;border:0}
 html.eh-ply-full .ply-wh .ply-rh{flex-direction:column;align-items:stretch;gap:12px;padding:0}
 html.eh-ply-full .ply-wh .ply-rh img,html.eh-ply-full .ply-wh .ply-rhi{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
@@ -16865,11 +16888,11 @@ html.eh-ply-c #eh-ply.ply-bar .ply-dock{bottom:calc(var(--eh-ply-h) + 8px)}
 html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu{position:fixed;z-index:9996;min-width:230px;max-height:calc(100vh - 16px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;box-sizing:border-box;padding:5px;background:color-mix(in srgb,var(--surface,#fff) 55%,transparent);backdrop-filter:blur(10px);color:var(--text,#222);border:1px solid var(--line,#ddd);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.12);font:13px/1.3 system-ui,sans-serif}
 @supports selector(::-webkit-scrollbar){.ply-menu{scrollbar-width:auto;scrollbar-color:auto}.ply-menu::-webkit-scrollbar{width:6px;height:6px;background:transparent}.ply-menu::-webkit-scrollbar-thumb{background:var(--mbu-border);border-radius:3px}.ply-menu::-webkit-scrollbar-button{display:none}}
-.ply-menu .hd{display:flex;align-items:center;gap:7px;padding:6px 9px 4px;color:var(--muted,#777);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.ply-menu .hd .qf{margin-left:auto;width:150px;min-width:0;padding:3px 7px;border:1px solid var(--line,#ddd);border-radius:5px;background:transparent;color:var(--text,#222);font:12px/1.3 system-ui,sans-serif;text-transform:none;letter-spacing:0;outline:0}
-.ply-menu .hd .qfb{flex:none;margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted,#777);cursor:pointer}.ply-menu .hd .qfb:hover{color:var(--accent,#ba478f)}.ply-menu .hd .qfb svg{width:17px;height:17px}.ply-menu .hd:not(.qo) .qf{display:none}.ply-menu .hd.qo .qfb:not(.ply-share):not(.ply-full){display:none}.ply-menu .hd .qfb.ply-share,.ply-menu .hd .qfb.ply-full{margin-left:4px}.ply-menu .hd .qfb+.qf{margin-left:auto}.ply-menu .hd .qfb~.ply-x{margin-left:4px}
+:is(.ply-menu,.ply-wl) .hd{display:flex;align-items:center;gap:7px;padding:6px 9px 4px;color:var(--muted,#777);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+:is(.ply-menu,.ply-wl) .hd .qf{margin-left:auto;width:150px;min-width:0;padding:3px 7px;border:1px solid var(--line,#ddd);border-radius:5px;background:transparent;color:var(--text,#222);font:12px/1.3 system-ui,sans-serif;text-transform:none;letter-spacing:0;outline:0}
+:is(.ply-menu,.ply-wl) .hd .qfb{flex:none;margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted,#777);cursor:pointer}:is(.ply-menu,.ply-wl) .hd .qfb:hover{color:var(--accent,#ba478f)}:is(.ply-menu,.ply-wl) .hd .qfb svg{width:17px;height:17px}:is(.ply-menu,.ply-wl) .hd:not(.qo) .qf{display:none}:is(.ply-menu,.ply-wl) .hd.qo .qfb:not(.ply-share):not(.ply-full){display:none}:is(.ply-menu,.ply-wl) .hd .qfb.ply-share,:is(.ply-menu,.ply-wl) .hd .qfb.ply-full{margin-left:4px}:is(.ply-menu,.ply-wl) .hd .qfb+.qf{margin-left:auto}.ply-menu .hd .qfb~.ply-x{margin-left:4px}
 .ply-menu .ply-mvol{display:none;align-items:center;gap:8px;padding:4px 9px}.ply-menu .ply-mv{flex:1;min-width:0;accent-color:var(--accent,#ba478f)}@media(max-width:600px){.ply-menu .ply-mvol{display:flex}}
-.ply-menu .hd .qf:focus{border-color:var(--accent,#ba478f)}
+:is(.ply-menu,.ply-wl) .hd .qf:focus{border-color:var(--accent,#ba478f)}
 .ply-menu .qi[hidden]{display:none}
 .ply-menu .it{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;padding:7px 9px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
 .ply-menu .it:hover,.ply-menu .it:focus-visible,.ply-menu .it[aria-current]{background:color-mix(in srgb,currentColor 10%,transparent);outline:0}
@@ -16880,24 +16903,24 @@ html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu:has(.qi){width:min(440px,calc(100vw - 16px));max-height:min(60vh,520px)}
 .ply-menu .hd .ply-x{display:none;flex:none;margin-left:auto;width:32px;height:32px;font-size:17px}
 @media(max-width:600px){#eh-ply-menu:has(.ply-list-head){inset:0!important;width:auto!important;max-width:none;max-height:none!important;height:100%;border-radius:0;background:color-mix(in srgb,var(--surface,#fff) 92%,transparent)}#eh-ply-menu:has(.ply-list-head) .ply-x{display:inline-flex}#eh-ply-menu:has(.ply-list-head) .hd .qf{flex:1 1 auto;width:auto}}
-.ply-menu .hd .ply-cnt{display:inline-flex;align-items:center;gap:2px;margin-left:10px;text-transform:none;letter-spacing:0}
-.ply-menu .hd .ply-cb{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;cursor:pointer}
-.ply-menu .hd .ply-cb:hover,.ply-menu .hd .ply-cb[aria-expanded="true"]{color:var(--accent,#ba478f)}
-.ply-menu .hd .ply-cb svg{width:15px;height:15px}
-.ply-menu .ply-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:10px 12px}
-.ply-menu .ply-grid .ply-sc{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;height:auto;padding:0;border:0;border-radius:4px;background:color-mix(in srgb,var(--muted,#777) 18%,transparent);color:var(--muted,#777);cursor:pointer;overflow:hidden}
-.ply-menu .ply-grid .ply-sc svg{width:22px;height:22px}
-.ply-menu .ply-grid .ply-sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ply-menu .ply-grid .ply-sc:hover,.ply-menu .ply-grid .ply-sc:focus-visible{outline:2px solid var(--accent,#ba478f);outline-offset:-2px}.ply-menu .ply-grid .ply-sc:hover img{opacity:.85}
-.ply-menu .ply-grid .ply-sc[aria-current]{outline:2px solid var(--accent,#ba478f);outline-offset:2px}
-.ply-menu:has(.ply-grid):not(:has(.hd.qo)) :is(.qi,.ply-group,.ply-loading){display:none}.ply-menu:has(.hd.qo) .ply-grid{display:none}
-.ply-menu .hd .ply-load{display:inline-flex;align-items:center;gap:6px;margin-left:8px;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}.ply-menu .hd .ply-load[hidden]{display:none}
-.ply-menu .hd .ply-tot{display:inline-flex;align-items:center;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}.ply-menu .hd .ply-tot:empty{display:none}
-.ply-menu .hd .ply-sep{margin:0 6px;opacity:.6}.ply-menu .hd .ply-cnt:empty+.ply-tot{margin-left:10px}.ply-menu .hd .ply-cnt:empty+.ply-tot>.ply-sep:first-child{display:none}
-.ply-menu .hd.qo .ply-cnt,.ply-menu .hd.qo .ply-load,.ply-menu .hd.qo .ply-tot{display:none}
+:is(.ply-menu,.ply-wl) .hd .ply-cnt{display:inline-flex;align-items:center;gap:2px;margin-left:10px;text-transform:none;letter-spacing:0}
+:is(.ply-menu,.ply-wl) .hd .ply-cb{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 6px;border:0;border-radius:6px;background:none;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;cursor:pointer}
+:is(.ply-menu,.ply-wl) .hd .ply-cb:hover,:is(.ply-menu,.ply-wl) .hd .ply-cb[aria-expanded="true"]{color:var(--accent,#ba478f)}
+:is(.ply-menu,.ply-wl) .hd .ply-cb svg{width:15px;height:15px}
+:is(.ply-menu,.ply-wl) .ply-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:10px 12px}
+:is(.ply-menu,.ply-wl) .ply-grid .ply-sc{position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;height:auto;padding:0;border:0;border-radius:4px;background:color-mix(in srgb,var(--muted,#777) 18%,transparent);color:var(--muted,#777);cursor:pointer;overflow:hidden}
+:is(.ply-menu,.ply-wl) .ply-grid .ply-sc svg{width:22px;height:22px}
+:is(.ply-menu,.ply-wl) .ply-grid .ply-sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:is(.ply-menu,.ply-wl) .ply-grid .ply-sc:hover,:is(.ply-menu,.ply-wl) .ply-grid .ply-sc:focus-visible{outline:2px solid var(--accent,#ba478f);outline-offset:-2px}:is(.ply-menu,.ply-wl) .ply-grid .ply-sc:hover img{opacity:.85}
+:is(.ply-menu,.ply-wl) .ply-grid .ply-sc[aria-current]{outline:2px solid var(--accent,#ba478f);outline-offset:2px}
+:is(.ply-menu,.ply-wl):has(.ply-grid):not(:has(.hd.qo)) :is(.qi,.ply-group,.ply-loading){display:none}:is(.ply-menu,.ply-wl):has(.hd.qo) .ply-grid{display:none}
+:is(.ply-menu,.ply-wl) .hd .ply-load{display:inline-flex;align-items:center;gap:6px;margin-left:8px;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}:is(.ply-menu,.ply-wl) .hd .ply-load[hidden]{display:none}
+:is(.ply-menu,.ply-wl) .hd .ply-tot{display:inline-flex;align-items:center;color:var(--muted,#777);font:12px/1 system-ui,sans-serif;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}:is(.ply-menu,.ply-wl) .hd .ply-tot:empty{display:none}
+:is(.ply-menu,.ply-wl) .hd .ply-sep{margin:0 6px;opacity:.6}:is(.ply-menu,.ply-wl) .hd .ply-cnt:empty+.ply-tot{margin-left:10px}:is(.ply-menu,.ply-wl) .hd .ply-cnt:empty+.ply-tot>.ply-sep:first-child{display:none}
+:is(.ply-menu,.ply-wl) .hd.qo .ply-cnt,:is(.ply-menu,.ply-wl) .hd.qo .ply-load,:is(.ply-menu,.ply-wl) .hd.qo .ply-tot{display:none}
 .ply-group.ply-flash{animation:ply-flash 1.2s ease-out}
 .ply-dragging{cursor:grabbing;user-select:none}.ply-dragging :is(.qi,.ply-group){cursor:grabbing}.ply-drag{opacity:.4}
-.ply-menu .ply-grid .ply-sc.ply-dl{box-shadow:-5px 0 0 -2px var(--accent,#ba478f)}.ply-menu .ply-grid .ply-sc.ply-dr{box-shadow:5px 0 0 -2px var(--accent,#ba478f)}.ply-menu .ply-grid.ply-dragging .ply-sc{cursor:grabbing}
+:is(.ply-menu,.ply-wl) .ply-grid .ply-sc.ply-dl{box-shadow:-5px 0 0 -2px var(--accent,#ba478f)}:is(.ply-menu,.ply-wl) .ply-grid .ply-sc.ply-dr{box-shadow:5px 0 0 -2px var(--accent,#ba478f)}:is(.ply-menu,.ply-wl) .ply-grid.ply-dragging .ply-sc{cursor:grabbing}
 .ply-dt{box-shadow:inset 0 2px 0 var(--accent,#ba478f)}.ply-db{box-shadow:inset 0 -2px 0 var(--accent,#ba478f)}
 @keyframes ply-flash{from{background:color-mix(in srgb,var(--accent,#ba478f) 25%,transparent)}to{background:transparent}}
 .ply-top{position:sticky;top:-5px;z-index:1;margin:-5px -5px 0;padding:5px 5px 0;background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);backdrop-filter:blur(10px)}
