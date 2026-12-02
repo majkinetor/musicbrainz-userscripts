@@ -22,6 +22,10 @@ const paste = (page, text) => page.evaluate(text => {
 const scans = page => page.evaluate(() => (window.__pcLog ? window.__pcLog.messages().filter(m => /All scans completed/.test(m)) : []).length);
 const toast = page => page.evaluate(() => { const t = document.getElementById('mbu-toast'); return t && /mbu-toast-on/.test(t.className) ? { text: t.textContent, cls: t.className } : null; });
 
+// the release's title as Platform Check reads it: a found album titled otherwise, with no word in common,
+// is another release on the same barcode (#1140) and held back
+const album = (page, rel) => page.evaluate(rel => window.__pcTest556.mbDataGet(rel)?.album || '', rel);
+
 test('a pasted barcode finds the release, and goes in with the links', { tag: ['@sandbox'] }, async ({ page, inject, context }) => {
   let tracks = 0;
   const deezer = { id: 1, title: 'Pasted', link: 'https://www.deezer.com/album/1', upc: CODE, release_date: '2020-01-01', label: 'L' };
@@ -33,6 +37,7 @@ test('a pasted barcode finds the release, and goes in with the links', { tag: ['
   });
   await openPc(page, inject, { release: BARE });
   tracks = Number(await page.textContent('#mb-mb-tracks'));
+  deezer.title = await album(page, BARE);
   check(!(await row(page, 'deezer')).url.includes('/album/1'), 'without a barcode, Deezer finds nothing');
 
   await paste(page, ' 5099750 442227 ');

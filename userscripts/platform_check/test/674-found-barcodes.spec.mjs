@@ -18,6 +18,10 @@ test.use({ gm: { name: 'Platform Check', values: { ...ONLY_DEEZER, 'pc:respect-f
 const scans = page => page.evaluate(() => (window.__pcLog ? window.__pcLog.messages().filter(m => /All scans completed/.test(m)) : []).length);
 const button = page => page.evaluate(() => { const b = document.getElementById('mb-found-bc'); return { shown: getComputedStyle(b).display !== 'none', text: b.textContent.trim(), title: b.dataset.tip }; });
 
+// the release's title as Platform Check reads it: a found album titled otherwise, with no word in common,
+// is another release on the same barcode (#1140) and held back
+const album = (page, rel) => page.evaluate(rel => window.__pcTest556.mbDataGet(rel)?.album || '', rel);
+
 // Deezer's search finds the album asked for, by the artist asked for, with nb_tracks tracks.
 // state.slow: the search answers late, with another album (2) of another barcode
 function deezer(context, state) {
@@ -39,7 +43,7 @@ function deezer(context, state) {
       state.title = title;
       return { status: 200, body: JSON.stringify({ data: [{ ...album, title, artist: { name: artist } }], total: 1 }) };
     }
-    if (url.includes(`album/upc:${CODE}`) || /album\/1$/.test(url)) return { status: 200, body: JSON.stringify({ ...album, title: state.title || 'Found' }) };
+    if (url.includes(`album/upc:${CODE}`) || /album\/1$/.test(url)) return { status: 200, body: JSON.stringify({ ...album, title: state.title || state.album || 'Found' }) };
     return { status: 200, body: '{"error":{"type":"DataException","message":"no data","code":800}}' };
   });
 }
@@ -55,6 +59,7 @@ test('the barcodes the platforms report are offered, and picking one uses it', {
 
   // ↻ with Deezer finding the release by its text search
   state.tracks = Number(await page.textContent('#mb-mb-tracks'));
+  state.album = await album(page, BARE);
   await page.click('#mb-refresh-btn');
   await until(() => scans(page), n => n >= 2, { timeout: 60000 });
   check((await row(page, 'deezer')).url.includes('/album/1'), 'Deezer finds the release by searching');
@@ -110,6 +115,7 @@ test('a barcode picked mid-scan drops the scan running', { tag: ['@sandbox'] }, 
   deezer(context, state);
   await openPc(page, inject, { release: BARE });
   state.tracks = Number(await page.textContent('#mb-mb-tracks'));
+  state.album = await album(page, BARE);
 
   // ↻, and Deezer's search keeps that scan waiting
   state.slow = 6000;
@@ -142,6 +148,7 @@ test('↻ stops a scan running', { tag: ['@sandbox'] }, async ({ page, inject, c
   deezer(context, state);
   await openPc(page, inject, { release: BARE });
   state.tracks = Number(await page.textContent('#mb-mb-tracks'));
+  state.album = await album(page, BARE);
   state.slow = 6000;
   await page.click('#mb-refresh-btn');
   await until(() => state.asked, Boolean, { timeout: 30000 });
@@ -160,6 +167,7 @@ test('a release with a barcode is offered none', { tag: ['@sandbox'] }, async ({
   deezer(context, state);
   await openPc(page, inject, { release: RAM });
   state.tracks = Number(await page.textContent('#mb-mb-tracks'));
+  state.album = await album(page, BARE);
   await page.click('#mb-refresh-btn');
   await until(() => scans(page), n => n >= 2, { timeout: 60000 });
   check((await row(page, 'deezer')).url.includes('/album/1'), 'Deezer finds it, with another barcode');

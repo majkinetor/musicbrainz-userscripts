@@ -138,7 +138,7 @@ test.describe('strict barcode confidence', () => {
     check(one.opened.length === 1 && /\/release\/[0-9a-f-]{36}\/edit$/.test(one.opened[0]), `middle-click opens the release editor in the foreground (${one.opened.join(', ')})`);
     check(one.queued.length === 1 && one.queued[0] === target, `…with the withheld ${target} link queued (${one.queued.join(', ')})`);
     const log1 = await logText(page);
-    check(new RegExp(target + ' is withheld by barcode/format confidence — added anyway').test(log1), 'the log says it was added anyway');
+    check(new RegExp(target + ' is withheld \\(.+\\) — added anyway').test(log1), 'the log says it was added anyway');
     const forced1 = await page.evaluate(() => { const e = Object.entries(localStorage).find(([k]) => /^pc:forced:[0-9a-f-]{36}$/.test(k)); return e ? JSON.parse(e[1]) : null; });
     check(forced1 && Object.values(forced1).length === 1 && /barcode/.test(Object.values(forced1)[0]), `…and recorded for the edit note, with why (${JSON.stringify(forced1)})`);
     // a legitimate find (the exact-barcode Tidal album): a middle click is just a foreground add
