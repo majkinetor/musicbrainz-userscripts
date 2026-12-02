@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.02.111256
+// @version      2026.12.02.202923
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -5997,14 +5997,30 @@ document.addEventListener('mc:findings', e => {
 // majkinetor approved this request on #702: one /ws/2/url lookup (inc=release-rels) of every album
 // link found, 50 to a request, so a release MusicBrainz already has gets a banner, not a second copy.
 // Several links answer { urls: [...] } and leave out the ones MB doesn't know; one answers the url itself, or 404.
+// #1154: a release with none of the links is found by its barcode, with one search, as First Contact's import finds it.
 async function ccCheckInMb() {
     const urls = [...new Set(CC.sources.map(s => s.url).filter(Boolean))];
-    const key = urls.join(' ');
-    if (!urls.length || CC.inMb.urls === key) return;
+    const codes = [...new Set(CC.sources.map(s => ccBc(s.barcode)).filter(c => /^\d{6,}$/.test(c)))];
+    const key = urls.join(' ') + ' | ' + codes.join(' ');
+    if ((!urls.length && !codes.length) || CC.inMb.urls === key) return;
     CC.inMb = { state: 'busy', urls: key, releases: [] };
-    Log.cat('Consolidation').info('MusicBrainz: does it have this album? looking up ' + urls.length + ' link(s)');
+    Log.cat('Consolidation').info('MusicBrainz: does it have this album? looking up ' + urls.length + ' link(s)' + (codes.length ? ' and barcode ' + codes.join(', ') : ''));
     try {
         const by = new Map();
+        if (codes.length) {
+            const forms = []; codes.forEach(c => { for (let z = '', i = 0; i < 3 && (z + c).length <= 14; i++, z += '0') forms.push(z + c); });
+            const r = await mbnFetch('/ws/2/release?query=' + encodeURIComponent('barcode:(' + forms.join(' OR ') + ')') + '&limit=10&fmt=json', { headers: { Accept: 'application/json' } });
+            if (!r || !r.ok) Log.cat('Consolidation').warn('MusicBrainz: the barcode search answered ' + (r ? 'HTTP ' + r.status : 'nothing (throttled)'));
+            else {
+                const j = await r.json();
+                (j.releases || []).filter(x => x && x.id && codes.includes(ccBc(x.barcode))).forEach(x => {
+                    by.set(x.id, { id: x.id, title: x.title || '', disamb: x.disambiguation || '', date: x.date || '', barcode: x.barcode || '', urls: [],
+                        format: (x.media || []).map(m => m.format || '(unknown format)').join(' + '), tracks: (x.media || []).reduce((n, m) => n + (m['track-count'] || 0), 0) || x['track-count'] || 0, media: !!(x.media || []).length });
+                });
+                Log.cat('Consolidation').info('MusicBrainz: barcode ' + codes.join(', ') + ' is on ' + by.size + ' release(s)');
+            }
+        }
+        if (CC.inMb.urls !== key) return;
         for (let i = 0; i < urls.length; i += 50) {
             const part = urls.slice(i, i + 50);
             const r = await mbnFetch('/ws/2/url?' + part.map(u => 'resource=' + encodeURIComponent(u)).join('&') + '&inc=release-rels&fmt=json', { headers: { Accept: 'application/json' } });
@@ -6023,6 +6039,7 @@ async function ccCheckInMb() {
         // majkinetor: "MB has it, but check format too". The url lookup gives no media, so each release
         // found (one or two, as a rule) is looked up for its format and track count.
         for (const e of by.values()) {
+            if (e.media) continue;   // the barcode search gave it
             const r = await mbnFetch('/ws/2/release/' + e.id + '?inc=media&fmt=json', { headers: { Accept: 'application/json' } });
             if (!r || !r.ok) { Log.cat('Consolidation').warn('MusicBrainz: release ' + e.id + ' answered ' + (r ? 'HTTP ' + r.status : 'nothing (throttled)') + ': its format is unknown'); continue; }
             const j = await r.json();
@@ -6032,12 +6049,12 @@ async function ccCheckInMb() {
         if (CC.inMb.urls !== key) return;
         by.forEach(e => { e.same = ccSameRelease(e); });
         CC.inMb = { state: 'done', urls: key, releases: [...by.values()].sort((a, b) => b.same - a.same || b.urls.length - a.urls.length) };
-        if (CC.inMb.releases.length) Log.cat('Consolidation')[CC.inMb.releases.some(e => e.same) ? 'warn' : 'info']('MusicBrainz has ' + CC.inMb.releases.length + ' release(s) these links belong to: ' + CC.inMb.releases.map(e => e.id + ' "' + e.title + '" ' + (e.format || '?') + ', ' + (e.tracks == null ? '?' : e.tracks) + ' tracks, barcode ' + (e.barcode || 'none') + ' (' + e.urls.length + ' link(s)) → ' + (e.same ? 'this album' : 'another edition')).join(', '));
-        else Log.cat('Consolidation').ok('MusicBrainz has none of the ' + urls.length + ' link(s): a new release');
+        if (CC.inMb.releases.length) Log.cat('Consolidation')[CC.inMb.releases.some(e => e.same) ? 'warn' : 'info']('MusicBrainz has ' + CC.inMb.releases.length + ' release(s) with these links or barcode: ' + CC.inMb.releases.map(e => e.id + ' "' + e.title + '" ' + (e.format || '?') + ', ' + (e.tracks == null ? '?' : e.tracks) + ' tracks, barcode ' + (e.barcode || 'none') + ' (' + e.urls.length + ' link(s)) → ' + (e.same ? 'this album' : 'another edition')).join(', '));
+        else Log.cat('Consolidation').ok('MusicBrainz has none of the ' + urls.length + ' link(s)' + (codes.length ? ' and no release with barcode ' + codes.join(', ') : '') + ': a new release');
     } catch (e) {
         if (CC.inMb.urls !== key) return;
         CC.inMb = { state: 'failed', urls: key, releases: [], error: e.message };
-        Log.cat('Consolidation').warn('MusicBrainz lookup of the album links failed: ' + e.message);
+        Log.cat('Consolidation').warn('MusicBrainz lookup of the album links and barcode failed: ' + e.message);
     }
     ccPaintCenter();
 }
