@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.02.111256
+// @version      2026.12.02.125130
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -2435,7 +2435,7 @@
   }
 
   /* ── model access ── */
-  function release() { return RG_PAGE ? rgShim : u(getEditor().rootField.release); }   // #842: the release group's edit page has its stand-in
+  function release() { return AC_PAGE ? rgShim : u(getEditor().rootField.release); }   // #842: the release group's edit page has its stand-in
   function mediums() { return u(release().mediums) || []; }
   function koTrack(mi, ti) { return u(mediums()[mi].tracks)[ti]; }
   // #376 pending-edit state for a track's recording: {rec} if the recording itself has open edits,
@@ -2824,6 +2824,7 @@
     return { artists: [...by.values()].map(v => ({ gid: v.gid, name: v.name, votes: v.rels.size })).sort((a, b) => b.votes - a.votes), of: editions.length, editions };
   }
   async function riEditionArtists(creditedAs) {
+    if (AC_PAGE && !RG_PAGE) return null;   // a recording's edit page: no release, no editions
     const rel = release(), self = rel ? u(rel.gid) || null : null;
     const rg = rel && u(rel.releaseGroup), rgGid = rg ? u(rg.gid) : null;
     let rels = rgGid ? ((await rgReleases(rgGid)) || []).map(r => Object.assign({ _from: 'rg' }, r)) : [];
@@ -2905,7 +2906,7 @@
     _selfEdit = true;
     try { rel.artistCredit({ names }); } catch (x) { Log.cat('Artist').warn('release artist: writing the credit failed —', x.message); } finally { _selfEdit = false; }
     _riCommittedKey = riLiveKey();
-    if (RG_PAGE && rgMissingIds()) rgFillIds().catch(() => {});   // #842: the form posts row ids, fetched now rather than at submit
+    if (AC_PAGE && rgMissingIds()) rgFillIds().catch(() => {});   // #842: the form posts row ids, fetched now rather than at submit
     Log.cat('Artist').info('release artist credit →', JSON.stringify(names.map(n => n.name + n.joinPhrase).join('')), '·', names.map(n => (n.artist && n.artist.gid) ? 'linked' : 'unlinked').join(', '));
   }
   async function matchReleaseArtist(manual) {
@@ -3173,7 +3174,7 @@ Click: open the label`;
     const inp = document.getElementById('barcode'); if (!inp) return;
     const td = inp.closest('td') || inp.parentElement;
     let n = td.querySelector(':scope > .tc-ri-bc');
-    const rel = !RG_PAGE && release(), bc = rel && rel.barcode;
+    const rel = !AC_PAGE && release(), bc = rel && rel.barcode;
     let html = '';
     if (riWant() && bc) {
       const msg = typeof bc.message === 'function' ? bc.message() : '';
@@ -19104,13 +19105,12 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
    * writes _rgAC as the form's artist credit inputs in place of React's. */
   const RG_EDIT_RE = new RegExp('^/release-group/(?:create|' + MBID_RE.source + '/edit)/?$', 'i');
   const RG_PAGE = RG_EDIT_RE.test(location.pathname);
-  const RG_AC_PRE = 'edit-release-group.artist_credit.';
   let _rgAC = null, _rgACInit = '';
   const rgGid = () => (location.pathname.match(MBID_RE) || [''])[0];
   const rgShim = {
     gid: () => null,   // not a release: the edition stages mustn't take it for one
     name: () => (document.getElementById('id-edit-release-group.name') || {}).value || '',
-    releaseGroup: () => (rgGid() ? { gid: rgGid() } : null),   // the edition stage reads this release group's releases
+    releaseGroup: () => (RG_PAGE && rgGid() ? { gid: rgGid() } : null),   // the edition stage reads this release group's releases
     artistCredit(v) {
       if (v === undefined) return _rgAC;
       _rgAC = { names: ((v && v.names) || []).map(n => ({ artist: u(n.artist) || null, name: u(n.name) || '', joinPhrase: u(n.joinPhrase) || '' })) };
@@ -19120,6 +19120,9 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   const ENT_M = location.pathname.match(new RegExp('^/(artist|label|place|work|recording|event|series)/(?:create|' + MBID_RE.source + '/edit)/?$', 'i'));
   const ENT_PLAIN = !!ENT_M;
   const ENT_KIND = RG_PAGE ? 'release-group' : ENT_M ? ENT_M[1].toLowerCase() : '';
+  // the edit pages whose Artist field is the Tracklist's artist cell: the release group's (#842) and the recording's
+  const AC_PAGE = RG_PAGE || ENT_KIND === 'recording';
+  const RG_AC_PRE = 'edit-' + ENT_KIND + '.artist_credit.';
   const rgForm = () => document.querySelector('form.edit-' + ENT_KIND);
   // Name and Sort name: a line under the field shows its confusable and invisible characters and stray spaces, while it has any
   function entNameHl(inp) {
@@ -19343,7 +19346,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       for (let i = 0; val(i, 'name') !== null; i++) names.push({ artist: null, name: val(i, 'name'), joinPhrase: val(i, 'join_phrase') || '' });
     }
     _rgAC = { names }; _rgACInit = rgKey();
-    Log.cat('Artist').debug('release group artist: read the credit', _rgACInit);
+    Log.cat('Artist').debug(ENT_KIND + ' artist: read the credit', _rgACInit);
   }
   // the Artist row: a Release-information-like table row holding the Tracklist's artist cell, before MusicBrainz's editor
   function rgArtistRow(form) {
@@ -19483,7 +19486,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       }
       rgWriteInputs(form);
       _apolloUsed = true; ensureApolloEditNote();
-      Log.cat('Artist').info('release group artist credit →', rgKey());
+      Log.cat('Artist').info(ENT_KIND + ' artist credit →', rgKey());
     }, true);
   }
   let _rgObs = null;
@@ -19496,9 +19499,8 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     form.classList.add('tc-ent-form');
     entWatchLinkRemoval(form);
     mbuCls(document.body, 'tc-ri-on', on);
+    if (AC_PAGE) { form.classList.add('tc-ent-ac'); if (!_rgAC) rgReadCredit(); rgArtistRow(form); }
     if (RG_PAGE) {
-      if (!_rgAC) rgReadCredit();
-      rgArtistRow(form);
       rgTypeBar(document.getElementById('id-edit-release-group.primary_type_id'), false);
       rgTypeBar(document.getElementById('id-edit-release-group.secondary_type_ids'), true, null, false, rgFold('secondary'));
     }
@@ -19537,7 +19539,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       });
     }
     if (ENT_PLAIN) { form.classList.add('tc-ent-plain'); entCards(on); ['name', 'sort_name'].forEach(k => entNameHl(document.getElementById('id-edit-' + ENT_KIND + '.' + k))); }
-    if (RG_PAGE) { renderRiArtist(true); rgWatchSubmit(form); }
+    if (AC_PAGE) { renderRiArtist(true); rgWatchSubmit(form); }
     rgNav(form);
     if (!_rgObs) {   // the links editor loads late and re-renders: keep it in the column, and its dead-link marks
       let t = 0;
@@ -19616,7 +19618,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (t && t.dataset.sig !== sig) {
       t.dataset.sig = sig;
       const nm = rgGid() ? '<a href="' + ORIGIN + '/' + ENT_KIND + '/' + esc(rgGid()) + '" target="_blank" rel="noopener">' + esc(name) + '</a>' : esc(name) || 'Untitled';
-      const body = '<div class="tc-nav-title-album"><span class="tc-nav-title-name' + (rgGid() || name ? '' : ' tc-nav-ph') + '">' + nm + '</span></div><div class="tc-nav-title-artist">' + (RG_PAGE ? acLinks(_rgAC) || '' : '') + '</div>';
+      const body = '<div class="tc-nav-title-album"><span class="tc-nav-title-name' + (rgGid() || name ? '' : ' tc-nav-ph') + '">' + nm + '</span></div><div class="tc-nav-title-artist">' + (AC_PAGE ? acLinks(_rgAC) || '' : '') + '</div>';
       // the entity's type to the left, divided from its name and artist (majkinetor, from a mock)
       t.innerHTML = ENT_KIND ? '<div class="tc-nav-split">' + entKindHtml() + '<div class="tc-nav-split-b">' + body + '</div></div>' : body;
     }
@@ -19629,7 +19631,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     @keyframes tc-saving-pulse{0%,100%{box-shadow:inset 0 0 0 9999px rgba(28,111,214,0)}50%{box-shadow:inset 0 0 0 9999px rgba(28,111,214,.18)}}
     body.tc-saving #tc-nav-bar{animation:tc-saving-pulse 1.1s ease-in-out infinite}
     body:not(.tc-ri-on) form.tc-ent-form .tc-rg-arttbl{display:none!important}
-    body.tc-ri-on form.tc-ent-form:not(.tc-ent-plain) #artist-credit-editor{display:none!important}
+    body.tc-ri-on form.tc-ent-form:is(:not(.tc-ent-plain),.tc-ent-ac) #artist-credit-editor{display:none!important}
     body.tc-ri-on p:has(> a[href*="/doc/"]):has(~ form.tc-ent-plain){display:none!important}
     body.tc-ri-on form.tc-ent-form > div.half-width{order:0}
     body.tc-ri-on form.tc-ent-form > #tc-ri-rightcol{order:1}
@@ -21219,7 +21221,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       await whenDomReady(); await waitFor(rgForm, { tries: 40, every: 250 });   // an event's form is drawn after the page loads
       applyRgEdit(); installMultiLinkPaste(); ensureLauncher();
       Log.cat('System').info(ENT_KIND + ' edit page:', rgGid() ? ORIGIN + '/' + ENT_KIND + '/' + rgGid() : 'new');
-      if (RG_PAGE && apolloEnabled()) matchReleaseArtist().catch(e => Log.cat('Artist').warn('artist auto-match failed', e.message));
+      if (AC_PAGE && apolloEnabled()) matchReleaseArtist().catch(e => Log.cat('Artist').warn('artist auto-match failed', e.message));
       return;
     }
     // #591 #808 a release's Disc IDs tab and MusicBrainz's attach page; each checks its own path
