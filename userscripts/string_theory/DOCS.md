@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-02 11:58 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-02 11:59 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -2273,7 +2273,7 @@ Shows a release's ISRCs, fills in the missing ones from several providers, and f
 | Spotify                         |      ✓      |      ✓      | ISRCs through [a lookup service](#spotify-1); links from the album, by position + title  |
 | Bandcamp                        |             |      ✓      | the album or standalone track page, by position + title                                |
 | Internet Archive                |             |      ✓      | the item, by track number + title; each file gets a free streaming and a download link |
-| [YouTube Music](#youtube-music-1) |             |      ✓      | the album, when linked (by position + title); else ISRC, on any release                |
+| [YouTube Music](#youtube-music-1) |             |      ✓      | the album or playlist, when linked (by position + title); else ISRC, on any release    |
 | [Amazon Music](#amazon-music-1)   |             |      ✓      | the album, when linked (by position + title)                                           |
 | HDtracks                        |      ✓      |             | the album                                                                              |
 | [Presto Music](#presto-music-1)   |      ✓      |             | the album, shop or streaming link; by position                                         |
@@ -2424,7 +2424,7 @@ The log of a page where ISRCs or links were submitted, or where something went w
 
 #### YouTube Music
 
-YouTube Music shows no ISRCs. With the release's album linked, each track comes from its tracklist by position and title, as official audio. A song a free listener can't play is left out, as the links are *free streaming*. Without the album, the ISRC is searched; a result counts only as official audio with the track's title, within 3 s of its length, from this release's album. The log says what it skipped and why.
+YouTube Music shows no ISRCs. With the release's album linked, each track comes from its tracklist by position and title, as official audio. A linked playlist that isn't an album's, such as a label's uploads of the album, is read the same way; an uploader's _Artist - Title - (Audio 1974) HD_ is matched on the title alone. A song a free listener can't play is left out, as the links are *free streaming*. Without the album, the ISRC is searched; a result counts only as official audio with the track's title, within 3 s of its length, from this release's album. The log says what it skipped and why.
 
 #### Amazon Music
 

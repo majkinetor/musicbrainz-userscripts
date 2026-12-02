@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.02.115822
+// @version      2026.12.02.115903
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -4773,8 +4773,9 @@
   // null. One place so the per-release parse and the release-group scan (#302) agree.
   function matchProviderLink(u) {
     let m;
-    // #640: the release's YouTube Music album — its tracklist resolves the per-track links
-    if ((m = u.match(/(?:^|\/\/)(?:(?:music|www|m)\.)?youtube\.com\/(?:playlist\?(?:[^#]*&)?list=(OLAK5uy_[\w-]+)|browse\/(MPREb_[\w-]+))/i))) return { k: 'ytmUrl', v: m[1] ? 'https://music.youtube.com/playlist?list=' + m[1] : 'https://music.youtube.com/browse/' + m[2] };
+    // #640: the release's YouTube Music album — its tracklist resolves the per-track links;
+    // #1151: or any playlist the release links (a label's upload of the album, PL…), read the same way
+    if ((m = u.match(/(?:^|\/\/)(?:(?:music|www|m)\.)?youtube\.com\/(?:playlist\?(?:[^#]*&)?list=((?:OLAK5uy_|PL|RDCLAK5uy_)[\w-]+)|browse\/(MPREb_[\w-]+))/i))) return { k: 'ytmUrl', v: m[1] ? 'https://music.youtube.com/playlist?list=' + m[1] : 'https://music.youtube.com/browse/' + m[2] };
     // #644: the release's Amazon Music album — its tracklist resolves the per-track links
     if ((m = u.match(/^https?:\/\/music\.amazon\.([a-z.]+)\/albums\/([A-Z0-9]{10})/i))) return { k: 'amzUrl', v: 'https://music.amazon.' + m[1].toLowerCase() + '/albums/' + m[2].toUpperCase() };
     // #1086: the release's Internet Archive item (not one file in it) — its files resolve the per-track links
@@ -8245,6 +8246,30 @@ async function tidalTokenFetch() {
       }
       return { name, tracks };
     }
+    // #1151: the songs of a playlist that isn't an album's, as an uploader titles them:
+    // "Trio Dag - Cvet starog samuraja - (Audio 1974) HD". The "Artist - " every title starts with
+    // goes, then the tags after the title: (Official Video), [HD], (Audio 1974), HD, a dangling dash.
+    const YT_JUNK = /official|video|audio|lyrics?|visuali[sz]er|hd|hq|4k|album|full|^\s*(?:19|20)\d\d\s*$/i;
+    function ytUntag(title) {
+      let t = String(title || '').trim(), m;
+      for (;;) {
+        if ((m = t.match(/\s*[-–|]?\s*(\(([^()]*)\)|\[([^[\]]*)\])\s*$/)) && YT_JUNK.test(m[2] || m[3])) t = t.slice(0, m.index).trim();
+        else if ((m = t.match(/\s*(?:(?:HD|HQ|4K)|[-–|])\s*$/i)) && m[0].trim()) t = t.slice(0, m.index).trim();
+        else break;
+      }
+      return t || String(title || '').trim();
+    }
+    function ytUploadTitles(songs) {
+      const lead = s => (s.title.match(/^(.+?)\s+[-–]\s+\S/) || [])[1];
+      const first = songs.length && lead(songs[0]);
+      const common = first && songs.every(s => lead(s) && _nrm(lead(s)) === _nrm(first)) ? first : null;
+      if (common) Log.info('YouTube: every title in the playlist starts with "' + common + ' - " — taken as the artist, not the title');
+      return songs.map(s => {
+        const title = ytUntag(common ? s.title.slice(s.title.indexOf(common) + common.length).replace(/^\s*[-–]\s*/, '') : s.title);
+        if (title !== s.title) Log.debug('YouTube: "' + s.title + '" → "' + title + '"');
+        return Object.assign({}, s, { title, raw: s.title });
+      });
+    }
     // The release's YouTube Music album (fetched once): { id, name, url, tracks: [song…] }.
     // YouTube Music is asked first, even for a link to a playlist: an album has two playlists,
     // the album's own and one that puts the music videos in (rinsuki), and both lead to the
@@ -8260,7 +8285,16 @@ async function tidalTokenFetch() {
       if (!url) return { tracks: [] };
       S.ytP = (async () => {
         let id = (url.match(/browse\/(MPREb_[\w-]+)/) || [])[1];
-        const linked = (url.match(/[?&]list=(OLAK5uy_[\w-]+)/) || [])[1];
+        const linked = (url.match(/[?&]list=([\w-]+)/) || [])[1];
+        // #1151: a playlist that isn't an album's (PL…, RDCLAK5uy_…) names no album page: its songs
+        // as the release links them, by position, title and length like an album's
+        if (linked && !/^OLAK5uy_/.test(linked)) {
+          const pl = await ytWebPlaylist(linked);
+          if (!pl || !pl.tracks.length) { Log.warn('YouTube: the playlist ' + linked + ' the release links lists no songs here (private, or removed?) — each track falls back to its ISRC'); return { tracks: [] }; }
+          const tracks = ytUploadTitles(pl.tracks);
+          Log.info('YouTube playlist "' + pl.name + '" (' + linked + '): ' + tracks.length + ' song(s), from the release\'s link — no album page, so its songs aren\'t checked for being playable for a free listener');
+          return { id: linked, name: pl.name, url: 'https://www.youtube.com/playlist?list=' + linked, tracks, playlist: true };
+        }
         if (!id && linked) { const pj = await ytCall('browse', { browseId: 'VL' + linked }); id = pj && (JSON.stringify(pj).match(/"(MPREb_[\w-]+)"/) || [])[1]; }
         let page = null;   // the YouTube Music album page: { name, list, tracks, rows }
         if (id) {
@@ -8315,7 +8349,7 @@ async function tidalTokenFetch() {
         if (s) {
           const url = ytWatch(s.vid);
           const sib = A.src && A.src.rgFrom && A.src.rgFrom.ytmUrl;   // #302: the link came from a sibling release
-          ytSource.set(url, { album: alb.name, albumUrl: alb.url, how: (sib ? 'the album linked from ' + MB_ROOT + '/release/' + sib.release : 'the release\'s album') + ', track ' + (alb.tracks.indexOf(s) + 1) });
+          ytSource.set(url, { album: alb.name, albumUrl: alb.url, how: (sib ? 'the ' + (alb.playlist ? 'playlist' : 'album') + ' linked from ' + MB_ROOT + '/release/' + sib.release : 'the release\'s ' + (alb.playlist ? 'playlist' : 'album')) + ', track ' + (alb.tracks.indexOf(s) + 1) });
           Log.info('YouTube Music track ' + (idx + 1) + ' → "' + s.title + '" ' + (s.len == null ? '' : msToMmSs(s.len * 1000)) + ' from the album "' + alb.name + '"');
           return url;
         }
@@ -8794,7 +8828,7 @@ async function tidalTokenFetch() {
         // every link repeated itself on every edit.
         ...((urls || []).length === 1 ? urls : []).filter(u => ytSource.has(u)).map(u => {
           const y = ytSource.get(u);
-          return 'YouTube Music ' + u + ' ← album "' + (y.album || '?') + '"' + (y.albumUrl ? ' ' + y.albumUrl : '') + ' (' + y.how + ')';
+          return 'YouTube Music ' + u + ' ← ' + (/playlist/.test(y.albumUrl || '') && !/OLAK5uy_/.test(y.albumUrl) ? 'playlist' : 'album') + ' "' + (y.album || '?') + '"' + (y.albumUrl ? ' ' + y.albumUrl : '') + ' (' + y.how + ')';
         }),
       ].join('\n');
     }
