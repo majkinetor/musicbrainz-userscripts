@@ -44,7 +44,7 @@ test('main view, sub-views, sizes, and the new-tab setting', { tag: ['@sandbox']
   await page.click('#mb-view-auth');
   const auth = await shown();
   check(auth.auth && !auth.main && await page.locator('#mb-bp-form').count(), `#188: so does "Authentication", with the Beatport login (${JSON.stringify(auth)})`);
-  check(await page.isVisible('#mb-dg-form') && await page.textContent('#mb-dg-status') === 'built-in token', `#1150: and the Discogs token, the built-in one until one is saved (${await page.textContent('#mb-dg-status')})`);
+  check(await page.isVisible('#mb-dg-form') && await page.textContent('#mb-dg-status') === 'suite app', `#1150: and the Discogs token, the suite's app until one is saved (${await page.textContent('#mb-dg-status')})`);
   await attachShot(testInfo, card, 'authentication');
   await page.click('#mb-setup-auth .pc-setup-back');
 

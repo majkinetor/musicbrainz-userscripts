@@ -11,18 +11,19 @@ from PyQt6 import QtWidgets
 
 USER_AGENT = "PicardDiscogsGenreStylePlugin/1.5"
 
-# Discogs' API answers 401 to every request without a token since 2026-12-01 (#1150).
-# Your own personal token (Options > Plugins > Discogs) is sent when set, else this built-in one,
-# the same the userscripts fall back to.
-BUILTIN_TOKEN = "gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ"
+# Discogs' API answers 401 to every request without credentials since 2026-12-01 (#1150).
+# Your own personal token (Options > Plugins > Discogs) is sent when set, else the key and secret
+# of the app registered for these tools, the same the userscripts fall back to.
+APP_AUTH = "Discogs key=mvCSothVYundbLaFVJFF, secret=XVkvbRqRafJkuGEUSZblNOFZFOmxmYPl"
 TOKEN_KEY = "discogs_token"
 
 
-def get_token(api):
+def get_auth(api):
     try:
-        return (api.plugin_config[TOKEN_KEY] or "").strip() or BUILTIN_TOKEN
+        token = (api.plugin_config[TOKEN_KEY] or "").strip()
     except KeyError:
-        return BUILTIN_TOKEN
+        token = ""
+    return f"Discogs token={token}" if token else APP_AUTH
 
 
 class DiscogsOptionsPage(OptionsPage):
@@ -35,11 +36,12 @@ class DiscogsOptionsPage(OptionsPage):
         layout = QtWidgets.QFormLayout()
         self.token = QtWidgets.QLineEdit()
         self.token.setEchoMode(QtWidgets.QLineEdit.EchoMode.Password)
-        self.token.setPlaceholderText("empty: the built-in token")
+        self.token.setPlaceholderText("optional")
         layout.addRow("Personal access token:", self.token)
-        note = QtWidgets.QLabel('Discogs answers only requests with a token. Make your own in '
-                                '<a href="https://www.discogs.com/settings/developers">Discogs\' developer settings</a>; '
-                                'without one, a built-in token shared by every user of the plugin is sent.')
+        note = QtWidgets.QLabel('Optional. Discogs answers only signed requests; without a token the plugin '
+                                'signs as its own app, shared by every user of the plugin. Your own token, from '
+                                '<a href="https://www.discogs.com/settings/developers">Discogs\' developer settings</a>, '
+                                'gives you your own rate limit.')
         note.setWordWrap(True)
         note.setOpenExternalLinks(True)
         layout.addRow(note)
@@ -75,7 +77,7 @@ def fetch_discogs_data(api, entity_type, discogs_id):
         else:
             return [], []
 
-        req = Request(url, headers={"User-Agent": USER_AGENT, "Authorization": f"Discogs token={get_token(api)}"})
+        req = Request(url, headers={"User-Agent": USER_AGENT, "Authorization": get_auth(api)})
         with urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
 

@@ -813,13 +813,14 @@ function mbuShared(key, value) {
     return value;
 }
 
-// Discogs' API answers 401 to every request without a token since 2026-12. The user's personal
-// token, set in Platform Check's Authentication, is the shared setting discogsToken; without one,
-// the suite's built-in token (Apollo's and Credit Hoarder's since 2026-05). Spread this into the
-// headers of every api.discogs.com request: a header, not ?token=, so no log shows the token.
-var MBU_DISCOGS_TOKEN = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
+// Discogs' API answers 401 to every request without credentials since 2026-12 (#1150). The user's
+// personal token, set in Platform Check's Authentication, is the shared setting discogsToken; without
+// one, the suite's own app (registered on Discogs by majkinetor) signs with its consumer key and secret.
+// Spread this into the headers of every api.discogs.com request: a header, not ?token=, so no log shows it.
+var MBU_DISCOGS_APP = 'Discogs key=mvCSothVYundbLaFVJFF, secret=XVkvbRqRafJkuGEUSZblNOFZFOmxmYPl';
 function mbuDiscogsHeaders() {
-    return { Authorization: 'Discogs token=' + (mbuShared('discogsToken') || MBU_DISCOGS_TOKEN) };
+    var t = mbuShared('discogsToken');
+    return { Authorization: t ? 'Discogs token=' + t : MBU_DISCOGS_APP };
 }
 
 // Corner slots (#468). Every floating launcher (Apollo Editor, Art Station, Falcon,

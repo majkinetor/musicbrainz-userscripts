@@ -1,6 +1,6 @@
 // #1150: Discogs' API answers nothing without a token since 2026-12. Authentication's Discogs card
 // keeps a personal token only when Discogs accepts it, shares it with every script as the shared
-// setting discogsToken, and Remove goes back to the built-in token (mbuDiscogsHeaders).
+// setting discogsToken, and Remove goes back to the suite's app key (mbuDiscogsHeaders).
 //
 // test.musicbrainz.org, and api.discogs.com live (the save checks the token against /oauth/identity).
 import { test, check, attachShot } from '../../../dev/test/harness.mjs';
@@ -17,7 +17,7 @@ test('Discogs token: a rejected one is not kept, an accepted one is shared, Remo
   const settled = () => page.waitForFunction(() => !/checking/.test(document.getElementById('mb-dg-status').textContent), null, { timeout: 20000 });
   const stored = () => page.evaluate(() => localStorage.getItem('mbu.discogsToken'));
 
-  check(await page.isVisible('#mb-dg-form') && await status() === 'built-in token', `without one, the built-in token (${await status()})`);
+  check(await page.isVisible('#mb-dg-form') && await status() === 'suite app', `without one, the suite's app (${await status()})`);
   check(/ of 3 ›$/.test(await page.textContent('#mb-auth-badge')), 'Logins counts three accounts');
 
   await page.fill('#mb-dg-token', 'not-a-token');
@@ -25,8 +25,8 @@ test('Discogs token: a rejected one is not kept, an accepted one is shared, Remo
   await settled();
   check(await stored() === null && await page.isVisible('#mb-dg-form'), `a token Discogs rejects is not kept (${await status()})`);
 
-  // the suite's built-in token stands in for a personal one: Discogs accepts it
-  const tok = await page.evaluate(() => MBU_DISCOGS_TOKEN).catch(() => 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ');
+  // a real personal token (the one the suite sent before its app was registered): Discogs accepts it
+  const tok = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
   await page.fill('#mb-dg-token', tok);
   await page.click('#mb-dg-save');
   await settled();

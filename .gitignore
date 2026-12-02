@@ -50,3 +50,4 @@ dev/script-metrics/_backfill.log
 /.pw-profile-recheck/
 /docs/news.json
 /docs/news/
+__pycache__/

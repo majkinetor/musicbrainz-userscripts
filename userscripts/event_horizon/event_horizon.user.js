@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.105332
+// @version      2026.12.02.111256
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -1663,13 +1663,14 @@ function mbuShared(key, value) {
     return value;
 }
 
-// Discogs' API answers 401 to every request without a token since 2026-12. The user's personal
-// token, set in Platform Check's Authentication, is the shared setting discogsToken; without one,
-// the suite's built-in token (Apollo's and Credit Hoarder's since 2026-05). Spread this into the
-// headers of every api.discogs.com request: a header, not ?token=, so no log shows the token.
-var MBU_DISCOGS_TOKEN = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
+// Discogs' API answers 401 to every request without credentials since 2026-12 (#1150). The user's
+// personal token, set in Platform Check's Authentication, is the shared setting discogsToken; without
+// one, the suite's own app (registered on Discogs by majkinetor) signs with its consumer key and secret.
+// Spread this into the headers of every api.discogs.com request: a header, not ?token=, so no log shows it.
+var MBU_DISCOGS_APP = 'Discogs key=mvCSothVYundbLaFVJFF, secret=XVkvbRqRafJkuGEUSZblNOFZFOmxmYPl';
 function mbuDiscogsHeaders() {
-    return { Authorization: 'Discogs token=' + (mbuShared('discogsToken') || MBU_DISCOGS_TOKEN) };
+    var t = mbuShared('discogsToken');
+    return { Authorization: t ? 'Discogs token=' + t : MBU_DISCOGS_APP };
 }
 
 // Corner slots (#468). Every floating launcher (Apollo Editor, Art Station, Falcon,

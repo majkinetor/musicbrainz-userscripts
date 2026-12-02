@@ -247,9 +247,10 @@ class ImageMaximizer {
                 } catch (e) { this._log('debug', 'Discogs: full-size images unavailable (' + e.message + '), using the public API (600 px)'); }
             }
             // the public API wants a token since 2026-12: the one Platform Check's Authentication shares (MusicBrainz's
-            // origin only), else the suite's built-in one (ST-UI's MBU_DISCOGS_TOKEN)
+            // origin only), else the suite's own app's key and secret (ST-UI's MBU_DISCOGS_APP)
             let tok; try { tok = JSON.parse(localStorage.getItem('mbu.discogsToken')); } catch (e) { tok = null; }
-            const j = await this._json(`https://api.discogs.com/${rel ? 'releases/' + rel : 'masters/' + master}`, { Authorization: 'Discogs token=' + (tok || 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ') });
+            const j = await this._json(`https://api.discogs.com/${rel ? 'releases/' + rel : 'masters/' + master}`,
+                { Authorization: tok ? 'Discogs token=' + tok : 'Discogs key=mvCSothVYundbLaFVJFF, secret=XVkvbRqRafJkuGEUSZblNOFZFOmxmYPl' });
             return ((j && j.images) || []).map(i => ({ url: i.uri })).filter(i => i.url);
         } },
         // AllMusic (experiment): the album page's cover is a Rovi image; f= picks its size, 5 the largest

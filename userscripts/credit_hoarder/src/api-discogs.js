@@ -2,12 +2,12 @@ import { mbnLog } from '../../../dev/net/mb-gate.mjs';
 // Discogs API wrappers and URL helpers.
 
 // #1150: Discogs' API wants a token: the user's own, from Platform Check's Authentication (the shared
-// setting discogsToken), else the suite's built-in one (ST-UI's MBU_DISCOGS_TOKEN, out of reach here).
-// A header, not ?token=, so the network log never shows it.
+// setting discogsToken), else the suite's own app's key and secret (ST-UI's MBU_DISCOGS_APP, out of reach
+// here). A header, not ?token=, so the network log never shows it.
 function discogsInit() {
     let t = null;
     try { t = JSON.parse(localStorage.getItem('mbu.discogsToken')); } catch (e) { /* storage blocked */ }
-    return { headers: { Authorization: 'Discogs token=' + (t || 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ') } };
+    return { headers: { Authorization: t ? 'Discogs token=' + t : 'Discogs key=mvCSothVYundbLaFVJFF, secret=XVkvbRqRafJkuGEUSZblNOFZFOmxmYPl' } };
 }
 
 const DISCOGS_URL_RE = /^https?:\/\/(?:www|api)\.discogs\.com\/(?:(?:(?!sell).+|sell.+)\/)?(master|release|artist|label)s?\/(\d+)(?:[^?#]*)(?:\?noanv=1|\?anv=[^=]+)?$/i;
