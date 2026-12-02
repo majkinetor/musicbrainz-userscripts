@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.225001
+// @version      2026.12.02.232627
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -17054,7 +17054,9 @@ html.eh-ply-full .ply-f>.ply-g .ply-b.big{width:52px;height:52px}
 html.eh-ply-full .ply-f>.ply-g .ply-b.big svg{width:20px;height:20px}
 html.eh-ply-full .ply-f>.ply-g>.ply-b{flex:0 1 auto;min-width:34px}
 html.eh-ply-full .ply-wl{grid-column:1/-1;grid-row:7;min-width:0;overflow:visible;padding:4px 8px 24px}
-html.eh-ply-full .ply-wl>.ply-top .hd{flex-wrap:wrap;row-gap:2px}
+html.eh-ply-full .ply-wl>.ply-top .hd{flex-wrap:wrap;row-gap:4px}
+html.eh-ply-full .ply-wl>.ply-top .hd .ply-tot{order:10;flex:1 0 100%;margin:0}
+html.eh-ply-full .ply-wl>.ply-top .hd .ply-tot>.ply-sep:first-child{display:none}
 html.eh-ply-full .ply-wh .ply-rhw{border:0}
 html.eh-ply-full #eh-ply:not(.ply-vid) .ply-wh .ply-rhw{flex-direction:column;align-items:stretch}
 html.eh-ply-full #eh-ply:not(.ply-vid) .ply-wh .ply-rh{flex-direction:column;align-items:stretch;gap:10px;padding:0}
