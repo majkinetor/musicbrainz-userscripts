@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.123953
+// @version      2026.12.02.173948
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14525,6 +14525,8 @@ const PLY_I = {
     crel: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',
     crec: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/>',
     win: '<rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="M13 3h8v8M21 3l-8 8"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    unfull: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
     back: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
     vol: '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
     vol1: '<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16 9a4 4 0 0 1 0 6"/>',
@@ -15478,7 +15480,7 @@ function plyClose() {
     document.getElementById('eh-ply')?.remove();
     document.getElementById('eh-ply-menu')?.remove();
     if (plyCtl) { plyCtl.remove(); plyCtl.innerHTML = ''; }
-    document.documentElement.classList.remove('eh-ply-bar');
+    document.documentElement.classList.remove('eh-ply-bar', 'eh-ply-full');
     plyPin();
     plyMark();
     if (PLY_WINDOW) { plySend({ type: 'closed', id: PLY_ID }); window.close(); }
@@ -15836,7 +15838,7 @@ const plyUnhold = () => document.documentElement.removeAttribute('data-eh-ply-ho
 function plyPin() {
     if (ehOn && document.documentElement.hasAttribute('data-eh-theme')) plyUnhold();
     const t = ply.q[ply.i], pin = document.getElementById('eh-pin'), html = document.documentElement;
-    const id = t && plyCtl && S.playerPlace === 'chip' && ehOn && pin && !pin.hidden ? pin.querySelector('.pident') : null;
+    const id = t && plyCtl && S.playerPlace === 'chip' && !plyFull && ehOn && pin && !pin.hidden ? pin.querySelector('.pident') : null;
     if (pin) pin.classList.toggle('eh-ply', !!id);
     html.classList.toggle('eh-ply-pin', !!id);
     if (id) { if (id.nextElementSibling !== plyCtl) id.after(plyCtl); }
@@ -15849,6 +15851,24 @@ function plyPin() {
     // so Credit Hoarder's and Art Station's pinned bars sit under it rather than behind it
     if (pin && window.ResizeObserver && !pin.ehPinRo) { pin.ehPinRo = new window.ResizeObserver(pinH); pin.ehPinRo.observe(pin); }
 }
+// the tab's full page player: the window's layout (controls, video, playlist) over the whole tab, kept for the tab's session.
+// var and a function declaration: plyDraw can run while the script starts
+var plyFull = (() => { try { return sessionStorage.getItem('eh-ply-full') === '1'; } catch (e) { return false; } })();
+function plyFullSet(on) {
+    if (PLY_WINDOW) return;
+    plyFull = !!on;
+    try { if (plyFull) sessionStorage.setItem('eh-ply-full', '1'); else sessionStorage.removeItem('eh-ply-full'); } catch (e) {}
+    PLOG.info(plyFull ? 'the player fills the tab' : 'the player goes back to its bar');
+    document.querySelector('#eh-ply-menu .ply-x')?.click();
+    if (!plyFull) document.querySelectorAll('#eh-ply > .ply-wl,#eh-ply > .ply-wh').forEach(n => n.remove());
+    if (ply.i >= 0) plyDraw();
+}
+// Esc leaves the full page, unless something else on it took the key
+document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape' || ev.defaultPrevented || !plyFull || ply.i < 0 || PLY_WINDOW || document.getElementById('eh-ply-menu')) return;
+    ev.preventDefault(); plyFullSet(false);
+});
+document.addEventListener('click', ev => { if (ev.target.closest?.('#eh-ply-menu .ply-full')) { ev.preventDefault(); ev.stopPropagation(); plyFullSet(true); } }, true);
 const plyB = (k, tip, extra = '', cls = '') => `<button type="button" class="ply-b${cls}" data-ply="${k}" aria-label="${esc(tip.split('\n')[0])}" data-tip="${esc(tip)}"${extra}>${SVG(PLY_I[k])}</button>`;
 const plyLogo = n => stIcon('listenbrainz', n).replace('<svg', '<svg aria-hidden="true"');
 // when ListenBrainz counts a listen: half the track or four minutes, whichever comes first
@@ -15856,7 +15876,8 @@ const plyDue = t => Math.min(t.len ? t.len / 2 : 240000, 240000);
 function plyDraw() {
     if (!S.player && ply.i >= 0) { plyClose(); return; }
     const t = ply.q[ply.i]; if (!t) return;
-    const root = plyRoot(), bar = PLY_WINDOW || S.playerPlace !== 'chip';
+    const full = plyFull && !PLY_WINDOW, root = plyRoot(), bar = PLY_WINDOW || full || S.playerPlace !== 'chip';
+    document.documentElement.classList.toggle('eh-ply-full', full);
     root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '');
     plyBoxApply();
     plyCtl.className = 'mbu-ui ply-ctl pb' + (bar ? ' pa' : '');
@@ -15879,7 +15900,8 @@ function plyDraw() {
     const prog = ply.ctl && t.len ? `<span class="ply-pr seek" data-ply="seek" aria-label="Position"><i></i>${bar ? '' : '<b class="ply-hv"></b>'}</span>` : '<span class="ply-pr" aria-hidden="true"><i></i></span>';
     const menu = `<button type="button" class="ply-b ply-lb${lb && t.ok != null ? ' sent' : ''}" data-ply="lb" aria-haspopup="menu" aria-label="Playing from ${esc(p.name)}" data-tip="Playing from ${esc(p.name)}${lb && t.ok != null ? '\nListen sent' : ''}\nClick: sources, ListenBrainz, stop${plySrcUrl(p) ? '\nRight-click: open on ' + esc(p.name) : ''}">${icon(p, 18)}</button>`;
     const v = +S.playerVol, vol = plyHasVol() ? `<span class="ply-vg"><button type="button" class="ply-b" data-ply="mute" aria-pressed="${!v}" aria-label="${v ? 'Mute' : 'Unmute'}" data-tip="${esc(plyVolTip(v))}" data-tip-place="left">${plyVolIc(v)}</button><span class="ply-vp"><b class="ply-vn">${v}</b><input type="range" class="ply-vol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume"></span></span>` : '';
-    plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}`; });
+    const unfull = full ? plyB('unfull', 'Back to the bar\nEsc') : '';
+    plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}${unfull}`; });
     const im = plyCtl.querySelector('.ply-cov img');
     if (im?.dataset.plyrel) plyCoverWire(im); else if (im) im.onerror = () => im.closest('.ply-cov')?.remove();
     if (plyVgOpen) plyCtl.querySelector('.ply-vg')?.classList.add('vo');
@@ -15890,10 +15912,11 @@ function plyDraw() {
     plyMark();
     plyFit();
     plyListPaint();
-    if (PLY_WINDOW) plyWinList(root);
+    if (PLY_WINDOW || full) plyWinList(root);
     lbFeedback();
 }
-// the window's playlist: every track, the one playing marked; a click plays it
+// the window's playlist: every track, the one playing marked; a click plays it.
+// The tab's full page puts the release head beside it, in a column of its own, with a large cover
 function plyWinList(root) {
     let l = root.querySelector('.ply-wl');
     if (!l) {
@@ -15902,11 +15925,19 @@ function plyWinList(root) {
         root.append(l);
     }
     // the header and the rows are redrawn only when they change, so the cover doesn't reload with every track
+    let at = l;
+    if (plyFull && !PLY_WINDOW) {
+        at = root.querySelector('.ply-wh');
+        if (!at) { at = document.createElement('div'); at.className = 'ply-wh'; l.before(at); }
+    }
     const head = plyRelHead(ply.q[ply.i], false), rows = plyRows(false);
-    if (l._head !== head) {
-        l._head = head;
-        plyKeepCovers(l, () => { l.querySelector('.ply-rhw')?.remove(); if (head) l.insertAdjacentHTML('afterbegin', plyRelHead(ply.q[ply.i])); });
-        if (head) plyCoverWire(l.querySelector('.ply-rhw img'));
+    if (at._head !== head) {
+        at._head = head;
+        plyKeepCovers(at, () => { at.querySelector('.ply-rhw')?.remove(); if (head) at.insertAdjacentHTML('afterbegin', plyRelHead(ply.q[ply.i])); });
+        const im = at.querySelector('.ply-rhw img');
+        if (head) plyCoverWire(im);
+        // the large cover: the archive's 500 px front once it loads, over the 250 px one
+        if (at !== l && im?.dataset.plyrel && /front-250$/.test(im.getAttribute('src') || '')) { const big = new Image(), u = im.getAttribute('src').replace(/250$/, '500'); big.onload = () => { if (im.isConnected) im.src = u; }; big.src = u; }
     }
     plyHeadPaint(); plyHeadLoad(ply.q[ply.i]);
     if (l._rows !== rows) {
@@ -15984,6 +16015,7 @@ function plyClick(ev) {
     else if (k === 'src') plySrcMenu(b, ply.q[ply.i], plySrc);
     else if (k === 'lb' || k === 'more') plyLbMenu(b);
     else if (k === 'list') plyListMenu(b);
+    else if (k === 'unfull') plyFullSet(false);
 }
 // a track's number, with its disc's when the release has more than one
 const plyNo = (t, i = ply.q.indexOf(t)) => String(i + 1);
@@ -16394,7 +16426,7 @@ function plyListPaint() {
     plyHeadLoad(ply.q[ply.i]);
 }
 function plyListMenu(btn) {
-    plyMenu(btn, '<div class="ply-top"><div class="ply-list-head">' + plyRelHead(ply.q[ply.i]) + '</div><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyTot() + plyLoadHead() + (ply.q.length > 1 ? '<button type="button" class="qfb" aria-label="Filter the playlist" aria-expanded="false" data-tip="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" class="qf" tabindex="-1" placeholder="Filter" aria-label="Filter the playlist" autocomplete="off">' : '') + '<button type="button" class="qfb ply-share" aria-label="Copy a share link of the playlist" data-tip="Copy a share link&#10;Plays this playlist in Event Horizon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button><button type="button" class="mbu-ov-x ply-x" aria-label="Close" data-tip="Close">✕</button></div></div>' + plyRows(true),
+    plyMenu(btn, '<div class="ply-top"><div class="ply-list-head">' + plyRelHead(ply.q[ply.i]) + '</div><div class="hd"><span>Playlist</span>' + plyCounts(false) + plyTot() + plyLoadHead() + (ply.q.length > 1 ? '<button type="button" class="qfb" aria-label="Filter the playlist" aria-expanded="false" data-tip="Filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><input type="search" class="qf" tabindex="-1" placeholder="Filter" aria-label="Filter the playlist" autocomplete="off">' : '') + '<button type="button" class="qfb ply-share" aria-label="Copy a share link of the playlist" data-tip="Copy a share link&#10;Plays this playlist in Event Horizon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>' + (PLY_WINDOW ? '' : '<button type="button" class="qfb ply-full" aria-label="Full page" data-tip="Full page&#10;The player fills the tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + PLY_I.full + '</svg></button>') + '<button type="button" class="mbu-ov-x ply-x" aria-label="Close" data-tip="Close">✕</button></div></div>' + plyRows(true),
         ({ k }) => { const i = +String(k).slice(1); if (i >= 0 && i < ply.q.length && i !== ply.i) { PLOG.info('picked from the playlist', i + 1); plyGo(i, ply.pref); } }, 'player');
     document.getElementById('eh-ply-menu')._sig = plyQSig();
     plyListPaint();
@@ -16687,13 +16719,30 @@ html[data-eh-ply-hold] #eh-ply{visibility:hidden}
 .ply-ctl .mbu-ov-x{position:static;flex:none}
 html.eh-ply-bar #eh-secfab{bottom:76px}
 html.eh-ply-bar body{padding-bottom:48px}
-html.eh-ply-win,html.eh-ply-win body{overflow:hidden!important}
+html.eh-ply-win,html.eh-ply-win body,html.eh-ply-full,html.eh-ply-full body{overflow:hidden!important}
 html.eh-ply-win body{padding:0!important}
-html.eh-ply-win #eh-ply{inset:0;display:flex;flex-direction:column;background:var(--surface,#fff)}
-html.eh-ply-win #eh-ply>.ply-ctl.pb.pa{position:relative;order:0;flex:none;justify-content:flex-start;border-width:0 0 1px}
-html.eh-ply-win .pa .ply-vp{bottom:auto;top:100%}
-html.eh-ply-win #eh-ply:not(.ply-novid) .ply-dock{position:static;order:1;flex:none;width:auto;max-width:none;margin:8px;}
-html.eh-ply-win .ply-wl{order:2;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
+:is(html.eh-ply-win,html.eh-ply-full) #eh-ply{inset:0;display:flex;flex-direction:column;background:var(--surface,#fff)}
+:is(html.eh-ply-win,html.eh-ply-full) #eh-ply>.ply-ctl.pb.pa{position:relative;order:0;flex:none;justify-content:flex-start;border-width:0 0 1px}
+:is(html.eh-ply-win,html.eh-ply-full) .pa .ply-vp{bottom:auto;top:100%}
+:is(html.eh-ply-win,html.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock{position:static;order:1;flex:none;width:auto;max-width:none;margin:8px;}
+:is(html.eh-ply-win,html.eh-ply-full) .ply-wl{order:2;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
+html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{padding:0 max(16px,calc((100% - 1100px) / 2))}
+html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{margin:8px}
+html.eh-ply-full .ply-wh{order:1;flex:none}
+@media(min-width:800px){
+html.eh-ply-full #eh-ply{display:grid;grid-template:auto auto 1fr/minmax(260px,400px) minmax(0,660px);justify-content:center;column-gap:28px}
+html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{grid-column:1/-1;grid-row:1}
+html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply.ply-novid .ply-dock{grid-column:1;grid-row:2;align-self:start}
+html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{margin:20px 0 0}
+html.eh-ply-full .ply-wh{grid-column:1;grid-row:3;align-self:start;padding-top:20px}
+html.eh-ply-full .ply-wl{grid-column:2;grid-row:2/4;padding:16px 0}
+html.eh-ply-full .ply-wh .ply-rhw{flex-direction:column;align-items:stretch;border:0}
+html.eh-ply-full .ply-wh .ply-rh{flex-direction:column;align-items:stretch;gap:12px;padding:0}
+html.eh-ply-full .ply-wh .ply-rh img,html.eh-ply-full .ply-wh .ply-rhi{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+html.eh-ply-full .ply-wh .ply-rh .rt b{font-size:20px}
+html.eh-ply-full .ply-wh .ply-rh .rt small{font-size:14px}
+html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
+}
 .ply-wl .qi{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;padding:6px 9px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ply-group{padding:8px 9px 4px;color:var(--muted,#777);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .ply-group.cv{text-decoration:none}
@@ -16739,10 +16788,10 @@ html.eh-ply-win .ply-wl{order:2;flex:1;min-height:0;overflow:hidden auto;overscr
 #eh-ply .ply-rs{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.8) 60%,transparent 60%,transparent 70%,rgba(255,255,255,.8) 70%,rgba(255,255,255,.8) 80%,transparent 80%)}
 #eh-ply .ply-dock:hover>.ply-mv,#eh-ply .ply-dock:hover>.ply-rs,#eh-ply .ply-dock.ply-drag>.ply-mv,#eh-ply .ply-dock.ply-drag>.ply-rs{opacity:1}
 #eh-ply .ply-dock.ply-drag iframe{pointer-events:none}
-#eh-ply.ply-novid .ply-mv,#eh-ply.ply-novid .ply-rs,html.eh-ply-win #eh-ply .ply-mv,html.eh-ply-win #eh-ply .ply-rs{display:none}
+#eh-ply.ply-novid .ply-mv,#eh-ply.ply-novid .ply-rs,:is(html.eh-ply-win,html.eh-ply-full) #eh-ply .ply-mv,:is(html.eh-ply-win,html.eh-ply-full) #eh-ply .ply-rs{display:none}
 #eh-ply.ply-vid .ply-dock iframe:not(.ply-nx):not(.ply-old){height:auto;aspect-ratio:16/9}
-html:not(.eh-ply-win) #eh-ply:not(.ply-novid) .ply-dock.ply-moved{left:var(--ply-bx);top:var(--ply-by);right:auto;bottom:auto}
-html:not(.eh-ply-win) #eh-ply:not(.ply-novid) .ply-dock.ply-sized{width:var(--ply-bw);max-width:calc(100vw - 16px)}
+html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-moved{left:var(--ply-bx);top:var(--ply-by);right:auto;bottom:auto}
+html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-sized{width:var(--ply-bw);max-width:calc(100vw - 16px)}
 #eh-ply .ply-dock iframe{display:block;width:100%;border:0}
 #eh-ply.ply-novid .ply-dock{width:1px;height:1px;opacity:0;pointer-events:none;border:0}
 #eh-ply .ply-dock iframe.ply-nx,#eh-ply .ply-dock iframe.ply-old{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -16753,7 +16802,7 @@ html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 @supports selector(::-webkit-scrollbar){.ply-menu{scrollbar-width:auto;scrollbar-color:auto}.ply-menu::-webkit-scrollbar{width:6px;height:6px;background:transparent}.ply-menu::-webkit-scrollbar-thumb{background:var(--mbu-border);border-radius:3px}.ply-menu::-webkit-scrollbar-button{display:none}}
 .ply-menu .hd{display:flex;align-items:center;gap:7px;padding:6px 9px 4px;color:var(--muted,#777);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 .ply-menu .hd .qf{margin-left:auto;width:150px;min-width:0;padding:3px 7px;border:1px solid var(--line,#ddd);border-radius:5px;background:transparent;color:var(--text,#222);font:12px/1.3 system-ui,sans-serif;text-transform:none;letter-spacing:0;outline:0}
-.ply-menu .hd .qfb{flex:none;margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted,#777);cursor:pointer}.ply-menu .hd .qfb:hover{color:var(--accent,#ba478f)}.ply-menu .hd .qfb svg{width:17px;height:17px}.ply-menu .hd:not(.qo) .qf{display:none}.ply-menu .hd.qo .qfb:not(.ply-share){display:none}.ply-menu .hd .qfb.ply-share{margin-left:4px}.ply-menu .hd .qfb+.qf{margin-left:auto}.ply-menu .hd .qfb~.ply-x{margin-left:4px}
+.ply-menu .hd .qfb{flex:none;margin-left:auto;display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted,#777);cursor:pointer}.ply-menu .hd .qfb:hover{color:var(--accent,#ba478f)}.ply-menu .hd .qfb svg{width:17px;height:17px}.ply-menu .hd:not(.qo) .qf{display:none}.ply-menu .hd.qo .qfb:not(.ply-share):not(.ply-full){display:none}.ply-menu .hd .qfb.ply-share,.ply-menu .hd .qfb.ply-full{margin-left:4px}.ply-menu .hd .qfb+.qf{margin-left:auto}.ply-menu .hd .qfb~.ply-x{margin-left:4px}
 .ply-menu .ply-mvol{display:none;align-items:center;gap:8px;padding:4px 9px}.ply-menu .ply-mv{flex:1;min-width:0;accent-color:var(--accent,#ba478f)}@media(max-width:600px){.ply-menu .ply-mvol{display:flex}}
 .ply-menu .hd .qf:focus{border-color:var(--accent,#ba478f)}
 .ply-menu .qi[hidden]{display:none}

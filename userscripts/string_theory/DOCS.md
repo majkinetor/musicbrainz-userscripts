@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-02 18:30 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-02 18:40 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -961,7 +961,11 @@ The player is on unless **Enable player** is turned off in the settings. The pla
 
 It plays from the sources in [Player sources](#player-sources). When a track has links to several of them, **Sources** in the settings decides which one plays: drag a source to move it, click it to turn it off. The tracklist's link order does not matter. The next track loads ahead, and **Crossfade** blends the two tracks, except from one SoundCloud track into another.
 
-Click the track name for the queue. Drag a track to move it, or a release heading to move all its tracks. Its head counts the releases and loose recordings: the releases count shows their covers as a grid in place of the tracks, and a cover jumps to its release, drag moves its tracks, right-click removes them; the recordings count jumps to them. Next to the counts it shows the total length and how much of it is left to play. While a collection loads, the head shows how many of its entries are loaded. Right-click Play to cycle repeat; **Shuffle** plays each track once in random order; the wheel winds five seconds. The source menu also has:
+Click the track name for the queue. Drag a track to move it, or a release heading to move all its tracks. Its head counts the releases and loose recordings: the releases count shows their covers as a grid in place of the tracks, and a cover jumps to its release, drag moves its tracks, right-click removes them; the recordings count jumps to them. Next to the counts it shows the total length and how much of it is left to play. While a collection loads, the head shows how many of its entries are loaded. Right-click Play to cycle repeat; **Shuffle** plays each track once in random order; the wheel winds five seconds.
+
+**Full page**, the corner arrows in the playlist's head, makes the player fill the tab: the controls on top, the playing release with a large cover on the left, and the playlist beside it. The tab keeps it until it closes. **Esc** or the arrows in the controls bring back the bar.
+
+The source menu also has:
 
 - **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it.
 - **Load collection** and **Save playlist as collection**.
