@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.02.105332
+// @version      2026.12.02.105856
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -3544,7 +3544,6 @@ Click: open the label`;
    * Self-contained: Apollo stays fully independent of Credit Hoarder. Gated by
    * the "Discogs artist link matching" option. Resolves one slot at a time
    * (matchModel is already sequential), waiting + retrying on rate limits. */
-  const DISCOGS_TOKEN = 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ';
   // Scrape the release's Discogs link from the page — edit-relationships anchors
   // or the release editor's external-link inputs. First match wins (#224).
   let _discogsUrlLogged = false;
@@ -3573,7 +3572,8 @@ Click: open the label`;
     const url = discogsReleaseUrlFromPage();
     if (!url) { _discogsMap = { url: null, map: null }; return null; }
     if (!force && _discogsMap.url === url && _discogsMap.map) return _discogsMap.map;
-    const api = `${url.replace('https://www.discogs.com/release/', 'https://api.discogs.com/releases/')}?token=${DISCOGS_TOKEN}`;
+    // #1150: the user's token from Platform Check's Authentication, else the built-in one (mbuDiscogsHeaders)
+    const api = url.replace('https://www.discogs.com/release/', 'https://api.discogs.com/releases/');
     // #281: the Discogs API (one shared token) is rate-limited — a 429 used to make
     // the fetch return null, which was then CACHED as an empty map, so the whole
     // session showed no links until a full page reload. Retry with backoff, and
@@ -3582,7 +3582,7 @@ Click: open the label`;
     // empty), keyed by URL.
     for (let attempt = 0; attempt < 4; attempt++) {
       let r;
-      try { r = await mbnLog(api); }
+      try { r = await mbnLog(api, { headers: mbuDiscogsHeaders() }); }
       catch (e) { Log.cat('Discogs').warn('fetch failed —', e.message); await _sleep(800 * (attempt + 1)); continue; }   // network → retry, don't cache
       if (r.status === 429 || r.status === 503) {                       // rate limited → back off, don't cache
         const ra = parseInt(r.headers.get('retry-after') || '', 10);

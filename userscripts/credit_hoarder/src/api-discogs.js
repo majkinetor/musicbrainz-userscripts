@@ -1,6 +1,15 @@
 import { mbnLog } from '../../../dev/net/mb-gate.mjs';
 // Discogs API wrappers and URL helpers.
 
+// #1150: Discogs' API wants a token: the user's own, from Platform Check's Authentication (the shared
+// setting discogsToken), else the suite's built-in one (ST-UI's MBU_DISCOGS_TOKEN, out of reach here).
+// A header, not ?token=, so the network log never shows it.
+function discogsInit() {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem('mbu.discogsToken')); } catch (e) { /* storage blocked */ }
+    return { headers: { Authorization: 'Discogs token=' + (t || 'gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ') } };
+}
+
 const DISCOGS_URL_RE = /^https?:\/\/(?:www|api)\.discogs\.com\/(?:(?:(?!sell).+|sell.+)\/)?(master|release|artist|label)s?\/(\d+)(?:[^?#]*)(?:\?noanv=1|\?anv=[^=]+)?$/i;
 
 /**
@@ -60,7 +69,8 @@ export function getDiscogsReleaseData(url) {
         `${url.replace(
             'https://www.discogs.com/release/',
             'https://api.discogs.com/releases/'
-        )}?token=gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ`
+        )}`,
+        discogsInit()
     )
         .then(body => body.json())
         .then(json => {
@@ -101,7 +111,7 @@ const _entityDataCache = new Map();
 export function getDiscogsEntityData(resourceUrl) {
     if (!resourceUrl) return Promise.resolve(null);
     if (_entityDataCache.has(resourceUrl)) return Promise.resolve(_entityDataCache.get(resourceUrl));
-    return mbnLog(`${resourceUrl}?token=gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ`)
+    return mbnLog(resourceUrl, discogsInit())
         // #623 (sweep): only "no such entity" is remembered. A throttled (429) or failed
         // lookup used to be cached as null for the whole session, so one Discogs rate
         // limit hid that profile until a reload; now the next open asks again.
