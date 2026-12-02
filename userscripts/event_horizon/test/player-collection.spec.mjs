@@ -120,3 +120,40 @@ test('makes a new collection right in the collections picker, holding the record
     await expect(page.locator(`a[href="/recording/${rec.mbid}"]`).first()).toBeVisible({ timeout: 30000 });
   } finally { await page.request.post(`${mb}/collection/${gid}/own_collection/delete`, { form: {} }); }
 });
+
+test('the full page collects a playlist row that is not playing', { tag: ['@sandbox', '@login'] }, async ({ page, context, inject }) => {
+  const mb = 'https://test.musicbrainz.org';
+  await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
+  await page.goto(mb); await requireLogin(page);
+  const first = await pristine(page, 'standalone-recording');
+  const second = await pristine(page, 'standalone-recording');
+  await page.goto(mb);
+  await inject('event_horizon', { waitFor: '__ehPlayerTest' });
+  const links = [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }];
+  await page.evaluate(({ first, second, links }) => {
+    window.__ehPlayerTest.recording({ id: first.mbid, title: 'First', ac: [], links }, []);
+    window.__ehPlayerTest.recording({ id: second.mbid, title: 'Second', ac: [], links }, [], true);
+  }, { first, second, links });
+  await page.locator('[data-ply="list"]').click();
+  await page.locator('#eh-ply-menu .ply-full').click();
+  const row = page.locator('#eh-ply .ply-wl .qi[data-i="1"]');
+  await row.hover();
+  await row.locator('.qc[data-qc="rec"]').click({ button: 'right' });
+  const menu = page.locator('#eh-ply-coll');
+  await menu.locator('[data-cnew]').click();
+  const name = 'Row collect ' + Date.now();
+  await menu.locator('form.cn [name=n]').fill(name);
+  const created = page.waitForResponse(r => r.request().method() === 'POST' && r.url().includes('/collection/create'));
+  await menu.locator('form.cn button[type=submit]').click();
+  const res = await created;
+  const gid = res.headers().location?.match(/\/collection\/([0-9a-f-]{36})/)?.[1];
+  expect(gid, `status ${res.status()}`).toBeTruthy();
+  try {
+    await expect(menu.locator(`[data-cc="${gid}"]`)).toHaveAttribute('aria-checked', 'true');
+    // the row did not start playing
+    expect((await page.evaluate(() => window.__ehPlayerTest.state())).i).toBe(0);
+    await page.goto(`${mb}/collection/${gid}`);
+    await expect(page.locator(`a[href="/recording/${second.mbid}"]`).first()).toBeVisible({ timeout: 30000 });
+    await expect(page.locator(`a[href="/recording/${first.mbid}"]`)).toHaveCount(0);
+  } finally { await page.request.post(`${mb}/collection/${gid}/own_collection/delete`, { form: {} }); }
+});

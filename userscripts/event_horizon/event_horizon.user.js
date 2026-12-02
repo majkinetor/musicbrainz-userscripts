@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.194201
+// @version      2026.12.02.195337
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15044,8 +15044,8 @@ function plyMoveRel(rel, to, after) {
 document.addEventListener('contextmenu', ev => {
     const c = ev.target.closest && ev.target.closest('.ply-menu .ply-grid .ply-sc[data-grel]');
     if (c) { ev.preventDefault(); ev.stopPropagation(); plyRemoveRel(c.dataset.grel); return; }
-    if (ev.target.closest?.('.qv')) return;
-    const pu = ev.target.closest?.('.ply-menu .qp[data-pu],.ply-wl .qp[data-pu]');
+    if (ev.target.closest?.('.qv,.qc')) return;
+    const pu =ev.target.closest?.('.ply-menu .qp[data-pu],.ply-wl .qp[data-pu]');
     if (pu) { ev.preventDefault(); ev.stopPropagation(); PLOG.info('opening a playlist track on its source', pu.dataset.pu); window.open(pu.dataset.pu, '_blank', 'noopener'); return; }
     const x = ev.target.closest && ev.target.closest('.ply-menu .qi,.ply-wl .qi,.ply-menu .ply-group[data-qx],.ply-wl .ply-group[data-qx]'); if (!x) return;
     const [a, b] = (x.dataset.qx || (x.dataset.k || '').replace(/^q/, '') || x.dataset.i || '').split('-').map(Number);
@@ -16158,6 +16158,33 @@ async function collDefApply(key, st, pick, paint) {
 const PLY_RGCV = { has: id => CAA_CV.has('release-group/' + id), get: id => CAA_CV.get('release-group/' + id), set: (id, u) => CAA_CV.set('release-group/' + id, u) };
 document.addEventListener('load', ev => { const im = ev.target; if (im.matches?.('img.ply-rhc')) PLY_RGCV.set(im.dataset.rg, im.src); }, true);
 document.addEventListener('error', ev => { const im = ev.target; if (!im.matches?.('img.ply-rhc')) return; caaRetry(im, () => { PLY_RGCV.set(im.dataset.rg, ''); im.remove(); }); }, true);
+function plyCollState(key, type) {
+    const what = type === 'rel' ? 'release' : 'recording', d = plyCollDef(type), x = COLLECTIONS.get(key);
+    const row = d && x && x.rows && x.rows.find(r => r.id === d.id), on = !!(row && row.on), ins = collectionsIn(x);
+    const tip = 'Collect ' + what + (d ? ' · "' + plyCollName(d, x) + '"' : '') + collectionsInTip(ins) + (d ? '\nClick: ' + (on ? 'remove' : 'add') + ' this ' + what : '\nClick: choose a collection') + '\nRight-click: your ' + what + ' collections';
+    return { on, ins, tip, busy: !!(x && (x.busy || x.loading)) };
+}
+// a playlist row's collect icon on the full page: the recording left of its length, the release in its heading
+function plyQc(t, type) {
+    const key = plyCollKey(t, type); if (!key) return '';
+    const c = plyCollState(key, type);
+    return `<span class="qc${c.on ? ' on' : ''}${c.busy ? ' busy' : ''}" role="button" data-qc="${type}" data-qck="${key}" aria-label="Collect ${type === 'rel' ? 'release' : 'recording'}" data-colltip data-tip="${esc(c.tip)}">${SVG(PLY_I['c' + type])}</span>`;
+}
+const plyQcOn = () => plyFull && !PLY_WINDOW && !!ME;
+function plyQcPaint(key) {
+    document.querySelectorAll('.qc[data-qck]').forEach(b => { if (b.dataset.qck !== key) return; const c = plyCollState(key, b.dataset.qc); b.classList.toggle('on', c.on); b.classList.toggle('busy', c.busy); b.dataset.tip = c.tip; });
+}
+const plyQcTrack = b => { const [type, id] = b.dataset.qck.split('/'); return ply.q.find(t => (type === 'release' ? t.rel : t.rid) === id); };
+document.addEventListener('click', ev => {
+    const b = ev.target.closest?.('.qc[data-qck]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const t = plyQcTrack(b); if (t) plyCollClick(b, b.dataset.qc, t);
+}, true);
+document.addEventListener('contextmenu', ev => {
+    const b = ev.target.closest?.('.qc[data-qck]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const t = plyQcTrack(b); if (t) plyCollPick(b, b.dataset.qc, t);
+}, true);
 function plyHeadBtns(t) {
     if (!t) return '';
     let h = '';
@@ -16165,10 +16192,8 @@ function plyHeadBtns(t) {
         const key = plyCollKey(t, type);
         if (!key && type === 'rel' && ME && t.rid && !t.rel) { h += `<button type="button" class="ply-pa" data-pa="rel" aria-disabled="true" aria-label="Collect release" data-tip="Collect release&#10;This recording plays without a release">${SVG(PLY_I.crel)}</button>`; continue; }
         if (!key) continue;
-        const what = type === 'rel' ? 'release' : 'recording', d = plyCollDef(type), x = COLLECTIONS.get(key);
-        const row = d && x && x.rows && x.rows.find(r => r.id === d.id), on = !!(row && row.on), ins = collectionsIn(x);
-        const tip = 'Collect ' + what + (d ? ' · "' + plyCollName(d, x) + '"' : '') + collectionsInTip(ins) + (d ? '\nClick: ' + (on ? 'remove' : 'add') + ' this ' + what : '\nClick: choose a collection') + '\nRight-click: your ' + what + ' collections';
-        h += `<button type="button" class="ply-pa${on ? ' on' : ''}${x && (x.busy || x.loading) ? ' busy' : ''}" data-pa="${type}" aria-pressed="${on}" aria-label="Collect ${what}" data-colltip data-tip="${esc(tip)}">${SVG(PLY_I['c' + type])}${collBadge(ins.length)}</button>`;
+        const what = type === 'rel' ? 'release' : 'recording', { on, ins, tip, busy } = plyCollState(key, type);
+        h += `<button type="button" class="ply-pa${on ? ' on' : ''}${busy ? ' busy' : ''}" data-pa="${type}" aria-pressed="${on}" aria-label="Collect ${what}" data-colltip data-tip="${esc(tip)}">${SVG(PLY_I['c' + type])}${collBadge(ins.length)}</button>`;
     }
     if (t.rid) {
         const tok = lbToken(), sc = lbScore(t.rid), tip = !tok ? 'Love this track on ListenBrainz\nAdd your ListenBrainz token in the settings to use it' : plyMkTip(sc);
@@ -16209,21 +16234,23 @@ function plyHeadLoad(t) {
 function plyCollPaint(key) {
     const t = ply.q[ply.i];
     if (t && (key === plyCollKey(t, 'rel') || key === plyCollKey(t, 'rec'))) plyHeadPaint();
+    plyQcPaint(key);
     const p = document.getElementById('eh-ply-coll'); if (p && p.dataset.key === key) plyCollDraw(p);
 }
-function plyCollClick(btn, type) {
-    return collDefApply(plyCollKey(ply.q[ply.i], type), type, () => { if (btn) plyCollPick(btn, type); }, plyHeadPaint);
+function plyCollClick(btn, type, t = ply.q[ply.i]) {
+    const key = plyCollKey(t, type);
+    return collDefApply(key, type, () => { if (btn) plyCollPick(btn, type, t); }, () => { plyHeadPaint(); plyQcPaint(key); });
 }
 // the picker: the user's collections of this type, each toggling the item, and which one a click uses
 let plyCollShut = () => {};
-function plyCollPick(btn, type) {
-    const key = plyCollKey(ply.q[ply.i], type); if (!key) return;
+function plyCollPick(btn, type, t = ply.q[ply.i]) {
+    const key = plyCollKey(t, type); if (!key) return;
     plyCollShut();
     if (!document.getElementById('eh-ply-css')) plyRoot();
     const m = document.createElement('div'); m.id = 'eh-ply-coll'; m.className = 'mbu-ui ply-menu'; m.setAttribute('role', 'menu');
     m.dataset.key = key; m.dataset.type = type; m._btn = btn; m._draw = () => plyCollDraw(m);
     document.documentElement.append(m);
-    const off = ev => { if (!m.contains(ev.target) && !ev.target.closest?.('[data-pa="' + type + '"]')) plyCollShut(); };
+    const off = ev => { if (!m.contains(ev.target) && !ev.target.closest?.('[data-pa="' + type + '"],.qc')) plyCollShut(); };
     const esck = ev => { if (ev.key !== 'Escape' || !m.isConnected) return; ev.preventDefault(); ev.stopPropagation(); plyCollShut(); };
     plyCollShut = () => { m.remove(); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', esck, true); plyCollShut = () => {}; };
     setTimeout(() => { if (m.isConnected) document.addEventListener('pointerdown', off, true); });
@@ -16237,7 +16264,7 @@ function plyCollPick(btn, type) {
     });
     m.addEventListener('contextmenu', ev => {
         const b = ev.target.closest('[data-cc]'); if (!b) return;
-        ev.preventDefault(); collDefToggle(key, type, b.dataset.cc); plyCollDraw(m); plyHeadPaint();
+        ev.preventDefault(); collDefToggle(key, type, b.dataset.cc); plyCollDraw(m); plyHeadPaint(); document.querySelectorAll('.qc[data-qck]').forEach(q => plyQcPaint(q.dataset.qck));
     });
     m.addEventListener('submit', ev => { ev.preventDefault(); plyCollNewSave(m, ev.target); });
     plyCollDraw(m);
@@ -16355,12 +16382,12 @@ document.addEventListener('contextmenu', ev => {
     if (b.dataset.pa === 'love') lbHate(ply.q[ply.i]); else plyCollPick(b, b.dataset.pa);
 });
 // a release's group heading carries its cover, its title, and its year and track count under it
-function plyGroupHead(x, group, n, i) {
+function plyGroupHead(x, group, n, i, qc = false) {
     if (n < 0) n = ply.q.length - i;
     const rm = ` data-qx="${i}-${i + n}"`;
     if (group === 'recordings' || !x.rel) return `<div class="ply-group"${rm}${group === 'recordings' ? ' data-pg="rec"' : ''} data-tip="Drag to move these ${n}; right-click removes them from the playlist"><span>${esc(group === 'recordings' ? 'Recordings' : x.relTitle || 'Release')}</span></div>`;
     const src = PLY_CV.has(x.rel) ? PLY_CV.get(x.rel) : x.front ? caaSrc('release', x.rel) : '';
-    return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; drag to move its ${n}, right-click removes them from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"><span>${esc(x.relTitle || 'Release')}<small>${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span></a>`;
+    return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; drag to move its ${n}, right-click removes them from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"><span>${esc(x.relTitle || 'Release')}<small>${x.relAc ? esc(x.relAc) + ' · ' : ''}${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span>${qc ? plyQc(x, 'rel') : ''}</a>`;
 }
 // the playlist head's counts: its releases (a click shows their covers as a grid in place of the rows, a cover's click goes to its release)
 // and its loose recordings (a click goes to their section, the next one on each click)
@@ -16450,11 +16477,12 @@ document.addEventListener('click', ev => {
 function plyGroupCovers(root) { root?.querySelectorAll('.ply-group img:not([data-w])').forEach(im => { im.dataset.w = 1; plyCoverWire(im); }); }
 function plyRows(menu) {
     let previous = null;
+    const qc = !menu && plyQcOn();
     return ply.q.map((x, i) => {
         const group = x.standalone || !('relAc' in x) ? 'recordings' : 'release:' + x.rel + ':' + (x.batch || '');
-        const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i) : '';
+        const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i, qc) : '';
         previous = group;
-        return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}>${plyMk(x)}<span class="qn">${esc(plyNo(x, i))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
+        return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}>${plyMk(x)}<span class="qn">${esc(plyNo(x, i))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}${qc ? plyQc(x, 'rec') : ''}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
     }).join('') + (menu ? plyLoaderRow() : '');
 }
 const plyQSig = () => ply.q.map(t => t.key + ' ' + t.rel + ' ' + (t.batch || '')).join('|');
@@ -16849,6 +16877,14 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-wl .qt small{margin-left:6px;color:var(--muted,#777);font-size:12px;font-weight:normal}
 .ply-wl .qp{flex:none;display:inline-grid;place-items:center;width:16px;height:16px;opacity:.85}
 .ply-wl .qp img,.ply-wl .qp svg{width:16px;height:16px}
+.ply-wl .qc{flex:none;position:relative;display:inline-grid;place-items:center;width:26px;height:26px;margin:-4px -2px;border-radius:5px;color:var(--muted,#777);opacity:0;cursor:pointer;text-transform:none}
+.ply-wl .qc svg{width:16px;height:16px;overflow:visible}
+.ply-wl :is(.qi,.ply-group):hover .qc,.ply-wl .qi:focus-visible .qc,.ply-wl .qi[aria-current] .qc{opacity:.6}
+.ply-wl .qc:hover{opacity:1!important;color:var(--text,#222);background:color-mix(in srgb,currentColor 12%,transparent)}
+.ply-wl .qc.on{opacity:1;color:var(--accent,#ba478f)}
+.ply-wl .qc.on::after{content:"";position:absolute;left:6px;right:6px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
+.ply-wl .qc.busy{opacity:.55;cursor:progress}
+@media(max-width:799px){.ply-wl .qc{display:none}}
 .ply-wl .ql{flex:none;min-width:2.6em;text-align:right;color:var(--muted,#777);font-size:12px;font-variant-numeric:tabular-nums}
 .ply-ctl.pb{position:relative;display:flex;align-items:center;gap:6px;flex:0 1 auto;padding:0 10px;margin:0 6px;border-left:1px solid var(--line,#ddd);border-right:1px solid var(--line,#ddd);font-size:13px}
 .pb .ply-b,.pb .ply-b.big,.pb .ply-b.big:hover{width:28px;height:28px}
