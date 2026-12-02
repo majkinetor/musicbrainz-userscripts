@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.192749
+// @version      2026.12.02.194201
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15918,7 +15918,7 @@ function plyDraw() {
     const shown = ply.paused && !(ply.starting && ply.starting === ply.gen), play = plyB(shown ? 'play' : 'pause', (shown ? 'Play' : 'Pause') + '\n' + rep + '\nRight-click: change repeat', '', ' big').replace('</button>', S.playerRepeat === 'off' ? '</button>' : `<span class="ply-repeat" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 2.5v4h-4"/>${S.playerRepeat === 'one' ? '<text x="12" y="15.6" text-anchor="middle">1</text>' : ''}</svg></span></button>`);
     const sh = S.playerShuffle, back = sh ? (plyRemote && !PLY_WINDOW ? !!ply.back : ply.hist.length > 0) : ply.i > 0;
     const more = sh ? plyShufLeft() || (S.playerRepeat === 'all' && ply.q.length > 1) : (ok => ply.q.some((x, k) => k > ply.i && ok(x)))(plyOkFn());
-    const nav = plyB('prev', back ? (ply.ctl ? 'Restart track, then previous track' : 'Previous track') : 'Restart track', back || ply.ctl ? '' : ' disabled')
+    const nav = (full ? '<span class="ply-ra ply-rl"></span>' : '') + plyB('prev', back ? (ply.ctl ? 'Restart track, then previous track' : 'Previous track') : 'Restart track', back || ply.ctl ? '' : ' disabled')
         + (ply.ctl ? play : '')
         + plyB('next', sh ? 'Next track, at random' : 'Next track', more ? '' : ' disabled')
         + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`)
@@ -15941,13 +15941,13 @@ function plyDraw() {
     const unfull = full ? plyB('unfull', 'Back to the bar\nEsc') + `<button type="button" class="ply-b ply-down" data-ply="unfull" aria-label="Back to the bar" data-tip="Back to the bar">${SVG(PLY_I.down)}</button>` : '';
     const html = cb
         ? `<span class="ply-z1">${cov}${name}<span class="ply-ra"></span></span><span class="ply-z2"><span class="ply-g">${nav}</span>${prog}</span><span class="ply-z3">${vol}${menu}${plyB('full', 'Full page\nThe player fills the tab')}</span>`
-        : `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${menu}${unfull}`;
+        : `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${full ? '<span class="ply-ra ply-rt"></span>' : ''}${menu}${unfull}`;
     plyKeepCovers(plyCtl, () => { plyCtl.innerHTML = html; });
     const im = plyCtl.querySelector('.ply-cov img');
     if (im?.dataset.plyrel) plyCoverWire(im); else if (im) im.onerror = () => im.closest('.ply-cov')?.remove();
     if (plyVgOpen) plyCtl.querySelector('.ply-vg')?.classList.add('vo');
     if (cov) plyCovNext();
-    if (cb) { plyHeadPaint(); plyHeadLoad(t); }
+    if (cb || full) { plyHeadPaint(); plyHeadLoad(t); }
     plyBarColl(t);
     plyProg();
     plyPin();
@@ -16801,6 +16801,7 @@ html.eh-ply-c :is(#toast,#mbu-toast){margin-bottom:var(--eh-ply-h)}
 .pb .ply-sk .ply-pr{position:relative;left:auto!important;right:auto!important;flex:1;min-width:40px;border-radius:2px}
 .pb .ply-sk .ply-pr i{border-radius:2px}
 .ply-f .ply-down{display:none}
+.ply-f .ply-rt,.ply-f .ply-rl{display:none}
 html.eh-ply-win,html.eh-ply-win body,html.eh-ply-full,html.eh-ply-full body{overflow:hidden!important}
 html.eh-ply-win body{padding:0!important}
 :is(html.eh-ply-win,html.eh-ply-full) #eh-ply{inset:0;display:flex;flex-direction:column;background:var(--surface,#fff)}
@@ -16985,7 +16986,14 @@ html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{display:contents}
 html.eh-ply-full .ply-f>*{grid-column:1/-1}
 html.eh-ply-full .ply-f>.ply-down{display:inline-flex;grid-column:1;grid-row:1;margin:9px 0 9px 8px}
 html.eh-ply-full .ply-f>[data-ply=unfull]:not(.ply-down){display:none}
-html.eh-ply-full .ply-f>.ply-vg{grid-column:3;grid-row:1;align-self:center}
+html.eh-ply-full .ply-f>.ply-vg{display:none}
+html.eh-ply-full .ply-f>.ply-rt{display:flex;grid-column:3;grid-row:1;align-self:center;gap:4px;margin-right:14px}
+html.eh-ply-full .ply-f .ply-rl{display:flex}
+html.eh-ply-full .ply-f .ply-rt [data-pa=love],html.eh-ply-full .ply-f .ply-rl [data-pa]:not([data-pa=love]){display:none}
+html.eh-ply-full .ply-f .ply-rl [data-pa=love]{width:44px;height:44px}
+html.eh-ply-full .ply-f .ply-rl [data-pa=love] svg{width:24px;height:24px}
+html.eh-ply-full .ply-wh :is(.rt,.ply-ra){display:none}
+html.eh-ply-full #eh-ply.ply-vid .ply-wh{display:none}
 html.eh-ply-full .ply-f>.ply-lb{grid-column:4;grid-row:1;align-self:center;margin-right:8px}
 html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{grid-column:1/-1;grid-row:2;margin:0 12px}
 html.eh-ply-full .ply-wh{grid-column:1/-1;grid-row:3;padding:12px 12px 0}

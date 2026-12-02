@@ -94,7 +94,7 @@ The bottom bar has the playing track on the left, the controls with the seek bar
 - Click the cover or the title in the bar.
 - On a phone, swipe the bar up.
 
-On a phone, the full page shows the cover or the video, the title, the seek bar and large controls, and the playlist below. The controls stay at the top while the playlist scrolls. To leave the full page, press **Esc**, click the inward arrows or the down arrow, or go Back. Back closes only the full page, not the MusicBrainz page. The tab keeps the full page until the tab closes.
+On a phone, the full page has a top row with the down arrow on the left, and the collect buttons and the source button on the right. Below it come the cover or the video, the title, the seek bar, and the controls: the heart, previous, play, next and shuffle. The playlist follows. The phone has no volume button there, because the phone sets the volume with its own keys. The controls stay at the top while the playlist scrolls. To leave the full page, press **Esc**, click the inward arrows or the down arrow, or go Back. Back closes only the full page, not the MusicBrainz page. The tab keeps the full page until the tab closes.
 
 On a phone, a tap on a cover never opens it in a new tab, because that happened by accident too often.
 
