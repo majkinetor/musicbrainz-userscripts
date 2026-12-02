@@ -12,11 +12,11 @@ test('dragging a row or a release heading reorders the playlist', { tag: '@sandb
   await page.evaluate(r => window.__ehPlayerTest.addRelease(r), release('two', 'Second'));
   const state = () => page.evaluate(() => window.__ehPlayerTest.state());
   await page.locator('.ply-ctl [data-ply="list"]').click();
-  const drag = async (from, to, low) => {
+  const drag = async (from, to, low, right) => {
     const a = await page.locator(from).boundingBox(), b = await page.locator(to).boundingBox();
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
     await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 + 10, { steps: 3 });
-    await page.mouse.move(b.x + b.width / 2, b.y + (low ? b.height - 3 : 3), { steps: 5 });
+    await page.mouse.move(right ? b.x + b.width - 3 : b.x + b.width / 2, b.y + (right ? b.height / 2 : low ? b.height - 3 : 3), { steps: 5 });
     await page.mouse.up();
   };
   // a track below another: the playing one stays playing at its new place
@@ -31,4 +31,11 @@ test('dragging a row or a release heading reorders the playlist', { tag: '@sandb
   expect(s.q.map(t => t.title)).toEqual(['Second1', 'Second2', 'First2', 'First1']);
   expect(s.i).toBe(3);
   await expect(page.locator('#eh-ply-menu .qi[aria-current]')).toContainText('First1');
+  // a cover in the head's grid moves all its release's tracks, after the release under the pointer
+  await page.locator('#eh-ply-menu .ply-cb[data-pc="rel"]').click();
+  await drag('#eh-ply-menu .ply-grid .ply-sc[data-grel="two"]', '#eh-ply-menu .ply-grid .ply-sc[data-grel="one"]', false, true);
+  s = await state();
+  expect(s.q.map(t => t.title)).toEqual(['First2', 'First1', 'Second1', 'Second2']);
+  expect(s.i).toBe(1);
+  await expect(page.locator('#eh-ply-menu .ply-grid')).toBeVisible();
 });

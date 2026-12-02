@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02.072615
+// @version      2026.12.02.091031
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14571,6 +14571,7 @@ if (PLY_BUS) {
             else if (m.action === 'queue') plyRequeue(m.value && m.value.rel, m.value && m.value.q);
             else if (m.action === 'append') plyAppend(m.value);
             else if (m.action === 'move' && m.value) plyMove(m.value.from, m.value.to, m.value.at);
+            else if (m.action === 'moverel' && m.value) plyMoveRel(m.value.rel, m.value.to, m.value.after);
             else if (m.action === 'remove' && m.value) { if (m.value.rel) plyRemoveRel(m.value.rel); else plyRemove(m.value.from, m.value.to); }
             plyPublish(); return;
             }
@@ -14856,6 +14857,64 @@ function plyMove(from, to, at) {
     ply.q = q; ply.i = q.indexOf(cur); ply.nxShuf = -1;
     plyKeep(); plySave(); plyDraw(); plyPublish();
 }
+// Move all of a release's tracks, wherever they are, before the first track of release `to` (after its last with `after`),
+// a drag in the head's cover grid. Loose recordings stay where they are; the playing track goes on playing.
+function plyMoveRel(rel, to, after) {
+    if (!rel || !to || rel === to) return;
+    if (plyRemote && !PLY_WINDOW) { plyControl('moverel', { rel, to, after: !!after }); return; }
+    const of = r => t => !(t.standalone || !('relAc' in t)) && t.rel === r;
+    const part = ply.q.filter(of(rel)), q = ply.q.filter(t => !of(rel)(t));
+    if (!part.length) return;
+    const at = after ? q.findLastIndex(of(to)) + 1 : q.findIndex(of(to));
+    if (at < 0 || (after && !at)) return;
+    const cur = ply.q[ply.i];
+    q.splice(at, 0, ...part);
+    PLOG.info('moved a release in the playlist', rel, part.length, after ? 'after' : 'before', to);
+    ply.q = q; ply.i = q.indexOf(cur); ply.nxShuf = -1;
+    plyKeep(); plySave(); plyDraw(); plyPublish();
+}
+// Drag a cover in the head's grid to move its release's tracks before or after another release's.
+(() => {
+    let d = null;
+    const clear = () => d.grid.querySelectorAll('.ply-dl,.ply-dr').forEach(x => x.classList.remove('ply-dl', 'ply-dr'));
+    const show = () => {
+        const t = document.elementFromPoint(d.x, d.y)?.closest?.('.ply-sc[data-grel]');
+        if (t && !d.grid.contains(t)) return;
+        if (!t) { if (!d.grid.contains(document.elementFromPoint(d.x, d.y))) { clear(); d.to = null; } return; }
+        const r = t.getBoundingClientRect(), after = d.x > r.left + r.width / 2;
+        clear(); d.to = t === d.el ? null : { rel: t.dataset.grel, after };
+        if (d.to) t.classList.add(after ? 'ply-dr' : 'ply-dl');
+    };
+    const end = ev => {
+        document.removeEventListener('pointermove', move, true); document.removeEventListener('pointerup', end, true); document.removeEventListener('pointercancel', end, true);
+        if (!d) return;
+        const was = d; d = null;
+        if (!was.on) return;
+        was.grid.classList.remove('ply-dragging'); was.el.classList.remove('ply-drag');
+        was.grid.querySelectorAll('.ply-dl,.ply-dr').forEach(x => x.classList.remove('ply-dl', 'ply-dr'));
+        // the click that ends a drag doesn't go to the release
+        const eat = e => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', eat, true); setTimeout(() => document.removeEventListener('click', eat, true));
+        if (ev.type === 'pointerup' && was.to) { PLOG.debug('cover drag', was.rel, was.to); plyMoveRel(was.rel, was.to.rel, was.to.after); }
+    };
+    const move = ev => {
+        if (!d) return;
+        d.x = ev.clientX; d.y = ev.clientY;
+        if (!d.on) {
+            if (Math.abs(d.x - d.x0) + Math.abs(d.y - d.y0) < 6) return;
+            d.on = true; d.grid.classList.add('ply-dragging'); d.el.classList.add('ply-drag');
+            PLOG.debug('cover drag started', d.rel);
+        }
+        ev.preventDefault(); show();
+    };
+    document.addEventListener('pointerdown', ev => {
+        if (ev.button !== 0 || ev.pointerType === 'touch' || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+        const el = ev.target.closest?.('#eh-ply-menu .ply-grid .ply-sc[data-grel]'); if (!el) return;
+        const grid = el.closest('.ply-grid'); if (grid.children.length < 2) return;
+        d = { el, grid, rel: el.dataset.grel, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, to: null };
+        document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+    }, true);
+    document.addEventListener('dragstart', ev => { if (ev.target.closest?.('#eh-ply-menu .ply-grid')) ev.preventDefault(); }, true);
+})();
 // Drag a row, or a release heading with all its tracks, to reorder the playlist. Pointer events rather than HTML drag
 // and drop, which won't drag a button in every browser; a touch scrolls the list as before.
 (() => {
@@ -16183,7 +16242,7 @@ function plyGrid() {
     const cur = ply.q[ply.i]?.rel;
     return '<div class="ply-grid" role="list">' + [...plyCountRels().values()].map(x => {
         const src = PLY_CV.has(x.rel) ? PLY_CV.get(x.rel) : x.front ? caaSrc('release', x.rel) : '';
-        return `<button type="button" class="ply-sc" role="listitem" data-grel="${x.rel}"${x.rel === cur ? ' aria-current="true"' : ''} aria-label="${esc(x.relTitle || 'Release')}" data-tip="${esc((x.relTitle || 'Release') + (x.relYear ? ' · ' + x.relYear : '') + '\nClick: go to its tracks\nRight-click: remove it from the playlist')}">${SVG(MK_RELEASE)}<img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"></button>`;
+        return `<button type="button" class="ply-sc" role="listitem" data-grel="${x.rel}"${x.rel === cur ? ' aria-current="true"' : ''} aria-label="${esc(x.relTitle || 'Release')}" data-tip="${esc((x.relTitle || 'Release') + (x.relYear ? ' · ' + x.relYear : '') + '\nClick: go to its tracks\nDrag: move its tracks\nRight-click: remove it from the playlist')}">${SVG(MK_RELEASE)}<img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"></button>`;
     }).join('') + '</div>';
 }
 // the playlist's total length and what is left of it: the playing track's rest and the tracks after it, with shuffle
@@ -16665,6 +16724,7 @@ html.eh-ply-pin #eh-ply.ply-chip .ply-dock{top:calc(var(--eh-pin-h,0px) + 8px)}
 .ply-menu .hd.qo .ply-cnt,.ply-menu .hd.qo .ply-load,.ply-menu .hd.qo .ply-tot{display:none}
 .ply-group.ply-flash{animation:ply-flash 1.2s ease-out}
 .ply-dragging{cursor:grabbing;user-select:none}.ply-dragging :is(.qi,.ply-group){cursor:grabbing}.ply-drag{opacity:.4}
+.ply-menu .ply-grid .ply-sc.ply-dl{box-shadow:-5px 0 0 -2px var(--accent,#ba478f)}.ply-menu .ply-grid .ply-sc.ply-dr{box-shadow:5px 0 0 -2px var(--accent,#ba478f)}.ply-menu .ply-grid.ply-dragging .ply-sc{cursor:grabbing}
 .ply-dt{box-shadow:inset 0 2px 0 var(--accent,#ba478f)}.ply-db{box-shadow:inset 0 -2px 0 var(--accent,#ba478f)}
 @keyframes ply-flash{from{background:color-mix(in srgb,var(--accent,#ba478f) 25%,transparent)}to{background:transparent}}
 .ply-top{position:sticky;top:-5px;z-index:1;margin:-5px -5px 0;padding:5px 5px 0;background:color-mix(in srgb,var(--surface,#fff) 92%,transparent);backdrop-filter:blur(10px)}
