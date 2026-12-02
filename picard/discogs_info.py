@@ -2,16 +2,68 @@
 PLUGIN_NAME = "Discogs Info"
 PLUGIN_AUTHOR = "majkinetor"
 PLUGIN_DESCRIPTION = "Fetch and merge Discogs genres + styles into discogs_genre (album-level, cached) + store Discogs IDs"
-PLUGIN_VERSION = "1.4"
+PLUGIN_VERSION = "1.5"
 PLUGIN_API_VERSIONS = ["2.0"]
 
 import re
 import json
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from picard import log
 from picard.metadata import register_album_metadata_processor
+from picard.config import get_config, TextOption
+from picard.ui.options import OptionsPage, register_options_page
 
-USER_AGENT = "PicardDiscogsGenreStylePlugin/1.4"
+from PyQt5 import QtWidgets
+
+USER_AGENT = "PicardDiscogsGenreStylePlugin/1.5"
+
+# Discogs' API answers 401 to every request without a token since 2026-12-01 (#1150).
+# Your own personal token (Options > Plugins > Discogs) is sent when set, else this built-in one,
+# the same the userscripts fall back to.
+BUILTIN_TOKEN = "gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ"
+TOKEN_KEY = "discogs_token"
+
+
+def get_token():
+    try:
+        return (get_config().setting[TOKEN_KEY] or "").strip() or BUILTIN_TOKEN
+    except KeyError:
+        return BUILTIN_TOKEN
+
+
+class DiscogsOptionsPage(OptionsPage):
+    NAME = "discogs"
+    TITLE = "Discogs"
+    PARENT = "plugins"
+
+    options = [
+        TextOption("setting", TOKEN_KEY, ""),
+    ]
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        layout = QtWidgets.QFormLayout()
+        self.token = QtWidgets.QLineEdit()
+        self.token.setEchoMode(QtWidgets.QLineEdit.Password)
+        self.token.setPlaceholderText("empty: the built-in token")
+        layout.addRow("Personal access token:", self.token)
+        note = QtWidgets.QLabel('Discogs answers only requests with a token. Make your own in '
+                                '<a href="https://www.discogs.com/settings/developers">Discogs\' developer settings</a>; '
+                                'without one, a built-in token shared by every user of the plugin is sent.')
+        note.setWordWrap(True)
+        note.setOpenExternalLinks(True)
+        layout.addRow(note)
+        self.setLayout(layout)
+
+    def load(self):
+        self.token.setText(get_config().setting[TOKEN_KEY] or "")
+
+    def save(self):
+        get_config().setting[TOKEN_KEY] = self.token.text().strip()
+
+
+register_options_page(DiscogsOptionsPage)
 
 # Global cache (process lifetime)
 cache = {}
@@ -34,7 +86,7 @@ def fetch_discogs_data(entity_type, discogs_id):
         else:
             return [], []
 
-        req = Request(url, headers={"User-Agent": USER_AGENT})
+        req = Request(url, headers={"User-Agent": USER_AGENT, "Authorization": f"Discogs token={get_token()}"})
         with urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
 
@@ -43,6 +95,10 @@ def fetch_discogs_data(entity_type, discogs_id):
 
         return genres, styles
 
+    except HTTPError as e:
+        hint = ": Discogs rejected the token, check it in Options > Plugins > Discogs" if e.code == 401 else ""
+        log.error(f"Discogs fetch failed for {entity_type}/{discogs_id}: {e}{hint}")
+        return [], []
     except Exception as e:
         log.error(f"Discogs fetch failed for {entity_type}/{discogs_id}: {e}")
         return [], []

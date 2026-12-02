@@ -2,9 +2,57 @@
 
 import re
 import json
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-USER_AGENT = "PicardDiscogsGenreStylePlugin/1.4"
+from picard.plugin3.api import OptionsPage
+
+from PyQt6 import QtWidgets
+
+USER_AGENT = "PicardDiscogsGenreStylePlugin/1.5"
+
+# Discogs' API answers 401 to every request without a token since 2026-12-01 (#1150).
+# Your own personal token (Options > Plugins > Discogs) is sent when set, else this built-in one,
+# the same the userscripts fall back to.
+BUILTIN_TOKEN = "gYAnSAmIoXiHezHBmHoqcBCuJRyQLJBYSjurbGTZ"
+TOKEN_KEY = "discogs_token"
+
+
+def get_token(api):
+    try:
+        return (api.plugin_config[TOKEN_KEY] or "").strip() or BUILTIN_TOKEN
+    except KeyError:
+        return BUILTIN_TOKEN
+
+
+class DiscogsOptionsPage(OptionsPage):
+    NAME = "discogs"
+    TITLE = "Discogs"
+    PARENT = "plugins"
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        layout = QtWidgets.QFormLayout()
+        self.token = QtWidgets.QLineEdit()
+        self.token.setEchoMode(QtWidgets.QLineEdit.EchoMode.Password)
+        self.token.setPlaceholderText("empty: the built-in token")
+        layout.addRow("Personal access token:", self.token)
+        note = QtWidgets.QLabel('Discogs answers only requests with a token. Make your own in '
+                                '<a href="https://www.discogs.com/settings/developers">Discogs\' developer settings</a>; '
+                                'without one, a built-in token shared by every user of the plugin is sent.')
+        note.setWordWrap(True)
+        note.setOpenExternalLinks(True)
+        layout.addRow(note)
+        self.setLayout(layout)
+
+    def load(self):
+        try:
+            self.token.setText(self.api.plugin_config[TOKEN_KEY] or "")
+        except KeyError:
+            self.token.setText("")
+
+    def save(self):
+        self.api.plugin_config[TOKEN_KEY] = self.token.text().strip()
 
 # Global cache (process lifetime)
 cache = {}
@@ -27,7 +75,7 @@ def fetch_discogs_data(api, entity_type, discogs_id):
         else:
             return [], []
 
-        req = Request(url, headers={"User-Agent": USER_AGENT})
+        req = Request(url, headers={"User-Agent": USER_AGENT, "Authorization": f"Discogs token={get_token(api)}"})
         with urlopen(req, timeout=10) as response:
             data = json.loads(response.read().decode("utf-8"))
 
@@ -36,6 +84,10 @@ def fetch_discogs_data(api, entity_type, discogs_id):
 
         return genres, styles
 
+    except HTTPError as e:
+        hint = ": Discogs rejected the token, check it in Options > Plugins > Discogs" if e.code == 401 else ""
+        api.logger.error(f"Discogs fetch failed for {entity_type}/{discogs_id}: {e}{hint}")
+        return [], []
     except Exception as e:
         api.logger.error(f"Discogs fetch failed for {entity_type}/{discogs_id}: {e}")
         return [], []
@@ -152,4 +204,6 @@ def process_album(api, album, metadata, release):
 
 # Register plugin
 def enable(api):
+    api.plugin_config.register_option(TOKEN_KEY, "")
+    api.register_options_page(DiscogsOptionsPage)
     api.register_album_metadata_processor(process_album)
