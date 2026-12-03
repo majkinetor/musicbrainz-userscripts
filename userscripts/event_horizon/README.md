@@ -165,7 +165,7 @@ An editor's tags, an entity's tags and MusicBrainz's most used tags show as **Ba
 
 ## Edit history
 
-Group edits by **Bursts**, **Day**, **Editor**, **Type** or **Status**. A group's **Yes**, **No**, **Abstain** and **None** vote on all its loaded edits you can vote on; more than 20 asks first.
+Group edits by **Bursts**, **Day**, **Editor**, **Type**, **Status** or **Notes**. **Notes** lists every edit note once, newest first, with links to the edits it is on: a note copied over many edits shows one time. A group's **Yes**, **No**, **Abstain** and **None** vote on all its loaded edits you can vote on; more than 20 asks first.
 
 ## Pending changes
 
