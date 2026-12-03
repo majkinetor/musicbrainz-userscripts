@@ -32,6 +32,7 @@ Shows a release's ISRCs, fills in the missing ones from several providers, and f
 | Spotify                         |      ✓      |      ✓      | ISRCs through [a lookup service](#spotify); links from the album, by position + title  |
 | Bandcamp                        |             |      ✓      | the album or standalone track page, by position + title                                |
 | Internet Archive                |             |      ✓      | the item, by track number + title; each file gets a free streaming and a download link |
+| Juchify                         |             |      ✓      | the album, by position + title in English or Korean                                    |
 | [YouTube Music](#youtube-music) |             |      ✓      | the album or playlist, when linked (by position + title); else ISRC, on any release    |
 | [Amazon Music](#amazon-music)   |             |      ✓      | the album, when linked (by position + title)                                           |
 | HDtracks                        |      ✓      |             | the album                                                                              |
@@ -114,7 +115,7 @@ The **Links** tab shows, per track, what each recording already links to (**Link
 
 <img width="1000" src="./screenshots/links.png" />
 
-**Find links** resolves every track on every available provider, in parallel. A provider matched by position (Apple Music, Bandcamp, SoundCloud, Audiomack, Spotify, YouTube Music, Amazon Music, Internet Archive) must also have the track's title, allowing a typo, a *feat.* or another apostrophe. A pasted release's tracks are matched on that release's own album links; a recording pasted alone gets links by its ISRC only. A Deezer track that no longer plays anywhere isn't offered. **➕ Add links** adds everything found, with no authorizing needed.
+**Find links** resolves every track on every available provider, in parallel. A provider matched by position (Apple Music, Bandcamp, SoundCloud, Audiomack, Spotify, YouTube Music, Amazon Music, Internet Archive, Juchify) must also have the track's title, allowing a typo, a *feat.* or another apostrophe. A pasted release's tracks are matched on that release's own album links; a recording pasted alone gets links by its ISRC only. A Deezer track that no longer plays anywhere isn't offered. **➕ Add links** adds everything found, with no authorizing needed.
 
 Bandcamp and YouTube Music also accept a small spelling difference in a short word when the track counts, position and length agree and the match is unambiguous. The log records these matches.
 

@@ -233,6 +233,8 @@ export const PLATFORM_ICONS = {
     whosampled: { color: "#ffe500", svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><rect width=\"24\" height=\"24\" rx=\"5\" fill=\"#ffe500\"/><circle cx=\"7\" cy=\"12\" r=\"5\" fill=\"#333\"/><circle cx=\"17\" cy=\"12\" r=\"5\" fill=\"#333\"/><circle cx=\"7\" cy=\"12\" r=\"1.2\" fill=\"#fff\"/><circle cx=\"17\" cy=\"12\" r=\"1.2\" fill=\"#fff\"/></svg>" },
     // worldcat: moved from Event Horizon's own icons, now shared
     worldcat: { color: "#888888", svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><g fill=\"none\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M12 4a8 8 0 0 1 7 4\" stroke=\"#6b3fa0\"/><path d=\"M20 12a8 8 0 0 1-4 7\" stroke=\"#e07b25\"/><path d=\"M12 20a8 8 0 0 1-7-4\" stroke=\"#3a9a3a\"/><path d=\"M4 12a8 8 0 0 1 4-7\" stroke=\"#1a7ab8\"/><path d=\"M17 6a8 8 0 0 1 2.5 8\" stroke=\"#b0207e\"/></g></svg>" },
+    // juchify: the torch of the site's icon (a red flame on a grey bowl), drawn from https://juchify.com/icon-192x192.png (#1157)
+    juchify: { color: "#e0334f", svg: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"1.5 1 21 21\"><path fill=\"#e0334f\" d=\"M12 1C9 4 7 6.5 7.5 10c.3 2.5-1 4-.5 7h10c.6-2.5-.5-5-.2-7.5-1.8 1-2.8.5-2.8-1 0-2.5 1.5-4-.5-6C13 2 12.4 1.5 12 1z\"/><path fill=\"#c8c8c8\" d=\"M6.5 17.6h11c0 2.4-2 4.4-5.5 4.4s-5.5-2-5.5-4.4z\"/></svg>" },
 };
 
 /** Return the platform's SVG stamped with a consistent square size (default 16px).
