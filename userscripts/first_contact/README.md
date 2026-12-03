@@ -399,7 +399,7 @@ Pages: `vgmdb.net/album/<id>`
 Pages: `juchify.com/<language>/album/<id>`
 
 - Juchify streams old North Korean albums, copied from their CDs and tapes.
-- The title, the artists and the track titles are imported in Korean, the albums' own language. Juchify's English translations are not used.
+- The title, the artists and the track titles are imported in the page's language: Korean on a `/ko/` page, English on any other. Switch Juchify's language before the import to get the other one.
 - The format is the original's (CD, cassette or vinyl), the country is North Korea, and the date is the original release date.
 - The album page is added to the release as a stream-for-free link.
 - No barcode, no catalog number, no ISRCs. It stays out of Mission Control and Harmony.

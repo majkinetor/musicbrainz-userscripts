@@ -9,5 +9,5 @@ test('Juchify: the button on an album page, the album read live', { tag: ['@env'
   await inject('first_contact', { waitFor: '__fcTest' });
   await page.locator('#fc-root .fc-go').waitFor({ timeout: 15000 });
   const rel = await page.evaluate(() => window.__fcTest.providers.find(p => p.id === 'juchify').fetchRelease('29'));
-  check(rel.title === '제27집 공훈배우 김광숙독창곡집 3' && rel.mediums[0].tracks.length === 14, `album 29 read: ${rel.title}, ${rel.mediums[0].tracks.length} tracks`);
+  check(rel.title === "Vol. 27 - Merited Artiste Kim Gwang Suk's Solos 3" && rel.mediums[0].tracks.length === 14, `album 29 read: ${rel.title}, ${rel.mediums[0].tracks.length} tracks`);
 });
