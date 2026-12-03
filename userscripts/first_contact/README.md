@@ -113,9 +113,10 @@ The _Harmony_ setting picks which Harmony opens: [harmony.pulsewidth.org.uk](htt
 | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | Deezer, Bandcamp, Discogs, Apple Music, Tidal, Qobuz, Beatport, Spotify, Ototoy, mora, Melon, Bugs, AllMusic | the album link, at once             |
 | Volumo, HDtracks, SoundCloud, Audiomack, 7digital, Presto Music, Traxsource, Amazon                          | the barcode, once the album is read |
-| YouTube Music, Amazon Music, Internet Archive, RateYourMusic, Album of the Year, VGMdb | nothing; the button is greyed out   |
+| YouTube Music, Amazon Music, Internet Archive                                                                | nothing; the button is greyed out   |
+| RateYourMusic, Album of the Year, VGMdb, Juchify                                                             | nothing; the button is greyed out   |
 
-Harmony can't read the last two rows' platforms, so for the middle row First Contact sends the barcode; an album without one (a SoundCloud set that isn't a label's) sends nothing. YouTube Music and Amazon Music show no barcode.
+Harmony can't read the platforms after the first row, so for the second row First Contact sends the barcode; an album without one (a SoundCloud set that isn't a label's) sends nothing. YouTube Music and Amazon Music show no barcode.
 
 ## Platforms
 
@@ -148,6 +149,7 @@ Harmony can't read the last two rows' platforms, so for the middle row First Con
 | [RateYourMusic](#rateyourmusic)         |                 |            | an issue's, with catalog number |                            |
 | [Album of the Year](#album-of-the-year) |                 |            | ✓                               |                            |
 | [VGMdb](#vgmdb)                         |                 |     ✓      | ✓ with catalog number           |                            |
+| [Juchify](#juchify)                     |                 |            | when it gives one               |                            |
 
 ### Deezer
 
@@ -391,6 +393,15 @@ Pages: `vgmdb.net/album/<id>`
 - VGMdb is behind a browser check, so First Contact reads the open page and never fetches it. It stays out of Mission Control and Harmony.
 - Title, date, label with catalog number, barcode, format, and the tracklist with discs and lengths. The artists come from the Performer credit, else the Composer credit. A soundtrack gets the Soundtrack type.
 - The VGMdb link is added to the release.
+
+### Juchify
+
+Pages: `juchify.com/<language>/album/<id>`
+
+- Juchify streams old North Korean albums, copied from their CDs and tapes.
+- The title, the artists and the track titles are imported in Korean, the albums' own language. Juchify's English translations are not used.
+- The format is the original's (CD, cassette or vinyl), the country is North Korea, and the date is the original release date.
+- No link is added: MusicBrainz has no link type for Juchify (the edit note names the page). No barcode, no catalog number, no ISRCs. It stays out of Mission Control and Harmony.
 
 ### Presto Music
 
