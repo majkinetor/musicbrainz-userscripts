@@ -1,5 +1,6 @@
 // #1157: Juchify. The album object comes from the page's React payload (self.__next_f): on a Korean page Korean titles
-// and artists, the CD format, the original date, North Korea, the page as a stream-for-free link, no barcode.
+// and artists, a digital release (#1158: Digital Media, Worldwide, no date, the original in the annotation), the page as a
+// stream-for-free link, no barcode.
 //
 // Fixture, trimmed to the payload chunk with the album (no network needed):
 //   1157-juchify-29.html  보천보전자악단 & 김광숙, 제27집 공훈배우 김광숙독창곡집 3 (album/29): 14 tracks, CD, 1991-01-27
@@ -19,10 +20,11 @@ test("Juchify: an album from the page payload, in the page's language", { tag: [
   check(r.title === '제27집 공훈배우 김광숙독창곡집 3', `the Korean title: ${r.title}`);
   check(text(r.credit) === '보천보전자악단 & 김광숙' && r.credit[1].url === 'https://juchify.com/en/artist/82', `both artists in Korean, linked: ${text(r.credit)} ${r.credit[1].url}`);
   const tracks = r.mediums[0].tracks;
-  check(r.mediums.length === 1 && r.mediums[0].format === 'CD' && tracks.length === 14, `one CD of 14 tracks: ${r.mediums[0].format} ${tracks.length}`);
+  check(r.mediums.length === 1 && r.mediums[0].format === 'Digital Media' && tracks.length === 14, `one digital medium of 14 tracks: ${r.mediums[0].format} ${tracks.length}`);
   check(tracks[0].title === '희망' && tracks[0].lengthMs === 146000 && tracks[0].url === 'https://juchify.com/en/song/369', `the first track: ${JSON.stringify(tracks[0])}`);
   check(r.urls.length === 1 && r.urls[0].url === 'https://juchify.com/en/album/29' && r.urls[0].linkType === 85, `the album page, stream for free: ${JSON.stringify(r.urls)}`);
-  check(r.date.year === 1991 && r.date.month === 1 && r.date.day === 27 && r.country === 'KP', `date and country: ${JSON.stringify(r.date)} ${r.country}`);
+  check(r.date.year === null && r.date.month === null && r.date.day === null && r.country === 'XW', `no date, Worldwide (#1158): ${JSON.stringify(r.date)} ${r.country}`);
+  check(r.annotation === 'Original release: 1991-01-27, North Korea, CD', `the original in the annotation: ${r.annotation}`);
   check(r.barcode === null && r.labels.length === 0 && r.types.length === 0, `no barcode, label or type: ${JSON.stringify([r.barcode, r.urls, r.labels, r.types])}`);
 
   const ids = await page.evaluate(() => {

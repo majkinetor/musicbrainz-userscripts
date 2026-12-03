@@ -149,7 +149,7 @@ Harmony can't read the platforms after the first row, so for the second row Firs
 | [RateYourMusic](#rateyourmusic)         |                 |            | an issue's, with catalog number |                            |
 | [Album of the Year](#album-of-the-year) |                 |            | ✓                               |                            |
 | [VGMdb](#vgmdb)                         |                 |     ✓      | ✓ with catalog number           |                            |
-| [Juchify](#juchify)                     |                 |            | when it gives one               |                            |
+| [Juchify](#juchify)                     |                 |            | when it gives one               | the original release       |
 
 ### Deezer
 
@@ -400,7 +400,8 @@ Pages: `juchify.com/<language>/album/<id>`
 
 - Juchify streams old North Korean albums, copied from their CDs and tapes.
 - The title, the artists and the track titles are imported in the page's language: Korean on a `/ko/` page, English on any other. Switch Juchify's language before the import to get the other one.
-- The format is the original's (CD, cassette or vinyl), the country is North Korea, and the date is the original release date.
+- The release is Juchify's own digital release: the format is Digital Media and the country is Worldwide. The date stays empty, because the album's date on Juchify is the original's, not Juchify's.
+- The annotation names the original release: its date, North Korea, and its format (CD, cassette or vinyl).
 - The album page is added to the release as a stream-for-free link.
 - No barcode, no catalog number, no ISRCs. It stays out of Mission Control and Harmony.
 
