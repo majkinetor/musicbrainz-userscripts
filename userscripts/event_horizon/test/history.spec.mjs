@@ -33,8 +33,7 @@ test('the history page groups a release\'s edits', { tag: '@sandbox' }, async ({
   await page.locator('[data-hgrp="notes"]').click();
   const notes = await until(() => page.locator('.hist .hnli').count(), n => n > 0);
   check(notes > 0, 'grouped by notes, the notes show');
-  const keys = await page.locator('.hist .hnli > .hnote').evaluateAll(ns => ns.map(n => (n.querySelector('.hnh a') || {}).textContent + '
-' + (n.querySelector('.hnt') || n).textContent));
+  const keys = await page.locator('.hist .hnli > .hnote').evaluateAll(ns => ns.map(n => (n.querySelector('.hnh a') || {}).textContent + '|' + (n.querySelector('.hnt') || n).textContent));
   check(new Set(keys).size === keys.length, 'grouped by notes, each note shows once');
   check(await page.locator('.hist .hnli .hnon a[href*="/edit/"]').count() >= notes, 'grouped by notes, each note links its edits');
   await attachShot(testInfo, page, 'history');
