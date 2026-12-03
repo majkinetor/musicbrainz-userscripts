@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Fuzzy Logic
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02
-// @description  Collects genres and tags from an entity's linked pages (Bandcamp, Discogs, Deezer, Apple Music, AllMusic, Beatport, Wikidata, SoundCloud, VocaDB, Last.fm, RateYourMusic and Album of the Year, read when you open their pages), maps them to MusicBrainz genres and votes the ones you pick in one batch, optionally on the release group and recordings too. Replaces Taggregator.
+// @version      2026.12.03
+// @description  Collects genres and tags from an entity's linked pages (Bandcamp, Discogs, Deezer, Apple Music, AllMusic, Beatport, Wikidata, SoundCloud, VocaDB, Last.fm, YouTube, RateYourMusic and Album of the Year, read when you open their pages), maps them to MusicBrainz genres and votes the ones you pick in one batch, optionally on the release group and recordings too. Replaces Taggregator.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImNmbDAiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMmQ0ZjciLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0OWI2ZjgiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0idmZsMCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzc2NjVmYSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2VjNDFjOSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJhZmwwIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkNTZiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmY4MzIwIi8+PC9saW5lYXJHcmFkaWVudD48ZmlsdGVyIGlkPSJnZmwwIiB4PSItMzAlIiB5PSItMzAlIiB3aWR0aD0iMTYwJSIgaGVpZ2h0PSIxNjAlIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIzIi8+PC9maWx0ZXI+PC9kZWZzPjxnIGZpbGwtb3BhY2l0eT0iLjI4Ij48Y2lyY2xlIGN4PSIxMjgiIGN5PSI4NCIgcj0iNTQiIGZpbGw9IiMxNmNjZjgiLz48Y2lyY2xlIGN4PSI4OSIgY3k9IjE1MCIgcj0iNTQiIGZpbGw9IiNiYTU2ZTkiLz48Y2lyY2xlIGN4PSIxNjciIGN5PSIxNTAiIHI9IjU0IiBmaWxsPSIjZmZhZTM4Ii8+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iNyIgb3BhY2l0eT0iLjI4IiBmaWx0ZXI9InVybCgjZ2ZsMCkiPjxjaXJjbGUgY3g9IjEyOCIgY3k9Ijg0IiByPSI1NCIgc3Ryb2tlPSIjMTZjY2Y4Ii8+PGNpcmNsZSBjeD0iODkiIGN5PSIxNTAiIHI9IjU0IiBzdHJva2U9IiNiYTU2ZTkiLz48Y2lyY2xlIGN4PSIxNjciIGN5PSIxNTAiIHI9IjU0IiBzdHJva2U9IiNmZmFlMzgiLz48L2c+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI2LjUiPjxjaXJjbGUgY3g9IjEyOCIgY3k9Ijg0IiByPSI1NCIgc3Ryb2tlPSJ1cmwoI2NmbDApIi8+PGNpcmNsZSBjeD0iODkiIGN5PSIxNTAiIHI9IjU0IiBzdHJva2U9InVybCgjdmZsMCkiLz48Y2lyY2xlIGN4PSIxNjciIGN5PSIxNTAiIHI9IjU0IiBzdHJva2U9InVybCgjYWZsMCkiLz48L2c+PC9zdmc+
 // @match        *://*.musicbrainz.org/release/*
@@ -32,6 +32,7 @@
 // @connect      soundcloud.com
 // @connect      vocadb.net
 // @connect      www.last.fm
+// @connect      www.youtube.com
 // @connect      *
 // @run-at       document-end
 // @noframes
@@ -3464,12 +3465,12 @@
   const SOURCES = {
     bandcamp: 'Bandcamp', discogs: 'Discogs', deezer: 'Deezer', apple: 'Apple Music', allmusic: 'AllMusic',
     beatport: 'Beatport', wikidata: 'Wikidata', soundcloud: 'SoundCloud', vocadb: 'VocaDB', lastfm: 'Last.fm',
-    rym: 'RateYourMusic', aoty: 'Album of the Year',
+    youtube: 'YouTube', rym: 'RateYourMusic', aoty: 'Album of the Year',
   };
   const DOMAIN = {
     bandcamp: 'bandcamp.com', discogs: 'discogs.com', deezer: 'deezer.com', apple: 'music.apple.com', allmusic: 'allmusic.com',
     beatport: 'beatport.com', wikidata: 'wikidata.org', soundcloud: 'soundcloud.com', vocadb: 'vocadb.net', lastfm: 'last.fm',
-    rym: 'rateyourmusic.com', aoty: 'albumoftheyear.org',
+    youtube: 'youtube.com', rym: 'rateyourmusic.com', aoty: 'albumoftheyear.org',
   };
   // one rule per line, `left → a; b`; /re/ on the left is a regex ($1 works on the right). The right side is never
   // empty: dropping a tag is what the ignore list is for
@@ -3662,10 +3663,35 @@
       run: async u => { const m = u.match(/\/(Al|Ar|S)\/(\d+)/); const k = { Al: 'albums', Ar: 'artists', S: 'songs' }[m[1]]; const j = await gm('https://vocadb.net/api/' + k + '/' + m[2] + '?fields=Tags', 'json'); return (j.tags || []).map(t => t.tag.name); } },
     { src: 'lastfm', test: u => /last\.fm\/(?:[a-z]{2}\/)?music\//.test(u),
       run: async u => all(await gm(lastSeg(u) + '/+tags'), /<a[^>]+href="\/(?:[a-z]{2}\/)?tag\/[^"]+"[^>]*class="link-block-target"[^>]*>([^<]+)<\/a>/g) },
+    // a video's tags (its uploader's keywords), read from its watch page; a playlist or a channel has none
+    { src: 'youtube', test: u => !!ytId(u), run: async u => ytTags(await gm('https://www.youtube.com/watch?v=' + ytId(u))) },
     // read on their own pages (top of the script); a link never opened has nothing yet
     { src: 'rym', test: u => /rateyourmusic\.com\/(release|artist)\//.test(u), run: async u => ext(u) },
     { src: 'aoty', test: u => /albumoftheyear\.org\/(album|artist)\//.test(u), run: async u => ext(u) },
   ];
+  function ytId(u) {
+    const m = u.match(/^https?:\/\/(?:(?:www|m|music)\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/)([\w-]{11})/)
+      || u.match(/^https?:\/\/youtu\.be\/([\w-]{11})/);
+    return m ? m[1] : null;
+  }
+  // Uploaders stuff their tags with the artists, the title, the label and the channel: a tag with " - " (a whole
+  // "Artist - Title"), the channel's name and a tag the title holds are dropped, unless it is a MusicBrainz genre
+  function ytTags(h) {
+    const at = h.indexOf('"videoDetails":{');
+    if (at < 0) throw new Error(/consent\.youtube\.com/.test(h) ? 'consent page, accept it once on youtube.com' : 'no video data');
+    const d = h.slice(at, at + 20000);
+    const str = re => { const m = d.match(re); try { return m ? JSON.parse('"' + m[1] + '"') : ''; } catch { return ''; } };
+    const k = d.match(/"keywords":(\[(?:"(?:[^"\\]|\\.)*",?)*\])/);
+    let tags = [];
+    try { tags = k ? JSON.parse(k[1]) : []; } catch { return []; }
+    const low = x => x.toLowerCase().replace(/\s+/g, ' ').trim();
+    const title = low(str(/"title":"((?:[^"\\]|\\.)*)"/)), author = low(str(/"author":"((?:[^"\\]|\\.)*)"/));
+    return tags.filter(t => {
+      const l = low(t);
+      if (!l || / [-–] /.test(l) || l === author) return false;
+      return S.genres.has(l) || !title.includes(l);
+    });
+  }
   function ext(u) {
     let v = null;
     try { v = JSON.parse(GM_getValue(EXT_KEY(u), 'null')); } catch (e) { /* none */ }

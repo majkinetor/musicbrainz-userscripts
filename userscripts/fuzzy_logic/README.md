@@ -17,7 +17,9 @@ Everyone has an opinion on genre: collect them from linked pages and cast yours 
 
 Open **Fuzzy Logic** from String Theory's dock. It reads the entity's links, up to 20 per source, and lists what it finds with the original names and the sources that gave each tag.
 
-Sources: Bandcamp, Discogs, Deezer, Apple Music, AllMusic, Beatport, Wikidata, SoundCloud, VocaDB, Last.fm, RateYourMusic and Album of the Year.
+Sources: Bandcamp, Discogs, Deezer, Apple Music, AllMusic, Beatport, Wikidata, SoundCloud, VocaDB, Last.fm, YouTube, RateYourMusic and Album of the Year.
+
+YouTube gives a video's tags, which its uploader picks. Tags that name the video's artists, title or channel are left out, unless they are genres.
 
 RateYourMusic and Album of the Year block automated reads, so their genres are read from a release or artist page you open in your browser, and kept for the next collect. Any visit counts, with or without Fuzzy Logic open. A link not read yet shows "not read yet, click to read it" in the source list: click the source and Fuzzy Logic opens its pages in your browser. The tab closes once its genres are read; if the site shows its browser check first, pass it in that tab. A RateYourMusic page opens through the site's home page, since RYM often refuses a page opened directly.
 
