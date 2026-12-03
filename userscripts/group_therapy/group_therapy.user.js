@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02
+// @version      2026.12.03.180735
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -3956,6 +3956,8 @@
         box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;font:13px -apple-system,Segoe UI,Arial,sans-serif;color:var(--mbu-text)}
       .gt-pop .gt-pop-hdr{padding:4px 8px 6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mbu-text-dim);text-transform:uppercase}
       .gt-pop .gt-pop-list{max-height:44vh;overflow-y:auto}
+      .gt-rc-tbl{border-collapse:collapse;margin:0 8px;font-size:13px}.gt-rc-tbl td{padding:5px 8px 5px 0;border:0;border-top:1px solid var(--mbu-border);vertical-align:top;line-height:1.4}.gt-rc-tbl tr:first-child td{border-top:0}.gt-rc-tbl td:first-child{white-space:nowrap;font-weight:600;padding-right:14px}.gt-rc-pop{max-width:560px}.gt-rc-ft{padding:6px 8px 2px;color:var(--mbu-text-dim);font-size:12px}
+      #content :is(tr.track input.recording, tr.track input.work, button.icon.remove-item, button.icon.edit-item, button.add-item.add-another-entity){cursor:context-menu}
       .gt-pop .gt-pop-note{padding:8px;color:var(--mbu-text-weak);font-size:12px}
       .gt-pop .gt-pop-rel{display:flex;align-items:center;gap:4px;border-radius:5px}
       .gt-pop .gt-pop-rel:hover{background:var(--mbu-info-bg)}
@@ -4815,6 +4817,9 @@
     c2r.dataset.tip = 'Recordings → release\nCollect the recordings’ credits onto the release, all of them together, each with the tracks it covers.';
     c2r.type = 'button'; c2r.onclick = () => openRecToRel(c2r);
     vwrap.append(r2r, c2r); bar.appendChild(vwrap);
+    const rc = el('button', 'gt-clone-btn', 'Right-click ▾');
+    rc.dataset.tip = 'What right-click does here\nEvery control with a menu, in one list';
+    rc.type = 'button'; rc.onclick = () => openRightClickSheet(rc); bar.appendChild(rc);
     const cfg = el('button', 'gt-cfg-btn', MBU_CFG_ICON); cfg.type = 'button'; cfg.dataset.tip = 'Group Therapy\nOptions, about, help';
     cfg.onclick = () => openAboutPopover(cfg); bar.appendChild(cfg);
     // #372 the toolbar goes at the top of the tab (right after the entity tabs), not on the heading
@@ -10689,14 +10694,50 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
 
   // discoverability tooltips: label the controls GT hooks (set lazily on first hover; React may wipe
   // them on re-render, so we re-set via the data flag). Kept out of `title` when MB already set one.
+  // the right-click menus made findable: each control that has one gets our tip with a "Right-click:" line
+  // and the context-menu pointer (CSS), and the toolbar's "Right-click ▾" lists them all
+  const GT_RC_SEL = { rec: 'tr.track input.recording', work: 'tr.track input.work', del: 'button.icon.remove-item', edit: 'button.icon.edit-item', add: 'button.add-item.add-another-entity' };
+  const GT_RC_ALL = Object.values(GT_RC_SEL).join(', ');
+  function gtRcTip(c) {
+    if (c.matches(GT_RC_SEL.rec)) return 'Tick this recording\nRight-click: copy or move its credits to the ticked recordings';
+    if (c.matches(GT_RC_SEL.work)) return 'Tick this work\nRight-click: copy or move its relationships to the ticked works';
+    if (c.matches(GT_RC_SEL.del)) return 'Remove this relationship\nRight-click: remove this role on every track, this name everywhere, or both';
+    if (c.matches(GT_RC_SEL.add)) return 'Add another in this role\nRight-click: copy or move every credit in this role';
+    if (c.matches(GT_RC_SEL.edit)) {
+      const item = c.closest('.relationship-item'); let rr = null; try { rr = item && relFromNode(item); } catch (e) {}
+      if (rr && rr.entity0 && rr.entity0.entityType === 'recording' && rr.entity1 && rr.entity1.entityType === 'work') return 'Edit this relationship\nRight-click: copy its attributes and dates to the ticked recordings';
+      return 'Edit this relationship\nRight-click: copy or move it, replace its role, set “Credited as”, its attributes or dates';
+    }
+    return null;
+  }
+  // MusicBrainz's own title on these controls would show beside ours
   function hintControls(ev) {
-    const t = ev.target; if (!t || !t.closest) return;
-    const cb = t.closest && t.closest('tr.track input.recording, tr.track input.work');
-    if (cb && !cb.dataset.gtHint) { cb.dataset.gtHint = '1'; if (!cb.title) cb.dataset.tip = cb.matches('input.work')
-      ? 'Group Therapy\nRight-click: copy or move this work’s relationships to the ticked works'
-      : 'Group Therapy\nRight-click: copy or move this recording’s credits to the ticked recordings'; return; }
-    const x = t.closest('button.icon.remove-item');
-    if (x && !x.dataset.gtHint) { x.dataset.gtHint = '1'; if (!x.title) x.dataset.tip = 'Group Therapy\nRight-click: remove a whole group: this role, this target, or both'; }
+    const c = ev.target && ev.target.closest && ev.target.closest(GT_RC_ALL);
+    if (c && c.hasAttribute('title')) c.removeAttribute('title');
+  }
+  function openRightClickSheet(anchor) {
+    closePopover();
+    popEl = el('div', 'gt-pop gt-rc-pop');
+    popEl.appendChild(el('div', 'gt-pop-hdr', 'What right-click does here'));
+    const tbl = el('table', 'gt-rc-tbl');
+    [
+      ['☐ Recording', 'Copy or move its credits to the ticked recordings'],
+      ['☐ Work', 'Copy or move its relationships to the ticked works'],
+      ['✕ Remove', 'Remove this role on every track, this name everywhere, or both'],
+      ['✎ Edit', 'Copy or move the credit, replace its role, set “Credited as”, its attributes or dates'],
+      ['✎ on “recording of”', 'Copy its attributes and dates to the ticked recordings'],
+      ['＋ beside a role', 'Copy or move every credit in that role'],
+      ['A name', 'Open the relationship’s edit window'],
+      ['A credit in a copy menu', 'Keep only its role; Shift + right-click adds it'],
+      ['Text parser', 'Name: use MusicBrainz’s name · ＋: create in the background · ✓: pick for this credit only'],
+    ].forEach(([k, v]) => { const tr = el('tr'); tr.append(el('td', null, k), el('td', null, v)); tbl.appendChild(tr); });
+    popEl.appendChild(tbl);
+    popEl.appendChild(el('div', 'gt-rc-ft', 'With recordings or works ticked, a menu works on those only.'));
+    document.body.appendChild(popEl);
+    const r = popEl.getBoundingClientRect(), a = anchor.getBoundingClientRect();
+    popEl.style.left = Math.max(8, Math.min(a.left, window.innerWidth - r.width - 8)) + 'px';
+    popEl.style.top = Math.max(8, Math.min(a.bottom + 4, window.innerHeight - r.height - 8)) + 'px';
+    setTimeout(() => { document.addEventListener('mousedown', onPopDown, true); document.addEventListener('keydown', onPopKey, true); }, 0);
   }
 
   // #869 a link pasted into a relationship dialog's target field: what was pasted, whether it names a work
@@ -10730,6 +10771,7 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     document.body.addEventListener('mouseover', onOver);
     document.body.addEventListener('mouseout', onOut);
     document.body.addEventListener('mouseover', hintControls, true);
+    mbuTipOn('#content :is(' + GT_RC_ALL + ')', c => { const s = gtRcTip(c); return s ? mbuTipText(s) : null; });
     let tries = 0; (function tryInject() { if (injectCloneButton() || tries++ > 40) return; setTimeout(tryInject, 500); })();
     try { W.__groupTherapy = { VERSION, fmtBadges, badgeInk, FMT_FAMILY, collect, removeButtons, highlightPage, recordingRels, recordingEntity, copyCredits, checkedDestinations, openCopyMenu, removeSourceRels, rowForRecording, fetchReleaseRels, injectCloneButton, openCopyFromPopover, workEntity, workCreditRels, openWorkMenu, mediumFormatOf, formatExcludeRolesFor, RE, replacementRoles, replaceRole, replaceRoleMenuItems, allowedAttrChoices, setRelAttrs, setCredit, relEnds, openRolePicker,
       // #522 text parser

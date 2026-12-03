@@ -23,7 +23,7 @@ Batch operations and helpers for the MusicBrainz *Edit relationships* page.
 - **[Highlight](#highlight)** a role or an entity everywhere, with counts.
 - **[Edit note](#edit-note)**: a line per action, under Group Therapy's signature.
 
-Everything works on new relationships too, and, except consolidation, only stages changes for you to save.
+Everything works on new relationships too, and, except consolidation, only stages changes for you to save. Most tools open with a right-click: such a control shows a menu pointer and names its menu in the tooltip, and **Right-click ▾** in the toolbar lists them all.
 
 ## Batch delete
 
