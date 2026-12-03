@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-03 12:37 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-03 12:38 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1768,7 +1768,8 @@ Pages: `juchify.com/<language>/album/<id>`
 - Juchify streams old North Korean albums, copied from their CDs and tapes.
 - The title, the artists and the track titles are imported in Korean, the albums' own language. Juchify's English translations are not used.
 - The format is the original's (CD, cassette or vinyl), the country is North Korea, and the date is the original release date.
-- No link is added: MusicBrainz has no link type for Juchify (the edit note names the page). No barcode, no catalog number, no ISRCs. It stays out of Mission Control and Harmony.
+- The album page is added to the release as a stream-for-free link.
+- No barcode, no catalog number, no ISRCs. It stays out of Mission Control and Harmony.
 
 #### Presto Music
 
