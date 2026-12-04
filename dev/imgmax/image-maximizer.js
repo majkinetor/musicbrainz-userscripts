@@ -307,9 +307,17 @@ class ImageMaximizer {
         // listings (similar items, the seller's other items) use the same image host, so they are left out
         { id: 'ebay', name: 'eBay', host: /(^|\.)ebay\.(com|ca|de|fr|it|es|nl|pl|at|ch|ie|be|ph|co\.uk|com\.au|com\.sg|com\.my|com\.hk)$/, async find(u) {
             const item = (u.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{9,})(?:[/?]|$)/) || [])[1];
-            if (!item) throw new Error('not a listing page');
-            const html = ImageMaximizer.decode(await this._text(`${u.origin}/itm/${item}`)).replace(/\\+\//g, '/');
+            // a product page (/p/<id>, eBay's catalog entry) lists its gallery in the product's JSON-LD image
+            // array; its stock image has an empty data-zoom-src, and the carousel shows it first
+            const product = !item && (u.pathname.match(/\/p\/(?:[^/]+\/)?(\d+)(?:[/?]|$)/) || [])[1];
+            if (!item && !product) throw new Error('not a listing or product page');
+            const html = ImageMaximizer.decode(await this._text(item ? `${u.origin}/itm/${item}` : `${u.origin}/p/${product}`)).replace(/\\+\//g, '/');
             const ids = [], add = s => { for (const m of s.matchAll(/i\.ebayimg\.com\/(?:thumbs\/)?images\/g\/([^/"'\s]+)\/s-l\d+/g)) if (!ids.includes(m[1])) ids.push(m[1]); };
+            if (product) {
+                const c = html.search(/ux-image-carousel/);
+                if (c >= 0) add((html.slice(c, c + 3000).match(/i\.ebayimg\.com\/images\/g\/[^/"'\s]+\/s-l\d+/) || [''])[0]);
+                add((html.match(/"image"\s*:\s*\[([^\]]*)\]/) || ['', ''])[1]);
+            }
             for (const m of html.matchAll(/data-zoom-src\s*=\s*["']([^"']+)/g)) add(m[1]);
             if (!ids.length) {
                 // no zoom sources: the gallery block only, up to the item's title
