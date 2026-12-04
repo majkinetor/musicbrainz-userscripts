@@ -98,6 +98,16 @@ test('resolvers: each store page gives its cover, maximised and downloaded', { t
     // Amazon Music: the album's embed player shows the cover
     'https://music.amazon.com/embed/B07HNQ6YX1': { text: '<img class="albumArt" src="https://m.media-amazon.com/images/I/319iEPySeqL._SY240_.jpg">' },
     'https://m.media-amazon.com/images/I/319iEPySeqL.jpg': { image: [500, 500] },
+    // eBay (#1161): the listing's gallery (data-zoom-src), not the similar items below it
+    'https://www.ebay.co.uk/itm/334645810184': { text: '<meta property="og:image" content="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0001/s-l500.jpg">'
+      + '<div class="ux-image-carousel"><div class="ux-image-carousel-item"><img src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0001/s-l500.webp" data-zoom-src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0001/s-l1600.webp"></div>'
+      + '<div class="ux-image-carousel-item"><img data-src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0002/s-l500.webp" data-zoom-src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0002/s-l1600.webp"></div>'
+      + '<div class="ux-image-carousel-item"><img data-src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0003/s-l500.webp" data-zoom-src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0003/s-l1600.webp"></div></div>'
+      + '<div class="ux-image-filmstrip"><img src="https://i.ebayimg.com/images/g/AAAAbbbbCCCC0002/s-l140.webp"></div>'
+      + '<h1 class="x-item-title">James Vincent</h1><section class="similar"><img src="https://i.ebayimg.com/images/g/OTHERlisting0009/s-l225.webp"></section>' },
+    'https://i.ebayimg.com/images/g/AAAAbbbbCCCC0001/s-l1600.jpg': { image: [1600, 1600] },
+    'https://i.ebayimg.com/images/g/AAAAbbbbCCCC0002/s-l1600.jpg': { image: [1600, 1600] },
+    'https://i.ebayimg.com/images/g/AAAAbbbbCCCC0003/s-l1600.jpg': { image: [1600, 1200] },
     // any other page: its og:image
     'https://label.example/releases/42': { text: '<meta content="/img/42-front.jpg" property="og:image">' },
     'https://label.example/img/42-front.jpg': { image: [900, 900] },
@@ -128,7 +138,16 @@ test('resolvers: each store page gives its cover, maximised and downloaded', { t
     await one(y, 'https://yt3.googleusercontent.com/xyz=s0', 1440, ['Front']);
   for (const a of ['https://music.amazon.com/albums/B07HNQ6YX1', 'https://www.amazon.com/albums/B07HNQ6YX1'])
     await one(a, 'https://m.media-amazon.com/images/I/319iEPySeqL.jpg', 500, ['Front']);
+  const e = await one('https://www.ebay.co.uk/itm/James-Vincent-Space-Traveler/334645810184?hash=x', 'https://i.ebayimg.com/images/g/AAAAbbbbCCCC0001/s-l1600.jpg', 1600, ['Front']);
+  check(e && e.length === 3 && e.every(i => /CCCC000\d\/s-l1600\.jpg$/.test(i.url)), `eBay: the listing's three images at s-l1600, the other listing left out (got ${e && e.map(i => i.url)})`);
   await one('https://label.example/releases/42', 'https://label.example/img/42-front.jpg', 900);
+});
+
+test('eBay image rule: any size and the thumbs path go to s-l1600', { tag: ['@unit'] }, async () => {
+  const m = new ImageMaximizer();
+  for (const u of ['https://i.ebayimg.com/images/g/AbC-dEf~1/s-l500.webp', 'https://i.ebayimg.com/thumbs/images/g/AbC-dEf~1/s-l140.jpg'])
+    check(m.candidates(u)[0] === 'https://i.ebayimg.com/images/g/AbC-dEf~1/s-l1600.jpg', `${u} → s-l1600 (got ${m.candidates(u)[0]})`);
+  check(m.platform('https://www.ebay.de/itm/334645810184').name === 'eBay', 'ebay.de is eBay');
 });
 
 test('downloads: a failing candidate falls through; nothing found is an error; small images can be skipped', { tag: ['@unit'] }, async () => {

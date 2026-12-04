@@ -68,6 +68,11 @@ class ImageMaximizer {
             const m = u.pathname.match(/^\/images\/I\/([^./]+)(?:\.[^/]*)?\.(jpg|png|gif)$/);
             return m ? [`https://m.media-amazon.com/images/I/${m[1]}.${m[2]}`] : [];
         } },
+        // eBay (#1161): the size is in the file name, s-l1600 the largest eBay serves
+        { host: /^i\.ebayimg\.com$/, max: u => {
+            const m = u.pathname.match(/^(?:\/thumbs)?\/images\/g\/([^/]+)\/s-l\d+\.(?:jpe?g|png|webp|gif)$/i);
+            return m ? [`https://i.ebayimg.com/images/g/${m[1]}/s-l1600.jpg`] : [];
+        } },
         // 7digital: 800 is the largest rendition
         { host: /(^|\.)7static\.com$/, max: u => {
             const m = u.pathname.match(/^(.+)_\d+\.jpg$/);
@@ -297,6 +302,22 @@ class ImageMaximizer {
             if (hi) return [{ url: hi, types: ['Front'] }];
             const og = ImageMaximizer.metaImage(html, u.href);
             return og ? [{ url: og }] : [];
+        } },
+        // eBay (#1161): every image of a listing. The gallery's images carry data-zoom-src; the page's other
+        // listings (similar items, the seller's other items) use the same image host, so they are left out
+        { id: 'ebay', name: 'eBay', host: /(^|\.)ebay\.(com|ca|de|fr|it|es|nl|pl|at|ch|ie|be|ph|co\.uk|com\.au|com\.sg|com\.my|com\.hk)$/, async find(u) {
+            const item = (u.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{9,})(?:[/?]|$)/) || [])[1];
+            if (!item) throw new Error('not a listing page');
+            const html = ImageMaximizer.decode(await this._text(`${u.origin}/itm/${item}`)).replace(/\\+\//g, '/');
+            const ids = [], add = s => { for (const m of s.matchAll(/i\.ebayimg\.com\/(?:thumbs\/)?images\/g\/([^/"'\s]+)\/s-l\d+/g)) if (!ids.includes(m[1])) ids.push(m[1]); };
+            for (const m of html.matchAll(/data-zoom-src\s*=\s*["']([^"']+)/g)) add(m[1]);
+            if (!ids.length) {
+                // no zoom sources: the gallery block only, up to the item's title
+                const i = html.search(/ux-image-carousel|ux-image-filmstrip/);
+                if (i >= 0) add(html.slice(i, i + 60000).split(/x-item-title|class="x-price/)[0]);
+            }
+            if (!ids.length) { const og = ImageMaximizer.metaImage(html, u.href); if (og) add(og); }
+            return ids.map((id, i) => ({ url: `https://i.ebayimg.com/images/g/${id}/s-l1600.jpg`, types: i ? [] : ['Front'] }));
         } },
         { id: 'vgmdb', name: 'VGMdb', host: /(^|\.)vgmdb\.net$/, async find(u) {
             let html;

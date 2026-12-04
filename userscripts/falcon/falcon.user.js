@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.02
+// @version      2026.12.04.073517
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -4850,6 +4850,11 @@
               const m = u.pathname.match(/^\/images\/I\/([^./]+)(?:\.[^/]*)?\.(jpg|png|gif)$/);
               return m ? [`https://m.media-amazon.com/images/I/${m[1]}.${m[2]}`] : [];
           } },
+          // eBay (#1161): the size is in the file name, s-l1600 the largest eBay serves
+          { host: /^i\.ebayimg\.com$/, max: u => {
+              const m = u.pathname.match(/^(?:\/thumbs)?\/images\/g\/([^/]+)\/s-l\d+\.(?:jpe?g|png|webp|gif)$/i);
+              return m ? [`https://i.ebayimg.com/images/g/${m[1]}/s-l1600.jpg`] : [];
+          } },
           // 7digital: 800 is the largest rendition
           { host: /(^|\.)7static\.com$/, max: u => {
               const m = u.pathname.match(/^(.+)_\d+\.jpg$/);
@@ -5079,6 +5084,22 @@
               if (hi) return [{ url: hi, types: ['Front'] }];
               const og = ImageMaximizer.metaImage(html, u.href);
               return og ? [{ url: og }] : [];
+          } },
+          // eBay (#1161): every image of a listing. The gallery's images carry data-zoom-src; the page's other
+          // listings (similar items, the seller's other items) use the same image host, so they are left out
+          { id: 'ebay', name: 'eBay', host: /(^|\.)ebay\.(com|ca|de|fr|it|es|nl|pl|at|ch|ie|be|ph|co\.uk|com\.au|com\.sg|com\.my|com\.hk)$/, async find(u) {
+              const item = (u.pathname.match(/\/itm\/(?:[^/]+\/)?(\d{9,})(?:[/?]|$)/) || [])[1];
+              if (!item) throw new Error('not a listing page');
+              const html = ImageMaximizer.decode(await this._text(`${u.origin}/itm/${item}`)).replace(/\\+\//g, '/');
+              const ids = [], add = s => { for (const m of s.matchAll(/i\.ebayimg\.com\/(?:thumbs\/)?images\/g\/([^/"'\s]+)\/s-l\d+/g)) if (!ids.includes(m[1])) ids.push(m[1]); };
+              for (const m of html.matchAll(/data-zoom-src\s*=\s*["']([^"']+)/g)) add(m[1]);
+              if (!ids.length) {
+                  // no zoom sources: the gallery block only, up to the item's title
+                  const i = html.search(/ux-image-carousel|ux-image-filmstrip/);
+                  if (i >= 0) add(html.slice(i, i + 60000).split(/x-item-title|class="x-price/)[0]);
+              }
+              if (!ids.length) { const og = ImageMaximizer.metaImage(html, u.href); if (og) add(og); }
+              return ids.map((id, i) => ({ url: `https://i.ebayimg.com/images/g/${id}/s-l1600.jpg`, types: i ? [] : ['Front'] }));
           } },
           { id: 'vgmdb', name: 'VGMdb', host: /(^|\.)vgmdb\.net$/, async find(u) {
               let html;
