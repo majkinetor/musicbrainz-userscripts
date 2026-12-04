@@ -26,3 +26,11 @@ test('a dash between two numbers is a range, not a separator', { tag: '@unit' },
   expect(heroTitleParts('Part I - Intro')).toEqual(['Part I', 'Intro']);
   expect(heroTitleParts('Track 7: 12 Inches')).toEqual(['Track 7', '12 Inches']);
 });
+
+test('a subtitle shorter than four characters stays in the title', { tag: '@unit' }, async () => {
+  const { heroTitleParts } = await loadFunctions('event_horizon', ['heroTitleRange', 'heroTitleParts']);
+  for (const title of ['Hits - EP', 'Mix: B', 'Volume 1 - A2', 'Post - Mix ']) {
+    expect(heroTitleParts(title)).toEqual([title]);
+  }
+  expect(heroTitleParts('Hits - Live')).toEqual(['Hits', 'Live']);
+});
