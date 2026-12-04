@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.04.095623
+// @version      2026.12.04.170103
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -5462,14 +5462,17 @@ const toggle = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr,
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MB = location.origin;
-// Only separators outside brackets introduce a subtitle.
+// Only separators outside brackets introduce a subtitle. A dash between two numbers is a range, not a separator
+// ("City Limits Volume 1.6 - 1.8", "Part II - IV", #1162).
+const heroTitleRange = (before, after) => (/\d$/.test(before) && /^\d/.test(after)) || (/\b[IVXLC]+$/.test(before) && /^[IVXLC]+\b/.test(after));
 const heroTitleParts = t => {
     const stack = [], pairs = { '(': ')', '[': ']', '{': '}' };
     for (const m of t.matchAll(/[()[\]{}]|:\s+|\s+[-\u2010-\u2015\u2212]\s+/g)) {
         const token = m[0];
         if (pairs[token]) stack.push(pairs[token]);
         else if (token === stack[stack.length - 1]) stack.pop();
-        else if (token.length > 1 && !stack.length && m.index > 0 && m.index + token.length < t.length) {
+        else if (token.length > 1 && !stack.length && m.index > 0 && m.index + token.length < t.length
+            && !(token[0] !== ':' && heroTitleRange(t.slice(0, m.index), t.slice(m.index + token.length)))) {
             return [t.slice(0, m.index), t.slice(m.index + token.length)];
         }
     }
