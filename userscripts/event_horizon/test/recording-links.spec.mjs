@@ -22,3 +22,14 @@ test('a work\'s recordings list their links', { tag: '@prod' }, async ({ page, i
   check(await page.locator('#s-rc tbody .lk a').count() > 0, 'the recording shows its links');
   await attachShot(testInfo, page.locator('#s-rc'), 'work-recording-links');
 });
+
+test('a click on a recording row opens the recording', { tag: '@prod' }, async ({ page, inject }) => {
+  await page.goto(`https://musicbrainz.org/artist/${ARTIST}/recordings`);
+  await inject('event_horizon');
+  const row = page.locator('#s-rarecording tbody tr').filter({ has: page.locator('a[href*="/recording/"]') }).first();
+  await row.waitFor();
+  const href = await row.locator('a[href*="/recording/"]').first().getAttribute('href');
+  await row.locator('td').nth(2).click();
+  check(await until(() => page.url(), u => u.includes(href.replace(/^.*\/recording\//, '/recording/'))) !== '', 'the page moves to ' + href);
+  check(page.url().includes(href.replace(/^.*\/recording\//, '/recording/')), 'now on the recording: ' + page.url());
+});
