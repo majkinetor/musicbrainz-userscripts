@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.04.180036
+// @version      2026.12.04.202302
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -9712,7 +9712,7 @@ function work(w) {
     });
 }
 async function loadWork(id, step = () => {}) {
-    const recs = wsk(`recording?work=${id}&inc=artist-credits+isrcs&limit=100`).then(x => { step('recordings'); return x; }, noSec(`recording?work=${id}&inc=artist-credits+isrcs&limit=100`));
+    const recs = wsk(`recording?work=${id}&inc=artist-credits+isrcs+url-rels&limit=100`).then(x => { step('recordings'); return x; }, noSec(`recording?work=${id}&inc=artist-credits+isrcs+url-rels&limit=100`));
     const wiki = wikiOf('work', id);
     const gP = wsk(`work/${id}?inc=aliases+genres+tags+ratings+annotation+artist-rels+work-rels+url-rels`).then(w => { step('work'); return work(w); });
     return { kind: 'work', g: null, gP, recs, wiki, editions: [], edCount: 0, eds: Promise.resolve(null), covers: Promise.resolve([]) };
@@ -9786,9 +9786,11 @@ function recsHtml(d) {
     const rs = [...(x.recordings || [])].sort((a, b) => (a['first-release-date'] || '9').localeCompare(b['first-release-date'] || '9'));
     if (!rs.length) return '';
     const total = x['recording-count'] || rs.length;
-    const row = r => `<tr><td><a class="${longC(r.title)}"${longT(r.title)} href="${MB}/recording/${r.id}">${esc(r.title)}</a>${r.disambiguation ? ` <span class="sub">(${esc(r.disambiguation)})</span>` : ''}${r.video ? ' <span class="sub">· video</span>' : ''}</td><td>${acHtml(r['artist-credit'] || [])}</td><td class="mono">${esc(ms(r.length))}</td><td class="mono">${(r.isrcs || []).map(esc).join(' ')}</td><td class="mono">${r['first-release-date'] ? fdate(r['first-release-date']) : '—'}</td></tr>`;
+    // each recording's links come with the list (url-rels): a Links column when any recording has one
+    const lks = r => sortP(splitEnded(urlsOf(r.relations || []))[0]).map(p => plA(p, 16, 'ti')).join(''), anyLk = rs.some(r => (r.relations || []).some(z => z.url));
+    const row = r => `<tr><td><a class="${longC(r.title)}"${longT(r.title)} href="${MB}/recording/${r.id}">${esc(r.title)}</a>${r.disambiguation ? ` <span class="sub">(${esc(r.disambiguation)})</span>` : ''}${r.video ? ' <span class="sub">· video</span>' : ''}</td><td>${acHtml(r['artist-credit'] || [])}</td><td class="mono">${esc(ms(r.length))}</td><td class="mono">${(r.isrcs || []).map(esc).join(' ')}</td><td class="mono">${r['first-release-date'] ? fdate(r['first-release-date']) : '—'}</td>${anyLk ? `<td><span class="lk">${lks(r)}</span></td>` : ''}</tr>`;
     const more = total > rs.length ? `<div class="folded-note">The first ${rs.length} of ${total}. <button class="lnk" type="button" data-mbgo="${MB}/work/${d.id}">All on MusicBrainz's page</button></div>` : '';
-    return sect('rc', `Recordings <span class="count">${total}</span>`, '', `<div class="ed-tw"><table class="ed-t"><thead><tr><th>Title</th><th>Artist</th><th>Length</th><th>ISRC</th><th>First released</th></tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div>${more}`, `<div class="folded-note">${total} recording${total === 1 ? '' : 's'}</div>`);
+    return sect('rc', `Recordings <span class="count">${total}</span>`, '', `<div class="ed-tw"><table class="ed-t"><thead><tr><th>Title</th><th>Artist</th><th>Length</th><th>ISRC</th><th>First released</th>${anyLk ? '<th>Links</th>' : ''}</tr></thead><tbody>${rs.map(row).join('')}</tbody></table></div>${more}`, `<div class="folded-note">${total} recording${total === 1 ? '' : 's'}</div>`);
 }
 /* ── area ──────────────────────────────────────── */
 // a country (or any area): its codes, what it's part of and its parts, then the artists, labels and places in it
@@ -10109,8 +10111,10 @@ function tabSect(sid, name, x, href, cv) {
     TABX[sid] = x;
     // a column empty in every row goes
     const txt = c => (c || '').replace(/<[^>]*>/g, '').trim(), cols = x.head.map((_, i) => i).filter(i => rs.some(r => txt(r[i])));
-    // a release group, release or recording collection gets a Links column (colLinksLoad), unless its links can't be read
-    const lkId = sid === 'cp' && data && data.kind === 'collection' && data.g && COL_LK_ENT[data.g.ent] && cv && !(COL_LK.get(data.id) && COL_LK.get(data.id).st === 'err' && !COL_LK.get(data.id).m.size) ? data.id : '';
+    // a release group, release or recording collection, and an artist's Recordings page, get a Links column (colLinksLoad),
+    // unless its links can't be read
+    const lkK = sid === 'cp' ? data && data.kind === 'collection' && data.g && COL_LK_ENT[data.g.ent] && cv && data.id : sid === 'rarecording' && colLkKey(data);
+    const lkId = lkK && !(COL_LK.get(lkK) && COL_LK.get(lkK).st === 'err' && !COL_LK.get(lkK).m.size) ? lkK : '';
     const n = rs.length, cnt = x.total ? x.total.toLocaleString('en') : x.more ? `${n}+` : n, span = cols.length + (cv ? 1 : 0) + (lkId ? 1 : 0) + (sid === 'cp' && x.ids ? 1 : 0);
     const cvRe = cv && new RegExp('href="[^"]*/' + cv + '/(' + MBID.source + ')"', 'i');
     const cvTd = (r, p = '') => { if (!cv) return ''; const m = r.join(' ').match(cvRe); return m ? `<td class="tc"><a href="${MB}/${cv}/${m[1]}" class="tt"><img${tabArt(cv, m[1]) ? ` src="${esc(tabArt(cv, m[1]))}"` : ""} alt="" loading="lazy" data-dgcover="${cv}" data-aid="${m[1]}" referrerpolicy="no-referrer">${p}</a></td>` : `<td class="tc">${p}</td>`; };
@@ -10146,7 +10150,8 @@ function tabSect(sid, name, x, href, cv) {
     const srSub = r => { const g = rc != null && rgOf(r); if (!g || !srOpen.has(g) || !+txt(r[rc])) return ''; const l = SRX.get(g), span = cols.length; if (!SRX.has(g)) srLoad(g); if (!Array.isArray(l)) return `<tr class="dg-r"><td></td><td colspan="${span}" class="sub">${l === 'err' ? `Could not load its releases. <button type="button" class="ed-tr" data-srretry="${g}">Retry</button>` : 'Loading its releases…'}</td></tr>`;
         const one = e => `<tr>${relCv(e, 'dc')}<td><a href="${esc(relUrl(e.id))}">${esc(e.title)}</a>${e.disambig ? ` <span class="sub">(${esc(e.disambig)})</span>` : ''}${e.status && e.status !== 'Official' ? ` <span class="sub">· ${esc(e.status)}</span>` : ''}</td><td>${esc(fmtSummary(e.formats))}</td><td class="mono">${esc((e.events[0] || {}).iso || '')}</td><td class="mono">${e.date ? fdate(e.date) : '—'}</td><td>${esc(e.li.map(x => x.name).filter(Boolean).join(', '))}</td><td class="mono sub">${esc(e.li.map(x => x.catno).filter(Boolean).join(', '))}</td><td><span class="lk">${sortP(e.links).map(p => plA(p, 16, 'ti')).join('')}</span></td></tr>`;
         return `<tr class="dg-r dg-w"><td></td><td colspan="${span}"><div class="dg-sc"><table class="dg-in"><thead><tr><th></th><th>Release</th><th>Format</th><th>Country</th><th>Date</th><th>Label</th><th>Cat#</th><th>Links</th></tr></thead><tbody>${l.map(one).join('')}</tbody></table></div></td></tr>`; };
-    const lkTd = r => { if (!lkId) return ''; const g = rgOf(r); return g ? `<td><span class="lk" data-collk="${g}">${colLkCell(lkId, g)}</span></td>` : '<td></td>'; };
+    const lkRe = lkId && !cvRe && new RegExp('href="[^"]*/recording/(' + MBID.source + ')"', 'i');
+    const lkTd = r => { if (!lkId) return ''; const g = lkRe ? (r.join(' ').match(lkRe) || [])[1] : rgOf(r); return g ? `<td><span class="lk" data-collk="${g}">${colLkCell(lkId, g)}</span></td>` : '<td></td>'; };
     const tr = r => { const p = pbt(r); return Array.isArray(r) ? `${trO(r)}${cvTd(r, p)}${cols.map((i, j) => `<td${j === 0 && p && !cv ? ' class="pb"' : ''}>${j === 0 && p && !cv ? p : ''}${i === rc ? srChip(r, i) : txt(r[i]) ? r[i] : '—'}</td>`).join('')}${lkTd(r)}${crmTd(r)}</tr>${srSub(r)}` : `<tr class="tsub"><td colspan="${span}">${esc(r.charAt(0).toUpperCase() + r.slice(1))}</td></tr>`; };
     const more = x.more ? lmFoot('tab:' + sid, n, x.total || 0) : '';
     const body = view === 'table' ? `<div class="ed-tw"><table class="ed-t"><thead><tr>${cv ? '<th></th>' : ''}${cols.map(hb).join('')}${lkId ? '<th data-collk>Links</th>' : ''}${rid ? '<th></th>' : ''}</tr></thead><tbody>${shown.map(tr).join('')}</tbody></table></div>`
@@ -10709,32 +10714,37 @@ document.addEventListener('click', ev => {
 }, true);
 // a release group, release or recording collection's links per item, from ws/2's browse. Its order is by MBID, not the page's,
 // so its pages don't line up with MusicBrainz's: it's read whole in the background, ten pages at most, and each row's
-// links fill in as their page comes. A private collection answers 401: its rows get no column
+// links fill in as their page comes. A private collection answers 401: its rows get no column.
+// An artist's Recordings page reads the same way (recording?artist=), but only whole: past ten pages its rows get no column,
+// because the rows it could fill would be scattered over the page by MBID
 const COL_LK = new Map(), COL_LK_ENT = { 'release-group': 'release-groups', release: 'releases', recording: 'recordings' }, COL_LK_MAX = 10, COL_LK_AGE = 600000;
 const colLkCell = (id, mbid) => { const o = COL_LK.get(id), ps = o && o.m.get(mbid); return ps ? sortP(splitEnded(ps)[0]).map(p => plA(p, 16, 'ti')).join('') : ''; };
+// the page's links key: a collection's id, an artist's Recordings page's "artist:<mbid>"
+const colLkKey = d => !d ? '' : d.kind === 'collection' ? d.id : d.kind === 'rels' && d.mode === 'recordings' && /^artist:/.test(d.ent || '') ? d.ent : '';
 function colLinksPaint(id) {
-    if (!data || data.kind !== 'collection' || data.id !== id) return;
+    if (colLkKey(data) !== id) return;
     const o = COL_LK.get(id);
     if (o.st === 'err' && !o.m.size) { for (const e of document.querySelectorAll('#app [data-collk]')) (e.closest('td,th') || e).remove(); return; }
     for (const e of document.querySelectorAll('#app span[data-collk]')) if (!e.childElementCount && o.m.has(e.dataset.collk)) e.innerHTML = colLkCell(id, e.dataset.collk);
 }
-function colLinksLoad(id, ent) {
+function colLinksLoad(id, ent, q = `collection=${id}`, whole = false) {
     const was = COL_LK.get(id);
     if (was && (was.st === 'load' || Date.now() - was.t < COL_LK_AGE)) return;
     const o = { m: new Map(), st: 'load', t: Date.now() };
     COL_LK.set(id, o);
     (async () => {
         for (let off = 0, n = 0; n < COL_LK_MAX; n++) {
-            const j = JSON.parse(await wsText(`${ent}?collection=${id}&inc=url-rels&limit=100&offset=${off}`, true));
+            const j = JSON.parse(await wsText(`${ent}?${q}&inc=url-rels&limit=100&offset=${off}`, true));
             const xs = j[COL_LK_ENT[ent]] || [], total = +j[ent + '-count'] || 0;
+            if (whole && total > COL_LK_MAX * 100) throw new Error(`${total} ${ent}s, more than ${COL_LK_MAX * 100}`);
             for (const x of xs) o.m.set(x.id, urlsOf(x.relations || []));
             off += xs.length;
-            LOG.debug(`Collection ${id} links: ${o.m.size} of ${total} ${ent}s`);
+            LOG.debug(`Links of ${id}: ${o.m.size} of ${total} ${ent}s`);
             colLinksPaint(id);
             if (!xs.length || off >= total) break;
         }
         o.st = 'done';
-    })().catch(e => { o.st = 'err'; LOG.debug(`Collection ${id} links: ${e.message}`); colLinksPaint(id); });
+    })().catch(e => { o.st = 'err'; LOG.debug(`Links of ${id}: ${e.message}`); colLinksPaint(id); });
 }
 const colItems = d => { if (colrmFor !== d.id) { COLRM.clear(); colrmFor = d.id; } const g = d.g || {}, x = d.listsX && d.listsX[0], ent = g.ent || ''; if (COL_LK_ENT[ent] && x && x.rows.length) colLinksLoad(d.id, ent); if (ent === 'recording' && x) recRgLoad(x.rows.filter(Array.isArray).map(r => (r.join(' ').match(new RegExp('/recording/(' + MBID.source + ')', 'i')) || [])[1]).filter(Boolean)); return tabSect('cp', COL_NAME[ent] || 'Items', x, `${MB}/collection/${d.id}`, ART_URL[ent] || ent === 'recording' ? ent : undefined); };
 /* ── an editor's collections ─────────────────────── */
@@ -11368,6 +11378,7 @@ function relsHtml(d) {
     const head = ty === 'release' ? relTabHd(d, eid, d.mode || 'relationships', d.mode ? d.mode[0].toUpperCase() + d.mode.slice(1) : 'Relationships', t && t.name) : `<section class="arthd">${entHead({ type: ty, id: eid, img: d.img || visitImg({ key: ty + '/' + eid }), kick: ty === 'url' ? 'URL' : (d.mode ? d.mode[0].toUpperCase() + d.mode.slice(1) : 'Relationships') + ' · ' + (HM_KIND[ty] || [ty])[0], title: t && t.name, disamb: t && t.dis, by: t && t.by, acts })}</section>`;
     if (!t) return head + (d.err ? stErr(d.err) : stLoad(`the ${d.mode || 'relationships'}`));
     if (!relsN(t)) return head + `<p class="hm-none">No ${d.mode || 'relationships'}.</p>`;
+    if (d.mode === 'recordings' && ty === 'artist') colLinksLoad(d.ent, 'recording', `artist=${eid}`, true);
     return head + (d.mode ? relsApps(t, d) : t.cards.map(relsCard).join('') + relsApps(t));
 }
 // a URL's mark, the links icon (HM_KIND has no url: its kinds fill the visit menus)
