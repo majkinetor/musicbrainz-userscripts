@@ -36,6 +36,11 @@ test('the history page groups a release\'s edits', { tag: '@sandbox' }, async ({
   const keys = await page.locator('.hist .hnli > .hnote').evaluateAll(ns => ns.map(n => (n.querySelector('.hnh a') || {}).textContent + '|' + (n.querySelector('.hnt') || n).textContent));
   check(new Set(keys).size === keys.length, 'grouped by notes, each note shows once');
   check(await page.locator('.hist .hnli .hnon a[href*="/edit/"]').count() >= notes, 'grouped by notes, each note links its edits');
+  await page.locator('.hist .hnli > .hnote > summary').first().click({ button: 'right' });
+  check(await until(() => page.locator('.hist .hnli > .hnote[open]').count(), n => n === 0) === 0, 'grouped by notes, a right-click on a note folds every note');
+  check(await page.locator('.hist .hnli .hnon a').first().isVisible() === false, 'grouped by notes, a folded note hides its edits');
+  check(/\d+ edits?/.test(await page.locator('.hist .hnli .hne').first().innerText()), 'grouped by notes, a folded note says how many edits');
+  await page.locator('.hist .hnli > .hnote > summary').first().click({ button: 'right' });
   await attachShot(testInfo, page, 'history');
   if (process.env.EH_SHOT) await page.screenshot({ path: process.env.EH_SHOT, fullPage: true });
 });
