@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.04.175735
+// @version      2026.12.04.183832
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -1620,7 +1620,12 @@ function paintSteps() {
         n.classList.toggle('reask', reask);
         const said = stepSaid(p.id, doing);
         // while it runs, the current word is the title and is not repeated in the list
-        const past = doing ? said.slice(0, -1) : said;
+        let past = doing ? said.slice(0, -1) : said;
+        // First Contact, once done: every platform it read or failed to read, not only its last words
+        if (p.id === 'fc' && !doing && results.fc && results.fc.state === 'done') {
+            const list = CC.sources.filter(s => s.take && ccReadable(s.key) && (s.read.state === 'done' || s.read.state === 'failed'));
+            if (list.length) past = list.map(s => ccName(s.key) + (s.read.state === 'failed' ? ': failed' + (s.read.error ? ', ' + s.read.error : '') : ''));
+        }
         n.dataset.tip = p.provider + ' — ' + (cls === 'busy' || cls === 'stalled' ? words : stateText(p)) + (past.length ? '\n' + past.map(w => '- ' + w).join('\n') : '') + (cls === 'off' ? (PAGE_OFF.has(p.id) ? ' (off for this page)' : '') + '\nClick: switch it on' : (reask ? '\nClick the status: ask again\nClick elsewhere: off for this page' : '\nClick: off for this page') + '\nRight-click: off for good');
         n.querySelector('i').textContent = words;
         const sup = n.querySelector('sup'); sup.hidden = !mark; sup.textContent = mark;
@@ -6184,7 +6189,7 @@ if (mbuTestHooks()) window.__mccTest = { state: () => CC, model: ccModel, seedRe
 // ISRC Scout (the ISRCs, by track); a title that differs is shown, never applied.
 function cmpReset() {
     clearInterval(CMP.timer);
-    Object.assign(CMP, { waiting: false, cons: null, isrcs: null, title: null, timer: 0, picks: {} });
+    Object.assign(CMP, { waiting: false, cons: null, isrcs: null, title: null, timer: 0, picks: {}, told: {} });
     CC.sources = []; CC.pc = { state: 'wait', note: '', findings: [], at: 0 }; CC.pick = {}; CC.rowPick = {};
     CC.run = 'c' + Date.now().toString(36);   // a read of the comparison before is dropped
 }
@@ -6233,7 +6238,7 @@ function cmpStart() {
     const want = CC.sources.filter(s => s.take && ccReadable(s.key));
     Log.cat('Platforms').info('platforms: ' + CC.sources.map(s => s.key + (s.take ? (ccReadable(s.key) ? '✓' : '·unread') : '·') + (s.barcode ? ' ' + s.barcode : '') + (s.tracks != null ? ' ' + s.tracks + 't' : '')).join(' | ') + ' · the release\'s barcode ' + (own || '—'));
     if (!want.length) { cmpDone(CC.sources.length ? 'no platform of this release to read' : 'Platform Check found no platform'); return; }
-    results.fc.note = 'read 0 of ' + want.length;
+    results.fc.note = 'reading ' + want.map(s => ccName(s.key)).join(', ');
     // a read not heard from in a while has failed (First Contact gone, or a request that hangs)
     CMP.timer = setInterval(() => {
         CC.sources.forEach(s => { if (s.read.state === 'reading' && Date.now() - s.read.at > CC_READ_WAIT) { s.read = { state: 'failed', error: 'no answer in ' + CC_READ_WAIT / 1000 + ' s' }; Log.cat('Platforms').warn('read ' + ccName(s.key) + ': no answer'); pcVetFailed(s); ccPump(); } });
@@ -6245,9 +6250,13 @@ function cmpProgress() {
     const r = results.fc;
     if (!r || r.state !== 'busy' || CMP.waiting) return;
     const want = CC.sources.filter(s => s.take && ccReadable(s.key));
-    const done = want.filter(s => s.read.state === 'done').length, failed = want.filter(s => s.read.state === 'failed').length;
     if (want.some(s => s.read.state === 'queued' || s.read.state === 'reading')) {
-        r.note = 'read ' + done + ' of ' + want.length + (failed ? ' · ' + failed + ' failed' : ''); r.at = Date.now();
+        // the note names the platforms that just answered, so the tooltip's list says which, not how many
+        const told = CMP.told || (CMP.told = {});
+        const ended = want.filter(s => (s.read.state === 'done' || s.read.state === 'failed') && !told[s.key]);
+        ended.forEach(s => { told[s.key] = true; });
+        if (ended.length) r.note = ended.map(s => s.read.state === 'failed' ? ccName(s.key) + ' failed' : 'read ' + ccName(s.key)).join(', ');
+        r.at = Date.now();
         paintSoon();
         return;
     }
