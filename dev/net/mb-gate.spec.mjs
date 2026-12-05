@@ -549,3 +549,30 @@ test('a shed holds searches, and then they keep the lookup pace', { tag: ['@unit
   check(s[0] >= r.hold - 100, `searches wait out the shed (${s.join(', ')} ms, hold ${r.hold} ms)`);
   check(s[2] - s[0] < 3500, `after the hold, searches keep the lookup pace (${s.join(', ')} ms)`);
 });
+
+// #1167: the Gate log is kept in IndexedDB; a closing page's last events go to localStorage, and the tab's next page moves them
+test('the gate log is kept in IndexedDB, and a closing page\'s last events reach it', { tag: ['@unit'] }, async ({ context }) => {
+  const a = await tab(context);
+  const rec = () => a.evaluate(() => new Promise(ok => {
+    const q = indexedDB.open('mbu-gate-trace', 1);
+    q.onsuccess = () => { const g = q.result.transaction('t').objectStore('t').getAll(); g.onsuccess = () => { ok(g.result); q.result.close(); }; };
+    q.onerror = () => ok(null);
+  }));
+  const ls = () => a.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mbu:mb-gate-trace:') || k.startsWith('mbu:mb-gate-title:')));
+  await a.evaluate(async () => { await mbnFetch('https://musicbrainz.org/ws/2/artist/x?fmt=json'); await globalThis.__mbnTrace.flush(); });
+  let r = await rec();
+  check(r && r.length === 1 && r[0].list.some(e => e.e === 'answer') && r[0].title === 'gate', `the tab's events and title are in IndexedDB (${JSON.stringify(r && r.map(x => [x.tab, x.list.length, x.title]))})`);
+  check((await ls()).length === 0, 'nothing in localStorage');
+  // the page closes with an event waiting: it goes to localStorage
+  await a.evaluate(() => mbnFetch('https://musicbrainz.org/ws/2/artist/y?fmt=json'));
+  await a.reload();
+  const left = await a.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('mbu:mb-gate-trace:')).map(k => JSON.parse(localStorage.getItem(k))));
+  check(left.length === 1 && left[0].some(e => e.e === 'left'), 'the closing page left its last events in localStorage');
+  // the tab's next page moves them to IndexedDB
+  await a.addScriptTag({ content: GATE });
+  await a.evaluate(async () => { await mbnFetch('https://musicbrainz.org/ws/2/artist/z?fmt=json'); await globalThis.__mbnTrace.flush(); });
+  r = await rec();
+  const at = r && r.length === 1 ? r[0].list.findIndex(e => e.e === 'left') : -1;
+  check(at > 0 && r[0].list.length > at + 1, `the next page moved them to IndexedDB, before its own (${JSON.stringify(r && r.map(x => x.list.map(e => e.e)))})`);
+  check((await ls()).length === 0, 'and localStorage is empty again');
+});

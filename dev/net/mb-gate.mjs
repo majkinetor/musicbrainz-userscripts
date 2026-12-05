@@ -60,6 +60,8 @@ export const MBN_MAX_HOLD = 60000;
 export const MBN_MAX_LEAD = 10000;
 /** Gate events each tab keeps for String Theory's Gate log (mbnTrace). */
 export const MBN_TRACE_MAX = 400;
+/** The IndexedDB database of the Gate log (#1167). */
+export const MBN_TRACE_DB = 'mbu-gate-trace';
 /** How long a new read waits for others to merge into it (#1097). */
 export const MBN_MERGE_WAIT = 100;
 /** How long a cached ws/2 answer is used, unless an edit went out since (#1098). */
@@ -223,12 +225,13 @@ export function mbnSleep(ms, cancelled) {
 
 /**
  * Note one gate event for String Theory's Gate log, to tell MusicBrainz's own load apart from
- * ours. Each tab keeps its last MBN_TRACE_MAX events under MBN_KEY + '-trace:' + its id (per tab,
- * so tabs never overwrite each other's); a tab's trace idle for 10 minutes is dropped by the next.
+ * ours. Each tab keeps its last MBN_TRACE_MAX events in IndexedDB (mbnTraceDb, one record per tab, so
+ * tabs never overwrite each other's); a tab's trace idle for 10 minutes is dropped by the next.
  * `ev.e` is the kind: lead, book, cancel, start, answer, error, giveup, lead+, lead-, check.
  * Events wait in memory and go to storage together, a second after the first (and when the page
- * is left or hidden): one write per event parsed and rewrote the whole trace each time, and fired a
- * storage event in every other open MusicBrainz tab (#1095). `__mbnTrace.flush()` writes them now.
+ * is hidden): one write per event rewrote the whole trace each time (#1095). When the page is left,
+ * they go to localStorage (mbnTraceKeep), and the tab's next page moves them. `__mbnTrace.flush()`
+ * writes them now and returns a promise that settles when they are written.
  */
 /**
  * A request id for the Gate log: a caller gives the same o.id to mbnSlot and mbnAnswer (mbnFetch
@@ -264,6 +267,33 @@ function mbnTabCheck(g) {
     } catch (e) { /* no channel: the id stays shared */ }
 }
 
+// The Gate log's store (#1167): one record per tab, { tab, t: its newest event's time, title, list }. In
+// localStorage the logs took up to 2 MB of the 10 MB the site gets, and a full storage fails every script's writes.
+// String Theory's network log opens the same database, so both create it the same way.
+function mbnTraceDb() {
+    const g = globalThis.__mbnTrace;
+    if (!g.db) g.db = new Promise((ok, no) => {
+        const q = indexedDB.open(MBN_TRACE_DB, 1);
+        q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('t')) q.result.createObjectStore('t', { keyPath: 'tab' }); };
+        q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
+    });
+    return g.db;
+}
+// Rows that cannot wait for IndexedDB (the page closes) or have no IndexedDB, added to this tab's list in
+// localStorage, MBN_KEY + '-trace:' + its id
+function mbnTraceKeep(add) {
+    try {
+        const g = globalThis.__mbnTrace;
+        if (!add.length) return;
+        const key = MBN_KEY + '-trace:' + g.tab;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+        if (!Array.isArray(list)) list = [];
+        list = list.concat(add);
+        localStorage.setItem(key, JSON.stringify(list.slice(-MBN_TRACE_MAX)));
+    } catch (e) { /* no storage: no trace */ }
+}
+
 export function mbnTrace(ev) {
     try {
         const g = globalThis.__mbnTrace || (globalThis.__mbnTrace = { tab: '', swept: 0 });
@@ -275,42 +305,64 @@ export function mbnTrace(ev) {
         if (!g.buf) g.buf = [];
         if (!g.flush) {
             g.flush = () => {
-                try {
-                    clearTimeout(g.timer); g.timer = 0;
-                    if (!g.buf.length) return;
-                    const add = g.buf; g.buf = [];
-                    // the tab's id as it is now: a renamed duplicate (mbnTabCheck) renames every copy of the gate in it,
-                    // and the frames it holds, which share its sessionStorage
-                    try { g.tab = sessionStorage.getItem(MBN_KEY + '-tab') || g.tab; } catch (e) {}
-                    const pre = MBN_KEY + '-trace:', key = pre + g.tab, now = Date.now();
-                    let list = [];
-                    try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-                    if (!Array.isArray(list)) list = [];
-                    list = list.concat(add);
-                    if (list.length > MBN_TRACE_MAX) list = list.slice(-MBN_TRACE_MAX);
-                    localStorage.setItem(key, JSON.stringify(list));
-                    // the tab's page title, for the network log's tooltip; a worker frame keeps its tab's
-                    try { if (window === window.top && document.title) localStorage.setItem(MBN_KEY + '-title:' + g.tab, String(document.title).slice(0, 200)); } catch (e) {}
-                    if (now - g.swept > 60000) {   // once a minute: drop the traces of tabs gone quiet for 10 minutes
-                        g.swept = now;
+                clearTimeout(g.timer); g.timer = 0;
+                // the tab's id as it is now: a renamed duplicate (mbnTabCheck) renames every copy of the gate in it,
+                // and the frames it holds, which share its sessionStorage
+                try { g.tab = sessionStorage.getItem(MBN_KEY + '-tab') || g.tab; } catch (e) {}
+                const pre = MBN_KEY + '-trace:', tab = g.tab, now = Date.now(), sweep = now - g.swept > 60000;
+                let add = g.buf; g.buf = [];
+                // the rows this tab's last page wrote to localStorage as it closed join the store now
+                if (!g.own) { g.own = 1; try { const l = JSON.parse(localStorage.getItem(pre + tab) || '[]'); localStorage.removeItem(pre + tab); if (Array.isArray(l)) add = l.concat(add); } catch (e) {} }
+                if (sweep) {   // once a minute: drop what tabs gone quiet for 10 minutes left in localStorage
+                    g.swept = now;
+                    try {
                         // one pass over the names: in Firefox each localStorage.key(i) walks the store from its start
                         for (const k of Object.keys(localStorage)) {
-                            if (k.indexOf(pre) !== 0 || k === key) continue;
+                            if (k.indexOf(MBN_KEY + '-title:') === 0) { localStorage.removeItem(k); continue; }   // before #1167
+                            if (k.indexOf(pre) !== 0 || k === pre + tab) continue;
                             let last = 0;
                             try { const l = JSON.parse(localStorage.getItem(k) || '[]'); last = (l[l.length - 1] || {}).t || 0; } catch (e) {}
-                            if (now - last > 600000) { localStorage.removeItem(k); localStorage.removeItem(MBN_KEY + '-title:' + k.slice(pre.length)); }
+                            if (now - last > 600000) localStorage.removeItem(k);
                         }
-                    }
-                } catch (e) { /* no storage: no trace */ }
+                    } catch (e) {}
+                }
+                if (!add.length && !sweep) return Promise.resolve();
+                // the tab's page title, for the network log's tooltip; a worker frame keeps its tab's
+                let title = '';
+                try { if (window === window.top && document.title) title = String(document.title).slice(0, 200); } catch (e) {}
+                return mbnTraceDb().then(db => new Promise(done => {
+                    const tx = db.transaction('t', 'readwrite'), st = tx.objectStore('t');
+                    tx.oncomplete = tx.onerror = tx.onabort = () => done();
+                    if (add.length) st.get(tab).onsuccess = ev => {
+                        const r = ev.target.result || { tab, list: [] };
+                        let list = (Array.isArray(r.list) ? r.list : []).concat(add);
+                        if (list.length > MBN_TRACE_MAX) list = list.slice(-MBN_TRACE_MAX);
+                        r.list = list; r.t = (list[list.length - 1] || {}).t || now;
+                        if (title) r.title = title;
+                        st.put(r);
+                    };
+                    // the records of tabs gone quiet for 10 minutes
+                    if (sweep) st.openCursor().onsuccess = ev => {
+                        const c = ev.target.result;
+                        if (!c) return;
+                        if (c.key !== tab && now - (c.value.t || 0) > 600000) c.delete();
+                        c.continue();
+                    };
+                })).catch(() => mbnTraceKeep(add));   // no IndexedDB: localStorage, as before #1167
             };
             try {   // leaving the page, or hiding it (a phone may never come back): write what waits
                 // the top page notes that it left, so the network log ends its open requests as "page left"
                 // and not as "no answer"; a worker frame closes while its page stays, so it notes nothing
+                // #1167: the page may close before an IndexedDB write ends, so what waits goes to localStorage, which
+                // writes at once; this tab's next page moves it to IndexedDB
+                // hiding does the same: a closing page hides as well, before or after pagehide, and a flush there
+                // would take the rows back out of localStorage into a write the closing page never ends
+                const keep = () => { clearTimeout(g.timer); g.timer = 0; const add = g.buf; g.buf = []; g.own = 0; mbnTraceKeep(add); };
                 addEventListener('pagehide', () => {
                     try { if (window === window.top) g.buf.push({ t: Date.now(), s: '', e: 'left' }); } catch (e) {}
-                    g.flush();
+                    keep();
                 });
-                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') g.flush(); });
+                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keep(); });
             } catch (e) {}
         }
         // the name is read per call, never kept in the shared object: in String Theory's bundle every
@@ -1142,6 +1194,6 @@ export function mbnReverify(url, init, o) {
 
 /** What sync-gate.mjs inlines, in order. */
 export const MBN_INLINE = {
-    consts: { MBN_GAP, MBN_JITTER, MBN_BURST, MBN_KEY, MBN_VERSION, MBN_LOCK, MBN_LOCK_HOLD, MBN_MAX_HOLD, MBN_MAX_LEAD, MBN_TRACE_MAX, MBN_MERGE_WAIT, MBN_CACHE_TTL, MBN_CACHE_MAX, MBN_INC_ALONE },
-    fns: [mbnGated, mbnState, mbnSleep, mbnRid, mbnTabId, mbnTabCheck, mbnTrace, mbnHideUrl, mbnSlot, mbnLead, mbnAnswer, mbnBodySize, mbnBodyText, mbnLength, mbnGmSize, mbnReasons, mbnReasonOf, mbnLog, mbnGm, mbnGmFn, mbnXhr, mbnFetch, mbnEdited, mbnEditEpoch, mbnCacheUrl, mbnCacheGet, mbnCachePut, mbnHot, mbnUA, mbnWsFetch, mbnRawHeader, mbnWebsite, mbnIsCheck, mbnReverify],
+    consts: { MBN_GAP, MBN_JITTER, MBN_BURST, MBN_KEY, MBN_VERSION, MBN_LOCK, MBN_LOCK_HOLD, MBN_MAX_HOLD, MBN_MAX_LEAD, MBN_TRACE_MAX, MBN_TRACE_DB, MBN_MERGE_WAIT, MBN_CACHE_TTL, MBN_CACHE_MAX, MBN_INC_ALONE },
+    fns: [mbnGated, mbnState, mbnSleep, mbnRid, mbnTabId, mbnTabCheck, mbnTraceDb, mbnTraceKeep, mbnTrace, mbnHideUrl, mbnSlot, mbnLead, mbnAnswer, mbnBodySize, mbnBodyText, mbnLength, mbnGmSize, mbnReasons, mbnReasonOf, mbnLog, mbnGm, mbnGmFn, mbnXhr, mbnFetch, mbnEdited, mbnEditEpoch, mbnCacheUrl, mbnCacheGet, mbnCachePut, mbnHot, mbnUA, mbnWsFetch, mbnRawHeader, mbnWebsite, mbnIsCheck, mbnReverify],
 };

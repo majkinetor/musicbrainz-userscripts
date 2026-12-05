@@ -1,9 +1,9 @@
 import { test, check, functionSource } from '../../../dev/test/harness.mjs';
 
 test('a booking counts the requests waiting, and a moved slot is said', { tag: '@unit' }, async () => {
-  const source = await functionSource('string_theory', ['stGateEvents', 'stGateSec', 'stGateWhat']);
+  const source = await functionSource('string_theory', ['stGateEvents', 'stGateTabEvents', 'stGateSec', 'stGateWhat']);
   const run = new Function(`
-    var ST_GATE_PRE = 'mbu:mb-gate-trace:';
+    var ST_GATE_PRE = 'mbu:mb-gate-trace:', stGateKept = () => ({});   // no IndexedDB here: what pages left in localStorage
     var store = {};
     var localStorage = { get length() { return Object.keys(store).length; }, key: i => Object.keys(store)[i], getItem: k => store[k] ?? null };
     const ev = (t, e, l, x) => Object.assign({ t, s: 'Apollo Editor', e, l, b: 1 }, x);

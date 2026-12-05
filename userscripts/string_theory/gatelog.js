@@ -1,6 +1,7 @@
 // Gate log: every request through the shared MusicBrainz gate (dev/net/mb-gate.mjs), from every
 // script and tab, and the gate's state, live. It is for telling MusicBrainz's own load apart from
-// ours: the gate's mbnTrace keeps each tab's last events in localStorage (mbu:mb-gate-trace:<tab>).
+// ours: the gate's mbnTrace keeps each tab's last events in IndexedDB (#1167, the mbu-gate-trace database,
+// one record per tab), and a closing page's last ones in localStorage (mbu:mb-gate-trace:<tab>).
 //
 // The window floats like the Activity log: dragged by its title bar, minimised to it, resized by
 // its corner, and its open, minimised, full-screen, place and size are remembered (GM, ST_GATE_WIN),
@@ -150,20 +151,47 @@ var ST_GATE_CSS = ''
 
 function stGateState() { try { return JSON.parse(localStorage.getItem(ST_GATE_KEY) || 'null') || {}; } catch (e) { return {}; } }
 function stGateTab() { try { return sessionStorage.getItem(ST_GATE_KEY + '-tab') || ''; } catch (e) { return ''; } }
+// The gate's IndexedDB store (mbnTraceDb, opened the same way): a draw reads the last read of it and asks for the next
+var ST_GATE_DB = 'mbu-gate-trace', stGateRecs = {}, stGateReading = null;
+function stGateDb() {
+  return stGateDb.p || (stGateDb.p = new Promise(function (ok, no) {
+    var q = indexedDB.open(ST_GATE_DB, 1);
+    q.onupgradeneeded = function () { if (!q.result.objectStoreNames.contains('t')) q.result.createObjectStore('t', { keyPath: 'tab' }); };
+    q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; q.onblocked = function () { no(new Error('blocked')); };
+  }));
+}
+// every tab's record, read after this tab's waiting events are written (they wait in memory up to a second)
+function stGateRead() {
+  if (stGateReading) return stGateReading;
+  var f = null;
+  try { if (globalThis.__mbnTrace && globalThis.__mbnTrace.flush) f = globalThis.__mbnTrace.flush(); } catch (e) { /* none yet */ }
+  stGateReading = Promise.resolve(f).then(stGateDb).then(function (db) {
+    return new Promise(function (ok) { var q = db.transaction('t').objectStore('t').getAll(); q.onsuccess = function () { ok(q.result || []); }; q.onerror = function () { ok([]); }; });
+  }).then(function (l) { var m = {}; l.forEach(function (r) { if (r && r.tab) m[r.tab] = r; }); stGateRecs = m; }, function () { /* no IndexedDB: localStorage alone */ })
+    .then(function () { stGateReading = null; return stGateRecs; });
+  return stGateReading;
+}
+function stGateKept() { stGateRead(); return stGateRecs; }
+function stGateTitle(tab) { var r = stGateRecs[tab]; return r && r.title || ''; }
+// one tab's events: its record, then what its closing page left in localStorage (the gate's mbnTraceKeep)
+function stGateTabEvents(kept, tab, ls) {
+  var l = (kept[tab] && Array.isArray(kept[tab].list) ? kept[tab].list : []).concat(Array.isArray(ls) ? ls : []), out = [];
+  l.forEach(function (ev) { if (ev && ev.t) out.push(Object.assign({}, ev, { tab: tab })); });
+  return out;
+}
 // every tab's events, oldest first, each with its tab id
 function stGateEvents() {
-  var out = [];
-  // this tab's newest events wait in memory up to a second (mbnTrace): write them first
-  try { if (globalThis.__mbnTrace && globalThis.__mbnTrace.flush) globalThis.__mbnTrace.flush(); } catch (e) { /* none yet */ }
+  var out = [], kept = stGateKept(), left = {};
   try {
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (!k || k.indexOf(ST_GATE_PRE) !== 0) continue;
-      var tab = k.slice(ST_GATE_PRE.length), l = [];
-      try { l = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { /* broken: skip */ }
-      if (Array.isArray(l)) l.forEach(function (ev) { if (ev && ev.t) { ev.tab = tab; out.push(ev); } });
+      try { left[k.slice(ST_GATE_PRE.length)] = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { /* broken: skip */ }
     }
   } catch (e) { /* no storage */ }
+  Object.keys(kept).concat(Object.keys(left)).forEach(function (tab, i, all) {
+    if (all.indexOf(tab) === i) out = out.concat(stGateTabEvents(kept, tab, left[tab]));
+  });
   out.sort(function (a, b) { return a.t - b.t; });
   // #1112: a booking says how many other requests wait at that moment, in every tab, counted from
   // the events: the gate's own count was the queue's length in 125 ms slots ("13 queued" for 1.6 s)
@@ -646,7 +674,7 @@ function stGateLanesHtml(groups, all, now, me, box, hud) {
   });
   var rows = order.map(function (tab) {
     var s = Object.keys(lanes[tab].s).join(', ');
-    return '<div class="st-gl-lane' + (tab === me ? ' me' : '') + '" data-lane="' + stEsc(tab) + '" style="--r:' + (lanes[tab].rows || 1) + '"><span class="st-gl-name" data-tip="' + stEsc('Tab ' + tab + (tab === me ? ' (this tab)' : '') + (function () { try { var t = localStorage.getItem(ST_GATE_KEY + '-title:' + tab); return t ? '\n' + t : ''; } catch (e) { return ''; } })()) + '"><b>'
+    return '<div class="st-gl-lane' + (tab === me ? ' me' : '') + '" data-lane="' + stEsc(tab) + '" style="--r:' + (lanes[tab].rows || 1) + '"><span class="st-gl-name" data-tip="' + stEsc('Tab ' + tab + (tab === me ? ' (this tab)' : '') + (stGateTitle(tab) ? '\n' + stGateTitle(tab) : '')) + '"><b>'
       + stEsc(tab === me ? 'This tab' : tab.slice(0, 8)) + '</b>' + (s ? ' ' + Object.keys(lanes[tab].s).map(function (n) { return stGateIcon(n, 'nm'); }).join('') : '') + '</span>' + lanes[tab].bars.join('') + '</div>';
   }).join('') || '<div class="st-gl-lane"><span class="st-gl-none">No requests in the last ' + stGateSpanTxt() + '</span></div>';
   return '<div class="st-gl-bands">' + bands + '</div>' + rows
@@ -1103,6 +1131,7 @@ function stGateHud(on, peek) {
     } catch (e) { /* a bad event: the next tick tries again */ }
   };
   el.timer = setInterval(draw, 1000);
+  stGateRead().then(function () { if (el.isConnected) draw(); });   // the first read of the store draws at once
   // the zoom button resets the zoom; it is dim while the whole span shows
   var zmBtn = el.querySelector('.st-gate-hud-zm'), zmSeg = function () { zmBtn.classList.toggle('on', !!stGateHudVw); };
   stGateZoomOn(lanes, function () { return hudSpan; }, function () { return stGateHudVw; }, function (v) { stGateHudVw = v; }, function () { held = false; draw(); held = true; zmSeg(); }, function () { return stGateHudPausedAt || Date.now(); });
@@ -1553,10 +1582,15 @@ function stGateBuild() {
       var r = body.querySelector('tr.rq[data-id="' + CSS.escape(id) + '"]'), ids = r && r.dataset.ids ? r.dataset.ids.split(' ') : [id];
       ids.forEach(function (x) { (only = only || {})[x] = 1; });
     });
-    stCopy(stGateMarkdown(stGateEvents(), stGateTab(), only), function (ok) { try { U.mbuToast(ok ? (only ? 'The picked requests copied' : 'Network log copied') : 'Could not copy the network log'); } catch (e) { /* no toast */ } });
+    // the newest events first: this tab's waiting ones are written and the store read again
+    stGateRead().then(function () {
+      stCopy(stGateMarkdown(stGateEvents(), stGateTab(), only), function (ok) { try { U.mbuToast(ok ? (only ? 'The picked requests copied' : 'Network log copied') : 'Could not copy the network log'); } catch (e) { /* no toast */ } });
+    });
   };
   $('.mbu-logpop-clear').onclick = function () {
     try { for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(ST_GATE_PRE) === 0) localStorage.removeItem(k); } } catch (e) { /* no storage */ }
+    stGateRecs = {};
+    stGateDb().then(function (db) { db.transaction('t', 'readwrite').objectStore('t').clear(); }).catch(function () { /* no IndexedDB */ });
     opened = {}; multi = false; sig = ''; draw();
   };
   // the window: placed, minimised, full screen and sized as it was left
@@ -1640,6 +1674,7 @@ function stGateBuild() {
   };
   window.addEventListener('keydown', onKey, true);
   var timer = setInterval(function () { if (!pop.isConnected) { clearInterval(timer); return; } draw(); }, 500);
+  stGateRead().then(function () { if (pop.isConnected) draw(); });   // the first read of the store draws at once
   stGateWin = {
     el: pop,
     off: function () { clearInterval(timer); window.removeEventListener('keydown', onKey, true); document.removeEventListener('click', openFromLanes); },
@@ -1665,11 +1700,9 @@ function stGatePeekPlace(el, b) {
   Object.assign(el.style, { left: Math.max(8, Math.min(vw - w - 8, x)) + 'px', top: Math.max(8, Math.min(vh - el.offsetHeight - 8, y)) + 'px', right: 'auto', bottom: 'auto' });
 }
 function stGateBurstOf(now) {
-  var tab = stGateTab(), evs = [];
-  try { if (globalThis.__mbnTrace && globalThis.__mbnTrace.flush) globalThis.__mbnTrace.flush(); } catch (e) { /* none yet */ }
-  try { evs = JSON.parse(localStorage.getItem(ST_GATE_PRE + tab) || '[]'); } catch (e) { /* none */ }
-  if (!Array.isArray(evs)) return { n: 0 };
-  evs = evs.filter(function (ev) { return ev && ev.t; }).map(function (ev) { ev.tab = tab; return ev; });
+  var tab = stGateTab(), ls = [];
+  try { ls = JSON.parse(localStorage.getItem(ST_GATE_PRE + tab) || '[]'); } catch (e) { /* none */ }
+  var evs = stGateTabEvents(stGateKept(), tab, ls);
   var gs = stGateGroups(evs, now).filter(function (g) { return !g.sys; }).sort(function (a, b) { return a.t - b.t; });
   var i = gs.length - 1;
   while (i > 0 && gs[i].t - gs[i - 1].t <= ST_GATE_BURST) i--;

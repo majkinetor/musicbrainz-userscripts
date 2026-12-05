@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.141347
+// @version      2026.12.05.142715
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -316,6 +316,7 @@ const MBN_LOCK_HOLD = 30;
 const MBN_MAX_HOLD = 60000;
 const MBN_MAX_LEAD = 10000;
 const MBN_TRACE_MAX = 400;
+const MBN_TRACE_DB = "mbu-gate-trace";
 const MBN_MERGE_WAIT = 100;
 const MBN_CACHE_TTL = 300000;
 const MBN_CACHE_MAX = 150;
@@ -474,6 +475,27 @@ function mbnTabCheck(g) {
         bc.postMessage({ q: 1, tab: asked, doc });
     } catch (e) { /* no channel: the id stays shared */ }
 }
+function mbnTraceDb() {
+    const g = globalThis.__mbnTrace;
+    if (!g.db) g.db = new Promise((ok, no) => {
+        const q = indexedDB.open(MBN_TRACE_DB, 1);
+        q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('t')) q.result.createObjectStore('t', { keyPath: 'tab' }); };
+        q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked'));
+    });
+    return g.db;
+}
+function mbnTraceKeep(add) {
+    try {
+        const g = globalThis.__mbnTrace;
+        if (!add.length) return;
+        const key = MBN_KEY + '-trace:' + g.tab;
+        let list = [];
+        try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
+        if (!Array.isArray(list)) list = [];
+        list = list.concat(add);
+        localStorage.setItem(key, JSON.stringify(list.slice(-MBN_TRACE_MAX)));
+    } catch (e) { /* no storage: no trace */ }
+}
 function mbnTrace(ev) {
     try {
         const g = globalThis.__mbnTrace || (globalThis.__mbnTrace = { tab: '', swept: 0 });
@@ -485,42 +507,64 @@ function mbnTrace(ev) {
         if (!g.buf) g.buf = [];
         if (!g.flush) {
             g.flush = () => {
-                try {
-                    clearTimeout(g.timer); g.timer = 0;
-                    if (!g.buf.length) return;
-                    const add = g.buf; g.buf = [];
-                    // the tab's id as it is now: a renamed duplicate (mbnTabCheck) renames every copy of the gate in it,
-                    // and the frames it holds, which share its sessionStorage
-                    try { g.tab = sessionStorage.getItem(MBN_KEY + '-tab') || g.tab; } catch (e) {}
-                    const pre = MBN_KEY + '-trace:', key = pre + g.tab, now = Date.now();
-                    let list = [];
-                    try { list = JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) {}
-                    if (!Array.isArray(list)) list = [];
-                    list = list.concat(add);
-                    if (list.length > MBN_TRACE_MAX) list = list.slice(-MBN_TRACE_MAX);
-                    localStorage.setItem(key, JSON.stringify(list));
-                    // the tab's page title, for the network log's tooltip; a worker frame keeps its tab's
-                    try { if (window === window.top && document.title) localStorage.setItem(MBN_KEY + '-title:' + g.tab, String(document.title).slice(0, 200)); } catch (e) {}
-                    if (now - g.swept > 60000) {   // once a minute: drop the traces of tabs gone quiet for 10 minutes
-                        g.swept = now;
+                clearTimeout(g.timer); g.timer = 0;
+                // the tab's id as it is now: a renamed duplicate (mbnTabCheck) renames every copy of the gate in it,
+                // and the frames it holds, which share its sessionStorage
+                try { g.tab = sessionStorage.getItem(MBN_KEY + '-tab') || g.tab; } catch (e) {}
+                const pre = MBN_KEY + '-trace:', tab = g.tab, now = Date.now(), sweep = now - g.swept > 60000;
+                let add = g.buf; g.buf = [];
+                // the rows this tab's last page wrote to localStorage as it closed join the store now
+                if (!g.own) { g.own = 1; try { const l = JSON.parse(localStorage.getItem(pre + tab) || '[]'); localStorage.removeItem(pre + tab); if (Array.isArray(l)) add = l.concat(add); } catch (e) {} }
+                if (sweep) {   // once a minute: drop what tabs gone quiet for 10 minutes left in localStorage
+                    g.swept = now;
+                    try {
                         // one pass over the names: in Firefox each localStorage.key(i) walks the store from its start
                         for (const k of Object.keys(localStorage)) {
-                            if (k.indexOf(pre) !== 0 || k === key) continue;
+                            if (k.indexOf(MBN_KEY + '-title:') === 0) { localStorage.removeItem(k); continue; }   // before #1167
+                            if (k.indexOf(pre) !== 0 || k === pre + tab) continue;
                             let last = 0;
                             try { const l = JSON.parse(localStorage.getItem(k) || '[]'); last = (l[l.length - 1] || {}).t || 0; } catch (e) {}
-                            if (now - last > 600000) { localStorage.removeItem(k); localStorage.removeItem(MBN_KEY + '-title:' + k.slice(pre.length)); }
+                            if (now - last > 600000) localStorage.removeItem(k);
                         }
-                    }
-                } catch (e) { /* no storage: no trace */ }
+                    } catch (e) {}
+                }
+                if (!add.length && !sweep) return Promise.resolve();
+                // the tab's page title, for the network log's tooltip; a worker frame keeps its tab's
+                let title = '';
+                try { if (window === window.top && document.title) title = String(document.title).slice(0, 200); } catch (e) {}
+                return mbnTraceDb().then(db => new Promise(done => {
+                    const tx = db.transaction('t', 'readwrite'), st = tx.objectStore('t');
+                    tx.oncomplete = tx.onerror = tx.onabort = () => done();
+                    if (add.length) st.get(tab).onsuccess = ev => {
+                        const r = ev.target.result || { tab, list: [] };
+                        let list = (Array.isArray(r.list) ? r.list : []).concat(add);
+                        if (list.length > MBN_TRACE_MAX) list = list.slice(-MBN_TRACE_MAX);
+                        r.list = list; r.t = (list[list.length - 1] || {}).t || now;
+                        if (title) r.title = title;
+                        st.put(r);
+                    };
+                    // the records of tabs gone quiet for 10 minutes
+                    if (sweep) st.openCursor().onsuccess = ev => {
+                        const c = ev.target.result;
+                        if (!c) return;
+                        if (c.key !== tab && now - (c.value.t || 0) > 600000) c.delete();
+                        c.continue();
+                    };
+                })).catch(() => mbnTraceKeep(add));   // no IndexedDB: localStorage, as before #1167
             };
             try {   // leaving the page, or hiding it (a phone may never come back): write what waits
                 // the top page notes that it left, so the network log ends its open requests as "page left"
                 // and not as "no answer"; a worker frame closes while its page stays, so it notes nothing
+                // #1167: the page may close before an IndexedDB write ends, so what waits goes to localStorage, which
+                // writes at once; this tab's next page moves it to IndexedDB
+                // hiding does the same: a closing page hides as well, before or after pagehide, and a flush there
+                // would take the rows back out of localStorage into a write the closing page never ends
+                const keep = () => { clearTimeout(g.timer); g.timer = 0; const add = g.buf; g.buf = []; g.own = 0; mbnTraceKeep(add); };
                 addEventListener('pagehide', () => {
                     try { if (window === window.top) g.buf.push({ t: Date.now(), s: '', e: 'left' }); } catch (e) {}
-                    g.flush();
+                    keep();
                 });
-                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') g.flush(); });
+                document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keep(); });
             } catch (e) {}
         }
         // the name is read per call, never kept in the shared object: in String Theory's bundle every
