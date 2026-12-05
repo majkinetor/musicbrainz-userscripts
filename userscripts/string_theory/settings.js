@@ -314,7 +314,7 @@ function stOpenFor(name, toFront) {
   try { stUI().mbuToast('⚠ ' + name + ' has no settings'); } catch (err) { /* no toast */ }
   return false;
 }
-// tab: 'g' General, 'a' About (MusicBrainz only; elsewhere there is only About); 'l' is General's Dock section
+// tab: 'g' General, 's' Sync, 'd' Storage, 'a' About (MusicBrainz only; elsewhere there is only About); 'l' is General's Dock section
 function stSettings(tab) {
   var dock = tab === 'l';
   if (dock) tab = 'g';
@@ -348,6 +348,7 @@ function stSettings(tab) {
     };
     h += '<div class="st-nav"><div class="st-tabs" role="tablist"><button type="button" role="tab" id="st-tab-g" aria-controls="st-p-g" aria-selected="true">General</button>'
       + '<button type="button" role="tab" id="st-tab-s" aria-controls="st-p-s" aria-selected="false">Sync</button>'
+      + '<button type="button" role="tab" id="st-tab-d" aria-controls="st-p-d" aria-selected="false">Storage</button>'
       + '<button type="button" role="tab" id="st-tab-a" aria-controls="st-p-a" aria-selected="false">About</button></div>' + links + '</div><div class="st-panes">'
       + '<section class="st-sec" id="st-p-g" role="tabpanel" aria-labelledby="st-tab-g">'
       + '<h3 class="st-h">Theme</h3>'
@@ -381,6 +382,7 @@ function stSettings(tab) {
       + '<span class="st-lbl" id="st-pal-key-l">Hotkey</span><button type="button" class="st-b st-key" id="st-pal-key" aria-labelledby="st-pal-key-l" data-tip="Change the command palette hotkey&#10;Click, then press the new shortcut"></button></div>'
       + '</section>';
     h += '<section class="st-sec" id="st-p-s" role="tabpanel" aria-labelledby="st-tab-s" hidden>' + stSyncMarkup() + '</section>';
+    h += '<section class="st-sec" id="st-p-d" role="tabpanel" aria-labelledby="st-tab-d" hidden>' + stStorageMarkup() + '</section>';
   }
   var off = __stReadOff(), known = mbuShared('dockKnown') || {};
   h += '<section class="st-sec" id="st-p-a"' + (ST_ON_MB ? ' role="tabpanel" aria-labelledby="st-tab-a" hidden' : '') + '>'
@@ -455,7 +457,7 @@ function stSettings(tab) {
     if (news) footer.appendChild(news); if (linksNode) footer.appendChild(linksNode);
     panel.appendChild(footer); title.insertBefore(tabs, help); q('.st-nav').remove();
     var menu = document.createElement('select'); menu.id = 'st-tab-menu'; menu.setAttribute('aria-label', 'Settings tab'); menu.hidden = true;
-    menu.innerHTML = '<option value="g">General</option><option value="s">Sync</option><option value="a">About</option>';
+    menu.innerHTML = '<option value="g">General</option><option value="s">Sync</option><option value="d">Storage</option><option value="a">About</option>';
     title.insertBefore(menu, help); menu.onchange = function () { q('#st-tab-' + menu.value).click(); };
     // a quiet way to the theme chooser beside the help, drawn like it; the window steps aside so the page shows each theme
     var themes = document.createElement('button'); themes.type = 'button'; themes.className = 'mbu-help'; themes.id = 'st-tc-open';
@@ -528,6 +530,7 @@ function stSettings(tab) {
     try { localStorage.setItem('st-cfg-tab', t.id.slice(-1)); } catch (_) {}
     if (enteringAbout) checkUpdates();
     if (t.id === 'st-tab-s') stSyncPaint();
+    if (t.id === 'st-tab-d') stStoragePaint(q('#st-p-d'));
   };
   var live = stLive, openFor = function (name) { stOpenFor(name, toFront); };
   q('.st-scripts').addEventListener('contextmenu', function (e) {
@@ -539,6 +542,7 @@ function stSettings(tab) {
 
   if (ST_ON_MB) {
     stSyncBind(q('#st-p-s'));
+    stStorageBind(q('#st-p-d'));
     var restack = function () { ['br', 'bl', 'tr', 'tl'].forEach(function (c) { try { mbRestackCorner(c); } catch (e) { /* a corner's script broke */ } }); };
     var size = function () { return Math.round((Number(mbuShared('cornerSize')) || 1) * 10) * 10; };
     var show = function () {

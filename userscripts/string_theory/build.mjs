@@ -226,6 +226,7 @@ const factoryWith = name => {
 };
 const UI_FACTORY = factoryWith('mbuCfgHeader'), TOKENS_FACTORY = factoryWith('MBU_TOKENS');
 const SETTINGS = readFileSync(resolve(HERE, 'settings.js'), 'utf8').replace(/\r\n/g, '\n');
+const STORAGE = readFileSync(resolve(HERE, 'storage.js'), 'utf8').replace(/\r\n/g, '\n');   // storage tab
 const PALETTE = readFileSync(resolve(HERE, 'palette.js'), 'utf8').replace(/\r\n/g, '\n');   // #890
 const CSP_STYLES = readFileSync(resolve(HERE, 'csp-styles.js'), 'utf8').replace(/\r\n/g, '\n');   // #977
 const NEWS = readFileSync(resolve(HERE, 'news.js'), 'utf8').replace(/\r\n/g, '\n');   // #896
@@ -266,6 +267,7 @@ var __stStarters = {};   // #851: per member folder, how String Theory's setting
   ${SYNC.replace(/\n/g, '\n  ').replace(/^[ \t]+$/gm, '').trimEnd()}
   if (__stSyncCallbackOnly) { stSyncCallback(); return; }
   ${SETTINGS.replace(/\n/g, '\n  ').trimEnd()}
+  ${STORAGE.replace(/\n/g, '\n  ').trimEnd()}
   ${PALETTE.replace(/\n/g, '\n  ').trimEnd()}
   ${NEWS.replace(/\n/g, '\n  ').trimEnd()}
   ${GATELOG.replace(/\n/g, '\n  ').trimEnd()}

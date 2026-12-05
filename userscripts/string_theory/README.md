@@ -20,6 +20,7 @@
 - **[Network log](#network-log)**: every request the scripts send, to MusicBrainz and other hosts, to tell its load from ours.
 - **[Command palette](#command-palette)**: Ctrl+K lists every command, filtered as you type.
 - **[Sync and backup](#sync-and-backup)**: sync devices with Dropbox, Google Drive or your own WebDAV server, save backups there, or export a file.
+- **[Storage](#storage)**: what each script keeps in MusicBrainz's browser storage, and a way to clear it.
 - **[Automated mode](#automated-mode)**: scripts follow the requested task in worker pages.
 
 ## What's included
@@ -155,6 +156,12 @@ Credentials, stars, saved notes, remembered field values, named filters and norm
 **Save backup** saves a separate, dated snapshot at the selected provider. **Browse** lists them, newest first, with dates and sizes. Select a backup, then use **Apply** in the header. Point at a backup to show its **Download** and **Delete** buttons. **Download** saves the backup as a JSON file that **Import** reads. **Apply** merges it into your settings, keeping a recovery copy, just like **Import**. Pages show the new settings when you reload them. Backup values win shared settings; stars are combined.
 
 **Disconnect** stops automatic sync and removes this device's selected connection; remote data remains. Google Drive saves files in a **String Theory** folder, including sync history. WebDAV saves `string-theory.json` in the folder you entered and backups in its `backups` folder.
+
+## Storage
+
+The browser gives MusicBrainz about 10 MB of storage, shared by every script, MusicBrainz itself and other extensions. When it is full, scripts cannot save. Platform Check, for example, cannot keep a scan or add its links.
+
+Open String Theory's settings → **Storage** to see how full it is. **By script** shows each script's share, with **Clear cache** where the script keeps a cache: it fills again when the script needs it. **Largest entries** lists the biggest single entries, with **Delete**. Entries marked _Not the suite_ belong to MusicBrainz or another extension. Both buttons ask for a second click.
 
 ## Settings
 
