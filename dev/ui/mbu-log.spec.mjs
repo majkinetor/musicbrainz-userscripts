@@ -351,3 +351,53 @@ test('every viewer has a debug switch, off by default: off, debug lines are not 
   await page.evaluate(() => L.setDebug(false));
   check(!(await page.isChecked(box)), 'LOG.setDebug moves the switch');
 });
+
+// #1168: the default store keeps a history in IndexedDB, moves the old localStorage entries there,
+// and a closing page's unsaved session reaches it through localStorage
+test('history: the default store is IndexedDB, and the localStorage entries move there', { tag: ['@unit'] }, async ({ page }) => {
+  const ORIGIN = 'https://mbu-log.test';
+  await page.route(ORIGIN + '/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Release X - MusicBrainz</title>' }));
+  const boot = async () => {
+    await page.addScriptTag({ content: UI_JS + `
+      window.__store = new Map();
+      window.mkD = () => mbuLog({ name: 'T1168', version: '1', key: 't1168', load: k => window.__store.get(k), save: (k, v) => window.__store.set(k, v),
+        history: { prefix: 't1168:session:' } });` });
+  };
+  const idb = () => page.evaluate(() => new Promise(ok => {
+    const q = indexedDB.open('mbu-log', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('s');
+    q.onsuccess = () => { const t = q.result.transaction('s').objectStore('s'); const g = t.getAllKeys(); g.onsuccess = () => { ok(g.result.filter(k => k.startsWith('t1168:'))); q.result.close(); }; };
+  }));
+  const ls = () => page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('t1168:')).sort());
+  await page.goto(ORIGIN + '/');
+  // an older session in localStorage, as before #1168
+  await page.evaluate(() => {
+    localStorage.setItem('t1168:session:20200101100000-1', JSON.stringify([[null, 'info', 0, 'old line', 0]]));
+    localStorage.setItem('t1168:session:20200101100000-1:name', 'Old run');
+  });
+  await boot();
+  await page.evaluate(() => { window.L = mkD(); });
+  check((await page.evaluate(() => L.sessions().map(s => s.name))).join() === 'Old run', 'the old session lists at once');
+  check(await until(ls, v => v.length === 0) && (await ls()).length === 0, `the old entries left localStorage (${JSON.stringify(await ls())})`);
+  check((await idb()).length === 2, 'and are in IndexedDB');
+  // a kept session is written to IndexedDB, not localStorage
+  await page.evaluate(async () => { L.keep(); L.name('New run'); L.info('new line'); L.flush(); await new Promise(r => setTimeout(r, 100)); });
+  check((await ls()).length === 0, 'nothing kept in localStorage');
+  check((await idb()).some(k => /:name$/.test(k) && !/20200101/.test(k)), `the new session is in IndexedDB (${JSON.stringify(await idb())})`);
+  // a page that closes right after a line: its session reaches the next page
+  // a session id is its start to the second: the next page must start in another second, or it takes the same id
+  await page.waitForTimeout(1100);
+  await page.evaluate(() => { L.info('last line'); });
+  await page.reload();
+  await boot();
+  await page.evaluate(() => { window.L = mkD(); });
+  const ok = await until(() => page.evaluate(async () => {
+    const s = L.sessions().find(x => x.name === 'New run');
+    return !!s && (L.load(s.id) || []).some(e => e.msg === 'last line');
+  }), v => v);
+  check(ok === true, 'the closing page\'s last line is kept');
+  check(await until(ls, v => v.length === 0) && (await ls()).length === 0, 'and localStorage is empty again');
+  // Clear history clears IndexedDB too
+  await page.evaluate(async () => { await new Promise(r => setTimeout(r, 50)); L.clearHistory(); await new Promise(r => setTimeout(r, 100)); });
+  check((await idb()).filter(k => !/current$/.test(k)).length === 0, `Clear history removes them from IndexedDB (${JSON.stringify(await idb())})`);
+});

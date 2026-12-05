@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.05.142715
+// @version      2026.12.05.143433
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -7523,7 +7523,93 @@ function mbRestackCornerNow(corner) {
 // can carry on a session across a navigation. The viewer gets a session list and Clear history.
 //   LOG.sessionId(); LOG.last(); LOG.isKept(); LOG.refresh(); LOG.sessions(); LOG.load(id); LOG.forget(id); LOG.clearHistory(); LOG.flush()
 // parse reads a stored line that is a string (an older format); nameOf names a
-// session stored without a name; store ({ get, set, del, keys }) replaces localStorage.
+// session stored without a name; store ({ get, set, del, keys }) replaces the default store.
+//
+// The default store (#1168) keeps a history in IndexedDB (database 'mbu-log', one entry per key), not in
+// MusicBrainz's localStorage: the sessions of every script took about 1.5 MB of the 10 MB the site gets.
+// Its get, set, del and keys stay synchronous: they work on a copy in memory, which loads from IndexedDB
+// as the store starts and writes to it on each change. When the load ends, onload runs (the log prunes
+// and redraws its list). The entries a script kept in localStorage before #1168 move to IndexedDB then.
+// A closing page may end before a write does, so spill() writes what is still on its way to localStorage,
+// and the next page moves it the same way. Without IndexedDB, the store works on localStorage, as before.
+// One store per prefix in a page, so a log and String Theory's reader of it share one copy.
+function mbuLogStore(prefix) {
+    var all = mbuLogStore.all || (mbuLogStore.all = {});
+    if (all[prefix]) { all[prefix].reload(); return all[prefix]; }
+    var mem = new Map(), gone = {}, wait = new Map(), ls = false, cbs = [], dbp = null;
+    // one call for all the keys: a userscript reaches localStorage through Firefox's
+    // Xray wrapper, where each call costs, and the page may hold hundreds of keys
+    var lsKeys = function () {
+        try { var k = Object.keys(localStorage); if (k.length === localStorage.length) return k; } catch (e) { /* the loop below */ }
+        var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out;
+    };
+    var lsSet = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* full or blocked: not kept */ } };
+    // what this prefix has in localStorage: older than #1168, or spilled by a closing page; it wins over IndexedDB
+    var fromLs = {};
+    lsKeys().forEach(function (k) { if (k && k.indexOf(prefix) === 0) { try { var v = localStorage.getItem(k); if (v != null) { mem.set(k, v); fromLs[k] = v; } } catch (e) { /* unreadable */ } } });
+    var db = function () {
+        if (!dbp) dbp = new Promise(function (ok, no) {
+            var q = indexedDB.open('mbu-log', 1);
+            q.onupgradeneeded = function () { if (!q.result.objectStoreNames.contains('s')) q.result.createObjectStore('s'); };
+            q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; q.onblocked = function () { no(new Error('blocked')); };
+        });
+        return dbp;
+    };
+    var range = function () { return IDBKeyRange.bound(prefix, prefix + String.fromCharCode(0xffff)); };
+    // a change goes to IndexedDB; until its write ends it waits in 'wait', for spill()
+    var write = function (k, v) {
+        if (ls) { lsSet(k, v); return; }
+        wait.set(k, v);
+        db().then(function (d) {
+            var tx = d.transaction('s', 'readwrite'), st = tx.objectStore('s');
+            if (v == null) st.delete(k); else st.put(v, k);
+            tx.oncomplete = function () { if (wait.get(k) === v) wait.delete(k); };
+            tx.onerror = tx.onabort = function () { if (wait.get(k) === v) { wait.delete(k); lsSet(k, v); } };
+        }, function () { ls = true; wait.forEach(function (x, y) { lsSet(y, x); }); wait.clear(); });
+    };
+    var load = function (first) {
+        return db().then(function (d) {
+            return new Promise(function (ok) {
+                var tx = d.transaction('s', 'readwrite'), st = tx.objectStore('s'), ks = null, vs = null;
+                var both = function () {
+                    if (!ks || !vs) return;
+                    if (!first) Array.from(mem.keys()).forEach(function (k) { if (ks.indexOf(k) < 0 && !wait.has(k)) mem.delete(k); });
+                    ks.forEach(function (k, i) {
+                        if (gone[k]) { st.delete(k); return; }
+                        if (!(first && k in fromLs) && !wait.has(k)) mem.set(k, vs[i]);
+                    });
+                    // the localStorage entries join IndexedDB, then leave localStorage
+                    if (first) Object.keys(fromLs).forEach(function (k) { if (!gone[k] && mem.get(k) === fromLs[k]) st.put(fromLs[k], k); });
+                };
+                st.getAllKeys(range()).onsuccess = function (e) { ks = e.target.result || []; both(); };
+                st.getAll(range()).onsuccess = function (e) { vs = e.target.result || []; both(); };
+                tx.oncomplete = function () {
+                    if (first) Object.keys(fromLs).forEach(function (k) { try { if (localStorage.getItem(k) === fromLs[k]) localStorage.removeItem(k); } catch (e) { /* blocked */ } });
+                    fromLs = {};
+                    ok();
+                };
+                tx.onerror = tx.onabort = function () { ok(); };
+            });
+        }, function () { ls = true; });
+    };
+    var api = {
+        get: function (k) { return mem.has(k) ? mem.get(k) : null; },
+        set: function (k, v) { v = String(v); mem.set(k, v); delete gone[k]; write(k, v); },
+        del: function (k) { if (!mem.has(k) && !api.loading) return; mem.delete(k); gone[k] = 1; write(k, null); },
+        keys: function () { return Array.from(mem.keys()); },
+        onload: function (cb) { if (api.loading) cbs.push(cb); },
+        // a closing page: what is still on its way to IndexedDB goes to localStorage, which writes at once
+        spill: function () { wait.forEach(function (v, k) { lsSet(k, v); }); wait.clear(); },
+        // another page or tab may have changed the history: read it again
+        reload: function () { return api.loading || ls ? api.ready : (api.ready = load(false)); },
+        loading: true,
+    };
+    var done = function () { api.loading = false; var c = cbs; cbs = []; c.forEach(function (f) { try { f(); } catch (e) { /* the log's own */ } }); };
+    api.ready = new Promise(function (r) { cbs.push(r); });   // ends when the store has loaded
+    try { load(true).then(done, done); } catch (e) { ls = true; done(); }   // no IndexedDB at all
+    all[prefix] = api;
+    return api;
+}
 function mbuLog(o) {
     o = o || {};
     var max = o.max || 20000, buf = [], dropped = 0, warn = 0, error = 0, views = [], bound = {};
@@ -7568,17 +7654,7 @@ function mbuLog(o) {
     // ── history (#705) ──
     var H = o.history || null, hp = H && (H.prefix || ((o.key || 'mbu') + ':session:'));
     var ID_RE = /^\d{14}-\d+$/, sid = '', kept = false, sname = '', savedName = '', seq = 0, pTimer = 0, lastSaved = '';
-    var store = H && (H.store || {
-        get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-        set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { /* full or blocked: the session just isn't kept */ } },
-        del: function (k) { try { localStorage.removeItem(k); } catch (e) { /* nothing to do */ } },
-        // one call for all the keys: a userscript reaches localStorage through Firefox's
-        // Xray wrapper, where each call costs, and the page may hold hundreds of keys
-        keys: function () {
-            try { var all = Object.keys(localStorage); if (all.length === localStorage.length) return all; } catch (e) { /* the loop below */ }
-            var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out;
-        },
-    });
+    var store = H && (H.store || mbuLogStore(hp));   // #1168: IndexedDB
     var keepN = function () { return 10; };   // #811: the last 10 sessions, not configurable
     var newId = function () { return new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + (++seq); };
     // the id is the session's start in UTC: YYYYMMDDHHMMSS-n
@@ -8070,7 +8146,10 @@ function mbuLog(o) {
         sid = newId();
         // #811: a script reloads the page right after its operation; write the kept session
         // now rather than trusting the 100 ms timer to beat the unload
-        try { window.addEventListener('pagehide', flush); } catch (e) { /* no window */ }
+        // #1168: a write to IndexedDB may not end before the page does; spill() puts what waits in localStorage
+        try { window.addEventListener('pagehide', function () { flush(); if (store.spill) store.spill(); }); } catch (e) { /* no window */ }
+        // the stored sessions load after the log starts: prune what keeping one found too many, and list them
+        if (store.onload) store.onload(function () { if (kept) prune(); views.forEach(function (v) { v.sessions(); }); });
     }
     // o.reader: only reads a history's stored sessions (mbuLogHistory), so it leaves no trace
     if (o.reader) return api;
@@ -8096,6 +8175,12 @@ function mbuLog(o) {
 
 // The kept sessions of every log with a history (#890), from the shared 'logHistory', on any page:
 //   mbuLogHistory() → [{ name, id, date, label, markdown() }], newest first
+// They load from IndexedDB (#1168), so a first call may list few: mbuLogHistoryReady() ends when they have loaded.
+function mbuLogHistoryReady() {
+    var known = {};
+    try { known = mbuShared('logHistory') || {}; } catch (e) { /* storage blocked */ }
+    return Promise.all(Object.keys(known).map(function (n) { return mbuLogStore(known[n]).ready; })).then(function () {}, function () {});
+}
 function mbuLogHistory() {
     var known = {}, out = [];
     try { known = mbuShared('logHistory') || {}; } catch (e) { /* storage blocked */ }

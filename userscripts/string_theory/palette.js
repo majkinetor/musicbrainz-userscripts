@@ -485,6 +485,13 @@ function stPalette() {
   }
   var cmds = stPalCommands(), byId = {};
   cmds.forEach(function (c) { byId[c.id] = c; });
+  // #1168: the scripts' kept logs load from IndexedDB; the ones that arrive while the palette is open join it
+  if (U.mbuLogHistoryReady) U.mbuLogHistoryReady().then(function () {
+    if (!ov.isConnected || done) return;
+    var more = 0;
+    try { stPalCommands().forEach(function (c) { if (!byId[c.id]) { byId[c.id] = c; cmds.push(c); more++; } }); } catch (e) { /* none */ }
+    if (more) input.dispatchEvent(new Event('input'));
+  });
   var ov = document.createElement('div');
   ov.className = 'mbu-ov';
   ov.id = 'st-pal-ov';

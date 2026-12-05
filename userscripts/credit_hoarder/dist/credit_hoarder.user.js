@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Hoarder
 // @namespace    majkinetor
-// @version      2026.12.05.142752
+// @version      2026.12.05.143508
 // @description  Import per-track release credits from streaming/database providers (Discogs, Tidal, Qobuz, Deezer) into MusicBrainz relationships, with a review phase
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K
@@ -11762,6 +11762,198 @@ Its \u{1F517} chip adds the link.`;
         side += 36 * size;
       });
     }
+    function mbuLogStore(prefix) {
+      var all = mbuLogStore.all || (mbuLogStore.all = {});
+      if (all[prefix]) {
+        all[prefix].reload();
+        return all[prefix];
+      }
+      var mem = /* @__PURE__ */ new Map(), gone = {}, wait = /* @__PURE__ */ new Map(), ls = false, cbs = [], dbp = null;
+      var lsKeys = function() {
+        try {
+          var k = Object.keys(localStorage);
+          if (k.length === localStorage.length) return k;
+        } catch (e) {
+        }
+        var out = [];
+        try {
+          for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i));
+        } catch (e) {
+        }
+        return out;
+      };
+      var lsSet = function(k, v) {
+        try {
+          if (v == null) localStorage.removeItem(k);
+          else localStorage.setItem(k, v);
+        } catch (e) {
+        }
+      };
+      var fromLs = {};
+      lsKeys().forEach(function(k) {
+        if (k && k.indexOf(prefix) === 0) {
+          try {
+            var v = localStorage.getItem(k);
+            if (v != null) {
+              mem.set(k, v);
+              fromLs[k] = v;
+            }
+          } catch (e) {
+          }
+        }
+      });
+      var db2 = function() {
+        if (!dbp) dbp = new Promise(function(ok, no) {
+          var q = indexedDB.open("mbu-log", 1);
+          q.onupgradeneeded = function() {
+            if (!q.result.objectStoreNames.contains("s")) q.result.createObjectStore("s");
+          };
+          q.onsuccess = function() {
+            ok(q.result);
+          };
+          q.onerror = function() {
+            no(q.error);
+          };
+          q.onblocked = function() {
+            no(new Error("blocked"));
+          };
+        });
+        return dbp;
+      };
+      var range = function() {
+        return IDBKeyRange.bound(prefix, prefix + String.fromCharCode(65535));
+      };
+      var write = function(k, v) {
+        if (ls) {
+          lsSet(k, v);
+          return;
+        }
+        wait.set(k, v);
+        db2().then(function(d) {
+          var tx = d.transaction("s", "readwrite"), st = tx.objectStore("s");
+          if (v == null) st.delete(k);
+          else st.put(v, k);
+          tx.oncomplete = function() {
+            if (wait.get(k) === v) wait.delete(k);
+          };
+          tx.onerror = tx.onabort = function() {
+            if (wait.get(k) === v) {
+              wait.delete(k);
+              lsSet(k, v);
+            }
+          };
+        }, function() {
+          ls = true;
+          wait.forEach(function(x, y) {
+            lsSet(y, x);
+          });
+          wait.clear();
+        });
+      };
+      var load = function(first) {
+        return db2().then(function(d) {
+          return new Promise(function(ok) {
+            var tx = d.transaction("s", "readwrite"), st = tx.objectStore("s"), ks = null, vs = null;
+            var both = function() {
+              if (!ks || !vs) return;
+              if (!first) Array.from(mem.keys()).forEach(function(k) {
+                if (ks.indexOf(k) < 0 && !wait.has(k)) mem.delete(k);
+              });
+              ks.forEach(function(k, i) {
+                if (gone[k]) {
+                  st.delete(k);
+                  return;
+                }
+                if (!(first && k in fromLs) && !wait.has(k)) mem.set(k, vs[i]);
+              });
+              if (first) Object.keys(fromLs).forEach(function(k) {
+                if (!gone[k] && mem.get(k) === fromLs[k]) st.put(fromLs[k], k);
+              });
+            };
+            st.getAllKeys(range()).onsuccess = function(e) {
+              ks = e.target.result || [];
+              both();
+            };
+            st.getAll(range()).onsuccess = function(e) {
+              vs = e.target.result || [];
+              both();
+            };
+            tx.oncomplete = function() {
+              if (first) Object.keys(fromLs).forEach(function(k) {
+                try {
+                  if (localStorage.getItem(k) === fromLs[k]) localStorage.removeItem(k);
+                } catch (e) {
+                }
+              });
+              fromLs = {};
+              ok();
+            };
+            tx.onerror = tx.onabort = function() {
+              ok();
+            };
+          });
+        }, function() {
+          ls = true;
+        });
+      };
+      var api = {
+        get: function(k) {
+          return mem.has(k) ? mem.get(k) : null;
+        },
+        set: function(k, v) {
+          v = String(v);
+          mem.set(k, v);
+          delete gone[k];
+          write(k, v);
+        },
+        del: function(k) {
+          if (!mem.has(k) && !api.loading) return;
+          mem.delete(k);
+          gone[k] = 1;
+          write(k, null);
+        },
+        keys: function() {
+          return Array.from(mem.keys());
+        },
+        onload: function(cb) {
+          if (api.loading) cbs.push(cb);
+        },
+        // a closing page: what is still on its way to IndexedDB goes to localStorage, which writes at once
+        spill: function() {
+          wait.forEach(function(v, k) {
+            lsSet(k, v);
+          });
+          wait.clear();
+        },
+        // another page or tab may have changed the history: read it again
+        reload: function() {
+          return api.loading || ls ? api.ready : api.ready = load(false);
+        },
+        loading: true
+      };
+      var done = function() {
+        api.loading = false;
+        var c = cbs;
+        cbs = [];
+        c.forEach(function(f) {
+          try {
+            f();
+          } catch (e) {
+          }
+        });
+      };
+      api.ready = new Promise(function(r) {
+        cbs.push(r);
+      });
+      try {
+        load(true).then(done, done);
+      } catch (e) {
+        ls = true;
+        done();
+      }
+      all[prefix] = api;
+      return api;
+    }
     function mbuLog(o) {
       o = o || {};
       var max = o.max || 2e4, buf = [], dropped = 0, warn = 0, error = 0, views = [], bound = {};
@@ -11853,42 +12045,7 @@ Its \u{1F517} chip adds the link.`;
       };
       var H = o.history || null, hp = H && (H.prefix || (o.key || "mbu") + ":session:");
       var ID_RE = /^\d{14}-\d+$/, sid = "", kept = false, sname = "", savedName = "", seq = 0, pTimer = 0, lastSaved = "";
-      var store = H && (H.store || {
-        get: function(k) {
-          try {
-            return localStorage.getItem(k);
-          } catch (e) {
-            return null;
-          }
-        },
-        set: function(k, v) {
-          try {
-            localStorage.setItem(k, v);
-          } catch (e) {
-          }
-        },
-        del: function(k) {
-          try {
-            localStorage.removeItem(k);
-          } catch (e) {
-          }
-        },
-        // one call for all the keys: a userscript reaches localStorage through Firefox's
-        // Xray wrapper, where each call costs, and the page may hold hundreds of keys
-        keys: function() {
-          try {
-            var all = Object.keys(localStorage);
-            if (all.length === localStorage.length) return all;
-          } catch (e) {
-          }
-          var out = [];
-          try {
-            for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i));
-          } catch (e) {
-          }
-          return out;
-        }
-      });
+      var store = H && (H.store || mbuLogStore(hp));
       var keepN = function() {
         return 10;
       };
@@ -12660,9 +12817,18 @@ Its \u{1F517} chip adds the link.`;
       if (H && !o.reader) {
         sid = newId();
         try {
-          window.addEventListener("pagehide", flush);
+          window.addEventListener("pagehide", function() {
+            flush();
+            if (store.spill) store.spill();
+          });
         } catch (e) {
         }
+        if (store.onload) store.onload(function() {
+          if (kept) prune();
+          views.forEach(function(v) {
+            v.sessions();
+          });
+        });
       }
       if (o.reader) return api;
       mbuLog.active = api;
@@ -12689,6 +12855,18 @@ Its \u{1F517} chip adds the link.`;
         }
       }
       return api;
+    }
+    function mbuLogHistoryReady() {
+      var known = {};
+      try {
+        known = mbuShared("logHistory") || {};
+      } catch (e) {
+      }
+      return Promise.all(Object.keys(known).map(function(n) {
+        return mbuLogStore(known[n]).ready;
+      })).then(function() {
+      }, function() {
+      });
     }
     function mbuLogHistory() {
       var known = {}, out = [];
