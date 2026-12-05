@@ -50,8 +50,15 @@ function stStoreScan() {
   } catch (e) { return null; }
   return all;
 }
+// the storage view takes About's place in the settings window; Back, or any tab, returns
+function stStoreView(root, on) {
+  var a = root.querySelector('#st-p-a'), d = root.querySelector('#st-p-d');
+  if (!a || !d) return;
+  a.hidden = on; d.hidden = !on;
+  if (on) stStoragePaint(d);
+}
 function stStorageMarkup() {
-  return '<div class="st-store-head"><h3 class="st-about-h">MusicBrainz storage</h3><button type="button" class="st-b" id="st-store-refresh">Refresh</button><button type="button" class="st-b" id="st-store-copy">Copy as Markdown</button></div>'
+  return '<div class="st-store-head"><h3 class="st-about-h">MusicBrainz storage</h3><button type="button" class="st-b" id="st-store-refresh">Refresh</button><button type="button" class="st-b" id="st-store-copy">Copy as Markdown</button><button type="button" class="st-b" id="st-store-back">Back</button></div>'
     + '<div class="st-store-bar" role="meter" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100"><span></span></div>'
     + '<div class="st-cap" id="st-store-sum"></div>'
     + '<h3 class="st-about-h">By script</h3><div class="st-store-list" id="st-store-owners"></div>'
@@ -141,7 +148,7 @@ function stStorageBind(root) {
     paint();
   });
 }
-ST_CSS += '#st-cfg .st-store-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}#st-cfg .st-store-head h3{margin:0}'
+ST_CSS += '#st-cfg .st-store-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}#st-cfg .st-store-head h3{margin:0}#st-cfg #st-store-back{margin-left:auto}'
   + '#st-cfg .st-store-bar{height:6px;background:var(--mbu-border);border-radius:3px;overflow:hidden;margin:4px 0}#st-cfg .st-store-bar>span{display:block;height:100%;background:var(--mbu-accent)}#st-cfg .st-store-bar.st-full>span{background:#c0392b}'
   + '#st-cfg #st-store-sum{margin-bottom:14px}#st-cfg #st-p-d h3.st-about-h{margin:12px 0 4px}'
   + '#st-cfg .st-store-list{max-height:220px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}'

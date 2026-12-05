@@ -14,7 +14,8 @@ test('storage tab shows each script\'s share and clears a cache', { tag: '@sandb
   });
   await inject('string_theory');
   await page.evaluate(() => document.dispatchEvent(new Event('mbu-st-settings')));
-  await page.locator('#st-tab-d').click();
+  await page.locator('#st-tab-a').click();
+  await page.locator('#st-store-open').click();
   const pc = page.locator('#st-store-owners .st-store-row', { hasText: 'Platform Check' });
   await expect(pc).toContainText('2 entries');
   await expect(page.locator('#st-store-owners .st-store-row', { hasText: 'Other scripts' })).toBeVisible();

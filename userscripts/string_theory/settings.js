@@ -314,13 +314,16 @@ function stOpenFor(name, toFront) {
   try { stUI().mbuToast('⚠ ' + name + ' has no settings'); } catch (err) { /* no toast */ }
   return false;
 }
-// tab: 'g' General, 's' Sync, 'd' Storage, 'a' About (MusicBrainz only; elsewhere there is only About); 'l' is General's Dock section
+// tab: 'g' General, 's' Sync, 'a' About (MusicBrainz only; elsewhere there is only About); 'l' is General's Dock section,
+// 'd' the storage view, opened from About's Storage button
 function stSettings(tab) {
-  var dock = tab === 'l';
+  var dock = tab === 'l', store = tab === 'd';
   if (dock) tab = 'g';
+  if (store) tab = 'a';
   var toDock = function () { var d = ST_ON_MB && stCfgOv && stCfgOv.querySelector('#st-dock'); if (dock && d) d.scrollIntoView({ block: 'start' }); };
   if (stCfgOv && stCfgOv.isConnected) {
     if (tab && stCfgOv.querySelector('#st-tab-' + tab)) stCfgOv.querySelector('#st-tab-' + tab).click();
+    if (store) stStoreView(stCfgOv, true);
     stCfgOv.querySelector('#st-cfg').focus();
     toDock();
     return;
@@ -348,7 +351,6 @@ function stSettings(tab) {
     };
     h += '<div class="st-nav"><div class="st-tabs" role="tablist"><button type="button" role="tab" id="st-tab-g" aria-controls="st-p-g" aria-selected="true">General</button>'
       + '<button type="button" role="tab" id="st-tab-s" aria-controls="st-p-s" aria-selected="false">Sync</button>'
-      + '<button type="button" role="tab" id="st-tab-d" aria-controls="st-p-d" aria-selected="false">Storage</button>'
       + '<button type="button" role="tab" id="st-tab-a" aria-controls="st-p-a" aria-selected="false">About</button></div>' + links + '</div><div class="st-panes">'
       + '<section class="st-sec" id="st-p-g" role="tabpanel" aria-labelledby="st-tab-g">'
       + '<h3 class="st-h">Theme</h3>'
@@ -382,7 +384,7 @@ function stSettings(tab) {
       + '<span class="st-lbl" id="st-pal-key-l">Hotkey</span><button type="button" class="st-b st-key" id="st-pal-key" aria-labelledby="st-pal-key-l" data-tip="Change the command palette hotkey&#10;Click, then press the new shortcut"></button></div>'
       + '</section>';
     h += '<section class="st-sec" id="st-p-s" role="tabpanel" aria-labelledby="st-tab-s" hidden>' + stSyncMarkup() + '</section>';
-    h += '<section class="st-sec" id="st-p-d" role="tabpanel" aria-labelledby="st-tab-d" hidden>' + stStorageMarkup() + '</section>';
+    h += '<section class="st-sec" id="st-p-d" hidden>' + stStorageMarkup() + '</section>';
   }
   var off = __stReadOff(), known = mbuShared('dockKnown') || {};
   h += '<section class="st-sec" id="st-p-a"' + (ST_ON_MB ? ' role="tabpanel" aria-labelledby="st-tab-a" hidden' : '') + '>'
@@ -394,7 +396,8 @@ function stSettings(tab) {
         + '<span class="st-si">' + stFitIcon(icon) + '</span>' + stEsc(m[1]) + '<span class="st-ver">v' + stEsc(m[2]) + '</span></label>';
     }).join('') + '</div>'
     + '<div class="st-row"><span class="st-note" id="st-apply">A change applies from the next page load.</span>'
-    + '<button type="button" class="st-b" id="st-reload" hidden>Reload</button><button type="button" class="st-b" id="st-copy-md">Copy as Markdown</button></div>'
+    + '<button type="button" class="st-b" id="st-reload" hidden>Reload</button><button type="button" class="st-b" id="st-copy-md">Copy as Markdown</button>'
+    + (ST_ON_MB ? '<button type="button" class="st-b" id="st-store-open" data-tip="What each script keeps in MusicBrainz’s browser storage">Storage</button>' : '') + '</div>'
     + '</section>' + (ST_ON_MB ? '</div>' : '');
 
   var ov = document.createElement('div');
@@ -457,7 +460,7 @@ function stSettings(tab) {
     if (news) footer.appendChild(news); if (linksNode) footer.appendChild(linksNode);
     panel.appendChild(footer); title.insertBefore(tabs, help); q('.st-nav').remove();
     var menu = document.createElement('select'); menu.id = 'st-tab-menu'; menu.setAttribute('aria-label', 'Settings tab'); menu.hidden = true;
-    menu.innerHTML = '<option value="g">General</option><option value="s">Sync</option><option value="d">Storage</option><option value="a">About</option>';
+    menu.innerHTML = '<option value="g">General</option><option value="s">Sync</option><option value="a">About</option>';
     title.insertBefore(menu, help); menu.onchange = function () { q('#st-tab-' + menu.value).click(); };
     // a quiet way to the theme chooser beside the help, drawn like it; the window steps aside so the page shows each theme
     var themes = document.createElement('button'); themes.type = 'button'; themes.className = 'mbu-help'; themes.id = 'st-tc-open';
@@ -530,7 +533,7 @@ function stSettings(tab) {
     try { localStorage.setItem('st-cfg-tab', t.id.slice(-1)); } catch (_) {}
     if (enteringAbout) checkUpdates();
     if (t.id === 'st-tab-s') stSyncPaint();
-    if (t.id === 'st-tab-d') stStoragePaint(q('#st-p-d'));
+    q('#st-p-d').hidden = true;   // a tab leaves the storage view
   };
   var live = stLive, openFor = function (name) { stOpenFor(name, toFront); };
   q('.st-scripts').addEventListener('contextmenu', function (e) {
@@ -543,6 +546,8 @@ function stSettings(tab) {
   if (ST_ON_MB) {
     stSyncBind(q('#st-p-s'));
     stStorageBind(q('#st-p-d'));
+    q('#st-store-open').onclick = function () { stStoreView(ov, true); };
+    q('#st-store-back').onclick = function () { stStoreView(ov, false); };
     var restack = function () { ['br', 'bl', 'tr', 'tl'].forEach(function (c) { try { mbRestackCorner(c); } catch (e) { /* a corner's script broke */ } }); };
     var size = function () { return Math.round((Number(mbuShared('cornerSize')) || 1) * 10) * 10; };
     var show = function () {
@@ -780,7 +785,9 @@ function stSettings(tab) {
   if (!ST_ON_MB) checkUpdates();
   else {
     if (!tab) try { tab = localStorage.getItem('st-cfg-tab'); } catch (_) {}
+    if (tab === 'd') tab = 'a';   // the storage tab, before it moved into About
     if (tab && tab !== 'g' && q('#st-tab-' + tab)) q('#st-tab-' + tab).click();
+    if (store) stStoreView(ov, true);
   }
   Array.prototype.forEach.call(panel.querySelectorAll('[data-st-m]'), function (box) {
     box.onchange = function () {
