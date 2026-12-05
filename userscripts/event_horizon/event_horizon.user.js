@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.144143
+// @version      2026.12.05.153449
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14925,9 +14925,9 @@ const plySources = (t, r, pos) => {
 // the release's tracks as a queue; the ones with nothing to play are left out
 function plyQueue(r, all) {
     if (!r || !r.media) return [];
-    const relAc = acText(r.ac || []), relYear = ((r.events || []).map(v => v.date || '').filter(Boolean).sort()[0] || '').slice(0, 4), batch = Math.random().toString(36).slice(2);
+    const relAc = acText(r.ac || []), relYear = ((r.events || []).map(v => v.date || '').filter(Boolean).sort()[0] || '').slice(0, 4), relFmt = r.media.map(m => m.format || ''), batch = Math.random().toString(36).slice(2);
     let pos = 0;
-    return r.media.flatMap((m, mi) => (m.tracks || []).map(t => ({ key: (mi + 1) + '-' + t.n, n: t.n, discs: r.media.length, title: t.title, rid: t.rid, artist: t.ac ? acText(t.ac) : relAc, len: t.lenMs, srcs: plySources(t, r, ++pos), rel: r.id, relTitle: r.title, relAc, relYear, front: r.front, batch })))
+    return r.media.flatMap((m, mi) => (m.tracks || []).map(t => ({ key: (mi + 1) + '-' + t.n, n: t.n, discs: r.media.length, title: t.title, rid: t.rid, artist: t.ac ? acText(t.ac) : relAc, len: t.lenMs, srcs: plySources(t, r, ++pos), rel: r.id, relTitle: r.title, relAc, relYear, relFmt, front: r.front, batch })))
         .filter(t => all || t.srcs.length);
 }
 // a release redrawn after another script's write (ISRC Scout adding links): the queue playing from it takes the new
@@ -15213,7 +15213,7 @@ function plyMoveRel(rel, to, after) {
     };
     document.addEventListener('pointerdown', ev => {
         if (ev.button !== 0 || ev.pointerType === 'touch' || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
-        const el = ev.target.closest?.(SEL); if (!el || ev.target.closest('.qv,.qp')) return;
+        const el = ev.target.closest?.(SEL); if (!el || ev.target.closest('.qv,.qp,.qfm')) return;
         const box = el.closest('#eh-ply-menu,.ply-wl'), from = span(el); if (!box || !from || ply.q.length < 2) return;
         d = { el, box, from, group: el.classList.contains('ply-group'), x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, to: null, raf: 0 };
         document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
@@ -15225,7 +15225,7 @@ function plyMoveRel(rel, to, after) {
 document.addEventListener('contextmenu', ev => {
     const c = ev.target.closest && ev.target.closest('.ply-menu .ply-grid .ply-sc[data-grel]');
     if (c) { ev.preventDefault(); ev.stopPropagation(); plyRemoveRel(c.dataset.grel); return; }
-    if (ev.target.closest?.('.qv,.qc')) return;
+    if (ev.target.closest?.('.qv,.qc,.qfm')) return;
     const pu =ev.target.closest?.('.ply-menu .qp[data-pu],.ply-wl .qp[data-pu]');
     if (pu) { ev.preventDefault(); ev.stopPropagation(); PLOG.info('opening a playlist track on its source', pu.dataset.pu); window.open(pu.dataset.pu, '_blank', 'noopener'); return; }
     const x = ev.target.closest && ev.target.closest('.ply-menu .qi,.ply-wl .qi,.ply-menu .ply-group[data-qx],.ply-wl .ply-group[data-qx]'); if (!x) return;
@@ -16571,13 +16571,62 @@ document.addEventListener('contextmenu', ev => {
     if (b.dataset.pa === 'love') lbHate(ply.q[ply.i]); else plyCollPick(b, b.dataset.pa);
 });
 // a release's group heading carries its cover, its title, and its year and track count under it
-function plyGroupHead(x, group, n, i, qc = false) {
+function plyGroupHead(x, group, n, i, qc = false, fm = false) {
     if (n < 0) n = ply.q.length - i;
     const rm = ` data-qx="${i}-${i + n}"`;
     if (group === 'recordings' || !x.rel) return `<div class="ply-group"${rm}${group === 'recordings' ? ' data-pg="rec"' : ''} data-tip="Drag to move these ${n}; right-click removes them from the playlist"><span>${esc(group === 'recordings' ? 'Recordings' : x.relTitle || 'Release')}</span></div>`;
     const src = PLY_CV.has(x.rel) ? PLY_CV.get(x.rel) : x.front ? caaSrc('release', x.rel) : '';
-    return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; drag to move its ${n}, right-click removes them from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy"><span>${esc(x.relTitle || 'Release')}<small>${x.relAc ? esc(x.relAc) + ' · ' : ''}${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span>${qc ? plyQc(x, 'rel') : ''}</a>`;
+    return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; drag to move its ${n}, right-click removes them from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy">${fm ? plyKmk(x) : ''}<span>${esc(x.relTitle || 'Release')}<small>${x.relAc ? esc(x.relAc) + ' · ' : ''}${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span>${qc ? plyQc(x, 'rel') : ''}</a>`;
 }
+// a release heading's format mark, as on the release page (kickerMark): a click opens its copy menu, a right-click sends it to Picard
+function plyKmk(x) {
+    const f = x.relFmt || [];
+    return `<span class="qfm" role="button" data-qkmk="${x.rel}" aria-label="Copy menu" data-tip="${esc((f.length ? fmtSummary(f) + '\n' : '') + 'Copy menu\nRight-click: send to Picard')}">${f.length ? fmtSvg(fmtKind(f[0]), 18) : SVG(MK_RELEASE)}</span>`;
+}
+let plyKmkShut = () => {};
+// the menu: the MBID, "Artist - Title - Year", the recording MBIDs the playlist holds of the release, Picard
+function plyKmkOpen(btn) {
+    const rel = btn.dataset.qkmk, ts = ply.q.filter(t => t.rel === rel && !t.standalone), x = ts[0]; if (!x) return;
+    const was = btn.getAttribute('aria-expanded') === 'true';
+    plyKmkShut(); if (was) return;
+    if (!document.getElementById('eh-ply-css')) plyRoot();
+    const name = x.relAc && x.relTitle ? [x.relAc, x.relTitle, x.relYear].filter(Boolean).join(' - ') : '';
+    const ids = [...new Set(ts.map(t => t.rid).filter(Boolean))], n = ids.length, what = `${n} recording MBID${n === 1 ? '' : 's'}`;
+    PLOG.debug(`copy menu of release ${rel}: name "${name}", ${what}`);
+    const it = (copy, label, title, sub) => `<button type="button" class="it ph" role="menuitem" data-cp="${esc(copy)}" data-cpl="${esc(label)}"><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></button>`;
+    const m = document.createElement('div'); m.id = 'eh-ply-kmk'; m.className = 'mbu-ui ply-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = it(rel, 'the MBID', 'Copy the MBID', rel)
+        + (name ? it(name, name, 'Copy "Artist - Title - Year"', name) : '')
+        + (n ? it(ids.join('\n'), what, 'Copy the ' + what, 'Only what the playlist holds, one per line') : '')
+        + `<button type="button" class="it" role="menuitem" data-pcg="openalbum?id=${rel}">${PICARD_IC}<span>Send to Picard</span></button>`;
+    document.documentElement.append(m);
+    btn.setAttribute('aria-expanded', 'true');
+    const off = ev => { if (!m.contains(ev.target) && !btn.contains(ev.target)) plyKmkShut(); };
+    const esck = ev => { if (ev.key !== 'Escape' || !m.isConnected) return; ev.preventDefault(); ev.stopPropagation(); plyKmkShut(); };
+    const scr = () => plyKmkShut();
+    plyKmkShut = () => { m.remove(); btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', off, true); document.removeEventListener('keydown', esck, true); removeEventListener('scroll', scr, true); plyKmkShut = () => {}; };
+    setTimeout(() => { if (m.isConnected) { document.addEventListener('pointerdown', off, true); addEventListener('scroll', scr, true); } });
+    document.addEventListener('keydown', esck, true);
+    m.addEventListener('click', ev => {
+        const b = ev.target.closest('button'); if (!b) return;
+        ev.stopPropagation(); plyKmkShut();
+        if (b.dataset.pcg) { picardSend(b.dataset.pcg); return; }
+        const t = b.dataset.cp, l = b.dataset.cpl;
+        try { navigator.clipboard.writeText(t).then(() => toast('Copied ' + l), () => toast('Copy failed')); } catch (e) { toast('Copy failed'); }
+        PLOG.info('copied', l);
+    });
+    const r = btn.getBoundingClientRect(), h = m.offsetHeight, w = m.offsetWidth;
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+    m.style.top = Math.max(8, r.bottom + h + 6 < innerHeight ? r.bottom + 4 : r.top - h - 4) + 'px';
+}
+document.addEventListener('click', ev => {
+    const b = ev.target.closest?.('.qfm[data-qkmk]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation(); plyKmkOpen(b);
+}, true);
+document.addEventListener('contextmenu', ev => {
+    const b = ev.target.closest?.('.qfm[data-qkmk]'); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation(); plyKmkShut(); picardSend('openalbum?id=' + b.dataset.qkmk);
+}, true);
 // the playlist head's counts: its releases (a click shows their covers as a grid in place of the rows, a cover's click goes to its release)
 // and its loose recordings (a click goes to their section, the next one on each click)
 function plyCountRels() { const m = new Map(); for (const x of ply.q) if (!(x.standalone || !('relAc' in x)) && x.rel && !m.has(x.rel)) m.set(x.rel, x); return m; }
@@ -16669,7 +16718,7 @@ function plyRows(menu) {
     const qc = !menu && plyQcOn();
     return ply.q.map((x, i) => {
         const group = x.standalone || !('relAc' in x) ? 'recordings' : 'release:' + x.rel + ':' + (x.batch || '');
-        const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i, qc) : '';
+        const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i, qc, !menu) : '';
         previous = group;
         return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}>${plyMk(x)}<span class="qn">${esc(plyNo(x))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}${qc ? plyQc(x, 'rec') : ''}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
     }).join('') + (menu ? plyLoaderRow() : '');
@@ -17054,10 +17103,10 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-group.cv{text-decoration:none}
 .ply-group:not(.cv){display:flex;align-items:center;gap:6px}
 .ply-group:not(.cv)>span:first-child{flex:1;min-width:0}
-.ply-group.cv:hover>span:not(.qc){color:var(--text,#ddd);text-decoration:underline}
+.ply-group.cv:hover>span:not(.qc,.qfm){color:var(--text,#ddd);text-decoration:underline}
 .ply-group.cv{display:flex;align-items:center;gap:10px;padding:12px 9px 6px}
 .ply-group.cv img{width:40px;height:40px;object-fit:cover;border-radius:3px;flex:none}
-.ply-group.cv>span:not(.qc){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ply-group.cv>span:not(.qc,.qfm){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .ply-group.cv small{font-weight:400;text-transform:none;letter-spacing:0}
 .ply-loading{display:flex;align-items:center;gap:8px;padding:9px 12px;color:var(--muted,#777);font-size:12px}.ply-menu .it.pend:disabled{opacity:1}.coll-spin{flex:none;margin-left:auto;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:coll-spin .8s linear infinite;color:var(--accent)}@keyframes coll-spin{to{transform:rotate(360deg)}}.ply-spin{width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ply-spin .8s linear infinite}@keyframes ply-spin{to{transform:rotate(360deg)}}
 .ply-wl .qi:hover,.ply-wl .qi:focus-visible{background:color-mix(in srgb,currentColor 10%,transparent);outline:0}
@@ -17076,6 +17125,11 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-wl .qc.on::after{content:"";position:absolute;left:6px;right:6px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
 .ply-wl .qc.busy{opacity:.55;cursor:progress}
 .ply-wl .ply-group.cv>.qc{margin-right:38px}
+.ply-wl .qfm{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;margin:0 -4px 0 -2px;border-radius:6px;color:var(--muted,#777);cursor:pointer;text-transform:none}
+.ply-wl .qfm:hover,.ply-wl .qfm[aria-expanded=true]{color:var(--accent,#ba478f);background:color-mix(in srgb,currentColor 12%,transparent)}
+#eh-ply-kmk{z-index:9997;max-width:min(420px,calc(100vw - 16px))}
+#eh-ply-kmk .it.ph b{max-width:380px}
+#eh-ply-kmk .it>svg.eh-pcic{width:15px;height:17px}
 @media(max-width:799px){.ply-wl .qc{display:none}}
 .ply-wl .ql{flex:none;min-width:2.6em;text-align:right;color:var(--muted,#777);font-size:12px;font-variant-numeric:tabular-nums}
 .ply-ctl.pb{position:relative;display:flex;align-items:center;gap:6px;flex:0 1 auto;padding:0 10px;margin:0 6px;border-left:1px solid var(--line,#ddd);border-right:1px solid var(--line,#ddd);font-size:13px}
