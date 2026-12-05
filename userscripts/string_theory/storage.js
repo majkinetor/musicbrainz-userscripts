@@ -29,6 +29,8 @@ var ST_STORE_OWNERS = [
 ];
 var ST_STORE_OTHER = 'Other scripts';
 var ST_STORE_FOREIGN = { 'MusicBrainz': 1, 'ROpdebee\'s scripts': 1, 'jesus2099\'s scripts': 1 };
+// a script of the suite (or its shared keys), not MusicBrainz's or another author's
+function stStoreSuite(o) { return o !== ST_STORE_OTHER && !ST_STORE_FOREIGN[o]; }
 function stStoreOwner(k) {
   for (var i = 0; i < ST_STORE_OWNERS.length; i++) if (ST_STORE_OWNERS[i][0].test(k)) return ST_STORE_OWNERS[i][1];
   return ST_STORE_OTHER;
@@ -36,7 +38,7 @@ function stStoreOwner(k) {
 // a cache: data a script reads again when it is gone (the same keys Sync leaves out as caches)
 function stStoreIsCache(k) {
   var o = stStoreOwner(k);
-  return o !== ST_STORE_OTHER && !ST_STORE_FOREIGN[o]
+  return stStoreSuite(o)
     && /(?:cache(?:$|[.:-])|^discogs-(?:urlcheck|release|preflight)-|^mbu[.:]artimg|^eh\.(?:kept|ratings|relhd)|^pc:(?:mbdata:|apple-storefronts)|:bg-log$|^mbu\.logHistory$|^mbu-st-icon-fit$)/i.test(k);
 }
 function stStoreMb(b) { return b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
@@ -58,7 +60,7 @@ function stStoreView(root, on) {
   if (on) stStoragePaint(d);
 }
 function stStorageMarkup() {
-  return '<div class="st-store-head"><h3 class="st-about-h">MusicBrainz storage</h3><button type="button" class="st-b" id="st-store-refresh">Refresh</button><button type="button" class="st-b" id="st-store-copy">Copy as Markdown</button><button type="button" class="st-b" id="st-store-back">Back</button></div>'
+  return '<div class="st-store-head"><h3 class="st-about-h">MusicBrainz storage</h3><button type="button" class="st-b" id="st-store-refresh">Refresh</button><button type="button" class="st-b" id="st-store-copy">Copy as Markdown</button><button type="button" class="st-b" data-st-all="1">Delete all</button><button type="button" class="st-b" id="st-store-back">Back</button></div>'
     + '<div class="st-store-bar" role="meter" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100"><span></span></div>'
     + '<div class="st-cap" id="st-store-sum"></div>'
     + '<h3 class="st-about-h">By script</h3><div class="st-store-list" id="st-store-owners"></div>'
@@ -84,7 +86,9 @@ function stStoragePaint(root) {
     return '<div class="st-store-row"><span class="st-store-name">' + stEsc(o.name) + '</span>'
       + '<span class="st-store-n">' + o.n + (o.n === 1 ? ' entry' : ' entries') + '<span class="st-store-nsize"> · ' + stStoreMb(o.size) + '</span></span>'
       + '<span class="st-store-size">' + stStoreMb(o.size) + '</span>'
-      + '<span class="st-store-act">' + (o.cn ? '<button type="button" class="st-b" data-st-clear="' + stEsc(o.name) + '">Clear cache (' + stStoreMb(o.cache) + ')</button>' : '') + '</span></div>';
+      + '<span class="st-store-act">' + (stStoreSuite(o.name) ? (o.cn ? '<button type="button" class="st-b" data-st-clear="' + stEsc(o.name) + '">Clear cache (' + stStoreMb(o.cache) + ')</button>' : '')
+        // other scripts' entries: often left by a script that is gone, since uninstalling one leaves them
+        : '<button type="button" class="st-b" data-st-group="' + stEsc(o.name) + '">Delete</button>') + '</span></div>';
   }).join('');
   var top = all.slice().sort(function (a, b) { return b.size - a.size; }).slice(0, 15);
   q('#st-store-keys').innerHTML = top.map(function (e) {
@@ -125,11 +129,11 @@ function stStorageBind(root) {
     stCopy(stStorageText(), function (ok) { try { stUI().mbuToast(ok ? '✓ Storage copied as Markdown' : '⚠ Couldn’t copy the storage'); } catch (e) { /* no toast */ } });
   };
   root.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-st-clear],button[data-st-del]');
+    var b = e.target.closest('button[data-st-clear],button[data-st-del],button[data-st-group],button[data-st-all]');
     if (!b) return;
     // a second click within 4 s does it: a delete cannot be undone
     if (!b.dataset.armed) {
-      b.dataset.armed = b.textContent; b.textContent = b.dataset.stDel != null ? 'Delete it?' : 'Clear it?';
+      b.dataset.armed = b.textContent; b.textContent = b.dataset.stDel != null ? 'Delete it?' : b.dataset.stClear != null ? 'Clear it?' : b.dataset.stAll != null ? 'Delete all?' : 'Delete them?';
       setTimeout(function () { if (b.isConnected && b.dataset.armed) { b.textContent = b.dataset.armed; delete b.dataset.armed; } }, 4000);
       return;
     }
@@ -139,8 +143,11 @@ function stStorageBind(root) {
         var v = localStorage.getItem(b.dataset.stDel);
         if (v != null) { freed = (b.dataset.stDel.length + v.length) * 2; localStorage.removeItem(b.dataset.stDel); gone = 1; }
       } else {
+        var d = b.dataset, hit = d.stAll != null ? function () { return true; }
+          : d.stGroup != null ? function (x) { return x.owner === d.stGroup; }
+          : function (x) { return x.cache && x.owner === d.stClear; };
         (stStoreScan() || []).forEach(function (x) {
-          if (x.cache && x.owner === b.dataset.stClear) { localStorage.removeItem(x.k); gone++; freed += x.size; }
+          if (hit(x)) { localStorage.removeItem(x.k); gone++; freed += x.size; }
         });
       }
     } catch (err) { /* storage blocked */ }
