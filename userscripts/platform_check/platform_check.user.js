@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.05.153038
+// @version      2026.12.05.153318
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -6235,6 +6235,14 @@ function formatMismatch(platform, fmt) {
 // so the same wiring serves a pending row and a resolved one: updateRow points
 // the anchor at the found URL, and anything that isn't the stashed search URL
 // counts as "found".
+// #1170: MusicBrainz's barcode and a platform's, one per line, as `code` right-aligned to each other
+// (no-break spaces pad the shorter), each followed by its source's name
+function pcBarcodeLines(mbBc, name, bc) {
+    const a = String(mbBc ?? ''), b = String(bc ?? ''), w = Math.max(a.length, b.length);
+    const pad = x => '\u00a0'.repeat(w - x.length) + x;
+    return `\n\`${pad(a)}\` MusicBrainz\n\`${pad(b)}\` ${name}`;
+}
+
 function wireRowOpen(p) {
     const row = document.getElementById(`row-${p}`);
     const a   = document.getElementById(`mb-online-${p}`);
@@ -6381,8 +6389,9 @@ The barcode is MusicBrainz's, ${MB_BARCODE}`;
     // The icon's tip: the URL's state and where it was found as dotted rows, then what a click does
     // (majkinetor: "tooltip on icon should contain resolution too", and picked D of six mocks)
     const fmtName = normalizeFormat(format) || 'Digital';
-    // #1170: the two barcodes on lines of their own under the row, not side by side
-    const bcLines = `\nMusicBrainz \`${MB_BARCODE}\`\n${PROVIDER_NAME[p]} \`${barcode}\``;
+    // #1170: the two barcodes on lines of their own under the row, not side by side, and aligned:
+    // each line starts with its barcode in monospace, the shorter padded on the left so the digits line up
+    const bcLines = pcBarcodeLines(MB_BARCODE, PROVIDER_NAME[p], barcode);
     const state = !url ? '' : blocked
         ? `{#e0a030 on} Withheld: ${other ? other : bcDiff ? `another barcode${bcLines}` : fmtDiff ? `a format the MusicBrainz release can’t have, ${MB_FORMAT} · ${fmtName}` : 'the barcode or format couldn’t be confirmed'}`
         : bcDiff ? `{#e0a030} Barcode: another than MusicBrainz’s${bcLines}`
@@ -6417,7 +6426,7 @@ The barcode is MusicBrainz's, ${MB_BARCODE}`;
         row.classList.toggle('pc-format-diff', fmtDiff);
         const diffTips = [];
         if (other) diffTips.push(`⚠ The same barcode, but another release\nMusicBrainz "${mbDataGet(mbid)?.album || '?'}" · ${PROVIDER_NAME[p]} "${cacheGet(mbid, p)?.title || '?'}"`);
-        if (bcDiff) diffTips.push(`⚠ Another barcode than MusicBrainz's: likely another release\nMusicBrainz ${MB_BARCODE}\n${PROVIDER_NAME[p]} ${barcode}`);
+        if (bcDiff) diffTips.push(`⚠ Another barcode than MusicBrainz's: likely another release${pcBarcodeLines(MB_BARCODE, PROVIDER_NAME[p], barcode)}`);
         if (fmtDiff) diffTips.push(`⚠ A format the MusicBrainz release can't have: likely another release\nMusicBrainz ${MB_FORMAT} · ${PROVIDER_NAME[p]} ${normalizeFormat(format) || 'Digital'}`);
         // strict-mode withholding with no known mismatch (barcode/format couldn't be confirmed)
         if (blocked && !diffTips.length) diffTips.push(`Withheld from + and ↗\nThe strict mode couldn't confirm the barcode or format.`);
