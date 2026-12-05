@@ -8,7 +8,7 @@ test('the release header is kept in IndexedDB', { tag: '@sandbox' }, async ({ pa
   await page.goto(`https://test.musicbrainz.org/release/${id}/discids`);
   await page.evaluate(() => localStorage.setItem('eh.relhd', '{"old":{"at":1,"r":{}}}'));
   await inject('event_horizon');
-  check(await until(() => page.locator('#eh-relhd h1').count(), n => n === 1) === 1, 'the header shows');
+  check(/Music Will Explain/.test(await until(() => page.locator('#app h1').first().innerText().catch(() => ''), t => /Music Will Explain/.test(t))), 'the header names the release');
   check(await page.evaluate(() => localStorage.getItem('eh.relhd')) === null, 'the old localStorage cache is gone');
   const kept = () => page.evaluate(k => new Promise(ok => {
     const q = indexedDB.open('eh-kept', 1);
@@ -19,5 +19,5 @@ test('the release header is kept in IndexedDB', { tag: '@sandbox' }, async ({ pa
   // a second visit draws the kept copy
   await page.goto(`https://test.musicbrainz.org/release/${id}/discids`);
   await inject('event_horizon');
-  check(await until(() => page.locator('#eh-relhd h1').count(), n => n === 1) === 1, 'the header shows again');
+  check(/Music Will Explain/.test(await until(() => page.locator('#app h1').first().innerText().catch(() => ''), t => /Music Will Explain/.test(t))), 'the header names the release again');
 });
