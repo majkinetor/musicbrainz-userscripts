@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.120000
+// @version      2026.12.05.141347
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -5628,20 +5628,32 @@ async function kpCheck(used, live) {
     return changed > 0 && live();
 }
 // a release subpage's header release (title, credits, formats), kept for the next visit: `cb` gets the kept copy at once,
-// then MusicBrainz's when it differs; a copy under a minute old is not asked again. The 50 last-seen releases are kept
-const HD_KEY = 'eh.relhd', HD_TTL = 60000;
-function relHd(id, cb) {
-    let all = {}; try { all = JSON.parse(localStorage.getItem(HD_KEY) || '{}') || {}; } catch (e) { /* storage blocked */ }
-    const c = all[id];
-    if (c && c.r) { cb(c.r); if (Date.now() - c.at < HD_TTL) return Promise.resolve(); }
+// then MusicBrainz's when it differs; a copy under a minute old is not asked again. The 50 last-seen releases are kept,
+// in the kept answers' IndexedDB store as hd:<mbid> (#1166: in localStorage they filled 4.7 MB of the site's 10 MB)
+const HD_TTL = 60000, HD_MAX = 50, HD_MEM = new Map();
+try { localStorage.removeItem('eh.relhd'); } catch (e) { /* storage blocked */ }
+const hdGet = id => HD_MEM.has(id) ? Promise.resolve(HD_MEM.get(id))
+    : kpStore('readonly').then(s => new Promise(ok => { const q = s.get('hd:' + id); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); })).catch(() => null);
+function hdPut(id, r) {
+    const e = { k: 'hd:' + id, at: Date.now(), r };
+    HD_MEM.set(id, e);
+    kpStore('readwrite').then(st => {
+        st.put(e);
+        const old = [];
+        st.openCursor(IDBKeyRange.bound('hd:', 'hd:￿')).onsuccess = ev => {
+            const c = ev.target.result;
+            if (c) { old.push([c.value.at, c.key]); c.continue(); return; }
+            old.sort((x, y) => x[0] - y[0]).slice(0, Math.max(0, old.length - HD_MAX)).forEach(([, key]) => st.delete(key));
+        };
+    }).catch(() => { /* not kept: the next visit just fetches again */ });
+}
+async function relHd(id, cb) {
+    const c = await hdGet(id);
+    if (c && c.r) { cb(c.r); if (Date.now() - c.at < HD_TTL) return; }
     // the release group's release count rides along (r.rgCount), for the count beside its link
     return ws('release/' + id + '?inc=artist-credits+media+release-groups').then(r => !r['release-group'] ? r
         : ws('release?release-group=' + r['release-group'].id + '&limit=1').then(x => Object.assign(r, { rgCount: x['release-count'] || 0 }), () => r)).then(r => {
-        try {
-            all = JSON.parse(localStorage.getItem(HD_KEY) || '{}') || {}; all[id] = { at: Date.now(), r };
-            Object.keys(all).sort((a, b) => all[b].at - all[a].at).slice(50).forEach(k => delete all[k]);
-            localStorage.setItem(HD_KEY, JSON.stringify(all));
-        } catch (e) { /* full or blocked: the next visit just fetches again */ }
+        hdPut(id, r);
         if (!c || JSON.stringify(c.r) !== JSON.stringify(r)) cb(r);
     }, e => { if (!c) throw e; LOG.debug('Header: kept copy stays, ' + e.message); });
 }
