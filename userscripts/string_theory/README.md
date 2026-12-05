@@ -161,7 +161,7 @@ Credentials, stars, saved notes, remembered field values, named filters and norm
 
 The browser gives MusicBrainz about 10 MB of storage, shared by every script, MusicBrainz itself and other extensions. When it is full, scripts cannot save. Platform Check, for example, cannot keep a scan or add its links.
 
-Open String Theory's settings → **Storage** to see how full it is. **By script** shows each script's share, with **Clear cache** where the script keeps a cache: it fills again when the script needs it. **Largest entries** lists the biggest single entries, with **Delete**. Entries marked _Not the suite_ belong to MusicBrainz or another extension. Both buttons ask for a second click. **Copy as Markdown** copies the totals and every entry, with its size but not its value, to paste into an issue.
+Open String Theory's settings → **Storage** to see how full it is. **By script** shows each script's share, with **Clear cache** where the script keeps a cache: it fills again when the script needs it. **Largest entries** lists the biggest single entries, with **Delete**. Entries of other scripts show under their author when String Theory knows it, under _MusicBrainz_ for the site's own, and else under _Other scripts_. Both buttons ask for a second click. **Copy as Markdown** copies the totals and every entry, with its size but not its value, to paste into an issue.
 
 ## Settings
 

@@ -17,7 +17,7 @@ test('storage tab shows each script\'s share and clears a cache', { tag: '@sandb
   await page.locator('#st-tab-d').click();
   const pc = page.locator('#st-store-owners .st-store-row', { hasText: 'Platform Check' });
   await expect(pc).toContainText('2 entries');
-  await expect(page.locator('#st-store-owners .st-store-row', { hasText: 'Not the suite' })).toBeVisible();
+  await expect(page.locator('#st-store-owners .st-store-row', { hasText: 'Other scripts' })).toBeVisible();
   await expect(page.locator('#st-store-keys .st-store-row').first()).toContainText('zz-other-extension');
   await page.screenshot({ path: 'dev/_storage-tab.png' });
   await info.attach('Storage tab', { path: 'dev/_storage-tab.png', contentType: 'image/png' });

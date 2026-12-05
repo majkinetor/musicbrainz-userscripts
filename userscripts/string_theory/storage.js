@@ -5,30 +5,39 @@ var ST_STORE_LIMIT = 10 * 1048576;
 var ST_STORE_OWNERS = [
   [/^mbu:mb-gate/, 'Network gate'],
   [/^mbu-st-/, 'String Theory'],
-  [/^(?:mbu[.:]|mbtools:)/, 'Shared'],
-  [/^apollo(?:Editor[.:]|[.:])/, 'Apollo Editor'],
+  [/^(?:mbu[.:-]|mbtools:|mbLastWrite$)/, 'Shared'],
+  [/^(?:apollo(?:Editor[.:]|[.:])|ae-)/, 'Apollo Editor'],
   [/^artstation:/, 'Art Station'],
-  [/^ch[.:]/, 'Credit Hoarder'],
-  [/^eh[.:]/, 'Event Horizon'],
+  [/^bcp_/, 'Bandcamp Player Enhanced'],
+  // discogs-preflight-: the cache of Discogs Credits, Credit Hoarder's old name, which nothing reads now
+  [/^(?:ch[.:-]|discogs-(?:importer|urlcheck|release|preflight)-)/, 'Credit Hoarder'],
+  [/^(?:eh[.:-]|event_horizon\.)/, 'Event Horizon'],
   [/^falcon:/, 'Falcon'],
   [/^fc[.:]/, 'First Contact'],
   [/^fusion[.:]/, 'Fusion'],
+  [/^(?:fl:|fuzzy_logic:)/, 'Fuzzy Logic'],
   [/^gt[.:-]/, 'Group Therapy'],
-  [/^ii:/, 'ISRC Scout'],
+  [/^(?:ii:|isrc:|isrcScout\.)/, 'ISRC Scout'],
   [/^mc[.:]/, 'Mission Control'],
   [/^pc:/, 'Platform Check'],
   [/^mammoth[.:-]/, 'Mammoth'],
-  [/^(?:string_theory[.:]|st[:-])/, 'String Theory']
+  [/^(?:string_theory[.:]|st[:-])/, 'String Theory'],
+  // not the suite's, but known
+  [/^(?:recentAutocompleteEntities|copiedArtistCredit)$/, 'MusicBrainz'],
+  [/^ROpdebee_/, 'ROpdebee\'s scripts'],
+  [/^(?:jesus2099|MMR2099)/, 'jesus2099\'s scripts']
 ];
-var ST_STORE_OTHER = 'Not the suite';
+var ST_STORE_OTHER = 'Other scripts';
+var ST_STORE_FOREIGN = { 'MusicBrainz': 1, 'ROpdebee\'s scripts': 1, 'jesus2099\'s scripts': 1 };
 function stStoreOwner(k) {
   for (var i = 0; i < ST_STORE_OWNERS.length; i++) if (ST_STORE_OWNERS[i][0].test(k)) return ST_STORE_OWNERS[i][1];
   return ST_STORE_OTHER;
 }
 // a cache: data a script reads again when it is gone (the same keys Sync leaves out as caches)
 function stStoreIsCache(k) {
-  return stStoreOwner(k) !== ST_STORE_OTHER
-    && /(?:cache(?:$|[.:-])|^mbu[.:]artimg|^eh\.(?:kept|ratings|relhd)|^pc:(?:mbdata:|apple-storefronts)|:bg-log$|^mbu\.logHistory$|^mbu-st-icon-fit$)/i.test(k);
+  var o = stStoreOwner(k);
+  return o !== ST_STORE_OTHER && !ST_STORE_FOREIGN[o]
+    && /(?:cache(?:$|[.:-])|^discogs-(?:urlcheck|release|preflight)-|^mbu[.:]artimg|^eh\.(?:kept|ratings|relhd)|^pc:(?:mbdata:|apple-storefronts)|:bg-log$|^mbu\.logHistory$|^mbu-st-icon-fit$)/i.test(k);
 }
 function stStoreMb(b) { return b >= 1048576 ? (b / 1048576).toFixed(2) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
 function stStoreScan() {
