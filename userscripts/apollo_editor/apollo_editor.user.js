@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.02
+// @version      2026.12.05.141817
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -19105,7 +19105,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
    * writes _rgAC as the form's artist credit inputs in place of React's. */
   const RG_EDIT_RE = new RegExp('^/release-group/(?:create|' + MBID_RE.source + '/edit)/?$', 'i');
   const RG_PAGE = RG_EDIT_RE.test(location.pathname);
-  let _rgAC = null, _rgACInit = '';
+  let _rgAC = null, _rgACInit = '', _rgMbKey = null;   // _rgMbKey: MusicBrainz's own credit as Apollo last read it (#1163)
   const rgGid = () => (location.pathname.match(MBID_RE) || [''])[0];
   const rgShim = {
     gid: () => null,   // not a release: the edition stages mustn't take it for one
@@ -19346,7 +19346,49 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       for (let i = 0; val(i, 'name') !== null; i++) names.push({ artist: null, name: val(i, 'name'), joinPhrase: val(i, 'join_phrase') || '' });
     }
     _rgAC = { names }; _rgACInit = rgKey();
+    const mb = rgMbCredit(); _rgMbKey = mb ? rgMbKey(mb) : null;
     Log.cat('Artist').debug(ENT_KIND + ' artist: read the credit', _rgACInit);
+  }
+  /* #1163: MusicBrainz changes its own credit after the page loads: Guess feat. on the name, or its editor while Apollo is off.
+   * Apollo writes only _rgAC, never MusicBrainz's credit, so a change there is MusicBrainz's: Apollo takes it over. */
+  const rgMbKey = names => JSON.stringify(names.map(n => [(n.artist && u(n.artist.gid)) || '', n.name, n.joinPhrase]));
+  // MusicBrainz's live credit: its source entity, which its editor writes (with the artists' gids), else its hidden inputs
+  function rgMbCredit() {
+    try {
+      const s = W.MB && typeof W.MB.getSourceEntityInstance === 'function' && W.MB.getSourceEntityInstance();
+      const ac = s && (typeof s.artistCredit === 'function' ? s.artistCredit() : s.artistCredit);
+      if (ac && Array.isArray(ac.names)) return ac.names.map(n => ({ artist: n.artist && n.artist.gid ? n.artist : null, name: n.name || '', joinPhrase: n.joinPhrase || '' }));
+    } catch (e) {}
+    const f = rgForm(); if (!f) return null;
+    const val = (i, k) => { const el = [...f.querySelectorAll(`input[name="${RG_AC_PRE}names.${i}.${k}"]`)].find(x => !x.closest('#tc-rg-ac')); return el ? el.value : null; };
+    const names = [];
+    for (let i = 0; val(i, 'name') !== null; i++) names.push({ artist: null, name: val(i, 'name'), joinPhrase: val(i, 'join_phrase') || '' });
+    return names;
+  }
+  // MusicBrainz's credit, when it changed since Apollo last read it, into _rgAC; an unlinked name keeps the artist Apollo linked to it
+  function rgFollowMb() {
+    if (!AC_PAGE || !_rgAC) return false;
+    const names = rgMbCredit(); if (!names) return false;
+    const key = rgMbKey(names); if (key === _rgMbKey) return false;
+    _rgMbKey = key;
+    const linked = new Map();
+    (_rgAC.names || []).forEach(n => { const k = (n.name || '').trim().toLowerCase(); if (n.artist && u(n.artist.gid) && !linked.has(k)) linked.set(k, n.artist); });
+    _rgAC = { names: names.map(n => n.artist ? n : Object.assign({}, n, { artist: linked.get((n.name || '').trim().toLowerCase()) || null })) };
+    Log.cat('Artist').info(ENT_KIND + ' artist: MusicBrainz changed the credit →', rgKey());
+    return true;
+  }
+  function rgWatchMbCredit(form) {
+    const ace = form.querySelector('#artist-credit-editor'); if (!ace || ace._tcFollow) return;
+    let t = 0;
+    ace._tcFollow = new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (!rgFollowMb()) return;
+        renderRiArtist(true); rgNav(form);
+        if (riWant()) matchReleaseArtist().catch(e => Log.cat('Artist').warn('artist auto-match failed', e.message));   // the new names, as at load
+      }, 100);
+    });
+    ace._tcFollow.observe(ace, { childList: true, subtree: true, attributes: true, attributeFilter: ['value'] });
   }
   // the Artist row: a Release-information-like table row holding the Tracklist's artist cell, before MusicBrainz's editor
   function rgArtistRow(form) {
@@ -19539,7 +19581,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       });
     }
     if (ENT_PLAIN) { form.classList.add('tc-ent-plain'); entCards(on); ['name', 'sort_name'].forEach(k => entNameHl(document.getElementById('id-edit-' + ENT_KIND + '.' + k))); }
-    if (AC_PAGE) { renderRiArtist(true); rgWatchSubmit(form); }
+    if (AC_PAGE) { rgFollowMb(); rgWatchMbCredit(form); renderRiArtist(true); rgWatchSubmit(form); }   // #1163: a change made while Apollo was off
     rgNav(form);
     if (!_rgObs) {   // the links editor loads late and re-renders: keep it in the column, and its dead-link marks
       let t = 0;
