@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.154216
+// @version      2026.12.05.154506
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16024,7 +16024,7 @@ function plyRoot() {
             const up = e => { if (y0 - e.clientY > 40) { PLOG.info('the bar swiped up'); plyFullSet(true); } };
             plyCtl.addEventListener('pointerup', up, { once: true });
         });
-        plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); return; } if (ev.target.closest('.ply-t[data-ply="list"]')) { ev.preventDefault(); PLOG.info('right-click on the track opens the full page'); plyFullSet(true); return; } if (ev.target.closest('[data-ply="lb"]')) { const t = ply.q[ply.i], p = t && (t.srcs.find(x => x.key === ply.src) || t.srcs[0]); if (plySrcOpen(p)) ev.preventDefault(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
+        plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); return; } if (ev.target.closest('.ply-t[data-ply="list"]')) { ev.preventDefault(); PLOG.info('right-click on the track opens the full page'); plyFullSet(true); return; } if (plyFull && !PLY_WINDOW && plyCtl.classList.contains('ply-f') && (ev.target.closest('.ply-t') || !ev.target.closest('button,a,input,select,.seek,.ply-vg'))) { ev.preventDefault(); PLOG.info('right-click on the full page head goes back to the bar'); plyFullSet(false); return; } if (ev.target.closest('[data-ply="lb"]')) { const t = ply.q[ply.i], p = t && (t.srcs.find(x => x.key === ply.src) || t.srcs[0]); if (plySrcOpen(p)) ev.preventDefault(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
     return root;
 }
 // a reload hides the resumed player until it stands in its place in Event Horizon's colours, so it doesn't blip elsewhere first
@@ -16112,7 +16112,7 @@ function plyDraw() {
         + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`)
         + (cb ? plyB('list', 'Playlist', ' aria-haspopup="menu"') : '');
     const rl = t.relTitle || (!t.rel && t.rg && t.rgRel) || '', ry = t.relTitle ? t.relYear : t.rgYear;
-    const name = `<button type="button" class="ply-t" data-ply="${full ? '' : cb ? 'full' : 'list'}"${cb || full ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}${full ? '' : '\nClick: ' + (cb ? 'full page' : 'the playlist\nRight-click: full page')}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
+    const name = `<button type="button" class="ply-t" data-ply="${full ? '' : cb ? 'full' : 'list'}"${cb || full ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}${full ? '\nRight-click: back to the bar' : '\nClick: ' + (cb ? 'full page' : 'the playlist\nRight-click: full page')}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
     // the top bar's cover: the release's front, else the release group's for a recording on none; a click opens it
     const covA = (href, what, tip) => cb
         ? `<button type="button" class="ply-cov" data-ply="full" aria-label="Full page" data-tip="${esc(tip + '\nClick: full page\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"${what === 'release' ? ' data-relcov' : ''}>`
@@ -16209,7 +16209,7 @@ function plyProg() {
     const i = plyCtl.querySelector('.ply-pr i'); if (i) i.style.width = t.len ? Math.min(100, (t.played || 0) / t.len * 100) + '%' : '0';
     // the chip has no clock: the title's tooltip tells the time
     const n = plyCtl.classList.contains('pb') && plyCtl.querySelector('.ply-t');
-    if (n) n.dataset.tip = (plyNo(t) ? plyNo(t) + '. ' : '') + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : n.dataset.ply === 'list' ? '\nClick: the playlist\nRight-click: full page' : '') + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
+    if (n) n.dataset.tip = (plyNo(t) ? plyNo(t) + '. ' : '') + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : n.dataset.ply === 'list' ? '\nClick: the playlist\nRight-click: full page' : plyFull && !PLY_WINDOW ? '\nRight-click: back to the bar' : '') + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
 }
 // the wheel over the volume sets it, anywhere else on the player winds the track
 function plyWheel(ev) {
