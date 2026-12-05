@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-05 15:33 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-05 15:41 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -969,7 +969,7 @@ The bottom bar has the playing track on the left, the controls with the seek bar
 **Full page** makes the player fill the tab: the playing release with a large cover on the left, and the playlist beside it, grouped by release. The playlist keeps the head it has in the menu, with the counts, the lengths, the filter and the share link. Each release heading shows the release's artist and year. Point at a track to see its collect button left of its length, and at a heading for the release's. These buttons work like the collect buttons of the playing track: a click adds the track or release to your default collection, and a right-click lists your collections. To open it, do one of these:
 
 - Click the corner arrows at the right of the bar, or in the playlist's head.
-- Click the cover or the title in the bar.
+- Click the cover or the title in the bar, or right-click the title where a click opens the playlist.
 - On a phone, swipe the bar up.
 
 On a phone, the full page has a top row with the down arrow on the left, and the collect buttons and the source button on the right. Below it come the cover or the video, the title, the seek bar, and the controls: the heart, previous, play, next and shuffle. The playlist follows. The phone has no volume button there, because the phone sets the volume with its own keys. The controls stay at the top while the playlist scrolls. To leave the full page, press **Esc**, click the inward arrows or the down arrow, swipe down on the controls, or go Back. Back closes only the full page, not the MusicBrainz page. The tab keeps the full page until the tab closes.
@@ -1131,6 +1131,7 @@ Right-click the corner icon.
 | Right-click | a release or recording icon                         | send it to Picard    |
 | Right-click | a play button                                       | add to the queue     |
 | Right-click | player Play or Pause                                | cycle repeat         |
+| Right-click | the player's title                                  | full page            |
 | Right-click | the player's source icon, or a platform in its menu | open the track there |
 | Right-click | a source icon in the queue                          | open the track there |
 | Drag        | a track, release heading or cover in the queue      | move it              |
