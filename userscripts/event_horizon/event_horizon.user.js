@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.154506
+// @version      2026.12.05.154824
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16024,7 +16024,7 @@ function plyRoot() {
             const up = e => { if (y0 - e.clientY > 40) { PLOG.info('the bar swiped up'); plyFullSet(true); } };
             plyCtl.addEventListener('pointerup', up, { once: true });
         });
-        plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); return; } if (ev.target.closest('.ply-t[data-ply="list"]')) { ev.preventDefault(); PLOG.info('right-click on the track opens the full page'); plyFullSet(true); return; } if (plyFull && !PLY_WINDOW && plyCtl.classList.contains('ply-f') && (ev.target.closest('.ply-t') || !ev.target.closest('button,a,input,select,.seek,.ply-vg'))) { ev.preventDefault(); PLOG.info('right-click on the full page head goes back to the bar'); plyFullSet(false); return; } if (ev.target.closest('[data-ply="lb"]')) { const t = ply.q[ply.i], p = t && (t.srcs.find(x => x.key === ply.src) || t.srcs[0]); if (plySrcOpen(p)) ev.preventDefault(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
+        plyCtl.addEventListener('click', plyClick); plyCtl.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-ply="play"],[data-ply="pause"]')) { ev.preventDefault(); plyRepeat(); return; } if (ev.target.closest('.ply-t[data-ply="list"]')) { ev.preventDefault(); PLOG.info('right-click on the track opens the full page'); plyFullSet(true); return; } if (plyFull && !PLY_WINDOW && plyCtl.classList.contains('ply-f') && (ev.target.closest('.ply-t') || !ev.target.closest('button,a,input,select,.ply-vg'))) { ev.preventDefault(); PLOG.info('right-click on the full page head goes back to the bar'); plyFullSet(false); return; } if (ev.target.closest('[data-ply="lb"]')) { const t = ply.q[ply.i], p = t && (t.srcs.find(x => x.key === ply.src) || t.srcs[0]); if (plySrcOpen(p)) ev.preventDefault(); } }); plyCtl.addEventListener('mousemove', plyHover); plyCtl.addEventListener('wheel', plyWheel, { passive: false }); plyCtl.addEventListener('input', ev => { if (ev.target.classList.contains('ply-vol')) plyVolSet(+ev.target.value); }); }
     return root;
 }
 // a reload hides the resumed player until it stands in its place in Event Horizon's colours, so it doesn't blip elsewhere first
