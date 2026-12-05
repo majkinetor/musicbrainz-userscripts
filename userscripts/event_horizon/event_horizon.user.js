@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.154824
+// @version      2026.12.05.155318
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -17077,6 +17077,7 @@ html.eh-ply-win body{padding:0!important}
 :is(html.eh-ply-win,html.eh-ply-full) .pa .ply-vp{bottom:auto;top:100%}
 :is(html.eh-ply-win,html.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock{position:static;order:1;flex:none;width:auto;max-width:none;margin:8px;}
 :is(html.eh-ply-win,html.eh-ply-full) .ply-wl{order:2;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:4px;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
+html.eh-ply-full :is([data-mb-corner],#mbu-dock-shelf){visibility:hidden!important;pointer-events:none!important}
 html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{gap:10px;height:56px;padding:0 max(16px,calc((100% - 1100px) / 2))}
 html.eh-ply-full .ply-f .ply-t{flex:0 1 auto;max-width:260px}
 html.eh-ply-full .ply-f .ply-sk{flex:1;width:auto}
@@ -17264,7 +17265,6 @@ html.eh-ply-c{--eh-ply-h:58px}
 html.eh-ply-full .ply-f>.ply-g{touch-action:none}
 }
 @media(max-width:799px){
-html.eh-ply-full [data-mb-corner]{visibility:hidden}
 html.eh-ply-full #eh-ply{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-content:start;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
 html.eh-ply-full #eh-ply>.ply-ctl.pb.pa{display:contents}
 html.eh-ply-full .ply-f>*{grid-column:1/-1}
