@@ -45,7 +45,7 @@ test("#593: historic log", { tag: ['@sandbox', '@login'] }, async ({ context, pa
   await page.goto('https://test.musicbrainz.org/release/55530bc0-97ec-4256-97fc-e6058958c251', { waitUntil: 'load', timeout: 90000 });
   await requireLogin(page);
   // start from a clean slate so an earlier session cannot answer for this one
-  await page.evaluate(() => { Object.keys(localStorage).filter(k => k.startsWith('falcon:')).forEach(k => localStorage.removeItem(k)); });
+  await page.evaluate(async () => { Object.keys(localStorage).filter(k => k.startsWith('falcon:')).forEach(k => localStorage.removeItem(k)); await new Promise(r => { const q = indexedDB.deleteDatabase('mbu-log'); q.onsuccess = q.onerror = q.onblocked = r; }); });
   await page.addScriptTag({ content: code });
   await page.waitForFunction(() => !!window.__falconTest, null, { timeout: 20000 });
   /* The panel must be OPEN: the Log tab's session list and Copy only exist
@@ -70,8 +70,8 @@ test("#593: historic log", { tag: ['@sandbox', '@login'] }, async ({ context, pa
      and shows the difference, rather than aborting with "no machinery". */
   const HIST = '20260101000000-9';
   await page.evaluate((id) => {
-    localStorage.setItem('falcon:session:' + id, JSON.stringify(['[00:00:00] INFO  starting 5 worker(s)']));
-    localStorage.setItem('falcon:session:' + id + ':name', 'Deep Heads Dubstep Vol. 4');
+    window.__falconTest.Log.store.set('falcon:session:' + id, JSON.stringify(['[00:00:00] INFO  starting 5 worker(s)']));
+    window.__falconTest.Log.store.set('falcon:session:' + id + ':name', 'Deep Heads Dubstep Vol. 4');
   }, HIST);
   const copyShown = () => page.evaluate(async () => {
     let grabbed = '';
@@ -103,7 +103,7 @@ test("#593: historic log", { tag: ['@sandbox', '@login'] }, async ({ context, pa
     for (let i = 0; i < 900; i++) F.log('debug', `[w${i % 5 + 1}] url[${i}] chatter`);
     F.log('info', '=== run finished ===');
     F.writeLogNow();
-    const id = F.getSessionId(), out = F.loadSessionLines(id), raw = JSON.parse(localStorage.getItem('falcon:session:' + id));
+    const id = F.getSessionId(), out = F.loadSessionLines(id), raw = JSON.parse(window.__falconTest.Log.store.get('falcon:session:' + id));
     return {
       MAX, kept: raw.length, first: out[0].msg, fourth: out[3].msg, last: out[out.length - 1].msg,
       marker: (out.find(e => /dropped to fit the stored-log budget/.test(e.msg)) || {}).msg || null,

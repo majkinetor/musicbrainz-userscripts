@@ -23,7 +23,7 @@ test("#512: clear history", { tag: ['@sandbox', '@login'] }, async ({ context, p
   const errs = []; 
   page.on('pageerror', e => { if (!mbNoise(e.message)) errs.push(e.message); });
   await page.goto('https://test.musicbrainz.org/', { waitUntil: 'load' });
-  await page.evaluate(() => localStorage.clear());
+  await page.evaluate(async () => { localStorage.clear(); await new Promise(r => { const q = indexedDB.deleteDatabase('mbu-log'); q.onsuccess = q.onerror = q.onblocked = r; }); });
   await page.addScriptTag({ content: code });
   await page.waitForFunction(() => !!window.__falconTest, { timeout: 5000 });
   await page.click('#falcon-launcher');
@@ -32,9 +32,9 @@ test("#512: clear history", { tag: ['@sandbox', '@login'] }, async ({ context, p
   // seed a live session plus a couple of historic ones directly in storage.
   await page.evaluate(() => {
     const sid = window.__falconTest.getSessionId();
-    localStorage.setItem('falcon:session:' + sid, JSON.stringify(['[10:00:00] INFO  === session ' + sid + ' started (live) ===', '[10:00:05] INFO  starting 1 worker(s) for 1 queued item(s)']));
-    localStorage.setItem('falcon:session:20260101100000-1', JSON.stringify(['[10:00:00] INFO  === session 20260101100000-1 started ===', '[10:00:05] INFO  starting 2 worker(s) for 3 queued item(s)']));
-    localStorage.setItem('falcon:session:20260102110000-1', JSON.stringify(['[11:00:00] INFO  === session 20260102110000-1 started ===', '[11:00:05] INFO  starting 4 worker(s) for 5 queued item(s)']));
+    window.__falconTest.Log.store.set('falcon:session:' + sid, JSON.stringify(['[10:00:00] INFO  === session ' + sid + ' started (live) ===', '[10:00:05] INFO  starting 1 worker(s) for 1 queued item(s)']));
+    window.__falconTest.Log.store.set('falcon:session:20260101100000-1', JSON.stringify(['[10:00:00] INFO  === session 20260101100000-1 started ===', '[10:00:05] INFO  starting 2 worker(s) for 3 queued item(s)']));
+    window.__falconTest.Log.store.set('falcon:session:20260102110000-1', JSON.stringify(['[11:00:00] INFO  === session 20260102110000-1 started ===', '[11:00:05] INFO  starting 4 worker(s) for 5 queued item(s)']));
   });
 
   // open the Log tab, which refreshes the viewer's session list
@@ -60,9 +60,9 @@ test("#512: clear history", { tag: ['@sandbox', '@login'] }, async ({ context, p
     options: [...document.querySelector(s).options].map(o => o.value),
     btnDisabled: document.querySelector(h).disabled,
     viewing: document.querySelector(s).value || null,
-    liveStillThere: localStorage.getItem('falcon:session:' + sid) !== null,
-    histA: localStorage.getItem('falcon:session:20260101100000-1'),
-    histB: localStorage.getItem('falcon:session:20260102110000-1'),
+    liveStillThere: window.__falconTest.Log.store.get('falcon:session:' + sid) !== null,
+    histA: window.__falconTest.Log.store.get('falcon:session:20260101100000-1'),
+    histB: window.__falconTest.Log.store.get('falcon:session:20260102110000-1'),
   }), [await page.evaluate(() => window.__falconTest.getSessionId()), SEL, HCLEAR]);
   console.log('after clear:', JSON.stringify(after));
   ck(after.options.length === 1 && after.options[0] === '', `only "Current session" remains in the combo (got ${JSON.stringify(after.options)})`);

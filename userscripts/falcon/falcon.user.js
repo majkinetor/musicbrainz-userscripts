@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.143433
+// @version      2026.12.05.144143
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -2137,14 +2137,18 @@
   // MusicBrainz's localStorage: the sessions of every script took about 1.5 MB of the 10 MB the site gets.
   // Its get, set, del and keys stay synchronous: they work on a copy in memory, which loads from IndexedDB
   // as the store starts and writes to it on each change. When the load ends, onload runs (the log prunes
-  // and redraws its list). The entries a script kept in localStorage before #1168 move to IndexedDB then.
-  // A closing page may end before a write does, so spill() writes what is still on its way to localStorage,
-  // and the next page moves it the same way. Without IndexedDB, the store works on localStorage, as before.
+  // and redraws its list). A load also takes in the store's own keys found in localStorage (a session id,
+  // its ':name', 'current'), which win over IndexedDB, and moves them there: the entries kept before #1168,
+  // and those a closing page wrote. A closing page may end before a write to IndexedDB does, so spill(keys)
+  // writes what is on its way, and the keys given (the kept session, for a script that carries it on after
+  // a navigation), to localStorage, which writes at once. Other keys under the prefix (Falcon's
+  // 'falcon:session:midrun') stay in localStorage. Without IndexedDB, the store works on localStorage.
   // One store per prefix in a page, so a log and String Theory's reader of it share one copy.
   function mbuLogStore(prefix) {
       var all = mbuLogStore.all || (mbuLogStore.all = {});
       if (all[prefix]) { all[prefix].reload(); return all[prefix]; }
       var mem = new Map(), gone = {}, wait = new Map(), ls = false, cbs = [], dbp = null;
+      var own = function (k) { if (!k || k.indexOf(prefix) !== 0) return false; var r = k.slice(prefix.length); return r === 'current' || /^[0-9]{14}-[0-9]+(:name)?$/.test(r); };
       // one call for all the keys: a userscript reaches localStorage through Firefox's
       // Xray wrapper, where each call costs, and the page may hold hundreds of keys
       var lsKeys = function () {
@@ -2152,14 +2156,19 @@
           var out = []; try { for (var i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) { /* none */ } return out;
       };
       var lsSet = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* full or blocked: not kept */ } };
-      // what this prefix has in localStorage: older than #1168, or spilled by a closing page; it wins over IndexedDB
-      var fromLs = {};
-      lsKeys().forEach(function (k) { if (k && k.indexOf(prefix) === 0) { try { var v = localStorage.getItem(k); if (v != null) { mem.set(k, v); fromLs[k] = v; } } catch (e) { /* unreadable */ } } });
+      // the store's keys in localStorage, into memory
+      var fromLs = function () {
+          var out = {};
+          lsKeys().forEach(function (k) { if (own(k)) { try { var v = localStorage.getItem(k); if (v != null) { out[k] = v; mem.set(k, v); delete gone[k]; } } catch (e) { /* unreadable */ } } });
+          return out;
+      };
+      var seed = fromLs();
       var db = function () {
           if (!dbp) dbp = new Promise(function (ok, no) {
               var q = indexedDB.open('mbu-log', 1);
               q.onupgradeneeded = function () { if (!q.result.objectStoreNames.contains('s')) q.result.createObjectStore('s'); };
-              q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; q.onblocked = function () { no(new Error('blocked')); };
+              q.onsuccess = function () { var d = q.result; d.onversionchange = function () { d.close(); dbp = null; }; ok(d); };
+              q.onerror = function () { no(q.error); }; q.onblocked = function () { no(new Error('blocked')); };
           });
           return dbp;
       };
@@ -2175,25 +2184,25 @@
               tx.onerror = tx.onabort = function () { if (wait.get(k) === v) { wait.delete(k); lsSet(k, v); } };
           }, function () { ls = true; wait.forEach(function (x, y) { lsSet(y, x); }); wait.clear(); });
       };
-      var load = function (first) {
+      var load = function (got) {
           return db().then(function (d) {
               return new Promise(function (ok) {
                   var tx = d.transaction('s', 'readwrite'), st = tx.objectStore('s'), ks = null, vs = null;
                   var both = function () {
                       if (!ks || !vs) return;
-                      if (!first) Array.from(mem.keys()).forEach(function (k) { if (ks.indexOf(k) < 0 && !wait.has(k)) mem.delete(k); });
+                      // a key gone from IndexedDB went in another page or tab
+                      Array.from(mem.keys()).forEach(function (k) { if (ks.indexOf(k) < 0 && !wait.has(k) && !(k in got)) mem.delete(k); });
                       ks.forEach(function (k, i) {
                           if (gone[k]) { st.delete(k); return; }
-                          if (!(first && k in fromLs) && !wait.has(k)) mem.set(k, vs[i]);
+                          if (!(k in got) && !wait.has(k) && own(k)) mem.set(k, vs[i]);
                       });
                       // the localStorage entries join IndexedDB, then leave localStorage
-                      if (first) Object.keys(fromLs).forEach(function (k) { if (!gone[k] && mem.get(k) === fromLs[k]) st.put(fromLs[k], k); });
+                      Object.keys(got).forEach(function (k) { if (!gone[k] && mem.get(k) === got[k]) st.put(got[k], k); });
                   };
                   st.getAllKeys(range()).onsuccess = function (e) { ks = e.target.result || []; both(); };
                   st.getAll(range()).onsuccess = function (e) { vs = e.target.result || []; both(); };
                   tx.oncomplete = function () {
-                      if (first) Object.keys(fromLs).forEach(function (k) { try { if (localStorage.getItem(k) === fromLs[k]) localStorage.removeItem(k); } catch (e) { /* blocked */ } });
-                      fromLs = {};
+                      Object.keys(got).forEach(function (k) { try { if (localStorage.getItem(k) === got[k]) localStorage.removeItem(k); } catch (e) { /* blocked */ } });
                       ok();
                   };
                   tx.onerror = tx.onabort = function () { ok(); };
@@ -2206,15 +2215,18 @@
           del: function (k) { if (!mem.has(k) && !api.loading) return; mem.delete(k); gone[k] = 1; write(k, null); },
           keys: function () { return Array.from(mem.keys()); },
           onload: function (cb) { if (api.loading) cbs.push(cb); },
-          // a closing page: what is still on its way to IndexedDB goes to localStorage, which writes at once
-          spill: function () { wait.forEach(function (v, k) { lsSet(k, v); }); wait.clear(); },
+          // a closing page: what is on its way to IndexedDB, and the keys given, go to localStorage
+          spill: function (keys) {
+              wait.forEach(function (v, k) { lsSet(k, v); }); wait.clear();
+              (keys || []).forEach(function (k) { if (mem.has(k)) lsSet(k, mem.get(k)); });
+          },
           // another page or tab may have changed the history: read it again
-          reload: function () { return api.loading || ls ? api.ready : (api.ready = load(false)); },
+          reload: function () { return api.loading || ls ? api.ready : (api.ready = load(fromLs())); },
           loading: true,
       };
       var done = function () { api.loading = false; var c = cbs; cbs = []; c.forEach(function (f) { try { f(); } catch (e) { /* the log's own */ } }); };
       api.ready = new Promise(function (r) { cbs.push(r); });   // ends when the store has loaded
-      try { load(true).then(done, done); } catch (e) { ls = true; done(); }   // no IndexedDB at all
+      try { load(seed).then(done, done); } catch (e) { ls = true; done(); }   // no IndexedDB at all
       all[prefix] = api;
       return api;
   }
@@ -2742,6 +2754,9 @@
           sessionId: function () { return sid; },
           last: function () { return H ? store.get(hp + 'current') : null; },
           isKept: function () { return kept; },
+          // the history's store, and a session's stored name (#1168: not in localStorage)
+          store: H ? store : null,
+          storedName: function (id) { return H ? store.get(hp + id + ':name') : null; },
           sessions: function () { return H ? sessions() : []; },
           load: function (id) { return loadSession(id); },
           forget: function (id) { forget(id); views.forEach(function (v) { v.sessions(); }); },
@@ -2754,8 +2769,9 @@
           sid = newId();
           // #811: a script reloads the page right after its operation; write the kept session
           // now rather than trusting the 100 ms timer to beat the unload
-          // #1168: a write to IndexedDB may not end before the page does; spill() puts what waits in localStorage
-          try { window.addEventListener('pagehide', function () { flush(); if (store.spill) store.spill(); }); } catch (e) { /* no window */ }
+          // #1168: a write to IndexedDB may not end before the page does; spill() puts what waits, and the kept
+          // session (so that the next page can resume it at once), in localStorage
+          try { window.addEventListener('pagehide', function () { flush(); if (store.spill) store.spill(kept && sid ? [hp + sid, hp + sid + ':name', hp + 'current'] : []); }); } catch (e) { /* no window */ }
           // the stored sessions load after the log starts: prune what keeping one found too many, and list them
           if (store.onload) store.onload(function () { if (kept) prune(); views.forEach(function (v) { v.sessions(); }); });
       }
@@ -3726,18 +3742,12 @@
   // a session id is its start, YYYYMMDDHHMMSS-N; falcon:session:current and :midrun
   // share the prefix, so a key counts only when the rest looks like an id
   const SESSION_ID_RE = /^\d{14}-\d+$/;
+  // #1168: the sessions are in the log's store (IndexedDB), not in localStorage
   function listSessionKeys() {
-    if (!LS) return [];
-    const out = [];
-    try {
-      for (let i = 0; i < LS.length; i++) {
-        const k = LS.key(i);
-        if (!k || !k.startsWith(LS_PREFIX)) continue;
-        const id = k.slice(LS_PREFIX.length);
-        if (SESSION_ID_RE.test(id)) out.push(id);
-      }
-    } catch (e) {}
-    return out.sort();   // the id's own YYYYMMDDHHMMSS-N prefix sorts chronologically as a string
+    const st = Log && Log.store;
+    if (!st) return [];
+    return st.keys().filter(k => k.startsWith(LS_PREFIX) && SESSION_ID_RE.test(k.slice(LS_PREFIX.length)))
+      .map(k => k.slice(LS_PREFIX.length)).sort();   // the id's own YYYYMMDDHHMMSS-N prefix sorts chronologically as a string
   }
   // a run stored before #705 is lines of text: "[hh:mm:ss] LEVEL [w1] message", the time in UTC
   function parseStoredLine(line, day) {
@@ -3748,7 +3758,7 @@
   }
   const Log = mbuLog({
     name: NAME, version: scriptVersion, header: 'Falcon — activity log', key: 'falcon:logwin',
-    subtitle: () => { try { return (LS && LS.getItem(sessionNameKey(Log.sessionId()))) || ''; } catch (e) { return ''; } },
+    subtitle: () => { try { return Log.storedName(Log.sessionId()) || ''; } catch (e) { return ''; } },
     history: { prefix: LS_PREFIX, lines: LOG_PERSIST_MAX, head: LOG_PERSIST_HEAD, parse: parseStoredLine, nameOf: extractReleaseName },
   });
   // #512 follow-up (majkinetor): "Logs sometimes do not have a name although in log it
@@ -3762,7 +3772,7 @@
   function loadSessionLines(id) { return Log.load(id); }
   // the name key, else mined from the log of a session stored before that key existed
   function sessionReleaseName(id) {
-    try { const n = LS && LS.getItem(sessionNameKey(id)); if (n) return n; } catch (e) {}
+    try { const n = Log.storedName(id); if (n) return n; } catch (e) {}
     return extractReleaseName(Log.load(id) || []);
   }
   function pruneOldSessions() {

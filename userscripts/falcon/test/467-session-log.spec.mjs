@@ -47,7 +47,7 @@ test("#467: session log", { tag: ['@sandbox', '@login'] }, async ({ context, pag
   });
   await page.goto('https://test.musicbrainz.org/', { waitUntil: 'load' });
   await requireLogin(page);
-  await page.evaluate(() => { try { Object.keys(localStorage).filter(k => k.startsWith('falcon:')).forEach(k => localStorage.removeItem(k)); } catch (e) {} });
+  await page.evaluate(async () => { try { Object.keys(localStorage).filter(k => k.startsWith('falcon:')).forEach(k => localStorage.removeItem(k)); } catch (e) {} await new Promise(r => { const q = indexedDB.deleteDatabase('mbu-log'); q.onsuccess = q.onerror = q.onblocked = r; }); });
   await frames(page);
   await page.addScriptTag({ content: code });
   await page.waitForFunction(() => !!window.__falconTest, { timeout: 10000 });
@@ -66,7 +66,7 @@ test("#467: session log", { tag: ['@sandbox', '@login'] }, async ({ context, pag
 
   // the whole point of #1: it is on disk NOW, not in 10 seconds
   const persisted = await page.evaluate(id => {
-    const raw = localStorage.getItem('falcon:session:' + id);
+    const raw = window.__falconTest.Log.store.get('falcon:session:' + id);
     return raw ? JSON.parse(raw).length : 0;
   }, s1.id);
   console.log('lines persisted immediately after the run:', persisted);
@@ -99,7 +99,7 @@ test("#467: session log", { tag: ['@sandbox', '@login'] }, async ({ context, pag
   await page.evaluate(() => window.__falconTest.noteUnload());
   const s3id = await page.evaluate(() => window.__falconTest.getSessionId());
   const marked = await page.evaluate(id => {
-    const raw = localStorage.getItem('falcon:session:' + id);
+    const raw = window.__falconTest.Log.store.get('falcon:session:' + id);
     return raw ? JSON.parse(raw).map(x => x[3]).join('\n') : '';
   }, s3id);
   // #858: the worker's first line names what the item adds, and a run cut short says so once

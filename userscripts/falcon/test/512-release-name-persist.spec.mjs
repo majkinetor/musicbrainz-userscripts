@@ -47,14 +47,14 @@ test("#512: release name persist", { tag: ['@sandbox', '@login'] }, async ({ con
     return t.getSessionId();
   });
   const nameKey = await page.evaluate(() => window.__falconTest.sessionNameKey(window.__falconTest.getSessionId()));
-  const stored = await page.evaluate((k) => localStorage.getItem(k), nameKey);
+  const stored = await page.evaluate((k) => window.__falconTest.Log.store.get(k), nameKey);
   console.log('persisted name key:', nameKey, '=', stored);
   ck(stored === 'Deep Heads Dubstep, Volume 3', `the name is persisted in its own key, not just the log (got "${stored}")`);
 
   // simulate the log itself having been trimmed past the "[names]" line —
   // sessionReleaseName() must still find the name via the dedicated key.
   await page.evaluate((id) => {
-    localStorage.setItem('falcon:session:' + id, JSON.stringify(['[19:00:00] INFO  starting 6 worker(s) for 31 queued item(s)', '[19:05:00] INFO  run summary ...']));
+    window.__falconTest.Log.store.set('falcon:session:' + id, JSON.stringify(['[19:00:00] INFO  starting 6 worker(s) for 31 queued item(s)', '[19:05:00] INFO  run summary ...']));
   }, sid);
   const resolved = await page.evaluate((id) => window.__falconTest.sessionReleaseName(id), sid);
   ck(resolved === 'Deep Heads Dubstep, Volume 3', `sessionReleaseName() finds it even once the log's own [names] line has aged out of the tail (got "${resolved}")`);
@@ -62,27 +62,27 @@ test("#512: release name persist", { tag: ['@sandbox', '@login'] }, async ({ con
   // 2. only the FIRST release name for a session sticks — matches
   // extractReleaseName()'s existing "first match wins" semantics.
   await page.evaluate(() => window.__falconTest.noteSessionReleaseName('A different release'));
-  const stillFirst = await page.evaluate((k) => localStorage.getItem(k), nameKey);
+  const stillFirst = await page.evaluate((k) => window.__falconTest.Log.store.get(k), nameKey);
   ck(stillFirst === 'Deep Heads Dubstep, Volume 3', `a later call does not overwrite the first-known name (got "${stillFirst}")`);
 
   // 3. falls back to log-text mining for a session persisted before this fix
   // (no dedicated key at all) — existing history isn't blanked out.
   const legacyId = '20260101150000-1';
   await page.evaluate((id) => {
-    localStorage.setItem('falcon:session:' + id, JSON.stringify(['[15:00:00] INFO  === session started ===', '[15:00:05] DEBUG [names] release:bc55a0a0-0025-40fd-a9d9-627fc3f5b1f3 — fetched: "Legacy Release Name"']));
+    window.__falconTest.Log.store.set('falcon:session:' + id, JSON.stringify(['[15:00:00] INFO  === session started ===', '[15:00:05] DEBUG [names] release:bc55a0a0-0025-40fd-a9d9-627fc3f5b1f3 — fetched: "Legacy Release Name"']));
   }, legacyId);
   const legacyResolved = await page.evaluate((id) => window.__falconTest.sessionReleaseName(id), legacyId);
   ck(legacyResolved === 'Legacy Release Name', `falls back to mining the log for a pre-fix session with no dedicated key (got "${legacyResolved}")`);
 
   // 4. deleteSessionData() removes the paired :name key too, not just the log.
   await page.evaluate((id) => window.__falconTest.deleteSessionData(id), sid);
-  const nameAfterDelete = await page.evaluate((k) => localStorage.getItem(k), nameKey);
+  const nameAfterDelete = await page.evaluate((k) => window.__falconTest.Log.store.get(k), nameKey);
   ck(nameAfterDelete === null, 'deleteSessionData() cleans up the paired name key, not just the log');
 
   // 5. the history dropdown label itself picks up the persisted name, live.
   await page.evaluate((id) => {
-    localStorage.setItem('falcon:session:' + id, JSON.stringify(['[16:00:00] INFO  starting 1 worker(s) for 1 queued item(s)']));
-    localStorage.setItem('falcon:session:' + id + ':name', 'Named Via Dedicated Key');
+    window.__falconTest.Log.store.set('falcon:session:' + id, JSON.stringify(['[16:00:00] INFO  starting 1 worker(s) for 1 queued item(s)']));
+    window.__falconTest.Log.store.set('falcon:session:' + id + ':name', 'Named Via Dedicated Key');
   }, '20260101160000-1');
   await page.click('#falcon-tab-log');
   await frames(page);

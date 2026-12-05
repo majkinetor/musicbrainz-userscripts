@@ -32,10 +32,10 @@ test("#512: historic logs", { tag: ['@sandbox', '@login'] }, async ({ context, p
   // 2. pruneOldSessions caps the count at 10 (#811: not configurable), keeping the NEWEST ones.
   const pruneResult = await page.evaluate(() => {
     const t = window.__falconTest;
-    localStorage.clear();
+    (s => s.keys().forEach(k => s.del(k)))(window.__falconTest.Log.store);
     for (let i = 1; i <= 25; i++) {
       const id = `2026081500${String(i).padStart(4, '0')}-1`;
-      localStorage.setItem('falcon:session:' + id, JSON.stringify([`line ${i}`]));
+      window.__falconTest.Log.store.set('falcon:session:' + id, JSON.stringify([`line ${i}`]));
     }
     t.pruneOldSessions();
     return t.listSessionKeys();
@@ -46,9 +46,9 @@ test("#512: historic logs", { tag: ['@sandbox', '@login'] }, async ({ context, p
   ck(pruneResult[0] === '20260815000016-1', `the oldest surviving one (i=16) is exactly the cutoff for keeping 10 of 25 (first kept: ${pruneResult[0]})`);
 
   // 3. a stored session in the text format before #705 reads back as log lines
-  await page.evaluate(() => { localStorage.clear(); });
+  await page.evaluate(() => { (s => s.keys().forEach(k => s.del(k)))(window.__falconTest.Log.store); });
   const histResult = await page.evaluate(() => {
-    localStorage.setItem('falcon:session:20260101120000-1', JSON.stringify(['[12:00:00] INFO  historical line one', '[12:00:01] WARN  [w2] historical line two']));
+    window.__falconTest.Log.store.set('falcon:session:20260101120000-1', JSON.stringify(['[12:00:00] INFO  historical line one', '[12:00:01] WARN  [w2] historical line two']));
     return window.__falconTest.loadSessionLines('20260101120000-1');
   });
   console.log('historical session:', JSON.stringify(histResult));
