@@ -21,6 +21,8 @@ test('storage tab shows each script\'s share and clears a cache', { tag: '@sandb
   await expect(page.locator('#st-store-keys .st-store-row').first()).toContainText('zz-other-extension');
   await page.screenshot({ path: 'dev/_storage-tab.png' });
   await info.attach('Storage tab', { path: 'dev/_storage-tab.png', contentType: 'image/png' });
+  await page.locator('#st-store-copy').click();
+  await expect(page.locator('#mbu-toast')).toContainText('Storage copied as Markdown');
   const clear = pc.locator('button[data-st-clear]');
   await clear.click();
   await expect(clear).toHaveText('Clear it?');

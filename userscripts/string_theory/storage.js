@@ -42,7 +42,7 @@ function stStoreScan() {
   return all;
 }
 function stStorageMarkup() {
-  return '<div class="st-store-head"><h3 class="st-about-h">MusicBrainz storage</h3><button type="button" class="st-b" id="st-store-refresh">Refresh</button></div>'
+  return '<div class="st-store-head"><h3 class="st-about-h">MusicBrainz storage</h3><button type="button" class="st-b" id="st-store-refresh">Refresh</button><button type="button" class="st-b" id="st-store-copy">Copy as Markdown</button></div>'
     + '<div class="st-store-bar" role="meter" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100"><span></span></div>'
     + '<div class="st-cap" id="st-store-sum"></div>'
     + '<h3 class="st-about-h">By script</h3><div class="st-store-list" id="st-store-owners"></div>'
@@ -78,9 +78,36 @@ function stStoragePaint(root) {
       + '<span class="st-store-act"><button type="button" class="st-b" data-st-del="' + stEsc(e.k) + '">Delete</button></span></div>';
   }).join('');
 }
+// every entry, largest first, as Markdown for an issue; values are left out (they can hold tokens)
+function stStorageText() {
+  var all = stStoreScan();
+  if (!all) return 'MusicBrainz storage: not readable';
+  var total = 0, by = {};
+  all.forEach(function (e) {
+    total += e.size;
+    var o = by[e.owner] || (by[e.owner] = { name: e.owner, size: 0, n: 0, cache: 0 });
+    o.size += e.size; o.n++; if (e.cache) o.cache += e.size;
+  });
+  var cell = function (s) { return String(s).replace(/\|/g, '\\|').replace(/`/g, "'"); };
+  var lines = ['## MusicBrainz storage', '',
+    stStoreMb(total) + ' of about 10 MB used (' + Math.round(total / ST_STORE_LIMIT * 100) + ' %), in ' + all.length + ' entries · String Theory v' + ST_VERSION + ' · ' + navigator.userAgent, '',
+    '| Script | Entries | Size | Cache |', '| --- | ---: | ---: | ---: |'];
+  Object.keys(by).map(function (n) { return by[n]; }).sort(function (a, b) { return b.size - a.size; }).forEach(function (o) {
+    lines.push('| ' + cell(o.name) + ' | ' + o.n + ' | ' + stStoreMb(o.size) + ' | ' + (o.cache ? stStoreMb(o.cache) : '') + ' |');
+  });
+  lines.push('', '<details><summary>All ' + all.length + ' entries</summary>', '', '| Key | Owner | Size |', '| --- | --- | ---: |');
+  all.sort(function (a, b) { return b.size - a.size; }).forEach(function (e) {
+    lines.push('| `' + cell(e.k) + '` | ' + cell(e.owner) + (e.cache ? ', cache' : '') + ' | ' + stStoreMb(e.size) + ' |');
+  });
+  lines.push('', '</details>');
+  return lines.join('\n');
+}
 function stStorageBind(root) {
   var paint = function () { stStoragePaint(root); };
   root.querySelector('#st-store-refresh').onclick = paint;
+  root.querySelector('#st-store-copy').onclick = function () {
+    stCopy(stStorageText(), function (ok) { try { stUI().mbuToast(ok ? '✓ Storage copied as Markdown' : '⚠ Couldn’t copy the storage'); } catch (e) { /* no toast */ } });
+  };
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-st-clear],button[data-st-del]');
     if (!b) return;
