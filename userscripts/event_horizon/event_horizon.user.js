@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.153950
+// @version      2026.12.05.154216
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16579,9 +16579,10 @@ function plyGroupHead(x, group, n, i, qc = false, fm = false) {
     return `<a class="ply-group cv"${rm} data-grel="${x.rel}" href="${MB}/release/${x.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab; drag to move its ${n}, right-click removes them from the playlist"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${x.rel}" alt="" loading="lazy">${fm ? plyKmk(x) : ''}<span>${esc(x.relTitle || 'Release')}<small>${x.relAc ? esc(x.relAc) + ' · ' : ''}${x.relYear ? esc(x.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span>${qc ? plyQc(x, 'rel') : ''}</a>`;
 }
 // a release heading's format mark, as on the release page (kickerMark): a click opens its copy menu, a right-click sends it to Picard
+// (a queue saved before the format was kept has none: a plain disc, never the release mark, which is the collect button's icon)
 function plyKmk(x) {
     const f = x.relFmt || [];
-    return `<span class="qfm" role="button" data-qkmk="${x.rel}" aria-label="Copy menu" data-tip="${esc((f.length ? fmtSummary(f) + '\n' : '') + 'Copy menu\nRight-click: send to Picard')}">${f.length ? fmtSvg(fmtKind(f[0]), 18) : SVG(MK_RELEASE)}</span>`;
+    return `<span class="qfm" role="button" data-qkmk="${x.rel}" aria-label="Copy menu" data-tip="${esc((f.length ? fmtSummary(f) + '\n' : '') + 'Copy menu\nRight-click: send to Picard')}">${f.length ? fmtSvg(fmtKind(f[0]), 18) : fmtSvg('disc', 18)}</span>`;
 }
 let plyKmkShut = () => {};
 // the menu: the MBID, "Artist - Title - Year", the recording MBIDs the playlist holds of the release, Picard
