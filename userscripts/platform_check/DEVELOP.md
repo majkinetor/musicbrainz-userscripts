@@ -249,6 +249,22 @@ Each provider is resolved by a **method** chain, tried in order: the existing **
 - **Notes:**
     - The catalogue is per country: GB, then US. The link is to the store the album was found in.
 
+### Juno
+
+- **API** — none: `www.juno.co.uk`'s HTML, behind Cloudflare (a script's request usually gets through; a refusal is logged and not cached)
+    - Search: `/search/?q[all][]=<q>`, the `/products/<slug>/<id>/` links on the result page
+    - Album: the product page (`.product-meta`: format, catalog number, date; `[itemprop=track]` rows; label link)
+    - Barcode: — (none shown)
+- **Local search:** the release's catalog numbers (up to 2), then artist + title
+- **Global search:** —
+- **Track verify:** the product page: title, artist (not for Various Artists), track count, format category
+- **Wikidata cross-ref:** —
+- **Login:** —
+- **Method:** MB → catalog number → LS
+- **Notes:**
+    - Physical media only (`PHYSICAL_ONLY_PROVIDERS`). The link type is *purchase for mail-order* (79).
+    - The format loses its download-code part (_gatefold 2xLP + MP3 download code_ → _gatefold 2 x LP_) before `formatCategories`, which would read it as digital.
+
 ## Artists and labels
 
 MusicBrainz is asked once which of the found links it already has, and on whom, one request per 100 links: when the scans finish, for the count on **Artists & labels**, and the table reuses that answer. With *Count the links to add* off, it is asked only when the table opens. A match cached before the feature existed is read again once, on the next scan of the release.

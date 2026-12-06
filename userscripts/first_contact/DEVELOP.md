@@ -48,25 +48,26 @@ On a release page (`/release/<mbid>`) First Contact runs as a reader only (`mbRe
 
 ## How each platform is read
 
-| Platform | Source |
-| --- | --- |
-| Deezer | Deezer's public API |
-| Bandcamp | the album or standalone track page's own data (`data-tralbum` and the ld+json); a track with `current.album_id` belongs to an album and is refused; the lengths an album not out yet hides (`duration` 0 on an `unreleased_track`) from the app API, `bandcamp.com/api/mobile/24/tralbum_details?band_id&tralbum_id&tralbum_type=a` |
-| Discogs | Discogs's public API |
-| Apple Music | Apple's catalogue API (`amp-api.music.apple.com`), with the bearer token in the web player's public JS, in the page's country store |
-| Tidal | the official catalogue API (`openapi.tidal.com/v2`) with an app token from the client-credentials grant; US store, then GB, DE |
-| Qobuz | the store page's HTML (its API needs a login) |
-| Beatport | the release page's `__NEXT_DATA__`, as Harmony does |
-| Traxsource | the title page's HTML, with the selectors of [afrocatmusic's importer](https://github.com/afrocatmusic/userscripts/blob/main/traxsource-importer.user.js): `h1.title`, `h1.artists`, `.com-label`, `.cat-rdate` (*CAT \| date*), `.desc.com-exp-cont`, `.trklist > .trk-row` |
-| Amazon (store) | the product page's HTML: `#productTitle`, `#bylineInfo` (artists, format), `#detailBullets_feature_div` (label, catalogue number, date, in the store's language), `#music-tracks` (one table per disc, after a _Disc: n_ line), or the MP3 album's `dmusic_tracklist` |
-| Spotify | the web player's album query, plus `spclient`'s album metadata for the barcode |
-| YouTube Music | the web player's API (`youtubei/v1`), anonymously |
-| Volumo | Volumo's API |
-| HDtracks | HDtracks's API |
-| SoundCloud | `api-v2.soundcloud.com`, with the web player's public client id |
-| Amazon Music | the web player's API (`na.mesk.skill.music.a2z.com`), as a guest |
-| Presto Music | the shop's product page HTML (behind Cloudflare, so only on the page): the tracklist's works (`.c-tracklist__work`), the barcode from the ld+json (`gtin13`), the format from the purchase block. Plus the streaming app's API (`ajax-www.prestomusic.com/api/app/6/{album,about,tracks}/<code>`: anonymous, open CORS, no bot check; code 54 for a product that doesn't stream), by the same product number: the ISRCs, matched to the page's tracks one for one, and whether to add the streaming link. A product without a tracklist reads its other formats (`a.c-product__variant`) from the API, else their pages with the page's cookies. On `streaming.prestomusic.com` everything is from the API; the barcode is the booklet PDF's file name (`0827568019622_W.pdf`), check digit checked, and the shop link is a work's `productLink` |
-| Juchify | the album page fetched again (same origin; the site moves between pages without loading them), its album object found in the React payload (`self.__next_f` chunks, joined); the names in the page's language (`/ko/`: `names.KP`, else `KO`; else `EN`), the link always `/en/`; `/api/` is never called, `robots.txt` disallows it |
+| Platform | Source |  |
+| --- | --- | --- |
+| Deezer | Deezer's public API |  |
+| Bandcamp | the album or standalone track page's own data (`data-tralbum` and the ld+json); a track with `current.album_id` belongs to an album and is refused; the lengths an album not out yet hides (`duration` 0 on an `unreleased_track`) from the app API, `bandcamp.com/api/mobile/24/tralbum_details?band_id&tralbum_id&tralbum_type=a` |  |
+| Discogs | Discogs's public API |  |
+| Apple Music | Apple's catalogue API (`amp-api.music.apple.com`), with the bearer token in the web player's public JS, in the page's country store |  |
+| Tidal | the official catalogue API (`openapi.tidal.com/v2`) with an app token from the client-credentials grant; US store, then GB, DE |  |
+| Qobuz | the store page's HTML (its API needs a login) |  |
+| Beatport | the release page's `__NEXT_DATA__`, as Harmony does |  |
+| Traxsource | the title page's HTML, with the selectors of [afrocatmusic's importer](https://github.com/afrocatmusic/userscripts/blob/main/traxsource-importer.user.js): `h1.title`, `h1.artists`, `.com-label`, `.cat-rdate` (*CAT \ | date*), `.desc.com-exp-cont`, `.trklist > .trk-row` |
+| Amazon (store) | the product page's HTML: `#productTitle`, `#bylineInfo` (artists, format), `#detailBullets_feature_div` (label, catalogue number, date, in the store's language), `#music-tracks` (one table per disc, after a _Disc: n_ line), or the MP3 album's `dmusic_tracklist` |  |
+| Spotify | the web player's album query, plus `spclient`'s album metadata for the barcode |  |
+| YouTube Music | the web player's API (`youtubei/v1`), anonymously |  |
+| Volumo | Volumo's API |  |
+| HDtracks | HDtracks's API |  |
+| SoundCloud | `api-v2.soundcloud.com`, with the web player's public client id |  |
+| Amazon Music | the web player's API (`na.mesk.skill.music.a2z.com`), as a guest |  |
+| Presto Music | the shop's product page HTML (behind Cloudflare, so only on the page): the tracklist's works (`.c-tracklist__work`), the barcode from the ld+json (`gtin13`), the format from the purchase block. Plus the streaming app's API (`ajax-www.prestomusic.com/api/app/6/{album,about,tracks}/<code>`: anonymous, open CORS, no bot check; code 54 for a product that doesn't stream), by the same product number: the ISRCs, matched to the page's tracks one for one, and whether to add the streaming link. A product without a tracklist reads its other formats (`a.c-product__variant`) from the API, else their pages with the page's cookies. On `streaming.prestomusic.com` everything is from the API; the barcode is the booklet PDF's file name (`0827568019622_W.pdf`), check digit checked, and the shop link is a work's `productLink` |  |
+| Juno Records | the product page's HTML (behind Cloudflare, so only on the page), in `#product-page-music`, whose mobile block comes first: `.product-meta` (`Format:`, `Cat:`, `Released:` as _18 Sep 26_), `#product-tracklist` with its sides (`strong.text-primary-dark`) and rows (`[itemprop=track]`: meta `byArtist`, `name`, `duration`), `[itemprop=reviewBody]`; the artist's case from its `/artists/<Name>/` slug, since the page shows capitals |  |
+| Juchify | the album page fetched again (same origin; the site moves between pages without loading them), its album object found in the React payload (`self.__next_f` chunks, joined); the names in the page's language (`/ko/`: `names.KP`, else `KO`; else `EN`), the link always `/en/`; `/api/` is never called, `robots.txt` disallows it |  |
 
 ### Spotify
 

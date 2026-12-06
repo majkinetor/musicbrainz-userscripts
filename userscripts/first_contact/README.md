@@ -113,10 +113,10 @@ The _Harmony_ setting picks which Harmony opens: [harmony.pulsewidth.org.uk](htt
 | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | Deezer, Bandcamp, Discogs, Apple Music, Tidal, Qobuz, Beatport, Spotify, Ototoy, mora, Melon, Bugs, AllMusic | the album link, at once             |
 | Volumo, HDtracks, SoundCloud, Audiomack, 7digital, Presto Music, Traxsource, Amazon                          | the barcode, once the album is read |
-| YouTube Music, Amazon Music, Internet Archive                                                                | nothing; the button is greyed out   |
+| YouTube Music, Amazon Music, Internet Archive, Juno Records                                                  | nothing; the button is greyed out   |
 | RateYourMusic, Album of the Year, VGMdb, Juchify                                                             | nothing; the button is greyed out   |
 
-Harmony can't read the platforms after the first row, so for the second row First Contact sends the barcode; an album without one (a SoundCloud set that isn't a label's) sends nothing. YouTube Music and Amazon Music show no barcode.
+Harmony can't read the platforms after the first row, so for the second row First Contact sends the barcode; an album without one (a SoundCloud set that isn't a label's) sends nothing. YouTube Music, Amazon Music and Juno Records show no barcode.
 
 ## Platforms
 
@@ -146,6 +146,7 @@ Harmony can't read the platforms after the first row, so for the second row Firs
 | [Internet Archive](#internet-archive)   |                 |            |                                 | description                |
 | [AllMusic](#allmusic)                   |        ✓        |     ✓      | ✓ with catalog number           |                            |
 | [Presto Music](#presto-music)           | streamed albums |     ✓      | ✓ with catalog number           | about                      |
+| [Juno Records](#juno-records)           |                 |            | ✓ with catalog number           | review                     |
 | [RateYourMusic](#rateyourmusic)         |                 |            | an issue's, with catalog number |                            |
 | [Album of the Year](#album-of-the-year) |                 |            | ✓                               |                            |
 | [VGMdb](#vgmdb)                         |                 |     ✓      | ✓ with catalog number           |                            |
@@ -419,6 +420,18 @@ Pages: `prestomusic.com/classical/products/<id>`, `prestomusic.com/jazz/products
 - Track artists are the names Presto lists for each work without an instrument or role. The musicians listed with one (_Ida Sand (piano)_, _Ola Gustafsson (guitar)_) are left out; when every name has one, as on most classical pages (_Chiaroscuro Quartet (stringquartet)_), all of them are the artists. Artists have no Presto link to hand off.
 - Some lengths are missing; those tracks get none.
 - When the shop page lists no tracks (a new vinyl, say), the tracklist is taken from another format of the same album, the CD first. A message and the edit note say where it came from: check it, as the vinyl can differ. When no format lists tracks, nothing is imported.
+
+### Juno Records
+
+Pages: `www.juno.co.uk/products/<slug>/<id>/`
+
+- Juno Records is a UK shop for vinyl, CDs and cassettes. No account is needed.
+- First Contact reads the open page: title, artists, date, label with catalog number, format, and the tracklist with lengths.
+- Juno writes artist names in capitals. The names come from the artist links, which keep the real case.
+- Each record side on the page is a group of tracks. On a 2 x LP, sides 1 and 2 are the first record, and sides 3 and 4 the second. When the sides do not match the discs, each side is a medium, and a message says so.
+- A compilation (_VARIOUS_) gets Various Artists, and each track gets its own artist.
+- Juno shows no barcode and no ISRCs, and the country is left for you. Some CDs have no track lengths.
+- The product page is added as a _purchase for mail-order_ link. Juno's review goes in the annotation.
 
 ## Artist matching
 

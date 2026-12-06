@@ -17,7 +17,7 @@ Everyone has an opinion on genre: collect them from linked pages and cast yours 
 
 Open **Fuzzy Logic** from String Theory's dock. It reads the entity's links, up to 20 per source, and lists what it finds with the original names and the sources that gave each tag.
 
-Sources: Bandcamp, Discogs, Deezer, Apple Music, AllMusic, Beatport, Wikidata, SoundCloud, VocaDB, Last.fm, YouTube, RateYourMusic and Album of the Year.
+Sources: Bandcamp, Discogs, Deezer, Apple Music, AllMusic, Beatport, Juno, Wikidata, SoundCloud, VocaDB, Last.fm, YouTube, RateYourMusic and Album of the Year.
 
 YouTube gives a video's tags, which its uploader picks. Tags that name the video's artists, title or channel are left out, unless they are genres.
 

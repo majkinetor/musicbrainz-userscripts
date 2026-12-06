@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.06.120000
+// @version      2026.12.06.143112
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -1817,6 +1817,8 @@ function pcTypeForce() {
         // Tidal/Beatport but leaves hdtracks.com and volumo.com unset).
         { test: u => /hdtracks\.com\//i.test(u),                    ids: ['74'],        name: 'purchase for download' },
         { test: u => /volumo\.com\/album\//i.test(u),               ids: ['74'],        name: 'purchase for download' },
+        // Juno Records (#1173): a shop for records, CDs and cassettes
+        { test: u => /juno\.co\.uk\/products\//i.test(u),           ids: ['79'],        name: 'purchase for mail-order' },
         // Qobuz: MB's URLCleanup recognises it but allows BOTH 'purchase for download'
         // and 'streaming page' (paid) — so MB can't auto-pick one and leaves the type
         // blank ("Please select a link type", chaban-mb #201). Qobuz is a hi-res download
@@ -2128,7 +2130,7 @@ const iconBtn = 'cursor: pointer; user-select: none; color: var(--mbu-text-dim);
 // metadata source, then the streaming services, with Deezer last because it
 // has the worst catalogue coverage of the four. Users can override via the
 // providers panel (drag-and-drop) and the choice persists in pc:provider-order.
-const ALL_PROVIDERS = ['discogs', 'bandcamp', 'spotify', 'apple', 'deezer', 'tidal', 'ytmusic', 'amazonmusic', 'amazon', 'qobuz', 'beatport', 'volumo', 'hdtracks', 'sevendigital', 'soundcloud', 'audiomack', 'allmusic'];
+const ALL_PROVIDERS = ['discogs', 'bandcamp', 'spotify', 'apple', 'deezer', 'tidal', 'ytmusic', 'amazonmusic', 'amazon', 'juno', 'qobuz', 'beatport', 'volumo', 'hdtracks', 'sevendigital', 'soundcloud', 'audiomack', 'allmusic'];
 function getProviderOrder() {
     const raw = GM_getValue('pc:provider-order', null);
     if (!raw) return ALL_PROVIDERS.slice();
@@ -2146,9 +2148,9 @@ const PROVIDER_ORDER = getProviderOrder();
 // cache (inject +, open-all ↗) must skip disabled providers or it queues/opens links
 // for a provider the user turned off. (#255)
 const providerEnabled = p => GM_getValue(`pc:prov_${p}`, true);
-const PROVIDER_NAME  = { spotify:'Spotify', discogs:'Discogs', bandcamp:'Bandcamp', deezer:'Deezer', apple:'Apple', tidal:'Tidal', qobuz:'Qobuz', beatport:'Beatport', volumo:'Volumo', hdtracks:'HDtracks', sevendigital:'7digital', soundcloud:'SoundCloud', audiomack:'Audiomack', ytmusic:'YouTube Music', amazonmusic:'Amazon Music', amazon:'Amazon', allmusic:'AllMusic' };
+const PROVIDER_NAME  = { spotify:'Spotify', discogs:'Discogs', bandcamp:'Bandcamp', deezer:'Deezer', apple:'Apple', tidal:'Tidal', qobuz:'Qobuz', beatport:'Beatport', volumo:'Volumo', hdtracks:'HDtracks', sevendigital:'7digital', soundcloud:'SoundCloud', audiomack:'Audiomack', ytmusic:'YouTube Music', amazonmusic:'Amazon Music', amazon:'Amazon', juno:'Juno', allmusic:'AllMusic' };
 // Tidal and Discogs are black-and-white brands: their names take the theme's text colour, so they read on a dark theme too
-const PROVIDER_COLOR = { spotify:'#1DB954', discogs:'var(--mbu-text)', bandcamp:'#629AA9', deezer:'#A238FF', apple:'#FA243C', tidal:'var(--mbu-text)', qobuz:'#0070ef', beatport:'#0a8754', volumo:'#7c4dff', hdtracks:'#e63329', sevendigital:'#07606E', soundcloud:'#ff5500', audiomack:'#FFA200', ytmusic:'#FF0000', amazonmusic:'#1FA8B0', amazon:'#FF9900', allmusic:'#0b5ea8' };
+const PROVIDER_COLOR = { spotify:'#1DB954', discogs:'var(--mbu-text)', bandcamp:'#629AA9', deezer:'#A238FF', apple:'#FA243C', tidal:'var(--mbu-text)', qobuz:'#0070ef', beatport:'#0a8754', volumo:'#7c4dff', hdtracks:'#e63329', sevendigital:'#07606E', soundcloud:'#ff5500', audiomack:'#FFA200', ytmusic:'#FF0000', amazonmusic:'#1FA8B0', amazon:'#FF9900', juno:'#77b72b', allmusic:'#0b5ea8' };
 // Shared platform icons (#404) — `stIcon(name, size)` / `stColor(name)`. Source of truth is
 // dev/ui/platform-icons.mjs; the block below is generated by dev/ui/sync-icons.mjs (pre-commit hook).
 // <ST-ICONS> — generated by dev/ui/sync-icons.mjs from dev/ui/platform-icons.mjs — DO NOT EDIT
@@ -6195,9 +6197,9 @@ function formatCategories(s) {
     if (/\b(digital|file|stream|lossless|web|wav|flac|mp3|aac|hi-?res)\b/.test(t)) cats.add('digital');
     return cats;
 }
-// The Amazon store sells physical media only (Amazon Music is the digital one): never a match for a
-// digital release, whatever its page says.
-const PHYSICAL_ONLY_PROVIDERS = new Set(['amazon']);
+// The Amazon store sells physical media only (Amazon Music is the digital one), and so does Juno: never a
+// match for a digital release, whatever its page says.
+const PHYSICAL_ONLY_PROVIDERS = new Set(['amazon', 'juno']);
 // Remote format categories with the digital-only default applied.
 function remoteFormatCategories(platform, fmt) {
     const cats = formatCategories(fmt);
@@ -6965,6 +6967,7 @@ function pcUrlKey(u) {
         [/allmusic\.com\/album\/release\/(?:[^/?#]*-)?(mr\d{10})/i,                 'allmusic'],   // #814
         [/music\.amazon\.[a-z.]+\/albums\/([A-Z0-9]{10})/i,              'amazonmusic'],   // #644: any country's domain, one album
         [/(?:7digital\.com|zdigital\.com\.au)\/artist\/[^/?#]+\/release\/(?:[^/?#]*-)?(\d{3,})/i, 'sevendigital'],   // #669: any country's store, one release
+        [/juno\.co\.uk\/products\/(?:[^/?#]+\/)?(\d+-\d+)/i, 'juno'],   // #1173: the slug may differ or be left out
     ]);
     const s = String(u || '').trim();
     if (!s) return '';
@@ -8858,6 +8861,93 @@ async function scanAmazonStore({ artist, album, mbTracks, existingUrl, barcode, 
     put(null, 'search');
 }
 
+// ─── Juno Records (#1173) ───────────────────────────────────────────────────
+// A UK shop for vinyl, CDs and cassettes. Its product page (/products/<slug>/<title>-<product>/) gives
+// the artist, title, label, "Format: 2xLP", "Cat: AALP 106", "Released: 18 Sep 26" and a tracklist,
+// but no barcode. The site search (/search/?q[all][]=) finds a product by its catalog number, so the
+// release's catalog numbers are searched first, then the artist and title; a hit must match the title,
+// the artist, the track count and the format's medium, and a name hit must have a track count.
+const junoText = el => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+const junoCat = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+async function fetchJunoProduct(url, label) {
+    const r = await gmGet(url);
+    if (!r.ok || r.status !== 200) { appendLog(label, `Product ${url}: HTTP ${r.status}`, 'warn'); return null; }
+    const doc = new DOMParser().parseFromString(r.responseText, 'text/html');
+    const box = doc.getElementById('product-page-music');
+    if (!box) { appendLog(label, `Product ${url}: not a music product${/Just a moment/i.test(r.responseText) ? ' (a bot check)' : ''}`, 'warn'); return null; }
+    const meta = {};
+    for (const d of (box.querySelector('.product-meta') || box).querySelectorAll('div')) {
+        const k = junoText(d.querySelector('strong'));
+        if (k && !meta[k]) meta[k] = junoText(d).slice(k.length).trim();
+    }
+    const y = (String(meta['Released:'] || '').match(/(\d{2}|\d{4})$/) || [])[1];
+    const now = new Date().getFullYear() % 100;
+    const year = !y ? null : y.length === 4 ? y : String(+y <= now + 1 ? 2000 + +y : 1900 + +y);
+    const canon = doc.querySelector('link[rel="canonical"]');
+    const labelName = junoText(box.querySelector('.product-label a[href*="/labels/"]')) || null;
+    const catno = meta['Cat:'] || null;
+    return {
+        url: (canon && /^https:\/\/www\.juno\.co\.uk\/products\//.test(canon.href) ? canon.href : r.finalUrl || url).replace(/[?#].*$/, ''),
+        title: junoText(box.querySelector('.product-title h2')) || null,
+        artist: junoText(box.querySelector('h2[itemprop="byArtist"]')) || null,
+        // "gatefold 2xLP + MP3 download code": the download code is no medium, and "2xLP" must read as LP
+        format: String(meta['Format:'] || '').split('+')[0].replace(/(\d+)\s*x\s*(?=[a-z0-9])/ig, '$1 x ').trim() || null,
+        label: labelName, catno, year, date: meta['Released:'] || null,
+        tracks: doc.querySelectorAll('#product-tracklist [itemprop="track"]').length || null,
+        catnos: labelName && catno ? [{ label: labelName, catno }] : [],
+    };
+}
+async function scanJuno({ artist, album, mbTracks, existingUrl, mbid, isVariousArtists, format, catnos }) {
+    const label = 'Juno';
+    const cached = cacheGetScan(mbid, 'juno', label);
+    if (cached?.url && (!existingUrl || pcSameUrl(existingUrl, cached.url))) { applyCachedRow('juno', label, cached, mbTracks); return; }
+    if (cached && !cached.url && !existingUrl) { appendLog(label, `No match (cached from previous scan — use ↻ to force a re-search)`, 'warn'); applyCachedRow('juno', label, cached, mbTracks); return; }
+    const entry = (meta, url, source) => ({ url, tracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, format: meta?.format ?? null, catnos: meta?.catnos || [], source, ...pcWho(meta) });
+    const put = (meta, url, source) => {
+        cacheSet(mbid, 'juno', entry(meta, url, source));
+        updateRow('juno', { url, mbTracks, remoteTracks: meta?.tracks ?? null, year: meta?.year ?? null, label: meta?.label ?? null, format: meta?.format ?? null, source });
+    };
+    const log = m => appendLog(label, `Product parsed: tracks=${m.tracks ?? '?'} title="${m.title}" artist="${m.artist || '?'}" format=${m.format || '?'} cat=${m.catno || '?'} released=${m.date || '?'} label="${m.label || '?'}"`, m.tracks ? 'ok' : 'warn');
+    if (existingUrl) {
+        appendLog(label, `Using existing MB URL: ${existingUrl}`, 'ok');
+        const meta = await fetchJunoProduct(existingUrl, label);
+        if (meta) log(meta); else appendLog(label, `Couldn't read the linked product — shown unverified`, 'warn');
+        put(meta, existingUrl, 'MB rels');
+        return;
+    }
+    const mbCats = formatCategories(format);
+    const cats = [...new Set((catnos || []).map(c => c.catno).filter(Boolean))].slice(0, 2);
+    const queries = cats.map(c => ({ q: c, how: 'catalog number' })).concat([{ q: `${isVariousArtists ? '' : artist + ' '}${album}`.trim(), how: 'name' }]);
+    const seen = new Set();
+    let blocked = false;
+    for (const { q, how } of queries) {
+        const r = await gmGet(`https://www.juno.co.uk/search/?q%5Ball%5D%5B%5D=${encodeURIComponent(q)}`);
+        if (r.status !== 200 || /<title>Just a moment/i.test(r.responseText)) { appendLog(label, `Search "${q}" refused (HTTP ${r.status}) — opening juno.co.uk once lets later scans through`, 'warn'); blocked = true; continue; }
+        const doc = new DOMParser().parseFromString(r.responseText, 'text/html');
+        const hrefs = [...new Set([...doc.querySelectorAll('a[href*="/products/"]')].map(a => (a.getAttribute('href') || '').match(/^(?:https:\/\/www\.juno\.co\.uk)?(\/products\/[^/?#]+\/\d+-\d+\/)/)).filter(Boolean).map(m => 'https://www.juno.co.uk' + m[1]))].filter(u => !seen.has(u));
+        appendLog(label, `Search by ${how} "${q}": ${hrefs.length} new product(s)${hrefs.length ? ' — ' + hrefs.slice(0, 3).map(u => u.split('/').slice(-2, -1)[0]).join(', ') : ''}`);
+        for (const u of hrefs.slice(0, how === 'name' ? 4 : 3)) {
+            seen.add(u);
+            const meta = await fetchJunoProduct(u, label);
+            if (!meta) continue;
+            log(meta);
+            const sameCat = !!(meta.catno && cats.some(c => junoCat(c) === junoCat(meta.catno)));
+            if (!titleSimilar(meta.title || '', album)) { appendLog(label, `  not taken: the title differs from "${album}"`); continue; }
+            if (!isVariousArtists && !(meta.artist && artistSimilar(meta.artist, artist))) { appendLog(label, `  not taken: artist "${meta.artist || '?'}" differs from "${artist}"`); continue; }
+            if (meta.tracks == null) { appendLog(label, `  not taken: no track count to check it against`); continue; }
+            if (meta.tracks !== mbTracks) { appendLog(label, `  not taken: ${meta.tracks} tracks, the release has ${mbTracks}`); continue; }
+            const rc = formatCategories(meta.format);
+            if (mbCats.size && rc.size && ![...rc].some(c => mbCats.has(c))) { appendLog(label, `  not taken: ${meta.format}, the release is ${format}`); continue; }
+            appendLog(label, `Picked (${how}${sameCat ? ', catalog number matches' : ''}): ${meta.url}`, 'ok');
+            put(meta, meta.url, sameCat ? 'catno' : 'name');
+            return;
+        }
+    }
+    appendLog(label, 'No verifiable match — leaving URL unset', 'warn');
+    if (blocked) { updateRow('juno', { url: null, mbTracks, remoteTracks: null }); return; }   // not cached: the next scan may get through
+    put(null, null, 'search');
+}
+
 // ─── Deezer ─────────────────────────────────────────────────────────────────
 // Deezer's public API (api.deezer.com) is unauthenticated and structured —
 // search returns album id + title + artist + nb_tracks; detail adds release_date
@@ -10096,6 +10186,7 @@ function parseMbFromDom() {
             ytmusic:       externalHrefs.find(u => /^https?:\/\/(?:(?:music|www|m)\.)?youtube\.com\/(?:playlist\?(?:[^#]*&)?list=OLAK5uy_|browse\/MPREb_)/i.test(u)) || null,
             amazonmusic:   externalHrefs.find(u => /^https?:\/\/music\.amazon\.[a-z.]+\/albums\/[A-Z0-9]{10}/i.test(u)) || null,
             amazon:        externalHrefs.find(u => /^https?:\/\/(?:www\.)?amazon\.[a-z.]+\/(?:.*\/)?(?:dp|gp\/product)\/[A-Z0-9]{10}/i.test(u)) || null,
+            juno:          externalHrefs.find(u => /^https?:\/\/(?:www\.)?juno\.co\.uk\/products\//i.test(u)) || null,
             soundcloud:    externalHrefs.find(u => /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/[^/?#]+\/(?:sets\/)?[^/?#]+/i.test(u)) || null,
             audiomack:     externalHrefs.find(u => /^https?:\/\/(?:www\.)?audiomack\.com\/[^/?#]+\/(?:album|song)\/[^/?#]+/i.test(u)) || null,
             sevendigital:  externalHrefs.find(u => /^https?:\/\/(?:[a-z]+\.)?(?:7digital\.com|zdigital\.com\.au)\/artist\/[^/?#]+\/release\//i.test(u)) || null,
@@ -10336,6 +10427,7 @@ function parseMbData(data) {
         ytmusic:       relUrls.find(u => /^https?:\/\/(?:(?:music|www|m)\.)?youtube\.com\/(?:playlist\?(?:[^#]*&)?list=OLAK5uy_|browse\/MPREb_)/i.test(u)) || null,
         amazonmusic:   relUrls.find(u => /^https?:\/\/music\.amazon\.[a-z.]+\/albums\/[A-Z0-9]{10}/i.test(u)) || null,
         amazon:        relUrls.find(u => /^https?:\/\/(?:www\.)?amazon\.[a-z.]+\/(?:.*\/)?(?:dp|gp\/product)\/[A-Z0-9]{10}/i.test(u)) || null,
+        juno:          relUrls.find(u => /^https?:\/\/(?:www\.)?juno\.co\.uk\/products\//i.test(u)) || null,
         soundcloud:    relUrls.find(u => /^https?:\/\/(?:www\.|m\.)?soundcloud\.com\/[^/?#]+\/(?:sets\/)?[^/?#]+/i.test(u)) || null,
         audiomack:     relUrls.find(u => /^https?:\/\/(?:www\.)?audiomack\.com\/[^/?#]+\/(?:album|song)\/[^/?#]+/i.test(u)) || null,
         sevendigital:  relUrls.find(u => /^https?:\/\/(?:[a-z]+\.)?(?:7digital\.com|zdigital\.com\.au)\/artist\/[^/?#]+\/release\//i.test(u)) || null,
@@ -10525,6 +10617,7 @@ async function runScansInner() {
         // Amazon's store blocks a script's search (a bot check), so it is never searched: the row opens
         // the store's search for the barcode, or for the artist and album when the release has none
         amazon: `https://www.amazon.com/s?k=${encodeURIComponent(barcode || `${artist} ${album}`)}`,
+        juno: `https://www.juno.co.uk/search/?q%5Ball%5D%5B%5D=${encodeURIComponent(`${artist} ${album}`)}`,
         soundcloud: `https://soundcloud.com/search/sets?q=${encodeURIComponent(`${artist} ${album}`)}`,
         audiomack: `https://audiomack.com/search?q=${encodeURIComponent(`${artist} ${album}`)}&tab=albums`,
         sevendigital: `https://us.7digital.com/search?q=${encodeURIComponent(`${artist} ${album}`)}`,
@@ -10658,6 +10751,7 @@ async function runScansInner() {
     if (providerEnabled('ytmusic')) tasks.push(scanYtmusic({ ...ctx, existingUrl: existing.ytmusic }));
     if (providerEnabled('amazonmusic')) tasks.push(scanAmazon({ ...ctx, existingUrl: existing.amazonmusic }));
     if (providerEnabled('amazon')) tasks.push(scanAmazonStore({ ...ctx, existingUrl: existing.amazon }));
+    if (providerEnabled('juno')) tasks.push(scanJuno({ ...ctx, existingUrl: existing.juno, catnos: releaseCatnos || [] }));
     if (providerEnabled('soundcloud')) tasks.push(scanSoundcloud({ ...ctx, existingUrl: existing.soundcloud }));
     if (providerEnabled('audiomack')) tasks.push(scanAudiomack({ ...ctx, existingUrl: existing.audiomack }));
     if (providerEnabled('sevendigital')) tasks.push(scanSevendigital({ ...ctx, existingUrl: existing.sevendigital }));

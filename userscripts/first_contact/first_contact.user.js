@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         First Contact
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.05.144143
-// @description  Import a release into MusicBrainz from the platform's album page with one click: the release editor opens with the title, tracklist, artists, date, label, barcode and link filled in. Each artist's platform link is handed to Apollo Editor for matching. A second button sends the album to Harmony instead. By default the album page is also saved on the Internet Archive (it sends each imported URL to archive.org; off in the settings), and the edit note links the snapshot. Platforms: Deezer, Bandcamp, Discogs, Apple Music, Tidal, Qobuz, Beatport, Spotify, YouTube Music, Volumo, HDtracks, SoundCloud, Amazon Music, Amazon (CDs, vinyl and MP3 albums in its store), Audiomack, 7digital, Ototoy, mora, Melon, Bugs, Internet Archive (audio items), Presto Music, RateYourMusic, Album of the Year, VGMdb, Juchify.
+// @version      2026.12.06.143112
+// @description  Import a release into MusicBrainz from the platform's album page with one click: the release editor opens with the title, tracklist, artists, date, label, barcode and link filled in. Each artist's platform link is handed to Apollo Editor for matching. A second button sends the album to Harmony instead. By default the album page is also saved on the Internet Archive (it sends each imported URL to archive.org; off in the settings), and the edit note links the snapshot. Platforms: Deezer, Bandcamp, Discogs, Apple Music, Tidal, Qobuz, Beatport, Spotify, YouTube Music, Volumo, HDtracks, SoundCloud, Amazon Music, Amazon (CDs, vinyl and MP3 albums in its store), Audiomack, 7digital, Ototoy, mora, Melon, Bugs, Internet Archive (audio items), Presto Music, Juno Records (vinyl, CDs and cassettes), RateYourMusic, Album of the Year, VGMdb, Juchify.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GaXJzdCBDb250YWN0PC90aXRsZT4KPGxpbmVhckdyYWRpZW50IGlkPSJmYy1kIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmFlNmZkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImZjLWIiIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjdjYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2YzQzMSIvPjwvcmFkaWFsR3JhZGllbnQ+PHBhdGggZD0iTTUwIDQyIEw3OCA0MiBMMTA0IDExMiBMMjQgMTEyIFoiIGZpbGw9IiNmNmM0MzEiIG9wYWNpdHk9Ii45Ii8+PHBhdGggZD0iTTU2IDQyIEw3MiA0MiBMODggMTEyIEw0MCAxMTIgWiIgZmlsbD0iI2ZkZTY4YSIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTQiIHJ4PSI0MiIgcnk9IjgiIGZpbGw9IiMxZTIzNDYiIHN0cm9rZT0iI2M5Y2RmMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGVsbGlwc2UgY3g9IjY0IiBjeT0iMTEzIiByeD0iMjYiIHJ5PSI0LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y2YzQzMSIgc3Ryb2tlLXdpZHRoPSIyLjQiLz48cGF0aCBkPSJNNDIgMjggQTIyIDE4IDAgMCAxIDg2IDI4IFoiIGZpbGw9InVybCgjZmMtZCkiIHN0cm9rZT0iI2M5Y2RmMiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUwLjM2IDE5LjkgQTE1LjM5OTk5OTk5OTk5OTk5OSAxMy41IDAgMCAxIDYxLjggMTEuOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOSIvPjxlbGxpcHNlIGN4PSI2NCIgY3k9IjMyIiByeD0iNTYiIHJ5PSIxMiIgZmlsbD0iIzFlMjM0NiIgc3Ryb2tlPSIjYzljZGYyIiBzdHJva2Utd2lkdGg9IjMiLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSI0MCIgcng9IjIyIiByeT0iNiIgZmlsbD0idXJsKCNmYy1iKSIgc3Ryb2tlPSIjYzljZGYyIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxjaXJjbGUgY3g9IjIyIiBjeT0iMzEiIHI9IjQiIGZpbGw9IiNmNmM0MzEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMxIiByPSI0IiBmaWxsPSIjZjZjNDMxIi8+PGNpcmNsZSBjeD0iODgiIGN5PSIzMSIgcj0iNCIgZmlsbD0iI2Y2YzQzMSIvPjxjaXJjbGUgY3g9IjEwNiIgY3k9IjMxIiByPSI0IiBmaWxsPSIjZjZjNDMxIi8+PHBhdGggZD0iTTY0IDU4IEw4NCA2OS41IEw4NCA5Mi41IEw2NCAxMDQgTDQ0IDkyLjUgTDQ0IDY5LjUgWiIgZmlsbD0iIzdiNGZkNiIvPjxwYXRoIGQ9Ik02NCA1OCBMODQgNjkuNSBMNjQgODEgTDQ0IDY5LjUgWiIgZmlsbD0iIzliNzJlYSIvPjxwYXRoIGQ9Ik02MCA3MiBMNzQgNjkgTDc0IDg5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTYwIDcyIEw2MCA5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNCIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9IjkyIiByeD0iNC42IiByeT0iMy42IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iODkiIHJ4PSI0LjYiIHJ5PSIzLjYiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==
 // @homepageURL  https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/first_contact/README.md
@@ -26,6 +26,7 @@
 // @match        https://ototoy.jp/_/default/p/*
 // @match        https://mora.jp/package/*
 // @match        https://www.traxsource.com/*
+// @match        https://www.juno.co.uk/products/*
 // @match        https://www.melon.com/album/detail.htm*
 // @match        https://archive.org/details/*
 // @match        https://music.bugs.co.kr/album/*
@@ -96,6 +97,7 @@
 // @connect      api.audiomack.com
 // @connect      api.7digital.com
 // @connect      www.traxsource.com
+// @connect      www.juno.co.uk
 // @connect      us.7digital.com
 // @connect      js-cdn.7digital.com
 // @connect      www.amazon.com
@@ -2805,6 +2807,134 @@ const AMAZONSTORE = {
     },
 };
 
+// Juno Records (#1173): a vinyl's, CD's or cassette's product page (/products/<slug>/<title id>-<product id>/),
+// read from the page itself. Artist and title in the h2s, then "Format: gatefold 2xLP", "Cat: AALP 106",
+// "Released: 18 Sep 26" and the genre. The tracklist is split into sides ("Side 1"; a 2xCD's discs are
+// "Side 1" and "Side 2" too, its first track marked "(CD1)"), a track "Artist - "Title" (mix)" with its
+// length in schema.org meta. No barcode, ISRCs or credits. The names are in capitals; an artist's page link
+// (/artists/Dur+Dur+Band/) has them in their own case, so that spelling is taken when it is the same name.
+const JUNO = {
+    id: 'juno',
+    name: 'Juno Records',
+    abbr: 'jn',
+    host: /^www\.juno\.co\.uk$/,
+    albumId(loc) {
+        const m = loc.pathname.match(/^\/products\/(?:[^/]+\/)?(\d+-\d+)\/?$/);
+        if (!m) return null;
+        if (loc === location && !document.querySelector('#product-tracklist [itemprop="track"]')) return null;   // a turntable or a slipmat has none
+        return m[1];
+    },
+    text: el => (el ? el.textContent.replace(/\s+/g, ' ').trim() : ''),
+    // "PINK FLOYD" → "Pink Floyd", from its page link, when that is the same name
+    artistName(a) {
+        const shown = this.text(a);
+        const m = (a.getAttribute('href') || '').match(/\/artists\/([^/?#]+)/);
+        let slug = '';
+        try { slug = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim() : ''; } catch (e) { slug = ''; }
+        return slug && slug.toLowerCase() === shown.toLowerCase() ? slug : shown;
+    },
+    MONTHS: { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 },
+    // "18 Sep 26": a two-digit year is this century's up to next year, else the last century's
+    date(s) {
+        const m = String(s || '').match(/^(\d{1,2})\s+([a-z]{3})[a-z]*\s+(\d{2}|\d{4})$/i);
+        if (!m) return { year: null, month: null, day: null };
+        let y = +m[3];
+        if (m[3].length === 2) { const now = new Date().getFullYear() % 100; y += y <= now + 1 ? 2000 : 1900; }
+        return { year: y, month: this.MONTHS[m[2].toLowerCase()] || null, day: +m[1] };
+    },
+    // "gatefold 2xLP + MP3 download code" → { format: '12" Vinyl', discs: 2, vinyl: true }
+    format(s) {
+        // "2xLP", "3xCD": the count is glued to the format, so it is set apart first ("2 x LP")
+        const f = String(s || '').split('+')[0].replace(/(\d+)\s*x\s*(?=[a-z0-9])/ig, '$1 x ');
+        const discs = +((f.match(/(\d+) x /i) || [])[1] || 1);
+        const w = re => new RegExp('(?:^|[^a-z])(?:' + re + ')(?![a-z])', 'i').test(f);
+        const inch = n => new RegExp('(?:^|\\D)' + n + '(?:"|\'\'| ?inch)', 'i').test(f);
+        const format = inch(7) ? '7" Vinyl' : inch(10) ? '10" Vinyl' : inch(12) || w('LPs?') ? '12" Vinyl'
+            : w('vinyl') ? 'Vinyl' : w('cassettes?|cass|MC') ? 'Cassette' : w('SACD') ? 'SACD' : w('blu-?ray') ? 'Blu-ray'
+                : w('DVD') ? 'DVD' : w('CDs?|CDr') ? 'CD' : '';
+        return { format, discs, vinyl: /Vinyl/.test(format) };
+    },
+
+    async fetchRelease(id, progress, doc) {
+        doc = doc || document;
+        const box = doc.getElementById('product-page-music') || doc;
+        const heads = [...box.querySelectorAll('h2')];
+        const artistH = box.querySelector('h2[itemprop="byArtist"]');
+        const title = this.text(box.querySelector('.product-title h2') || heads[1]);
+        if (!title) throw new Error('Juno: no title on this page');
+        const links = artistH ? [...artistH.querySelectorAll('a[href*="/artists/"]')] : [];
+        const albumArtists = links.length ? links.map(a => ({ name: this.artistName(a), url: null })) : this.text(artistH).split(/\s+\/\s+/).filter(Boolean).map(name => ({ name, url: null }));
+        const labelA = box.querySelector('.product-label a[href*="/labels/"]');
+        const label = this.text(labelA);
+        const meta = {};
+        for (const d of (box.querySelector('.product-meta') || doc).querySelectorAll('div')) {
+            const k = this.text(d.querySelector('strong'));
+            if (k && !meta[k]) meta[k] = this.text(d).slice(k.length).trim();
+        }
+        const fmtText = meta['Format:'] || '';
+        const fmt = this.format(fmtText);
+        const catno = meta['Cat:'] || '';
+        const dateText = meta['Released:'] || '';
+        Log.info(`Juno product ${id}: "${title}" by ${albumArtists.map(a => a.name).join(', ') || '—'} · ${fmtText || 'no format'} → ${fmt.format || '?'} × ${fmt.discs} · label "${label}" ${catno} · ${dateText || '—'}`);
+
+        // the sides, in order: a "Side n" heading, or a track numbered 1 again, starts the next
+        const sides = [];
+        let cur = null;
+        const list = doc.getElementById('product-tracklist');
+        for (const el of list ? list.querySelectorAll('strong.text-primary-dark, [itemprop="track"]') : []) {
+            if (el.tagName === 'STRONG') { sides.push(cur = []); continue; }
+            const num = parseInt(this.text(el.querySelector('.tl-track-number')), 10);
+            if (!cur || (num === 1 && cur.length)) sides.push(cur = []);
+            const col = el.querySelector('.col');
+            const shown = this.text(col);
+            const q = shown.match(/^(?:(.+?)\s+-\s+)?"(.+)"\s*(.*)$/);
+            const by = (el.querySelector('meta[itemprop="byArtist"]') || {}).content || (q && q[1]) || '';
+            let name = q ? q[2] + (q[3] ? ' ' + q[3] : '') : ((el.querySelector('meta[itemprop="name"]') || {}).content || shown);
+            name = name.replace(/\s*\((?:CD|LP|dis[ck]|side)\s*\d+\)\s*/ig, ' ').replace(/\s{2,}/g, ' ').trim();
+            const len = ((el.querySelector('meta[itemprop="duration"]') || {}).content || '').match(/^PT?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+            const lengthMs = len && (len[1] || len[2] || len[3]) ? ((+len[1] || 0) * 3600 + (+len[2] || 0) * 60 + (+len[3] || 0)) * 1000 : null;
+            const tf = splitFeat(name);
+            const af = splitFeat(by);
+            const artists = by ? [{ name: af.title, url: null }] : albumArtists;
+            cur.push({ title: tf.title, lengthMs, isrc: null, url: null, credit: creditFromTitle(artists, tf.feat.concat(af.feat)) });
+        }
+        const nTracks = sides.reduce((n, s) => n + s.length, 0);
+        if (!nTracks) throw new Error('Juno: no tracklist on this page');
+        // the sides → the discs: two sides a record, one a CD; when the counts don't add up, one medium per side
+        const nonEmpty = sides.filter(s => s.length);
+        let groups;
+        if (fmt.vinyl && nonEmpty.length === 2 * fmt.discs) groups = nonEmpty.map((s, i) => i % 2 ? null : s.concat(nonEmpty[i + 1])).filter(Boolean);
+        else if (fmt.discs === 1) groups = [nonEmpty.flat()];
+        else if (nonEmpty.length === fmt.discs) groups = nonEmpty;
+        else { groups = nonEmpty; Log.warn(`Juno: ${nonEmpty.length} side(s) for ${fmt.discs} disc(s): one medium per side, check the discs`); }
+        const mediums = groups.map(tracks => ({ format: fmt.format, name: '', tracks }));
+        mediums.forEach((m, i) => m.tracks.forEach((t, j) => Log.debug(`disc ${i + 1} track ${j + 1}: "${t.title}" — ${t.credit.map(c => c.name + c.join).join('')}`)));
+        progress && progress(nTracks, nTracks);
+
+        const various = !albumArtists.length || (albumArtists.length === 1 && /^(?:various(?: artists)?|va)$/i.test(albumArtists[0].name));
+        const af = splitFeat(title);
+        const credit = various ? [{ name: 'Various Artists', mbid: VARIOUS_ARTISTS_MBID, join: '' }] : creditFromTitle(albumArtists, af.feat);
+        const canon = doc.querySelector('link[rel="canonical"]');
+        const url = (canon && /^https:\/\/www\.juno\.co\.uk\/products\//.test(canon.href) ? canon.href : `https://www.juno.co.uk/products/${id}/`).replace(/[?#].*$/, '');
+        return {
+            source: this.id,
+            annotation: notesText(this.text(doc.querySelector('[itemprop="reviewBody"]'))),
+            url,
+            title: af.title,
+            credit,
+            types: [],
+            status: 'official',
+            packaging: null,
+            date: this.date(dateText),
+            country: null,   // a UK shop that sells imports, and doesn't say where it was released
+            barcode: null,
+            labels: label ? [{ name: label, catno, url: null }] : [],
+            urls: [{ url, linkType: 79 }],   // 79 = purchase for mail-order
+            mediums,
+        };
+    },
+};
+
 
 // Internet Archive (#1061): an audio item (/details/<identifier>). The page says mediatype "audio" in a
 // meta tag, so the button shows on audio items only. Everything comes from the metadata API
@@ -3681,7 +3811,7 @@ const JUCHIFY = {
         };
     },
 };
-const PROVIDERS = [DEEZER, BANDCAMP, DISCOGS, APPLE, TIDAL, QOBUZ, BEATPORT, SPOTIFY, YTMUSIC, VOLUMO, HDTRACKS, SOUNDCLOUD, AMAZON, AUDIOMACK, SEVENDIGITAL, OTOTOY, MORA, TRAXSOURCE, AMAZONSTORE, ARCHIVE, MELON, BUGS, ALLMUSIC, PRESTO, RYM, AOTY, VGMDB, JUCHIFY];
+const PROVIDERS = [DEEZER, BANDCAMP, DISCOGS, APPLE, TIDAL, QOBUZ, BEATPORT, SPOTIFY, YTMUSIC, VOLUMO, HDTRACKS, SOUNDCLOUD, AMAZON, AUDIOMACK, SEVENDIGITAL, OTOTOY, MORA, TRAXSOURCE, AMAZONSTORE, ARCHIVE, MELON, BUGS, ALLMUSIC, PRESTO, JUNO, RYM, AOTY, VGMDB, JUCHIFY];
 
 /* ── Harmony (#687): the album sent to Harmony's release lookup instead of the editor ── */
 // The album link in the form Harmony reads, for the platforms Harmony looks up by URL; Harmony then
@@ -3702,7 +3832,7 @@ const HARMONY_URLS = {
     bugs: id => `https://music.bugs.co.kr/album/${id}`,
 };
 // Platforms Harmony doesn't know and whose albums never carry a barcode: nothing to send
-const HARMONY_NONE = new Set(['ytmusic', 'amazonmusic', 'rym', 'aoty', 'archive', 'vgmdb', 'juchify']);
+const HARMONY_NONE = new Set(['ytmusic', 'amazonmusic', 'rym', 'aoty', 'archive', 'vgmdb', 'juchify', 'juno']);
 // spoonkuh: "it does not follow my harmony settings". A link names its providers itself, and one that
 // names none looks the album up on its own platform only (a barcode alone, on none). category=preferred
 // is the providers ticked in Harmony's settings (its cookies), and with no region in the link Harmony
@@ -4950,6 +5080,7 @@ function linkKey(url) {
         || m(/^https?:\/\/(?:www\.)?amazon\.[a-z.]+\/(?:.*\/)?(?:dp|gp\/product)\/([A-Z0-9]{10})/i, 'asin')
         || m(/^https?:\/\/(?:www\.|open\.)?qobuz\.com\/(?:[a-z]{2}-[a-z]{2}\/)?album\/(?:[^/?#]+\/)?([A-Za-z0-9]+)\/?(?:[?#]|$)/i, 'qobuz')
         || m(/^https?:\/\/(?:www\.)?beatport\.com\/(?:[a-z]{2}\/)?release\/[^/]+\/(\d+)/i, 'beatport')
+        || m(/^https?:\/\/(?:www\.)?juno\.co\.uk\/products\/(?:[^/?#]+\/)?(\d+-\d+)/i, 'juno')
         || m(/^https?:\/\/(?:www\.)?discogs\.com\/(?:[a-z]{2}\/)?release\/(\d+)/i, 'discogs')
         || u.toLowerCase().replace(/^https?:\/\/(?:www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
 }
@@ -5352,7 +5483,7 @@ function addLinkOnly(e, urls, rel, provider) {
 //   mc:read { url, run }    → mc:read-progress { url, run, n, total } while it reads, then
 //                             mc:read-result { url, run, ok, provider, rel, ms } or { url, run, ok: false, error }
 //   fc:seed { rel, platform, editNote, run } → fc:seeded { run, token }, then the release editor in this tab
-const READ_PAGE = new Set(['bandcamp', 'qobuz', 'beatport', 'sevendigital', 'ototoy', 'mora', 'traxsource', 'amazon']);   // the readers that parse the album page
+const READ_PAGE = new Set(['bandcamp', 'qobuz', 'beatport', 'sevendigital', 'ototoy', 'mora', 'traxsource', 'amazon', 'juno']);   // the readers that parse the album page
 // #995: the album the platform tab stored for this tab. The manager can open this tab before that tab's GM_setValue
 // reaches it (Tampermonkey on Firefox), so an empty read is retried for a few seconds before it counts as missing.
 // A copy in sessionStorage answers a reload once the stored value is taken. done(h, from) with h null when missing.
