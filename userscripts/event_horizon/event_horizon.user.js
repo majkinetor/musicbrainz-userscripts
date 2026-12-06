@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.125220
+// @version      2026.12.06.135724
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -13659,7 +13659,7 @@ function subPaint(key) {
         b.hidden = !s; if (!s) continue;
         b.disabled = !!x.subBusy; b.toggleAttribute('aria-busy', !!x.subBusy);
         b.setAttribute('aria-pressed', String(s.on)); b.setAttribute('aria-label', s.on ? 'Unsubscribe' : 'Subscribe');
-        b.dataset.tip = s.on ? `Subscribed to this ${what}\nIts edits show in Edits for subscribed entities\nClick: unsubscribe` : `Subscribe to this ${what}\nIts edits then show in Edits for subscribed entities`;
+        b.dataset.tip = s.on ? `Subscribed to this ${what}\nIts edits show in Edits for subscribed entities\nClick: unsubscribe\nRight-click: subscribers` : `Subscribe to this ${what}\nIts edits then show in Edits for subscribed entities\nRight-click: subscribers`;
     }
 }
 // MusicBrainz's link is a GET that comes back to the entity's page, which tells the new state
@@ -14080,6 +14080,14 @@ async function userSubToggle() {
     } catch (e) { LOG.warn('Subscription: ' + e.message); toast('Subscription change failed'); }
     finally { d.subBusy = false; redraw(); }
 }
+// a right-click on a bell opens who is subscribed: an editor's in place, an entity's on MusicBrainz's page
+document.addEventListener('contextmenu', ev => {
+    const b = ehOn && ev.target.closest && ev.target.closest('[data-subbell]'); if (!b) return;
+    ev.preventDefault();
+    const k = b.dataset.subbell, href = MB + (k === 'user' ? '/user/' + encodeURIComponent((data.u && data.u.name) || data.name) : '/' + k) + '/subscribers';
+    const id = inTab(href);
+    if (id) { ehPush(href); show(id); } else location.href = href;
+});
 function userHtml(d) {
     const name = d.name, u = d.u, abs = h => h.startsWith('/') ? MB + h : h;
     const avImg = u && avKept(u.name || name, u.av || (u.gh && `https://gravatar.com/avatar/${u.gh}?s=192&d=404`));
@@ -14094,7 +14102,7 @@ function userHtml(d) {
     const rest = u.info.filter(x => x !== bio && x !== langs && x !== loc);
     const facts = rest.length ? `<dl class="u-facts">${rest.map(x => `<dt>${esc(x.l)}</dt><dd>${x.h}</dd>`).join('')}</dl>` : '';
     // the bell, as on an artist's page: Subscribe or Unsubscribe
-    const bell = u.sub && ME ? `<button type="button" class="ab" data-subbell="user" aria-pressed="${u.sub.on}" aria-label="${u.sub.on ? 'Unsubscribe' : 'Subscribe'}"${d.subBusy ? ' disabled aria-busy="true"' : ''} data-tip="${u.sub.on ? 'Subscribed to this editor&#10;Their edits show in Edits by subscribed editors&#10;Click: unsubscribe' : 'Subscribe to this editor&#10;Their edits then show in Edits by subscribed editors'}">${SVG(SUB_BELL)}</button>` : '';
+    const bell = u.sub && ME ? `<button type="button" class="ab" data-subbell="user" aria-pressed="${u.sub.on}" aria-label="${u.sub.on ? 'Unsubscribe' : 'Subscribe'}"${d.subBusy ? ' disabled aria-busy="true"' : ''} data-tip="${u.sub.on ? 'Subscribed to this editor&#10;Their edits show in Edits by subscribed editors&#10;Click: unsubscribe&#10;Right-click: subscribers' : 'Subscribe to this editor&#10;Their edits then show in Edits by subscribed editors&#10;Right-click: subscribers'}">${SVG(SUB_BELL)}</button>` : '';
     const hero = userHead(u.name || name, avImg, u.tabs).replace('<span class="acts">', '<span class="acts">' + bell) + userBar(sub && `<p class="u-sub">${sub}</p>`, langHtml) + facts + (bio ? `<div class="u-bio">${bio.h}</div>` : '');
     const link = (r, inner, cls) => r.href ? `<a class="${cls}" href="${esc(abs(r.href))}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
     const ids = ['ued', 'uvo', 'uad', 'utg'], uname = u.name || name, en = encodeURIComponent(uname);

@@ -50,3 +50,22 @@ test('an editor has the bell too, and the profile link changes it in place', { t
   check(await until(() => bell().getAttribute('aria-pressed'), v => v === 'false') === 'false', 'the profile\'s own (unsubscribe) link unsubscribes in place');
   check(await page.evaluate(() => window.__noReload) === 1, 'the page did not reload');
 });
+
+test('a right-click on the bell opens the subscribers', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await page.goto(`${mb}/user/${EDITOR}`);
+  await requireLogin(page);
+  await inject('event_horizon');
+  const bell = page.locator('#app [data-subbell="user"]');
+  check(await until(() => bell.count(), n => n > 0) > 0, 'the profile header has the bell');
+  await page.evaluate(() => { window.__noReload = 1; });
+  await bell.click({ button: 'right' });
+  check(await until(() => page.url(), u => /\/subscribers$/.test(u)).then(u => /\/subscribers$/.test(u)), 'the editor\'s subscribers open: ' + page.url());
+  check(await page.evaluate(() => window.__noReload) === 1, 'in place, without a reload');
+  await page.goto(`${mb}/label/${LABEL}`);
+  await inject('event_horizon');
+  const lb = page.locator('#app .kicker .acts [data-subbell]');
+  check(await until(() => lb.evaluate(b => !b.hidden).catch(() => false), Boolean), 'the label bell shows');
+  await lb.click({ button: 'right' });
+  await page.waitForURL(/\/label\/[^/]+\/subscribers$/);
+  check(true, 'the label\'s subscribers open');
+});
