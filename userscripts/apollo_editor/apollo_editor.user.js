@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.05.144143
+// @version      2026.12.06.122745
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -15609,7 +15609,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   function recPositionsOf(posIndex, gid) {
     const at = new Set();
     if (!posIndex || !gid) return at;
-    posIndex.forEach((list, pk) => { if ((list || []).some(c => c && c.gid === gid)) at.add(pk); });
+    posIndex.forEach((list, pk) => { if (!isSeqPosKey(pk) && (list || []).some(c => c && c.gid === gid)) at.add(pk); });
     return at;
   }
   function recPickBest(cands, ctx, posGids, opts) {
@@ -15872,6 +15872,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       } catch (e) { if (e === REC_STOPPED) throw e; Log.cat('Recording').warn('RG pool load failed', e.message); }
       Log.cat('Recording').debug('rg=' + (rgGidForDup || 'none') + ' pool=' + pool.length + ' posIndex=' + posIndex.size + ' relTitle="' + relTitleForDup + '" relArtist=' + (relArtistGidForDup || 'none') + ' cutoff=' + (SETTINGS.recCutoff || 'near') + '(' + maxLevel + ')');   // #440 diag
       // #440 — the edit track's "<medium>.<track>" position, to look up sibling/duplicate recordings placed there.
+      const seqKeyOf = r => { try { const ms = mediums(); const total = ms.reduce((n, m) => n + (u(m.tracks) || []).length, 0); let n = r.ti + 1; for (let k = 0; k < r.mi; k++) n += (u(ms[k].tracks) || []).length; return seqPosKey(total, n); } catch (e) { return null; } };
       const posKeyOf = (r, ko) => { try { return (u(mediums()[r.mi].position) || (r.mi + 1)) + '.' + (u(ko.position) || r.number || (r.ti + 1)); } catch (e) { return null; } };
       const todo = readRecordings().filter(r => !r.recGid);
       for (let i = 0; i < todo.length; i++) {
@@ -15938,7 +15939,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         // keeps a divergent edition from mislinking an unrelated song at that position.
         if (!best || bestLevel > maxLevel) {
           const pk = posKeyOf(r, ko);
-          const tryPos = (tag) => { const at = (posIndex.get(pk) || []); const sim = at.filter(c => c.gid && posTitleAgrees(c, r)); Log.cat('Recording').debug('track ' + (r.number || (r.ti + 1)) + ' posTier[' + tag + '] pos=' + pk + ' atSlot=' + at.length + ' similar=' + sim.length + (at.length ? ' [' + at.slice(0, 4).map(c => '"' + c.name + '"' + (recSimilar(c.name, r.title) ? '✓' : posTitleAgrees(c, r) ? '✓script' : '✗') + (c.length && r.trackLen && recLenGap(c.length, r.trackLen) === 0 ? '=len' : '')).join(', ') + ']' : '')); sim.forEach(considerPos); };   // #440 diag
+          const sk = seqKeyOf(r); const tryPos = (tag) => { const at = posCandsAt(posIndex, pk, sk); const sim = at.filter(c => c.gid && posTitleAgrees(c, r)); Log.cat('Recording').debug('track ' + (r.number || (r.ti + 1)) + ' posTier[' + tag + '] pos=' + pk + ' ' + sk + ' atSlot=' + at.length + ' similar=' + sim.length + (at.length ? ' [' + at.slice(0, 4).map(c => '"' + c.name + '"' + (recSimilar(c.name, r.title) ? '✓' : posTitleAgrees(c, r) ? '✓script' : '✗') + (c.length && r.trackLen && recLenGap(c.length, r.trackLen) === 0 ? '=len' : '')).join(', ') + ']' : '')); sim.forEach(considerPos); };   // #440 diag
           if (pk) {
             tryPos('rg');
             if ((!best || bestLevel > maxLevel) && !dupFetched && relTitleForDup) {   // widen to possible duplicates once (works even on a fresh import with no RG yet, #440)
@@ -15995,7 +15996,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         if (cancelled()) throw REC_STOPPED;
         // #540: settle the winner on evidence, and refuse to guess between equals.
         const pk2 = posKeyOf(r, ko);
-        const posGids = pk2 ? (posIndex.get(pk2) || []).map(c => c.gid).filter(Boolean) : [];
+        const posGids = pk2 ? posCandsAt(posIndex, pk2, seqKeyOf(r)).map(c => c.gid).filter(Boolean) : [];
         const pick = recPickBest(seen, ctx, posGids, { posIndex, taken: _takenGids });
         best = pick.best; bestLevel = pick.level;
         if (pick.ambiguous && bestLevel <= maxLevel) {
@@ -16195,10 +16196,17 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   // what makes "Salongo Part 1" ↔ "Salongo, Pt. 1" resolvable: the title differs
   // too much for the title matcher, but the same position in a duplicate holds
   // the right recording, and the titles are *similar enough* to trust it.
+  // A second key, seqPosKey(total, n), files each track by its order across the whole
+  // release: a release that splits the same tracks over different discs (a double LP
+  // against a single digital medium) then still pairs track 13 with C1.
   function addReleaseToPosIndex(rel, idx, rgGidOfEdit) {
+    const total = (rel.media || []).reduce((n, med) => n + (med.tracks || []).length, 0);
+    let seq = 0;
     (rel.media || []).forEach(med => { const medLens = mediumLensOf(med); (med.tracks || []).forEach(t => {
+      seq++;
       const rec = t.recording; if (!rec || !rec.id) return;
       const key = (med.position || 1) + '.' + (t.position || 0);
+      const sKey = seqPosKey(total, seq);
       const ac = (t['artist-credit'] && t['artist-credit'].length) ? t['artist-credit'] : (rec['artist-credit'] || []);
       const cand = {
         gid: rec.id, name: rec.title || t.title || '', length: rec.length || t.length || null,
@@ -16208,10 +16216,20 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
         relTitle: rel.title || '', sameRg: !rgGidOfEdit || (rel['release-group'] && rel['release-group'].id === rgGidOfEdit),
         medLens,
       };
-      if (!idx.has(key)) idx.set(key, []);
-      const arr = idx.get(key);
-      if (!arr.some(c => c.gid === cand.gid)) arr.push(cand);
+      [key, sKey].forEach(k => {
+        if (!idx.has(k)) idx.set(k, []);
+        const arr = idx.get(k);
+        if (!arr.some(c => c.gid === cand.gid)) arr.push(cand);
+      });
     }); });
+  }
+  function seqPosKey(total, n) { return 'seq:' + total + ':' + n; }
+  const isSeqPosKey = k => String(k).startsWith('seq:');
+  // the candidates at a slot: by disc and track, and by order when the track counts agree
+  function posCandsAt(posIndex, pk, sk) {
+    const out = (posIndex.get(pk) || []).slice();
+    (sk ? posIndex.get(sk) || [] : []).forEach(c => { if (!out.some(o => o.gid === c.gid)) out.push(c); });
+    return out;
   }
   // RG editions: every edition's tracklist by position — from the shared release-group
   // lookup (#626), so this pass and the artist pass make that request once between them.
