@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.143954
+// @version      2026.12.06.145516
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -4104,7 +4104,7 @@
       .gt-pop .gt-pop-hdr{padding:4px 8px 6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mbu-text-dim);text-transform:uppercase}
       .gt-pop .gt-pop-list{max-height:44vh;overflow-y:auto}
       .gt-rc-tbl{border-collapse:collapse;margin:0 8px;font-size:13px}.gt-rc-tbl td{padding:5px 8px 5px 0;border:0;border-top:1px solid var(--mbu-border);vertical-align:top;line-height:1.4}.gt-rc-tbl tr:first-child td{border-top:0}.gt-rc-tbl td:first-child{white-space:nowrap;font-weight:600;padding-right:14px}.gt-rc-pop{max-width:560px}.gt-rc-ft{padding:6px 8px 2px;color:var(--mbu-text-dim);font-size:12px}
-      #content :is(tr.track input.recording, tr.track input.work, button.icon.remove-item, button.icon.edit-item, button.add-item.add-another-entity){cursor:context-menu}
+      #content :is(tr.track input.recording, tr.track input.work, button.icon.remove-item, button.icon.edit-item, tr.track button.add-item.add-another-entity){cursor:context-menu}
       .gt-pop .gt-pop-note{padding:8px;color:var(--mbu-text-weak);font-size:12px}
       .gt-pop .gt-pop-rel{display:flex;align-items:center;gap:4px;border-radius:5px}
       .gt-pop .gt-pop-rel:hover{background:var(--mbu-info-bg)}
@@ -4122,7 +4122,7 @@
          checkboxes → copy/move; the × → group delete; the +/pencil → scoped copy #373) get a green ring on hover */
       tr.track input.recording, tr.track input.work { accent-color:#2e9e5b; }
       tr.track input.recording:hover, tr.track input.work:hover, button.icon.remove-item:hover,
-      tr.track button.add-item.add-another-entity:hover, tr.track button.icon.edit-item:hover {
+      tr.track button.add-item.add-another-entity:hover, button.icon.edit-item:hover {
         outline:2px solid rgba(46,158,91,.55); outline-offset:1px; border-radius:3px; }
       /* Consolidate RG (#349) — the release×role matrix modal */
       .gt-cons-ov{position:fixed;inset:0;z-index:var(--mbu-z-modal);background:rgba(15,12,28,.45);display:flex;align-items:center;justify-content:center}
