@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.144143
+// @version      2026.12.06.143954
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -1260,7 +1260,8 @@
     const addBtn = ev.target.closest && ev.target.closest('button.add-item.add-another-entity');
     if (addBtn) {
       const tr = addBtn.closest('tr.track'), grp = addBtn.closest('tr');
-      if (grp) { ev.preventDefault(); const items = [...grp.querySelectorAll('.relationship-item')], set = new Set(items), rc = items.length ? relClass(items[0]) : null;
+      const gItems = grp ? [...grp.querySelectorAll('.relationship-item')] : [], gRc = gItems.length ? relClass(gItems[0]) : null;
+      if (grp && gRc && (gRc.kind === 'work' || (gRc.kind === 'rec' && tr))) { ev.preventDefault(); const items = gItems, set = new Set(items), rc = gRc;
         if (rc && rc.kind === 'work') openWorkMenu(rc.work, ev.clientX, ev.clientY, rel => !!(rel.item && set.has(rel.item)));   // #373 work role group → work copy
         else if (rc && rc.kind === 'rec' && tr) openCopyMenu(tr, ev.clientX, ev.clientY, rel => !!(rel.item && set.has(rel.item)));
       }
@@ -1274,6 +1275,7 @@
         const repl = replaceRoleMenuItems(item);
         if (rc && rc.kind === 'work') openWorkMenu(rc.work, ev.clientX, ev.clientY, rel => rel.item === item, repl);   // #373 work credit pencil → work copy, scoped
         else if (rc && rc.kind === 'rec' && tr) openCopyMenu(tr, ev.clientX, ev.clientY, rel => rel.item === item, repl);
+        else if (!rc && repl.length) openMenu(ev.clientX, ev.clientY, [{ header: `${pickRoleLabel(item.closest('tr')) || 'This credit'}: ${targetLabel(item)}`.slice(0, 70) }, ...repl.filter(x => x !== 'sep')]);   // a release's own credit
         // recof pencil is handled above (#374 openRecOfMenu) where present; otherwise no recording menu
       }
       return;
@@ -10588,7 +10590,7 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     let n = 0, skipped = 0, lostAttrs = 0;
     for (const it of items) {
       const rel = relFromNode(it);
-      const ends = relEnds(rel);
+      const ends = creditEnds(rel);
       if (!rel || !ends || !ends.src || ends.src.id == null) { skipped++; continue; }
       if (relHasAttributes(rel)) lostAttrs++;
       try {
@@ -10650,7 +10652,7 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     const btn = item.querySelector(REMOVE_SEL); if (!btn) return;
     const roleLabel = pickRoleLabel(item.closest('tr')) || ltName(rel.linkTypeID);
     const name = val(ends.other.name) || targetLabel(item);
-    const sel = selectionKeys();
+    const sel = isReleaseCredit(rel) ? NO_SEL : selectionKeys();
     const scoped = list => (sel.recs.size || sel.works.size) ? list.filter(i => itemInSelection(i, sel)) : list;
     const byRoleTgt = scoped(collect(btn, 'role-and-target')), byTgt = scoped(collect(btn, 'target'));
     let text = ends.credit || name;
@@ -10725,7 +10727,7 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
         const ticked = entries.filter(e => e.cb ? e.cb.checked : e.checked).map(e => e.id);
         let n = 0, same = 0, skip = 0;
         for (const it of list) {
-          const r = relFromNode(it), ends = r && relEnds(r);
+          const r = relFromNode(it), ends = r && creditEnds(r);
           if (!r || !ends) { skip++; continue; }
           try { if (setRelAttrs(re, r, ends, offered, ticked)) n++; else same++; } catch (e) { skip++; LOG().warn(`set attributes failed: ${e && e.message || e}`); }
         }
@@ -10743,14 +10745,16 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
 
   // the two menu entries offered on a rel's pencil: this role everywhere, and
   // this role only where the far end is this specific entity.
+  const NO_SEL = { recs: new Set(), works: new Set() };
+  const isReleaseCredit = rel => !!rel && !relEnds(rel) && !!creditEnds(rel);
   function replaceRoleMenuItems(item) {
     const rel = relFromNode(item);
-    if (!rel || !relEnds(rel)) return [];
+    if (!rel || !creditEnds(rel)) return [];
     const btn = item.querySelector(REMOVE_SEL);
     if (!btn) return [];
     const roleLabel = pickRoleLabel(item.closest('tr')) || ltName(rel.linkTypeID);
     const tgt = targetLabel(item);
-    const sel = selectionKeys();
+    const sel = isReleaseCredit(rel) ? NO_SEL : selectionKeys();   // ticked tracks don't hold a release's credits
     const scoped = list => (sel.recs.size || sel.works.size) ? list.filter(i => itemInSelection(i, sel)) : list;
     const byRole = scoped(collect(btn, 'role'));
     const byRoleTgt = scoped(collect(btn, 'role-and-target'));
@@ -10847,9 +10851,13 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     if (c.matches(GT_RC_SEL.rec)) return 'Tick this recording\nRight-click: copy or move its credits to the ticked recordings';
     if (c.matches(GT_RC_SEL.work)) return 'Tick this work\nRight-click: copy or move its relationships to the ticked works';
     if (c.matches(GT_RC_SEL.del)) return 'Remove this relationship\nRight-click: remove this role on every track, this name everywhere, or both';
-    if (c.matches(GT_RC_SEL.add)) return 'Add another in this role\nRight-click: copy or move every credit in this role';
+    if (c.matches(GT_RC_SEL.add)) {
+      const it0 = c.closest('tr') && c.closest('tr').querySelector('.relationship-item'); let rc = null; try { rc = it0 && relClass(it0); } catch (e) {}
+      return rc && (rc.kind === 'work' || rc.kind === 'rec') ? 'Add another in this role\nRight-click: copy or move every credit in this role' : 'Add another in this role';
+    }
     if (c.matches(GT_RC_SEL.edit)) {
       const item = c.closest('.relationship-item'); let rr = null; try { rr = item && relFromNode(item); } catch (e) {}
+      if (isReleaseCredit(rr)) return 'Edit this relationship\nRight-click: replace its role, set “Credited as” or its attributes';
       if (rr && rr.entity0 && rr.entity0.entityType === 'recording' && rr.entity1 && rr.entity1.entityType === 'work') return 'Edit this relationship\nRight-click: copy its attributes and dates to the ticked recordings';
       return 'Edit this relationship\nRight-click: copy or move it, replace its role, set “Credited as”, its attributes or dates';
     }
