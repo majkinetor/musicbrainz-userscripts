@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.135724
+// @version      2026.12.06.140502
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15234,12 +15234,12 @@ function plyMoveRel(rel, to, after) {
     };
     document.addEventListener('pointerdown', ev => {
         if (ev.button !== 0 || ev.pointerType === 'touch' || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
-        const el = ev.target.closest?.('#eh-ply-menu .ply-grid .ply-sc[data-grel]'); if (!el) return;
+        const el = ev.target.closest?.(':is(#eh-ply-menu,.ply-wl) .ply-grid .ply-sc[data-grel]'); if (!el) return;
         const grid = el.closest('.ply-grid'); if (grid.children.length < 2) return;
         d = { el, grid, rel: el.dataset.grel, x0: ev.clientX, y0: ev.clientY, x: ev.clientX, y: ev.clientY, on: false, to: null };
         document.addEventListener('pointermove', move, true); document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
     }, true);
-    document.addEventListener('dragstart', ev => { if (ev.target.closest?.('#eh-ply-menu .ply-grid')) ev.preventDefault(); }, true);
+    document.addEventListener('dragstart', ev => { if (ev.target.closest?.(':is(#eh-ply-menu,.ply-wl) .ply-grid')) ev.preventDefault(); }, true);
 })();
 // Drag a row, or a release heading with all its tracks, to reorder the playlist. Pointer events rather than HTML drag
 // and drop, which won't drag a button in every browser; a touch scrolls the list as before.
@@ -15305,7 +15305,7 @@ function plyMoveRel(rel, to, after) {
 })();
 // a right-click on a playlist row removes its track, on a release heading or a cover in the head's grid all its tracks
 document.addEventListener('contextmenu', ev => {
-    const c = ev.target.closest && ev.target.closest('.ply-menu .ply-grid .ply-sc[data-grel]');
+    const c = ev.target.closest && ev.target.closest(':is(.ply-menu,.ply-wl) .ply-grid .ply-sc[data-grel]');
     if (c) { ev.preventDefault(); ev.stopPropagation(); plyRemoveRel(c.dataset.grel); return; }
     if (ev.target.closest?.('.qv,.qc,.qfm')) return;
     const pu =ev.target.closest?.('.ply-menu .qp[data-pu],.ply-wl .qp[data-pu]');
