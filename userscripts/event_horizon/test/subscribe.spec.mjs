@@ -51,21 +51,36 @@ test('an editor has the bell too, and the profile link changes it in place', { t
   check(await page.evaluate(() => window.__noReload) === 1, 'the page did not reload');
 });
 
-test('a right-click on the bell opens the subscribers', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+test('a right-click on a bell or a collection Subscribe lists the subscribers in a menu', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
   await page.goto(`${mb}/user/${EDITOR}`);
   await requireLogin(page);
   await inject('event_horizon');
+  const pop = page.locator('#pop-subs');
+  const opened = async (el, what) => {
+    const url = page.url();
+    await el.click({ button: 'right' });
+    check(await until(() => pop.evaluate(p => !/Loading/.test(p.textContent)).catch(() => false), Boolean), what + ': the menu shows the subscribers');
+    check(page.url() === url, what + ': the page stays');
+    await attachShot(testInfo, page, what);
+    await page.keyboard.press('Escape');
+    check(await pop.count() === 0, what + ': Escape closes it');
+  };
   const bell = page.locator('#app [data-subbell="user"]');
   check(await until(() => bell.count(), n => n > 0) > 0, 'the profile header has the bell');
   await page.evaluate(() => { window.__noReload = 1; });
-  await bell.click({ button: 'right' });
-  check(await until(() => page.url(), u => /\/subscribers$/.test(u)).then(u => /\/subscribers$/.test(u)), 'the editor\'s subscribers open: ' + page.url());
-  check(await page.evaluate(() => window.__noReload) === 1, 'in place, without a reload');
+  await opened(bell, 'editor');
+  check(await page.evaluate(() => window.__noReload) === 1, 'no reload');
   await page.goto(`${mb}/label/${LABEL}`);
   await inject('event_horizon');
   const lb = page.locator('#app .kicker .acts [data-subbell]');
   check(await until(() => lb.evaluate(b => !b.hidden).catch(() => false), Boolean), 'the label bell shows');
-  await lb.click({ button: 'right' });
-  await page.waitForURL(/\/label\/[^/]+\/subscribers$/);
-  check(true, 'the label\'s subscribers open');
+  await opened(lb, 'label');
+  // a public collection of the sandbox account
+  const col = await page.evaluate(async u => ((await (await fetch(u)).text()).match(/href="\/collection\/([0-9a-f-]{36})"/) || [])[1], `${mb}/user/majkinetor/collections`);
+  check(!!col, 'the sandbox account has a collection');
+  await page.goto(`${mb}/collection/${col}`);
+  await inject('event_horizon');
+  const cs = page.locator('#app .col-nav a[href*="/account/subscriptions/collection/"]');
+  check(await until(() => cs.count(), n => n > 0) > 0, 'the collection has its Subscribe link');
+  await opened(cs, 'collection');
 });

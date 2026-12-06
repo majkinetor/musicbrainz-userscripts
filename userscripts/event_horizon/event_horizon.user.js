@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.140502
+// @version      2026.12.06.142436
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4242,6 +4242,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 .kicker .srch{margin-left:10px}
 .kicker .srch>.ab,.kicker .ab.eh-home,.kicker .ab[data-ehsec],.kicker .ab[data-star]{background:none!important;border-color:transparent;filter:none!important}.kicker .srch>.ab,.kicker .ab[data-ehsec],.kicker .ab[data-star]{color:var(--chip-text)!important}
 .kicker .ab[data-star]{cursor:pointer}
+#pop-subs{min-width:200px;max-width:min(320px,calc(100vw - 16px));max-height:60vh}#pop-subs a.row{font-weight:500;padding:4px 8px;text-decoration:none!important}#pop-subs a.row:hover{background:var(--chip)}#pop-subs .hm-av{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ba478f,#eb743b)}#pop-subs .eh-subtx{color:var(--muted);font-size:12px;padding-top:0}
 .kicker .ab[data-subbell]{background:none!important;border-color:transparent;filter:none!important;color:var(--chip-text)!important;cursor:pointer}.kicker .ab[data-subbell]:hover{border-color:var(--accent)}.kicker .ab[data-subbell][aria-pressed=true] svg{color:var(--accent)!important;fill:currentColor}.kicker .ab[data-subbell][aria-busy]{opacity:.6;cursor:wait}.kicker .acts>*+.ab[data-subbell]{margin-left:10px}.kicker .ab[data-subbell]+.ab[data-star]{margin-left:0}
 .eh-collections{position:relative;display:inline-flex;min-width:0}.eh-collections>button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}.eh-collections>button:hover{color:var(--accent)}.eh-collections>button::after{content:'▾';margin-left:5px;font-size:10px}.eh-collections .pop{letter-spacing:normal;text-transform:none;font-weight:400;font-size:13px;max-width:min(380px,calc(100vw - 32px));max-height:65vh;overflow:auto;white-space:normal}.eh-collections .row{width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;cursor:pointer}.eh-collections .row:hover{background:var(--chip)}.eh-collections .row[aria-pressed=true]{color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 13%,transparent)}.eh-collections .row[aria-pressed=true]:hover{background:color-mix(in srgb,var(--accent) 19%,transparent)}.eh-collections .row[aria-pressed]+.row[aria-pressed]{margin-top:1px}.eh-collections .row.def{outline:1.5px dashed var(--accent);outline-offset:-1.5px}.eh-collections .row>span:first-child{flex:0 1 auto}.eh-collections .row:disabled{opacity:.5;cursor:wait}.eh-collections .row.pend:disabled{opacity:1}.coll-spin{flex:none;margin-left:auto;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:coll-spin .8s linear infinite;color:var(--accent)}@keyframes coll-spin{to{transform:rotate(360deg)}}.eh-collections .h{padding:8px 12px}.eh-collections .row svg{flex:none;width:14px;height:14px}.eh-collections .row[aria-pressed=false] svg,.eh-collections .coll-ft .row{color:var(--muted)}.eh-collections .coll-ft{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}.eh-collections .coll-gh a{display:inline-flex;align-items:center;gap:6px}.eh-collections .coll-gh svg{width:13px;height:13px}.eh-collections>button .coll-i{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--muted)}.eh-collections>button .coll-i svg{width:12px;height:12px}.eh-collections>button.in .coll-i{color:var(--accent)}.eh-collections>button .coll-i{position:relative;align-items:center;vertical-align:middle}.eh-collections>button .coll-i svg{display:block}.eh-collections>button .coll-i .coll-n{background:none;color:var(--muted);font:inherit;font-weight:700;min-width:0;height:auto;padding:0;margin-left:5px;border-radius:0;line-height:1}.eh-collections .cn{display:flex;flex-direction:column;gap:6px;padding:4px 6px 6px}.eh-collections .cn .hd{padding:4px 3px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.eh-collections .cn input[type=text],.eh-collections .cn textarea{box-sizing:border-box;width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font:13px/1.35 system-ui,sans-serif;outline:0;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.eh-collections .cn input[type=text]:focus,.eh-collections .cn textarea:focus{border-color:var(--accent)}.eh-collections .cn .pb{display:flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer}.eh-collections .cn .pb input{margin:0;accent-color:var(--accent)}.eh-collections .cn .st{padding:0 3px;color:#c0392b}.eh-collections .cn .bt{display:flex;justify-content:flex-end;gap:6px}.eh-collections .cn .bt button{padding:5px 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:13px/1.3 system-ui,sans-serif;cursor:pointer}.eh-collections .cn .bt button:hover:not(:disabled){color:var(--text)}.eh-collections .cn .bt .ok{background:var(--accent);color:#fff}.eh-collections .cn .bt .ok:hover:not(:disabled){color:#fff;filter:brightness(1.1)}.eh-collections .cn .bt button:disabled{opacity:.6;cursor:default}.eh-collections>button .coll-i .coll-n{position:static;display:inline-block;margin-left:4px;align-self:center;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--accent);color:#fff;font:700 10px/15px system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:center;pointer-events:none}
 .eh-collections .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-collections .row .dtag{flex:none;margin-left:auto;padding-left:10px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.eh-collections .coll-hint{color:var(--muted);font-size:12px}.eh-collections>button.indft{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
@@ -10536,7 +10537,7 @@ function colHero(d) {
     // the loves collection, the owner's, gets the loves cover and a Sync link
     const loves = lbIsLoves(g), sync = loves ? `<a href="${MB}/collection/${esc(g.id)}" role="button" data-lbsync data-tip="Bring this collection in line with your loves on ListenBrainz
 Adds the loves made elsewhere, removes the ones taken back">${SVG(LB_SYNC_I)}<span>Sync with ListenBrainz</span></a>` : '';
-    const nav = side.length || sync ? `<nav class="col-nav">${side.map(([t, h]) => `<a href="${esc(colActionHref(h, g.id))}">${ico(h)}<span>${esc(t)}</span></a>`).join('')}${sync}</nav>` : '';
+    const nav = side.length || sync ? `<nav class="col-nav">${side.map(([t, h]) => `<a href="${esc(colActionHref(h, g.id))}"${h.includes("/account/subscriptions/") ? ' data-tip="Right-click: subscribers"' : ''}>${ico(h)}<span>${esc(t)}</span></a>`).join('')}${sync}</nav>` : '';
     const desc = g.desc ? `<div class="col-desc">${g.desc}</div>` : '';
     // the cover is the collection icon, marked with the kind of entity it holds
     const t = (g.type || '').toLowerCase(), k = CL_IK.find(k => t.includes(k.replace(/-/g, ' '))) || g.ent;
@@ -14080,14 +14081,56 @@ async function userSubToggle() {
     } catch (e) { LOG.warn('Subscription: ' + e.message); toast('Subscription change failed'); }
     finally { d.subBusy = false; redraw(); }
 }
-// a right-click on a bell opens who is subscribed: an editor's in place, an entity's on MusicBrainz's page
+// a right-click on a bell lists who is subscribed, in a menu under it: MusicBrainz's subscribers page, read on the right-click
+// (its sentence, then the public subscribers; the private ones are only counted in the sentence)
+function subsParse(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html'), c = doc.querySelector('#content') || doc.querySelector('#page'), seen = new Set(), users = [];
+    if (!c) return null;
+    for (const a of c.querySelectorAll('a[href^="/user/"]')) {
+        const m = (a.getAttribute('href') || '').match(/^\/user\/([^/?#]+)\/?$/);
+        if (!m || a.closest('.tabs,h1,.subheader') || seen.has(m[1])) continue;
+        seen.add(m[1]); const i = a.querySelector('img:not(.no-avatar)');
+        users.push({ name: decodeURIComponent(m[1]), av: i ? i.getAttribute('src') || '' : '' });
+    }
+    const p = c.querySelector('h2 ~ p'), tx = p ? p.textContent.replace(/\s+/g, ' ').trim().replace(/:$/, '') : '';
+    return { users, tx };
+}
+function subsClose() { const p = document.getElementById('pop-subs'); if (p) p.remove(); }
+async function subsMenu(b, url) {
+    subsClose();
+    const k = b.dataset.subbell || 'collection';
+    const p = document.createElement('div'); p.className = 'pop eh-subpop'; p.id = 'pop-subs'; p.dataset.for = k;
+    p.innerHTML = '<div class="h label">Subscribers</div><div class="h">Loading…</div>';
+    document.body.append(p);
+    // the page can redraw the bell while the menu is open: it then goes under the new one
+    const cur = () => b.isConnected ? b : document.querySelector(k === 'collection' ? '#app .col-nav a[href*="/account/subscriptions/collection/"]' : '#app [data-subbell="' + k + '"]') || b;
+    const place = () => { const r = cur().getBoundingClientRect(); Object.assign(p.style, { position: 'fixed', top: r.bottom + 6 + 'px', left: Math.max(8, Math.min(r.right - p.offsetWidth, innerWidth - p.offsetWidth - 8)) + 'px', right: 'auto', zIndex: 9995 }); };
+    place();
+    try {
+        const r = await mbnFetch(url, { credentials: 'include' }, { reason: 'subscribers' });
+        if (!r || !r.ok) throw new Error(r ? 'HTTP ' + r.status : 'Request cancelled');
+        const x = subsParse(await r.text());
+        if (!x) throw new Error('MusicBrainz sent no subscribers page');
+        if (!p.isConnected) return;
+        const row = u => { const av = avOf(u.name, u.av); return `<a class="row" href="${MB}/user/${encodeURIComponent(u.name)}"><span class="hm-av">${esc((u.name[0] || '?').toUpperCase())}${av ? `<img src="${esc(av.replace(/^\/\//, 'https://'))}" alt="" width="24" height="24" onerror="this.remove()">` : ''}</span><bdi>${esc(u.name)}</bdi></a>`; };
+        p.innerHTML = '<div class="h label">Subscribers</div>' + (x.tx ? `<div class="h eh-subtx">${esc(x.tx)}</div>` : '') + (x.users.length ? x.users.map(row).join('') : x.tx ? '' : '<div class="h">No subscribers</div>');
+        LOG.debug('Subscribers of ' + k + ': ' + x.users.length);
+    } catch (e) { LOG.warn('Subscribers: ' + e.message); if (p.isConnected) p.innerHTML = '<div class="h label">Subscribers</div><div class="h" role="alert">Loading the subscribers failed</div>'; }
+    if (p.isConnected) place();
+}
 document.addEventListener('contextmenu', ev => {
-    const b = ehOn && ev.target.closest && ev.target.closest('[data-subbell]'); if (!b) return;
-    ev.preventDefault();
-    const k = b.dataset.subbell, href = MB + (k === 'user' ? '/user/' + encodeURIComponent((data.u && data.u.name) || data.name) : '/' + k) + '/subscribers';
-    const id = inTab(href);
-    if (id) { ehPush(href); show(id); } else location.href = href;
+    if (!ehOn || !ev.target.closest) return;
+    const b = ev.target.closest('[data-subbell]');
+    if (b) { const k = b.dataset.subbell; ev.preventDefault(); subsMenu(b, MB + (k === 'user' ? '/user/' + encodeURIComponent((data.u && data.u.name) || data.name) : '/' + k) + '/subscribers'); return; }
+    // a collection's Subscribe / Unsubscribe link
+    const a = data && data.g && (data.kind === 'collection' || data.kind === 'colsubs') && ev.target.closest('#app .col-nav a[href*="/account/subscriptions/collection/"]');
+    if (a) { ev.preventDefault(); subsMenu(a, MB + '/collection/' + data.g.id + '/subscribers'); }
 });
+// a click outside it, Escape, scrolling or another page closes it; a click on a subscriber opens them (and closes it)
+document.addEventListener('mousedown', ev => { const p = document.getElementById('pop-subs'); if (p && !p.contains(ev.target)) subsClose(); }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') subsClose(); });
+addEventListener('scroll', subsClose, { passive: true });
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#pop-subs a')) setTimeout(subsClose); }, true);
 function userHtml(d) {
     const name = d.name, u = d.u, abs = h => h.startsWith('/') ? MB + h : h;
     const avImg = u && avKept(u.name || name, u.av || (u.gh && `https://gravatar.com/avatar/${u.gh}?s=192&d=404`));
