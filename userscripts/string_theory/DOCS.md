@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-06 15:45 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-06 15:51 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -953,7 +953,7 @@ While you tune, the settings window fades when the mouse leaves it, so you see t
 
 ### Tracklist
 
-Open a track for its recording and work credits. The icons after a title copy its MBID; Ctrl-click opens it. Streaming platforms show as icons, your favourites first and the rest behind **+N**; a dotted icon has several links, right-click it for the list. When every track of a disc links to a platform, the disc's header shows it. The icon opens the release's link, else the release group's, else the disc's first track; its tooltip says which.
+Open a track for its recording and work credits. The icons after a title copy its MBID; Ctrl-click opens it. Streaming platforms show as icons, your favourites first and the rest behind **+N**; a dotted icon has several links, right-click it for the list. When every track of a disc links to a platform, the disc's header shows it, in the tracks' order and gray like them. The icon opens the release's link, else the release group's, else the disc's first track; its tooltip says which.
 
 The header's **Show** menu picks the columns: **Artist** shows by itself on a Various Artists release, **Tags** adds each recording's genres and tags.
 

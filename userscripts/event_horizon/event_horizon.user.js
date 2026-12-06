@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.154445
+// @version      2026.12.06.145049
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4592,7 +4592,7 @@ body.col-dragging,body.col-dragging *{cursor:grabbing!important;user-select:none
 .tl .dh{display:flex;align-items:center;gap:12px;padding-right:16px;background:var(--chip)!important;border-top:1px solid var(--line);cursor:pointer}
 .tl>.dh:first-child{border-top:0}
 .tl .disc{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:10px 16px;background:transparent!important;color:var(--text)!important;border:0;font-weight:700;font-size:16px;cursor:pointer;text-align:left}
-.dh .dpl{display:flex;gap:6px;align-items:center}.dh .dpl a{display:inline-flex}
+.dh .dpl{display:flex;gap:6px;align-items:center}.dh .dpl a{display:inline-flex}.pl-hov .dh .dpl a{filter:grayscale(1) brightness(var(--gl,1));opacity:.55}.pl-hov .dh:hover .dpl a,.pl-hov .dh .dpl a:focus-visible{filter:none;opacity:1}
 .disc .cv{width:24px;height:24px;border-radius:7px;border:1px solid var(--border);display:grid;place-items:center;color:var(--soft)}
 .disc:hover .cv{border-color:var(--accent)}
 .disc .fi{color:var(--accent);display:flex}
@@ -7196,7 +7196,7 @@ function tracklist(r) {
         const shut = S.discFold.includes(mi), ts = tracks.filter(t => t.mi === mi);
         // a platform each of the disc's tracks links to, and the release or its group too: that link, in the header (majkinetor)
         // without such a link, the disc's first track's link, and the tooltip says so
-        const every = !S.discPl || !ts.length ? [] : sortP(ts[0].links.filter(p => primaryKind(p) !== 'info' && ts.every(t => t.links.some(x => x.key === p.key))));
+        const every = !S.discPl || !ts.length ? [] : plSorted(sortP(ts[0].links.filter(p => primaryKind(p) !== 'info' && ts.every(t => t.links.some(x => x.key === p.key)))));
         const dpA = tp => {
             const rp = relPl.find(p => p.key === tp.key), p = rp || tp, own = rp && relOwn.some(x => x.key === rp.key);
             const why = `Every track of this disc is on ${p.name}\n${rp ? `Opens the ${own ? 'release' : 'release group'}'s link` : `The release has no ${p.name} link: opens track ${ts[0].n}`}\n${p.urls[0].url.replace(/^https?:\/\/(www\.)?/, '')}`;
