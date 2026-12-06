@@ -1011,7 +1011,9 @@ html:root[data-eh-theme] #app .ed-t th[aria-sort=ascending],
 html:root[data-eh-theme] #app .ed-t th[aria-sort=descending] { color: var(--link); }
 html:root[data-eh-theme] #app .ed-t th:is([aria-sort=ascending], [aria-sort=descending]) > button { color: var(--link); }
 /* Kicker icons (the pinned bar's media and collection counts too) and the Play buttons, in ink. */
-html:root[data-eh-theme] .kicker svg:not(.on *) { color: var(--link); }
+html:root[data-eh-theme] .kicker svg:not(.on:not(#eh-pin) *) { color: var(--link); }
+/* The bell of a subscribed entity, in ink. */
+html:root[data-eh-theme] .kicker .ab[data-subbell][aria-pressed=true] svg { color: var(--link) !important; }
 html:root[data-eh-theme] :is(button.tx.tx:is([data-playall], [data-playrec], [data-colplay]), a.tx.tx[href*="listenbrainz.org/"]):not(:hover) { color: var(--link); }
 html:root[data-eh-theme] .tr .trp { color: var(--link); }
 html:root[data-eh-theme] .tr .trp:hover { background: color-mix(in srgb, var(--link) 14%, transparent); }
