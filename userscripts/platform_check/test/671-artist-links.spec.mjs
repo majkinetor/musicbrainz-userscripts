@@ -6,7 +6,7 @@ import { test, check, loadFunctions, functionSource } from '../../../dev/test/ha
 
 const NAMES = ['VA_MBID', 'VA_NAME_RE', 'qzDec', 'ytmWalk', 'pcUrlKey', 'pcSameUrl', 'pcCr', 'pcCredits', 'pcCreditsSummary', 'pcDiscogsName',
   'pcCreditsDiscogs', 'pcCreditsDeezer', 'pcCreditsApple', 'pcSlug', 'pcQobuzSlug', 'pcCreditsQobuzApi', 'pcCreditsQobuzPage', 'pcCreditsBandcamp', 'pcCreditsBeatport',
-  'pcCreditsYtm', 'pcCreditsSoundcloud', 'pcCreditsAudiomack', 'pcNameKey', 'PC_MULTI_NAME_RE', 'PC_LABEL_SUFFIX_RE', 'pcLabelKey', 'pcPairCredits', 'pcLinkRows', 'pcMarkCell', 'pcCellWhy', 'pcCellStressed', 'PC_ENTITY_LINK_TYPE', 'pcLinkTypeFor', 'pcFalconJson', 'pcFalconPayload'];
+  'pcCreditsYtm', 'pcCreditsSoundcloud', 'pcCreditsAudiomack', 'pcNameKey', 'PC_MULTI_NAME_RE', 'PC_LABEL_SUFFIX_RE', 'pcLabelKey', 'PC_SCRIPTS', 'pcScriptRes', 'pcScriptsOf', 'pcNamesUnrelated', 'pcPairCredits', 'pcLinkRows', 'pcMarkCell', 'pcCellWhy', 'pcCellStressed', 'PC_ENTITY_LINK_TYPE', 'pcLinkTypeFor', 'pcFalconJson', 'pcFalconPayload'];
 // every reply the fixtures recorded, keyed by URL
 const dir = new URL('./fixtures/', import.meta.url);
 const replies = {};
@@ -100,6 +100,21 @@ test('a label pairs by name without its company form; another name is only +?', 
   check(/Arts & Crafts Productions Inc\./.test(f.pcCellWhy(other)), `…and why names the platform's label (${f.pcCellWhy(other)})`);
   const art = { url: 'u', name: 'Βήτα', by: 'position' };
   check(/Βήτα/.test(f.pcCellWhy(art)) && /matched by position/.test(f.pcCellWhy(art)), `an artist by position stays + and names the platform's (${f.pcCellWhy(art)})`);
+});
+
+// majkinetor: Apple's "Perfect Random" (the game's studio) was offered as + on Gustaf Blix,
+// paired by position on his SULFUR soundtrack. An unrelated name in the same script is +?.
+test('an artist of an unrelated name, paired by position, is only +?', { tag: '@unit' }, async () => {
+  const f = await loadFunctions('platform_check', NAMES);
+  const art = (mbName, platName) => f.pcLinkRows({ artists: [{ mbid: 'A', name: mbName }], labels: [], tracks: null, va: false },
+    { apple: { artists: [{ name: platName, url: 'https://music.apple.com/gb/artist/1840093529' }], labels: [], tracks: null } }).rows[0].cells.apple[0];
+  const other = art('Gustaf Blix', 'Perfect Random');
+  const marked = f.pcMarkCell({ type: 'artist', mbid: 'A' }, [other], new Map())[0];
+  check(other.by === 'position' && marked.state === 'unsure' && /maybe another artist/.test(f.pcCellWhy(other)), `unrelated: +?, maybe another artist (${JSON.stringify(marked)}, ${f.pcCellWhy(other)})`);
+  for (const [m, p] of [['Beta', 'Βήτα'], ['OK Jazz', 'Grupo O.K. Jazz'], ['Gustaf Blix', 'GustafBlix']]) {
+    const c = art(m, p);
+    check(c.by === 'position' && !c.differs, `"${p}" for "${m}" stays + (${JSON.stringify(c)})`);
+  }
 });
 
 // majkinetor: "Matched by position not name should be more prominent as it is easy to miss": its

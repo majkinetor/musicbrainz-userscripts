@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.05.153318
+// @version      2026.12.06.120000
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -10711,6 +10711,18 @@ function pcLabelKey(s) {
     while (PC_LABEL_SUFFIX_RE.test(k)) k = k.replace(PC_LABEL_SUFFIX_RE, '');
     return k || pcNameKey(s);
 }
+// An artist paired by position whose name shares no word with MusicBrainz's, both in the same
+// script, is likely someone else: Apple's "Perfect Random" (the game's studio) on Gustaf Blix's
+// soundtrack. Another script (MusicBrainz's "Beta", the platform's "Βήτα") is likely the same
+// name transliterated, so it stays.
+function pcNamesUnrelated(a, b) {
+    const sa = [...pcScriptsOf(a)].join(), sb = [...pcScriptsOf(b)].join();
+    if (!sa || sa !== sb) return false;
+    const ka = pcNameKey(a), kb = pcNameKey(b), wa = new Set(ka.split(' '));
+    if (kb.split(' ').some(w => wa.has(w))) return false;
+    const ja = ka.replace(/ /g, ''), jb = kb.replace(/ /g, '');
+    return !ja.includes(jb) && !jb.includes(ja);
+}
 function pcPairCredits(mb, plat, type) {
     const key = type === 'label' ? pcLabelKey : pcNameKey;
     const keys = e => [e.name, e.alt].map(key).filter(Boolean);
@@ -10774,7 +10786,7 @@ function pcLinkRows(mb, byProvider) {
     // the platform's "Arts & Crafts Productions Inc."): offered, but added only once taken in
     for (const r of rows.values()) for (const p of Object.keys(r.cells)) {
         r.cells[p] = r.cells[p].filter(c => !c.uncertain || c.by === 'name');
-        if (r.type === 'label') r.cells[p].forEach(c => { if (c.by === 'position') c.differs = true; });
+        r.cells[p].forEach(c => { if (c.by === 'position' && (r.type === 'label' || pcNamesUnrelated(r.name, c.name))) c.differs = r.type; });
         if (!r.cells[p].length) delete r.cells[p];
     }
     // #1100: a withheld platform release (another barcode or format) that shares no artist or
@@ -10881,7 +10893,7 @@ function pcMarkCell(row, cell, linked) {
 function pcCellWhy(c) {
     const as = c.name ? ` ("${c.name}" on the platform)` : '';
     return c.uncertain ? 'an account that may be the artist or the label'
-        : c.differs ? `another name${as}, paired only by position: maybe another label`
+        : c.differs ? `another name${as}, paired only by position: maybe another ${c.differs === 'artist' ? 'artist' : 'label'}`
         : c.by === 'position' ? `matched by position, not name${as}` : '';
 }
 // a pairing by position alone, which is easy to miss in a list of sure ones (majkinetor): its reason stands out
