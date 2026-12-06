@@ -1,5 +1,94 @@
 # String Theory Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Features
+
+1. Log history in IndexedDB ([#1168](https://github.com/majkinetor/musicbrainz-userscripts/issues/1168))
+1. Network log in IndexedDB ([#1167](https://github.com/majkinetor/musicbrainz-userscripts/issues/1167))
+1. Storage usage and cleanup in the settings ([#1165](https://github.com/majkinetor/musicbrainz-userscripts/issues/1165))
+
+### [Apollo Editor](../apollo_editor/README.md)
+
+#### Fixes
+
+1. Standalone recording "Guess feat. artists" updates MB artist credit without updating Apollo artist cell ([#1163](https://github.com/majkinetor/musicbrainz-userscripts/issues/1163))
+
+### [Art Station](../art_station/README.md)
+
+#### Features
+
+1. Ebay paste link support ([#1161](https://github.com/majkinetor/musicbrainz-userscripts/issues/1161))
+
+### [Credit Hoarder](../credit_hoarder/README.md)
+
+1. Small improvements
+
+### [Event Horizon](../event_horizon/README.md)
+
+#### Features
+
+1. Disc header shows platform every track links to ([#1174](https://github.com/majkinetor/musicbrainz-userscripts/issues/1174))
+1. Subscribe to artists, labels, series and editors ([#1172](https://github.com/majkinetor/musicbrainz-userscripts/issues/1172))
+1. Release details cache in IndexedDB ([#1166](https://github.com/majkinetor/musicbrainz-userscripts/issues/1166))
+
+#### Fixes
+
+1. Release title wrongly split ([#1162](https://github.com/majkinetor/musicbrainz-userscripts/issues/1162))
+
+### [Falcon](../falcon/README.md)
+
+1. Small improvements
+
+### [First Contact](../first_contact/README.md)
+
+#### Features
+
+1. Juchify classified as web/worldwide ([#1158](https://github.com/majkinetor/musicbrainz-userscripts/issues/1158))
+1. Juchify support ([#1157](https://github.com/majkinetor/musicbrainz-userscripts/issues/1157))
+
+#### Fixes
+
+1. Qobuz explicit tag interpreted as part of title ([#1156](https://github.com/majkinetor/musicbrainz-userscripts/issues/1156))
+
+### [Fusion](../fusion/README.md)
+
+1. Small improvements
+
+### [Fuzzy Logic](../fuzzy_logic/README.md)
+
+#### Features
+
+1. YouTube support ([#1159](https://github.com/majkinetor/musicbrainz-userscripts/issues/1159))
+
+### [Group Therapy](../group_therapy/README.md)
+
+1. Small improvements
+
+### [ISRC Scout](../isrc_scout/README.md)
+
+1. Small improvements
+
+### [Mammoth](../mammoth/README.md)
+
+1. Small improvements
+
+### [Mission Control](../mission_control/README.md)
+
+#### Fixes
+
+1. Track artist credit out-of-sync with release artist ([#1164](https://github.com/majkinetor/musicbrainz-userscripts/issues/1164))
+
+### [Platform Check](../platform_check/README.md)
+
+#### Features
+
+1. List platform barcode differences vertically ([#1170](https://github.com/majkinetor/musicbrainz-userscripts/issues/1170))
+
+#### Fixes
+
+1. Unrelated artist automatically selected by position ([#1171](https://github.com/majkinetor/musicbrainz-userscripts/issues/1171))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 ### Features

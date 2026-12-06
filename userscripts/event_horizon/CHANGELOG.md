@@ -1,5 +1,17 @@
 # Event Horizon Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Features
+
+1. Disc header shows platform every track links to ([#1174](https://github.com/majkinetor/musicbrainz-userscripts/issues/1174))
+1. Subscribe to artists, labels, series and editors ([#1172](https://github.com/majkinetor/musicbrainz-userscripts/issues/1172))
+1. Release details cache in IndexedDB ([#1166](https://github.com/majkinetor/musicbrainz-userscripts/issues/1166))
+
+### Fixes
+
+1. Release title wrongly split ([#1162](https://github.com/majkinetor/musicbrainz-userscripts/issues/1162))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 ### Features

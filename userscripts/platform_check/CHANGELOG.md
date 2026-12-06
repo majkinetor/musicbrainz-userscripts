@@ -1,5 +1,15 @@
 # Platform Check Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Features
+
+1. List platform barcode differences vertically ([#1170](https://github.com/majkinetor/musicbrainz-userscripts/issues/1170))
+
+### Fixes
+
+1. Unrelated artist automatically selected by position ([#1171](https://github.com/majkinetor/musicbrainz-userscripts/issues/1171))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 - Small improvements

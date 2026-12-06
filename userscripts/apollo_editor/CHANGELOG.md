@@ -1,5 +1,11 @@
 # Apollo Editor Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Fixes
+
+1. Standalone recording "Guess feat. artists" updates MB artist credit without updating Apollo artist cell ([#1163](https://github.com/majkinetor/musicbrainz-userscripts/issues/1163))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 - Small improvements

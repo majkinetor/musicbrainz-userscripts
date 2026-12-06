@@ -1,5 +1,11 @@
 # Fuzzy Logic Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Features
+
+1. YouTube support ([#1159](https://github.com/majkinetor/musicbrainz-userscripts/issues/1159))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 - Small improvements

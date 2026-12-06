@@ -1,5 +1,16 @@
 # First Contact Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Features
+
+1. Juchify classified as web/worldwide ([#1158](https://github.com/majkinetor/musicbrainz-userscripts/issues/1158))
+1. Juchify support ([#1157](https://github.com/majkinetor/musicbrainz-userscripts/issues/1157))
+
+### Fixes
+
+1. Qobuz explicit tag interpreted as part of title ([#1156](https://github.com/majkinetor/musicbrainz-userscripts/issues/1156))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 ### Features

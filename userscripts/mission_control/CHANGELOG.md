@@ -1,5 +1,11 @@
 # Mission Control Changelog
 
+## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
+
+### Fixes
+
+1. Track artist credit out-of-sync with release artist ([#1164](https://github.com/majkinetor/musicbrainz-userscripts/issues/1164))
+
 ## [2026.12.02](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.02)
 
 ### Features
