@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.155318
+// @version      2026.12.06.125220
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4242,6 +4242,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 .kicker .srch{margin-left:10px}
 .kicker .srch>.ab,.kicker .ab.eh-home,.kicker .ab[data-ehsec],.kicker .ab[data-star]{background:none!important;border-color:transparent;filter:none!important}.kicker .srch>.ab,.kicker .ab[data-ehsec],.kicker .ab[data-star]{color:var(--chip-text)!important}
 .kicker .ab[data-star]{cursor:pointer}
+.kicker .ab[data-subbell]{background:none!important;border-color:transparent;filter:none!important;color:var(--chip-text)!important;cursor:pointer}.kicker .ab[data-subbell]:hover{border-color:var(--accent)}.kicker .ab[data-subbell][aria-pressed=true] svg{color:var(--accent)!important;fill:currentColor}.kicker .ab[data-subbell][aria-busy]{opacity:.6;cursor:wait}.kicker .acts>*+.ab[data-subbell]{margin-left:10px}.kicker .ab[data-subbell]+.ab[data-star]{margin-left:0}
 .eh-collections{position:relative;display:inline-flex;min-width:0}.eh-collections>button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}.eh-collections>button:hover{color:var(--accent)}.eh-collections>button::after{content:'▾';margin-left:5px;font-size:10px}.eh-collections .pop{letter-spacing:normal;text-transform:none;font-weight:400;font-size:13px;max-width:min(380px,calc(100vw - 32px));max-height:65vh;overflow:auto;white-space:normal}.eh-collections .row{width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;cursor:pointer}.eh-collections .row:hover{background:var(--chip)}.eh-collections .row[aria-pressed=true]{color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 13%,transparent)}.eh-collections .row[aria-pressed=true]:hover{background:color-mix(in srgb,var(--accent) 19%,transparent)}.eh-collections .row[aria-pressed]+.row[aria-pressed]{margin-top:1px}.eh-collections .row.def{outline:1.5px dashed var(--accent);outline-offset:-1.5px}.eh-collections .row>span:first-child{flex:0 1 auto}.eh-collections .row:disabled{opacity:.5;cursor:wait}.eh-collections .row.pend:disabled{opacity:1}.coll-spin{flex:none;margin-left:auto;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:coll-spin .8s linear infinite;color:var(--accent)}@keyframes coll-spin{to{transform:rotate(360deg)}}.eh-collections .h{padding:8px 12px}.eh-collections .row svg{flex:none;width:14px;height:14px}.eh-collections .row[aria-pressed=false] svg,.eh-collections .coll-ft .row{color:var(--muted)}.eh-collections .coll-ft{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}.eh-collections .coll-gh a{display:inline-flex;align-items:center;gap:6px}.eh-collections .coll-gh svg{width:13px;height:13px}.eh-collections>button .coll-i{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--muted)}.eh-collections>button .coll-i svg{width:12px;height:12px}.eh-collections>button.in .coll-i{color:var(--accent)}.eh-collections>button .coll-i{position:relative;align-items:center;vertical-align:middle}.eh-collections>button .coll-i svg{display:block}.eh-collections>button .coll-i .coll-n{background:none;color:var(--muted);font:inherit;font-weight:700;min-width:0;height:auto;padding:0;margin-left:5px;border-radius:0;line-height:1}.eh-collections .cn{display:flex;flex-direction:column;gap:6px;padding:4px 6px 6px}.eh-collections .cn .hd{padding:4px 3px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.eh-collections .cn input[type=text],.eh-collections .cn textarea{box-sizing:border-box;width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font:13px/1.35 system-ui,sans-serif;outline:0;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.eh-collections .cn input[type=text]:focus,.eh-collections .cn textarea:focus{border-color:var(--accent)}.eh-collections .cn .pb{display:flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer}.eh-collections .cn .pb input{margin:0;accent-color:var(--accent)}.eh-collections .cn .st{padding:0 3px;color:#c0392b}.eh-collections .cn .bt{display:flex;justify-content:flex-end;gap:6px}.eh-collections .cn .bt button{padding:5px 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:13px/1.3 system-ui,sans-serif;cursor:pointer}.eh-collections .cn .bt button:hover:not(:disabled){color:var(--text)}.eh-collections .cn .bt .ok{background:var(--accent);color:#fff}.eh-collections .cn .bt .ok:hover:not(:disabled){color:#fff;filter:brightness(1.1)}.eh-collections .cn .bt button:disabled{opacity:.6;cursor:default}.eh-collections>button .coll-i .coll-n{position:static;display:inline-block;margin-left:4px;align-self:center;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--accent);color:#fff;font:700 10px/15px system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:center;pointer-events:none}
 .eh-collections .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-collections .row .dtag{flex:none;margin-left:auto;padding-left:10px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.eh-collections .coll-hint{color:var(--muted);font-size:12px}.eh-collections>button.indft{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
 .eh-collections .pop{scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}@supports selector(::-webkit-scrollbar){.eh-collections .pop{scrollbar-width:auto;scrollbar-color:auto}.eh-collections .pop::-webkit-scrollbar{width:6px;height:6px;background:transparent}.eh-collections .pop::-webkit-scrollbar-thumb{background:var(--mbu-border);border-radius:3px}.eh-collections .pop::-webkit-scrollbar-button{display:none}}
@@ -13468,7 +13469,15 @@ function collectionParse(doc, key) {
             if (m || u.pathname === '/collection/create') rows.push({ group, label: a.textContent.trim(), path: u.pathname + u.search, id: m ? m[1] : '', on: !!m && m[2] === 'remove' });
         }
     }
-    return { at: Date.now(), rows };
+    return { at: Date.now(), rows, sub: subParse(doc) };
+}
+// the same page's Subscribe or Unsubscribe link (an artist, label or series): its path, and whether you are subscribed
+function subParse(doc) {
+    for (const a of doc.querySelectorAll('#sidebar ul.links a[href^="/account/subscriptions/"]')) {
+        const u = new URL(a.getAttribute('href'), MB), m = u.pathname.match(/^\/account\/subscriptions\/[a-z_]+\/(add|remove)$/);
+        if (m) return { path: u.pathname + u.search, on: m[1] === 'remove' };
+    }
+    return null;
 }
 // A row's label is one translated sentence ("Add to X"): the name is the part the sentences of one kind don't share.
 // the collections an entity is in, by name, for a count badge and its tooltip
@@ -13509,13 +13518,13 @@ const collectionStoreKey = key => location.origin + '/' + ME + '/' + key;
 function collectionKeep(key, x) {
     try {
         const all = GM_getValue('collections', {}), k = collectionStoreKey(key);
-        all[k] = { at: x.at, rows: x.rows };
+        all[k] = { at: x.at, rows: x.rows, sub: x.sub || null };
         const newest = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, 80);
         GM_setValue('collections', Object.fromEntries(newest));
     } catch (e) { LOG.debug('Collections cache: ' + e.message); }
 }
 function collectionPaint(key) {
-    plyCollPaint(key);
+    plyCollPaint(key); subPaint(key);
     const p = $('#pop-collections'); if (!p || p.dataset.key !== key) return;
     const x = COLLECTIONS.get(key); if (!x) return;
     let group = '', first = true;
@@ -13573,7 +13582,7 @@ async function collectionLoad(key, force = false) {
         x = x || { at: 0 }; COLLECTIONS.set(key, x);
     }
     collectionPaint(key);
-    if (x.loading || x.busy || !force && Date.now() - x.at < 60000) return;
+    if (x.loading || x.busy || !force && Date.now() - x.at < 60000 && 'sub' in x) return;
     x.loading = true; x.error = ''; collectionPaint(key);
     try {
         const r = await mbnFetch(MB + '/' + key, { credentials: 'include' }, { reason: 'collections' });   // the page's sidebar lists which of your collections hold it
@@ -13630,6 +13639,46 @@ function starButton(app) {
         S.stars = S.stars.some(x => x.key === key) ? S.stars.filter(x => x.key !== key) : [{ key, title: name, by: r.ac && r.ac.length ? acText(r.ac) : '', img: old && old.img, added: Date.now() }, ...S.stars];
         save(); paint();
     });
+}
+// Subscribe on an artist, label or series, as MusicBrainz's sidebar has it: a bell beside the star, filled while you are
+// subscribed. Its state comes from the page the Collections menu reads anyway; the bell shows once that page is read.
+const SUB_BELL = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+function subButton(app) {
+    const m = location.pathname.match(/^\/(artist|label|series)\/([0-9a-f-]{36})(?:\/|$)/i), acts = app.querySelector('.kicker .acts');
+    if (!ME || !m || !acts || acts.querySelector('[data-subbell]')) return;
+    const key = m[1] + '/' + m[2], b = document.createElement('button');
+    b.type = 'button'; b.className = 'ab'; b.dataset.subbell = key; b.hidden = true; b.innerHTML = SVG(SUB_BELL);
+    const at = acts.querySelector(':scope>[data-star]') || acts.querySelector(':scope>.srch,:scope>[data-srch]');
+    if (at) at.before(b); else acts.append(b);
+    b.addEventListener('click', () => subToggle(key));
+    subPaint(key);
+}
+function subPaint(key) {
+    const x = COLLECTIONS.get(key), s = x && x.sub, what = key.split('/')[0];
+    for (const b of document.querySelectorAll(`[data-subbell="${key}"]`)) {
+        b.hidden = !s; if (!s) continue;
+        b.disabled = !!x.subBusy; b.toggleAttribute('aria-busy', !!x.subBusy);
+        b.setAttribute('aria-pressed', String(s.on)); b.setAttribute('aria-label', s.on ? 'Unsubscribe' : 'Subscribe');
+        b.dataset.tip = s.on ? `Subscribed to this ${what}\nIts edits show in Edits for subscribed entities\nClick: unsubscribe` : `Subscribe to this ${what}\nIts edits then show in Edits for subscribed entities`;
+    }
+}
+// MusicBrainz's link is a GET that comes back to the entity's page, which tells the new state
+async function subToggle(key) {
+    const x = COLLECTIONS.get(key), s = x && x.sub;
+    if (!s || x.subBusy) return;
+    x.subBusy = true; subPaint(key);
+    try {
+        const u = new URL(s.path, MB); u.searchParams.set('returnto', '/' + key);
+        const r = await mbnFetch(u.href, { credentials: 'include' }, { reason: 'subscription' });
+        if (!r || !r.ok) throw new Error(r ? 'HTTP ' + r.status : 'Request cancelled');
+        if (/\/login\b/.test(new URL(r.url || MB).pathname)) { location.href = u.href; return; }
+        const fresh = collectionParse(new DOMParser().parseFromString(await r.text(), 'text/html'), key);
+        if (!fresh || !fresh.sub || fresh.sub.on === s.on) throw new Error('the change could not be verified');
+        Object.assign(x, fresh); collectionKeep(key, x); kpWrote([key.split('/')[1]]);
+        LOG.info('Subscription: ' + (fresh.sub.on ? 'subscribed to ' : 'unsubscribed from ') + key);
+        toast(fresh.sub.on ? 'Subscribed' : 'Unsubscribed');
+    } catch (e) { LOG.warn('Subscription: ' + e.message); toast('Subscription change failed'); }
+    finally { x.subBusy = false; collectionPaint(key); }
 }
 const hmChip = (href, name, ic) => `<a class="hm-chip" href="${href}">${SVG(ic)}<span>${name}</span></a>`;
 // the pages last opened here, newest first
@@ -13989,7 +14038,10 @@ function userParse(html) {
     const mail = (info.map(x => x.t).join(' ').match(/[^\s@()]+@[^\s@()]+\.[a-z]{2,}/i) || [''])[0].toLowerCase();
     // #1005: the editor's id, for the vote and edit-note searches, is in the edit table's search links
     const idm = (at(d.querySelector('table.statistics'), 'a[href*="conditions.0.args.0="]') || '').match(/conditions\.0\.args\.0=(\d+)/);
-    return { name: h1 ? tx(h1) : '', av: av.replace(/^\/\//, 'https://').replace(/([?&]s=)\d+/, '$1192'), tabs, info, stats, mail, id: idm ? idm[1] : '' };
+    // the Subscribers row's "(subscribe)" or "(unsubscribe)", on another editor's profile when you are logged in
+    const sa = d.querySelector('table.profileinfo a[href^="/account/subscriptions/editor/"]'), sm = sa && sa.getAttribute('href').match(/^(\/account\/subscriptions\/editor\/(add|remove)\?id=\d+)/);
+    const sub = sm ? { path: sm[1], on: sm[2] === 'remove' } : null;
+    return { name: h1 ? tx(h1) : '', av: av.replace(/^\/\//, 'https://').replace(/([?&]s=)\d+/, '$1192'), tabs, info, stats, mail, id: idm ? idm[1] : '', sub };
 }
 async function userLoad(n, key) {
     const d = data;
@@ -14009,6 +14061,25 @@ async function userLoad(n, key) {
         if (n === showing && data === d) { d.err = e.message; render(); }
     }
 }
+// Subscribe to an editor: MusicBrainz's link, a GET that comes back to the profile, which tells the new state
+async function userSubToggle() {
+    const d = data, n = showing, s = d.u && d.u.sub;
+    if (!s || d.subBusy) return;
+    const redraw = () => { if (n === showing && data === d) { const y = scrollY; render(); keepY(y); } };
+    d.subBusy = true; redraw();
+    try {
+        const u = new URL(s.path, MB); u.searchParams.set('returnto', '/user/' + encodeURIComponent(d.u.name || d.name));
+        const r = await mbnFetch(u.href, { credentials: 'include' }, { reason: 'subscription' });
+        if (!r || !r.ok) throw new Error(r ? 'HTTP ' + r.status : 'Request cancelled');
+        if (/\/login\b/.test(new URL(r.url || MB).pathname)) { location.href = u.href; return; }
+        const x = userParse(await r.text());
+        if (!x.sub || x.sub.on === s.on) throw new Error('the change could not be verified');
+        delete x.mail; x.gh = d.u.gh; d.u = x;
+        LOG.info('Subscription: ' + (x.sub.on ? 'subscribed to editor ' : 'unsubscribed from editor ') + (x.name || d.name));
+        toast(x.sub.on ? 'Subscribed' : 'Unsubscribed');
+    } catch (e) { LOG.warn('Subscription: ' + e.message); toast('Subscription change failed'); }
+    finally { d.subBusy = false; redraw(); }
+}
 function userHtml(d) {
     const name = d.name, u = d.u, abs = h => h.startsWith('/') ? MB + h : h;
     const avImg = u && avKept(u.name || name, u.av || (u.gh && `https://gravatar.com/avatar/${u.gh}?s=192&d=404`));
@@ -14022,7 +14093,9 @@ function userHtml(d) {
         return `<span class="u-lang">${esc(m ? m[1] : t)}${m ? `<small>${esc(m[2])}</small>` : ''}</span>`; }).join('')}</div>` : '';
     const rest = u.info.filter(x => x !== bio && x !== langs && x !== loc);
     const facts = rest.length ? `<dl class="u-facts">${rest.map(x => `<dt>${esc(x.l)}</dt><dd>${x.h}</dd>`).join('')}</dl>` : '';
-    const hero = userHead(u.name || name, avImg, u.tabs) + userBar(sub && `<p class="u-sub">${sub}</p>`, langHtml) + facts + (bio ? `<div class="u-bio">${bio.h}</div>` : '');
+    // the bell, as on an artist's page: Subscribe or Unsubscribe
+    const bell = u.sub && ME ? `<button type="button" class="ab" data-subbell="user" aria-pressed="${u.sub.on}" aria-label="${u.sub.on ? 'Unsubscribe' : 'Subscribe'}"${d.subBusy ? ' disabled aria-busy="true"' : ''} data-tip="${u.sub.on ? 'Subscribed to this editor&#10;Their edits show in Edits by subscribed editors&#10;Click: unsubscribe' : 'Subscribe to this editor&#10;Their edits then show in Edits by subscribed editors'}">${SVG(SUB_BELL)}</button>` : '';
+    const hero = userHead(u.name || name, avImg, u.tabs).replace('<span class="acts">', '<span class="acts">' + bell) + userBar(sub && `<p class="u-sub">${sub}</p>`, langHtml) + facts + (bio ? `<div class="u-bio">${bio.h}</div>` : '');
     const link = (r, inner, cls) => r.href ? `<a class="${cls}" href="${esc(abs(r.href))}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
     const ids = ['ued', 'uvo', 'uad', 'utg'], uname = u.name || name, en = encodeURIComponent(uname);
     // #1005: accepted and voted down as a share of the edits that went to a vote
@@ -14432,6 +14505,7 @@ function secRail(app) {
     }
     rail.hidden = secs.length < 2 && !secs.some(x => x.hidden);
     starButton(app);
+    subButton(app);
     collectionButton(app);
     const acts = app.querySelector('.kicker .acts');
     if (acts && !rail.hidden && !acts.querySelector('[data-ehsec]')) {
@@ -17759,6 +17833,8 @@ function onClick(ev) {
     }
     const sub = !ev.defaultPrevented && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey && data && data.g && (data.kind === 'collection' || data.kind === 'colsubs') && ev.target.closest('#app a[href*="/account/subscriptions/collection/"]');
     if (sub) { ev.preventDefault(); colSubToggle(sub); return; }
+    const usub = !ev.defaultPrevented && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey && data && data.kind === 'user' && data.u && ev.target.closest('[data-subbell="user"],#app a[href*="/account/subscriptions/editor/"]');
+    if (usub) { ev.preventDefault(); userSubToggle(); return; }
     const nav = !ev.defaultPrevented && ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey && !ev.target.closest('a[href] button') && ev.target.closest('a[href]');
     if (nav && !nav.target && ehShareClick(nav.href)) { ev.preventDefault(); return; }
     const navId = nav && !nav.target && inTab(nav.href);
