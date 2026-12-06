@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.152340
+// @version      2026.12.06.143411
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4078,7 +4078,7 @@ body::before{content:none;position:absolute;left:0;right:0;top:0;z-index:-1;poin
 #app .eh-details code{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text)}
 @media(max-width:600px){#app .eh-details{padding:16px}#app .eh-details table.details :is(tbody,tr,th,td){display:block;width:auto}#app .eh-details table.details tr+tr{margin-top:10px}#app .eh-details table.details th{white-space:normal;text-align:left;padding:0;font-size:12.5px;font-weight:600;color:var(--muted)}}
 :root[data-eh-hex] :is(.discogs-bar,.gt-toolbar){background:color-mix(in srgb,var(--mbu-bg-raised) 62%,transparent)!important;backdrop-filter:blur(1px)}
-:root[data-eh-hex] .tl .disc{background:color-mix(in srgb,var(--chip) 55%,transparent)!important}
+:root[data-eh-hex] .tl .dh{background:color-mix(in srgb,var(--chip) 55%,transparent)!important}
 :root[data-eh-hex] :is(.tl.striped .tr.alt,.tl .detail){background:color-mix(in srgb,var(--hover) 50%,transparent)!important}
 :root[data-eh-hex] .tl .tr:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)!important}
 *{box-sizing:border-box}
@@ -4156,7 +4156,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 :root[data-eh-theme] #app .secthead,:root[data-eh-theme] #app section{filter:none!important;mix-blend-mode:normal!important}
 :root[data-eh-theme] #app .cv svg,:root[data-eh-theme] #app .cv svg *,:root[data-eh-theme] #app button.ib svg,:root[data-eh-theme] #app button.ib svg *{stroke:currentColor!important;fill:none!important;color:inherit!important}
 :root[data-eh-theme] .secthead button.fold,:root[data-eh-theme] .secthead button.fold h2{background:transparent!important;color:var(--text)!important}
-:root[data-eh-theme] .tl button.disc{background:var(--chip)!important;color:var(--text)!important}
+:root[data-eh-theme] .tl button.disc{background:transparent!important;color:var(--text)!important}
 :root[data-eh-theme] .tl button.disc .cv,:root[data-eh-theme] button.ib{background:transparent!important;color:var(--soft)!important;border-color:var(--border)!important}
 :root[data-eh-theme] button.ib:hover{color:var(--text)!important}
 .secthead{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
@@ -4589,15 +4589,17 @@ body.col-dragging,body.col-dragging *{cursor:grabbing!important;user-select:none
 .tile .cap i{display:block;font-style:normal;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .tl{background:var(--surface);border-radius:14px;border:1px solid var(--border);overflow:visible}.tl>:first-child{border-top-left-radius:13px;border-top-right-radius:13px}.tl>:last-child{border-bottom-left-radius:13px;border-bottom-right-radius:13px}
-.tl .disc{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;background:var(--chip)!important;color:var(--text)!important;border:0;border-top:1px solid var(--line);font-weight:700;font-size:16px;cursor:pointer;text-align:left}
-.tl>.disc:first-child{border-top:0}
+.tl .dh{display:flex;align-items:center;gap:12px;padding-right:16px;background:var(--chip)!important;border-top:1px solid var(--line);cursor:pointer}
+.tl>.dh:first-child{border-top:0}
+.tl .disc{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:10px 16px;background:transparent!important;color:var(--text)!important;border:0;font-weight:700;font-size:16px;cursor:pointer;text-align:left}
+.dh .dpl{display:flex;gap:6px;align-items:center}.dh .dpl a{display:inline-flex}
 .disc .cv{width:24px;height:24px;border-radius:7px;border:1px solid var(--border);display:grid;place-items:center;color:var(--soft)}
 .disc:hover .cv{border-color:var(--accent)}
 .disc .fi{color:var(--accent);display:flex}
-.disc .tot{margin-left:auto;font:500 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--muted)}
+.dh .tot{font:500 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--muted)}
 .tr{display:flex;align-items:center;gap:16px;padding:11px 16px;cursor:pointer}
 .tl.striped .tr.alt{background:var(--hover)}
-.tl>.disc+.tr{border-top:1px solid var(--line)}
+.tl>.dh+.tr{border-top:1px solid var(--line)}
 .tl .tr:hover,.tl.striped .tr.alt:hover{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
 .tr .n{width:28px;flex:none;color:var(--muted);font-size:14px;position:relative}
 .tr .trp{display:none;position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border:0;border-radius:50%;align-items:center;justify-content:center;background:none;color:var(--accent);cursor:pointer}
@@ -5522,13 +5524,13 @@ function ambientApply(layer, kind) {
     layer._ehPattern = { key, P: p, stop, shift() {} }; document.addEventListener('visibilitychange', vis); vis();
 }
 
-const VIEW = ['on', 'cols', 'prov', 'facts', 'extras', 'thumbs', 'noAliases', 'factOff', 'crTracks', 'fold', 'edView', 'rgView', 'dgView', 'dgSort', 'byName', 'plNames', 'plHover', 'plSize', 'trackStripe', 'arAuto', 'arCol', 'dis', 'plOrder', 'width', 'secOrder', 'secHide', 'tgxView', 'grpFold', 'edSort', 'lmAuto', 'tabView', 'clView', 'clSort', 'fxOpen', 'imgOrder', 'imgOff', 'hgrp', 'bg', 'fx', 'fxOff', 'hex', 'hexOpacity', 'hexIntensity', 'hexMotion', 'hexFx', 'hexPace', 'hexTrail', 'hexOften', 'hexGlow', 'hexTwo', 'hexDepth', 'bgUrl', 'bgArt', 'bgSeed', 'bgBlur', 'bgBright', 'bgSat', 'bgOpacity', 'bgFit', 'bgVig', 'bgTone', 'bgAmount', 'bgSize', 'bgGlow', 'bgHue', 'auraOpacity', 'auraBlur', 'auraSat', 'auraHeight', 'glowStrength', 'glowSize', 'glowPlace', 'tagView', 'tgxView', 'etagView', 'atagView', 'tagSort', 'tagScope', 'releaseListView', 'lbGroups'];
+const VIEW = ['on', 'cols', 'prov', 'facts', 'extras', 'thumbs', 'noAliases', 'factOff', 'crTracks', 'fold', 'edView', 'rgView', 'dgView', 'dgSort', 'byName', 'plNames', 'plHover', 'plSize', 'trackStripe', 'discPl', 'arAuto', 'arCol', 'dis', 'plOrder', 'width', 'secOrder', 'secHide', 'tgxView', 'grpFold', 'edSort', 'lmAuto', 'tabView', 'clView', 'clSort', 'fxOpen', 'imgOrder', 'imgOff', 'hgrp', 'bg', 'fx', 'fxOff', 'hex', 'hexOpacity', 'hexIntensity', 'hexMotion', 'hexFx', 'hexPace', 'hexTrail', 'hexOften', 'hexGlow', 'hexTwo', 'hexDepth', 'bgUrl', 'bgArt', 'bgSeed', 'bgBlur', 'bgBright', 'bgSat', 'bgOpacity', 'bgFit', 'bgVig', 'bgTone', 'bgAmount', 'bgSize', 'bgGlow', 'bgHue', 'auraOpacity', 'auraBlur', 'auraSat', 'auraHeight', 'glowStrength', 'glowSize', 'glowPlace', 'tagView', 'tgxView', 'etagView', 'atagView', 'tagSort', 'tagScope', 'releaseListView', 'lbGroups'];
 const S = {
     cols: { mk: true, isrc: true, links: true, len: true, tags: false },
     prov: ['spotify', 'apple', 'tidal', 'qobuz', 'deezer', 'ytmusic'],
     plOrder: [], // the settings' platform order, shown or not; prov follows it
     crTracks: true,
-    byName: false, plNames: false, plHover: false, plSize: 18, trackStripe: true, arAuto: true, arCol: false, dis: 'brackets', width: 1600, bg: 'aura', fx: null, fxOff: [], hex: false, hexOpacity: 60, hexIntensity: 100, hexMotion: 'static', hexFx: 100, hexPace: .6, hexTrail: 1, hexOften: 1, hexGlow: 1, hexTwo: false, hexDepth: false,
+    byName: false, plNames: false, plHover: false, plSize: 18, trackStripe: true, discPl: true, arAuto: true, arCol: false, dis: 'brackets', width: 1600, bg: 'aura', fx: null, fxOff: [], hex: false, hexOpacity: 60, hexIntensity: 100, hexMotion: 'static', hexFx: 100, hexPace: .6, hexTrail: 1, hexOften: 1, hexGlow: 1, hexTwo: false, hexDepth: false,
     // the Image background: its address, and the filters over it
     bgUrl: '', bgArt: 'chillwave', bgSeed: 1, bgBlur: 0, bgBright: 100, bgSat: 100, bgOpacity: 65, bgFit: 'cover', bgVig: 0, bgTone: 'natural', bgAmount: 100, bgSize: 100, bgGlow: 100, bgHue: 0, auraOpacity: 40, auraBlur: 100, auraSat: 160, auraHeight: 100, glowStrength: 100, glowSize: 100, glowPlace: 'right',
     on: true, menuTitles: false, menuResponsive: false, menuOrder: [], menuOff: [], menuTitleOff: [], menuPlaces: {},
@@ -7188,9 +7190,14 @@ function tracklist(r) {
             <span class="ln mono">${esc(t.len)}</span></div>${S.open.has(t.key) ? detail(t) : ''}`;
     };
     let rows = '';
+    // the release's own link first, else its release group's
+    const relOwn = splitEnded(r.links || [])[0], relPl = sortP([...relOwn, ...splitEnded(rgOnly(r))[0].filter(p => !relOwn.some(x => x.key === p.key))]).filter(p => primaryKind(p) !== 'info');
     r.media.forEach((m, mi) => {
         const shut = S.discFold.includes(mi), ts = tracks.filter(t => t.mi === mi);
-        rows += `<button class="disc" type="button" data-disc="${mi}" aria-expanded="${!shut}" data-tip="${shut ? 'Open' : 'Fold'} this disc&#10;Right-click: ${shut ? 'open' : 'fold'} every disc">${CHEV}<span class="fi">${fmtSvg(fmtKind(m.format), 18)}</span>${esc(fmtName(m.format))}${multi ? ' ' + m.position : ''}${m.title ? ' · ' + esc(m.title) : ''}<span class="count">${m.tracks.length}</span><span class="tot">${total(ts)}</span></button>`;
+        // a platform each of the disc's tracks links to, and the release or its group too: that link, in the header (majkinetor)
+        const dps = S.discPl && ts.length ? relPl.filter(p => ts.every(t => t.links.some(x => x.key === p.key))) : [];
+        const dpl = dps.length ? `<span class="dpl">${dps.map(p => plA(p, S.plSize, 'dpi')).join('')}</span>` : '';
+        rows += `<div class="dh"><button class="disc" type="button" data-disc="${mi}" aria-expanded="${!shut}" data-tip="${shut ? 'Open' : 'Fold'} this disc&#10;Right-click: ${shut ? 'open' : 'fold'} every disc">${CHEV}<span class="fi">${fmtSvg(fmtKind(m.format), 18)}</span>${esc(fmtName(m.format))}${multi ? ' ' + m.position : ''}${m.title ? ' · ' + esc(m.title) : ''}<span class="count">${m.tracks.length}</span></button>${dpl}<span class="tot">${total(ts)}</span></div>`;
         if (!shut) rows += ts.map(row).join('');
     });
     const toggles = `<button class="tx" type="button" data-arcol="${esc(r.id)}" data-va="${va}" aria-pressed="${va}" data-tip="Each track's artist in a column${S.arAuto ? `\n${vaAuto ? 'On by itself' : 'Off by itself'} for this release` : ''}" aria-label="Artist">${TX_ICON.ar}<span class="txl">Artist</span></button>` + [['mk', 'Markers', 'Markers on tracks'], ['isrc', 'ISRCs', "Each track's ISRCs"], ['links', 'Platforms', 'Platform icons on tracks'], ['len', 'Lengths', 'Track lengths'], ['tags', 'Tags', "Each recording's genres and tags"]].filter(([k]) => k !== 'tags' || tracks.some(t => t.genres.length + t.tags.length)).map(([k, n, tip]) => `<button class="tx" type="button" data-col="${k}" aria-pressed="${S.cols[k] !== false}" aria-label="${n}" data-tip="${tip}">${TX_ICON[k]}<span class="txl">${n}</span></button>`).join('');
@@ -17893,7 +17900,8 @@ function onClick(ev) {
     // a click anywhere on a section's header row, outside its tools, folds the section
     const hd = ev.target.closest('.secthead');
     const gh = ev.target.closest('.gh,.disco-h,.detail .grp h4');
-    const b = ev.target.closest('button,[data-pop],[data-fx]') || (gh && !ev.target.closest('a,input,select') ? gh.querySelector('[data-gfold],[data-fx]') : null) || (hd && !ev.target.closest('.tools,a,input,select') ? hd.querySelector('[data-fold]') : null);
+    const dh = ev.target.closest('.tl .dh');
+    const b = ev.target.closest('button,[data-pop],[data-fx]') || (dh && !ev.target.closest('a') ? dh.querySelector('.disc') : null) || (gh && !ev.target.closest('a,input,select') ? gh.querySelector('[data-gfold],[data-fx]') : null) || (hd && !ev.target.closest('.tools,a,input,select') ? hd.querySelector('[data-fold]') : null);
     const openPop = $('.pop:not([hidden])');
     if (openPop && !ev.target.closest('.pop') && !(b && b.dataset.pop && openPop.id === 'pop-' + b.dataset.pop)) { openPop.hidden = true; const t = $('[aria-expanded="true"][data-pop]'); if (t) t.setAttribute('aria-expanded', 'false'); }
     const tr = ev.target.closest('.tr');
@@ -20398,10 +20406,10 @@ function build() {
             keys.forEach(k => open ? S.open.add(k) : S.open.delete(k));
             const y = scrollY; redrawTracks(); keepY(y); return;
         }
-        const disc = ev.target.closest('.disc[data-disc]');
+        const disc = !ev.target.closest('a') && ev.target.closest('.tl .dh') && ev.target.closest('.tl .dh').querySelector('.disc[data-disc]');
         if (disc) {
             ev.preventDefault();
-            const keys = [...disc.parentElement.querySelectorAll('.disc[data-disc]')].map(x => +x.dataset.disc);
+            const keys = [...disc.closest('.tl').querySelectorAll('.disc[data-disc]')].map(x => +x.dataset.disc);
             const fold = !S.discFold.includes(+disc.dataset.disc);
             S.discFold = S.discFold.filter(x => !keys.includes(x));
             if (fold) S.discFold.push(...keys);
@@ -20610,7 +20618,7 @@ function plBody() {
     if (cfgAll) all = [...all.filter(p => S.prov.includes(p.key)), ...all.filter(p => !S.prov.includes(p.key)).sort((a, b) => a.name.localeCompare(b.name))];
     const shown = all.map(p => p.key).filter(k => S.prov.includes(k));
     const pchip = p => { const i = shown.indexOf(p.key); return `<button type="button" class="chip p" data-g="prov" data-k="${p.key}" aria-pressed="${i >= 0}" draggable="true" data-tip="${i >= 0 ? 'Shown: column ' + (i + 1) : 'Hidden: behind +N'}\nClick to ${i >= 0 ? 'hide' : 'show'}, drag to reorder">${icon(p, 16)}${esc(p.name)}${i >= 0 ? `<span class="ord">${i + 1}</span>` : ''}</button>`; };
-    return row('Tracks', chip('trackStripe', 'trackStripe', S.trackStripe, 'Alternating colors') + chip('arAuto', 'arAuto', S.arAuto, 'Artist column by itself', 'Set the Artist column for each release\nOn: shown on Various Artists releases and where most tracks have guests; Show › Artist changes one release\nOff: Show › Artist is one choice for every release'))
+    return row('Tracks', chip('trackStripe', 'trackStripe', S.trackStripe, 'Alternating colors') + chip('discPl', 'discPl', S.discPl, 'Disc platforms', "A platform every track of a disc links to shows in the disc's header, with the release's link") + chip('arAuto', 'arAuto', S.arAuto, 'Artist column by itself', 'Set the Artist column for each release\nOn: shown on Various Artists releases and where most tracks have guests; Show › Artist changes one release\nOff: Show › Artist is one choice for every release'))
             + '<h3 class="plh">Platforms</h3>'
             + row('Show', chip('plNames', 'plNames', S.plNames, 'Names', 'Platform names beside the icons in an open track') + chip('plHover', 'plHover', S.plHover, 'Gray icons', 'Platform icons stay grey until you point at them'))
             + row('Icon size', [18, 22, 28].map(n => chip('plSize', n, S.plSize === n, n + 'px')).join(''))
@@ -21221,7 +21229,7 @@ function cfgWire(panel, b, body) {
             else if (g === 'factOff') { const [kd, fk] = k.split(':'); S.factOff = { ...S.factOff, [kd]: toggle(S.factOff[kd] || [], fk) }; }
             else if (g === 'extra') S.extras = toggle(S.extras, k);
             else if (g === 'prov') { S.prov = toggle(S.prov, k); plFollow(); }
-            else if (g === 'plNames' || g === 'plHover' || g === 'trackStripe' || g === 'arAuto' || g === 'menuTitles' || g === 'keysOn' || g === 'cfgFade' || g === 'player' || g === 'playerLb' || g === 'playerCover' || g === 'playerNo' || g === 'playerScrobble') S[g] = !S[g];
+            else if (g === 'plNames' || g === 'plHover' || g === 'trackStripe' || g === 'discPl' || g === 'arAuto' || g === 'menuTitles' || g === 'keysOn' || g === 'cfgFade' || g === 'player' || g === 'playerLb' || g === 'playerCover' || g === 'playerNo' || g === 'playerScrobble') S[g] = !S[g];
             else if (g === 'playerPlace') S.playerPlace = k;
             else if (g === 'playerClick') S.playerClick = k;
             else if (g === 'playerMax') S.playerMax = +k;

@@ -76,7 +76,7 @@ While you tune, the settings window fades when the mouse leaves it, so you see t
 
 ## Tracklist
 
-Open a track for its recording and work credits. The icons after a title copy its MBID; Ctrl-click opens it. Streaming platforms show as icons, your favourites first and the rest behind **+N**; a dotted icon has several links, right-click it for the list.
+Open a track for its recording and work credits. The icons after a title copy its MBID; Ctrl-click opens it. Streaming platforms show as icons, your favourites first and the rest behind **+N**; a dotted icon has several links, right-click it for the list. When every track of a disc links to a platform that the release or its release group also links to, the disc's header shows that platform with the release's link.
 
 The header's **Show** menu picks the columns: **Artist** shows by itself on a Various Artists release, **Tags** adds each recording's genres and tags.
 
@@ -216,32 +216,32 @@ Compatible scripts show under **More (⋯)** in the header. Inside Event Horizon
 
 Right-click the corner icon.
 
-| Setting                               | Default                                                   |                                                                  |
-| ------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
-| Release → Info                        | released, labels, barcode, length, links                  | facts beside the cover                                           |
-| Release → Under the cover             | Other covers, Rating, Genres                              | what shows under the cover                                       |
-| Tracklist → Tracks                    | Alternating colors, Artist column by itself               | shading; the Artist column per release                           |
-| Platforms → Show                      | off                                                       | **Names** beside icons; **Gray icons**                           |
-| Platforms → Icon size                 | 22px                                                      | platform icon size                                               |
-| Platforms → Platforms                 | Spotify, Apple Music, Tidal, Qobuz, Deezer, YouTube Music | which show, in what order                                        |
-| Artist → Artist images                | all sources                                               | which sources, in what order                                     |
-| Annotation → Show annotation on hover | on                                                        | preview a folded annotation                                      |
-| General → Page width                  | Wide                                                      | how wide the page grows                                          |
-| General → Show pending changes        | off                                                       | [mark open edits](#pending-changes)                              |
-| General → Keyboard shortcuts          | on                                                        | [the keys](#keyboard-shortcuts)                                  |
-| Effects                               | Cover aura                                                | [background and effects](#background-effects)                    |
-| Menu → Show menu titles               | off                                                       | text beside main menu icons                                      |
-| Menu → Responsive                     | off                                                       | items from More move up when they fit                            |
-| Player → Enable player                | on                                                        | the [player](#player)                                            |
-| Player → Player place                 | Bottom bar                                                | **Bottom bar** or **Top bar**. A phone always has the bottom bar |
-| Player → Show cover                   | on                                                        | the playing track's cover, in the top bar                        |
-| Player → Show track number            | off                                                       | the playing track's number on its release                        |
-| Player → Left click                   | Replace queue                                             | replace the queue or add to it                                   |
-| Player → Crossfade                    | 5 s                                                       | **Off** for none                                                 |
-| Player → Sources                      | as in [Player sources](#player-sources)                   | which plays first; a click turns one off                         |
-| Player → Collection playlist limit    | 1000                                                      | most tracks taken from a collection                              |
-| Player → Show ListenBrainz menu       | on                                                        | the ListenBrainz item in the player menu                         |
-| Player → Send listens to ListenBrainz | off                                                       | with the **LB token** beside it                                  |
+| Setting                               | Default                                                     |                                                                      |
+| ------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------- |
+| Release → Info                        | released, labels, barcode, length, links                    | facts beside the cover                                               |
+| Release → Under the cover             | Other covers, Rating, Genres                                | what shows under the cover                                           |
+| Tracklist → Tracks                    | Alternating colors, Disc platforms, Artist column by itself | shading; platforms in a disc's header; the Artist column per release |
+| Platforms → Show                      | off                                                         | **Names** beside icons; **Gray icons**                               |
+| Platforms → Icon size                 | 22px                                                        | platform icon size                                                   |
+| Platforms → Platforms                 | Spotify, Apple Music, Tidal, Qobuz, Deezer, YouTube Music   | which show, in what order                                            |
+| Artist → Artist images                | all sources                                                 | which sources, in what order                                         |
+| Annotation → Show annotation on hover | on                                                          | preview a folded annotation                                          |
+| General → Page width                  | Wide                                                        | how wide the page grows                                              |
+| General → Show pending changes        | off                                                         | [mark open edits](#pending-changes)                                  |
+| General → Keyboard shortcuts          | on                                                          | [the keys](#keyboard-shortcuts)                                      |
+| Effects                               | Cover aura                                                  | [background and effects](#background-effects)                        |
+| Menu → Show menu titles               | off                                                         | text beside main menu icons                                          |
+| Menu → Responsive                     | off                                                         | items from More move up when they fit                                |
+| Player → Enable player                | on                                                          | the [player](#player)                                                |
+| Player → Player place                 | Bottom bar                                                  | **Bottom bar** or **Top bar**. A phone always has the bottom bar     |
+| Player → Show cover                   | on                                                          | the playing track's cover, in the top bar                            |
+| Player → Show track number            | off                                                         | the playing track's number on its release                            |
+| Player → Left click                   | Replace queue                                               | replace the queue or add to it                                       |
+| Player → Crossfade                    | 5 s                                                         | **Off** for none                                                     |
+| Player → Sources                      | as in [Player sources](#player-sources)                     | which plays first; a click turns one off                             |
+| Player → Collection playlist limit    | 1000                                                        | most tracks taken from a collection                                  |
+| Player → Show ListenBrainz menu       | on                                                          | the ListenBrainz item in the player menu                             |
+| Player → Send listens to ListenBrainz | off                                                         | with the **LB token** beside it                                      |
 
 ## Shortcuts
 
