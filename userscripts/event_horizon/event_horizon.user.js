@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.173706
+// @version      2026.12.06.173829
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -18954,7 +18954,7 @@ function upgCss() {
     // the viewer's header starts at the left edge, so the page under it does too, not centred in its own width
     // (its own sheet: parsed beside MB's fetched one, it went unmatched)
     st.textContent = keep(sheet.cssRules);
-    const lay = document.createElement('style'); lay.id = 'eh-upg-lay'; lay.textContent = '#app>#eh-upg{margin:0;max-width:none;padding:0 0 64px}#app>#eh-upg>:first-child{margin-top:0!important}#app>#eh-upg[data-k^="/account/applications"] table.tbl{font-size:13px}#app>#eh-upg[data-k^="/account/applications"] table.tbl td{padding:4px 12px;line-height:1.35}#app>#eh-upg[data-k^="/account/applications"] table.tbl :is(td,th):nth-last-child(-n+2){white-space:nowrap;width:1%}'; st.after(lay);
+    const lay = document.createElement('style'); lay.id = 'eh-upg-lay'; lay.textContent = '#app>#eh-upg{margin:0;max-width:none;padding:0 0 64px}#app>#eh-upg>:first-child{margin-top:0!important}'; st.after(lay);
     const l = [...document.querySelectorAll('link[rel~="stylesheet"]')].find(n => /static\.metabrainz\.org\/MB\/common-/.test(n.href));
     if (l) mbnLog(l.href).then(r => r.text()).then(s => { st.textContent = '@scope (#eh-upg){' + s + '}' + st.textContent; }).catch(e => LOG.warn('MB stylesheet: ' + e.message));
 }
@@ -19251,7 +19251,7 @@ const REL_CSS = () => (CSS.match(/:root\{\s*--bg:[\s\S]*?\}\n:root\[data-eh-them
 #eh-relhd .u-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#eh-relhd .u-sbn{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px;flex-basis:100%}#eh-relhd .u-sbn>a{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)!important;text-decoration:none!important}#eh-relhd .u-sbn>a svg{width:14px;height:14px;flex:none;opacity:.8}#eh-relhd .u-sbn>a:hover{color:var(--text)!important}#eh-relhd .u-sbn>a.on{color:var(--accent)!important}#eh-relhd .u-sbn>a.on svg{opacity:1}#eh-relhd .u-tab{display:inline-flex;align-items:center;min-height:30px;padding:4px 12px;border-radius:9px;border:1px solid var(--border);color:var(--text)!important;text-decoration:none!important;font-weight:600;font-size:13px}#eh-relhd .u-tab:hover{border-color:var(--accent)}#eh-relhd .u-tab.on{background:var(--accent);border-color:var(--accent);color:#fff!important}
 :root[data-eh-rel] #page table.tbl{border-collapse:separate;border-spacing:0;width:100%;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
 :root[data-eh-rel] #page table.tbl th{background:var(--bg)!important;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}
-:root[data-eh-rel] #page table.tbl td{background:transparent!important;padding:7px 12px;border-top:1px solid var(--line)}:root[data-eh-rel] #page table.tbl tr:first-child td{border-top:0}:root[data-eh-rel] #page table.tbl tbody tr:hover td{background:var(--hover)!important}
+:root[data-eh-rel] #page table.tbl td{background:transparent!important;padding:7px 12px;border-top:1px solid var(--line)}:root[data-eh-rel] #page table:has(a[href*="/revoke-access/"]){font-size:13px}:root[data-eh-rel] #page table:has(a[href*="/revoke-access/"]) td{font-size:13px!important;padding:4px 12px!important;line-height:1.35}:root[data-eh-rel] #page table:has(a[href*="/revoke-access/"]) :is(td,th):nth-last-child(-n+2){white-space:nowrap!important;width:1%}:root[data-eh-rel] #page table.tbl tr:first-child td{border-top:0}:root[data-eh-rel] #page table.tbl tbody tr:hover td{background:var(--hover)!important}
 :root[data-eh-rel] #page :is(input[type=checkbox],input[type=radio]){accent-color:var(--accent)}
 :root[data-eh-rel] #page form :is(input[type=text],input[type=url],input[type=email],input:not([type]),select):not(.srch *){min-height:32px;padding:4px 10px;box-sizing:border-box}
 :root[data-eh-rel] #page form .row{margin:8px 0}:root[data-eh-rel] #page form .row>label:first-child{color:var(--muted);font-weight:600}
