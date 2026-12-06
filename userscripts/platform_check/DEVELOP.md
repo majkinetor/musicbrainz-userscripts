@@ -257,7 +257,7 @@ Each provider is resolved by a **method** chain, tried in order: the existing **
     - Barcode: — (none shown)
 - **Local search:** the release's catalog numbers (up to 2), then artist + title
 - **Global search:** —
-- **Track verify:** the product page: title, artist (not for Various Artists), track count, format category
+- **Track verify:** the product page: title (not when the catalog number is the same), artist (not for Various Artists), track count, format category
 - **Wikidata cross-ref:** —
 - **Login:** —
 - **Method:** MB → catalog number → LS
