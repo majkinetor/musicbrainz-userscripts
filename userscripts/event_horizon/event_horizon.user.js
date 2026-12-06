@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.143950
+// @version      2026.12.06.154445
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16857,7 +16857,7 @@ function plyRows(menu) {
     const qc = !menu && plyQcOn();
     return ply.q.map((x, i) => {
         const group = x.standalone || !('relAc' in x) ? 'recordings' : 'release:' + x.rel + ':' + (x.batch || '');
-        const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i, qc, !menu) : '';
+        const heading = group !== previous ? plyGroupHead(x, group, ply.q.slice(i).findIndex((y, j) => j && (y.standalone || !('relAc' in y) ? 'recordings' : 'release:' + y.rel + ':' + (y.batch || '')) !== group), i, qc, true) : '';
         previous = group;
         return heading + `<button type="button" class="${menu ? 'it ' : ''}qi" role="${menu ? 'menuitem' : 'listitem'}" ${menu ? 'data-k="q' + i + '"' : 'data-i="' + i + '"'}${i === ply.i ? ' aria-current="true"' : ''}>${plyMk(x)}<span class="qn">${esc(plyNo(x))}</span><span class="qt">${esc(x.title)}<small>${esc(x.artist)}</small></span>${plyRowSrc(x, i)}${qc ? plyQc(x, 'rec') : ''}<span class="ql">${x.len ? dur(x.len) : ''}</span></button>`;
     }).join('') + (menu ? plyLoaderRow() : '');
@@ -16980,9 +16980,9 @@ function plyMenu(btn, html, pick, align) {
     } else m.style.top = Math.max(8, r.bottom + h + 6 < innerHeight ? r.bottom + 4 : r.top - h - 4) + 'px';
     // only this menu's own button is remembered, so its click closes the menu and stays closed; a press on another menu's
     // button closes this one and lets that click open its own menu
-    const off = ev => { if (m.contains(ev.target) || ev.target.closest?.('#eh-ply-coll')) return; const k = ev.target.closest?.('[data-ply]')?.dataset.ply || ''; plyMenuShut = { k: k === kind ? k : '', t: Date.now() }; shut(); };
+    const off = ev => { if (m.contains(ev.target) || ev.target.closest?.('#eh-ply-coll,#eh-ply-kmk')) return; const k = ev.target.closest?.('[data-ply]')?.dataset.ply || ''; plyMenuShut = { k: k === kind ? k : '', t: Date.now() }; shut(); };
     // Escape closes the menu (the playlist's filter included) before anything else sees the key
-    const key = ev => { if (ev.key !== 'Escape' || !m.isConnected || document.getElementById('eh-ply-coll')) return; ev.preventDefault(); ev.stopPropagation(); shut(); back(); };
+    const key = ev => { if (ev.key !== 'Escape' || !m.isConnected || document.getElementById('eh-ply-coll') || document.getElementById('eh-ply-kmk')) return; ev.preventDefault(); ev.stopPropagation(); shut(); back(); };
     // focus goes back where it was: the menu's button, or, for a menu the keyboard opened, what had the focus before it
     const back = () => { const r = m._back; if (r === undefined) return btn.focus({ preventScroll: true }); if (r && r.isConnected && r !== document.body) r.focus({ preventScroll: true }); else document.activeElement?.blur?.(); };
     const blur = () => setTimeout(() => { if (document.activeElement?.tagName === 'IFRAME' || !document.hasFocus()) shut(); });
@@ -17265,8 +17265,8 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-wl .qc.on::after{content:"";position:absolute;left:6px;right:6px;bottom:1px;height:2px;border-radius:2px;background:currentColor}
 .ply-wl .qc.busy{opacity:.55;cursor:progress}
 .ply-wl .ply-group.cv>.qc{margin-right:38px}
-.ply-wl .qfm{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;margin:0 -4px 0 -2px;border-radius:6px;color:var(--muted,#777);cursor:pointer;text-transform:none}
-.ply-wl .qfm:hover,.ply-wl .qfm[aria-expanded=true]{color:var(--accent,#ba478f);background:color-mix(in srgb,currentColor 12%,transparent)}
+:is(.ply-wl,.ply-menu) .qfm{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;margin:0 -4px 0 -2px;border-radius:6px;color:var(--muted,#777);cursor:pointer;text-transform:none}
+:is(.ply-wl,.ply-menu) .qfm:hover,:is(.ply-wl,.ply-menu) .qfm[aria-expanded=true]{color:var(--accent,#ba478f);background:color-mix(in srgb,currentColor 12%,transparent)}
 #eh-ply-kmk{z-index:9997;max-width:min(420px,calc(100vw - 16px))}
 #eh-ply-kmk .it.ph b{max-width:380px}
 #eh-ply-kmk .it>svg.eh-pcic{width:15px;height:17px}
