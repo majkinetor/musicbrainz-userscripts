@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.142436
+// @version      2026.12.06.152340
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -5860,7 +5860,7 @@ const HOSTS = [
     ['melon', 'Melon', /melon\.com/], ['bugs', 'Bugs', /bugs\.co\.kr/], ['instagram', 'Instagram', /instagram\.com/], ['tiktok', 'TikTok', /tiktok\.com/], ['imdb', 'IMDb', /imdb\.com/],
     ['songkick', 'Songkick', /songkick\.com/], ['bandsintown', 'Bandsintown', /bandsintown\.com/], ['napster', 'Napster', /napster\.com/], ['myspace', 'Myspace', /myspace\.com/],
     ['vk', 'VK', /\/\/(www\.)?vk\.(com|ru)\//], ['weibo', 'Weibo', /weibo\.com/], ['commons', 'Wikimedia Commons', /commons\.wikimedia\.org/], ['googleplay', 'Google Play', /play\.google\.com/],
-    ['juno', 'Juno Download', /junodownload\.com/], ['tower', 'Tower Records', /tower\.jp/], ['yesasia', 'YesAsia', /yesasia\.com/], ['cat45', '45cat', /45cat\.com/],
+    ['juno', 'Juno Records', /juno\.co\.uk|junodownload\.com/], ['tower', 'Tower Records', /tower\.jp/], ['yesasia', 'YesAsia', /yesasia\.com/], ['cat45', '45cat', /45cat\.com/],
     ['bbc', 'BBC', /bbc\.co\.uk/], ['castalbums', 'CastAlbums', /castalbums\.org/], ['bnf', 'BnF', /bnf\.fr/], ['dnb', 'DNB', /d-nb\.info/], ['ibdb', 'IBDB', /ibdb\.com/],
     ['loc', 'Library of Congress', /loc\.gov/], ['imvdb', 'IMVDb', /imvdb\.com/], ['jlyric', 'J-Lyric', /j-lyric\.net/], ['livefans', 'LiveFans', /livefans\.jp/],
     ['maniadb', 'maniadb', /maniadb\.com/], ['musicmoz', 'MusicMoz', /musicmoz\.org/], ['musiksammler', 'Musik-Sammler', /musik-sammler\.de/], ['musixmatch', 'Musixmatch', /musixmatch\.com/],
