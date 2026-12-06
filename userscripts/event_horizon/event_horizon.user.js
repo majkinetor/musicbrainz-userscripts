@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.06.143411
+// @version      2026.12.06.143950
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7195,8 +7195,14 @@ function tracklist(r) {
     r.media.forEach((m, mi) => {
         const shut = S.discFold.includes(mi), ts = tracks.filter(t => t.mi === mi);
         // a platform each of the disc's tracks links to, and the release or its group too: that link, in the header (majkinetor)
-        const dps = S.discPl && ts.length ? relPl.filter(p => ts.every(t => t.links.some(x => x.key === p.key))) : [];
-        const dpl = dps.length ? `<span class="dpl">${dps.map(p => plA(p, S.plSize, 'dpi')).join('')}</span>` : '';
+        // without such a link, the disc's first track's link, and the tooltip says so
+        const every = !S.discPl || !ts.length ? [] : sortP(ts[0].links.filter(p => primaryKind(p) !== 'info' && ts.every(t => t.links.some(x => x.key === p.key))));
+        const dpA = tp => {
+            const rp = relPl.find(p => p.key === tp.key), p = rp || tp, own = rp && relOwn.some(x => x.key === rp.key);
+            const why = `Every track of this disc is on ${p.name}\n${rp ? `Opens the ${own ? 'release' : 'release group'}'s link` : `The release has no ${p.name} link: opens track ${ts[0].n}`}\n${p.urls[0].url.replace(/^https?:\/\/(www\.)?/, '')}`;
+            return plA(p, S.plSize, 'dpi').replace(`data-tip="${esc(tipOf(p))}"`, `data-tip="${esc(why)}"`);
+        };
+        const dpl = every.length ? `<span class="dpl">${every.map(dpA).join('')}</span>` : '';
         rows += `<div class="dh"><button class="disc" type="button" data-disc="${mi}" aria-expanded="${!shut}" data-tip="${shut ? 'Open' : 'Fold'} this disc&#10;Right-click: ${shut ? 'open' : 'fold'} every disc">${CHEV}<span class="fi">${fmtSvg(fmtKind(m.format), 18)}</span>${esc(fmtName(m.format))}${multi ? ' ' + m.position : ''}${m.title ? ' · ' + esc(m.title) : ''}<span class="count">${m.tracks.length}</span></button>${dpl}<span class="tot">${total(ts)}</span></div>`;
         if (!shut) rows += ts.map(row).join('');
     });

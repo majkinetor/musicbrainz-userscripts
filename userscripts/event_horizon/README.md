@@ -76,7 +76,7 @@ While you tune, the settings window fades when the mouse leaves it, so you see t
 
 ## Tracklist
 
-Open a track for its recording and work credits. The icons after a title copy its MBID; Ctrl-click opens it. Streaming platforms show as icons, your favourites first and the rest behind **+N**; a dotted icon has several links, right-click it for the list. When every track of a disc links to a platform that the release or its release group also links to, the disc's header shows that platform with the release's link.
+Open a track for its recording and work credits. The icons after a title copy its MBID; Ctrl-click opens it. Streaming platforms show as icons, your favourites first and the rest behind **+N**; a dotted icon has several links, right-click it for the list. When every track of a disc links to a platform, the disc's header shows it. The icon opens the release's link, else the release group's, else the disc's first track; its tooltip says which.
 
 The header's **Show** menu picks the columns: **Artist** shows by itself on a Various Artists release, **Tags** adds each recording's genres and tags.
 
