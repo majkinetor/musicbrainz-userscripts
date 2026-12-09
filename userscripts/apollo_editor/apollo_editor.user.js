@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.09.090645
+// @version      2026.12.09.124500
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -18133,23 +18133,43 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     if (!_deadLinks.size) return;
     linkRows().forEach(({ row, url }) => { const v = _deadLinks.get(url); if (v) markLinkRow(row, v.dead, v.code); });
   }
-  // open a relationship's edit dialog, tick "This relationship has ended", click Done
-  function setRelEnded(relRow) {
-    return new Promise(resolve => {
-      const edit = relRow.querySelector('button.edit-item'); if (!edit) { resolve(false); return; }
-      edit.click();
-      setTimeout(() => {
-        // #722 the dialog, its ended box and Done by class and field name (MB translates their text)
-        const dlg = [...document.querySelectorAll('form.external-link-relationship-dialog')].find(d => d.offsetParent !== null)
-          || [...document.querySelectorAll('.dialog.popover,[role="dialog"],.bubble')].find(d => d.offsetParent !== null && /relationship has ended|has ended/i.test(d.textContent));
-        if (!dlg) { resolve(false); return; }
+  // open a relationship's edit dialog, tick "This relationship has ended", click Done.
+  // #1175: no fixed delays — the first dialog after a page load comes up slower than the old 240 ms wait, so the
+  // first type of a link was skipped silently. Wait for the dialog, check the box took, wait for it to close; one
+  // dialog at a time (the link checks run three at once), and a row React replaced is found again by url + index.
+  const relDialog = () => [...document.querySelectorAll('form.external-link-relationship-dialog')].find(d => d.offsetParent !== null)
+    || [...document.querySelectorAll('.dialog.popover,[role="dialog"],.bubble')].find(d => d.offsetParent !== null && /relationship has ended|has ended/i.test(d.textContent));
+  const relWait = async (fn, ms = 3000) => { const t0 = Date.now(); for (;;) { const v = fn(); if (v || Date.now() - t0 > ms) return v; await new Promise(r => setTimeout(r, 50)); } };
+  let _relLock = Promise.resolve();
+  function setRelEnded(url, idx) {
+    const run = _relLock.then(async () => {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        let dlg = attempt > 1 ? relDialog() : null;   // the first try's dialog may have come up late: use it
+        if (!dlg) {
+          if (relDialog()) await relWait(() => !relDialog(), 2000);   // never open over another dialog
+          const L = linkRows().find(x => x.url === url); const relRow = L && L.rels[idx];
+          const edit = relRow && relRow.querySelector('button.edit-item');
+          if (!edit) { Log.cat('Release').warn('check links: no edit button for type ' + (idx + 1) + ' of ' + url); return false; }
+          edit.click();
+          // #722 the dialog, its ended box and Done by class and field name (MB translates their text)
+          dlg = await relWait(relDialog, 5000);
+        }
+        if (!dlg) { Log.cat('Release').debug('check links: dialog for type ' + (idx + 1) + ' of ' + url + ' did not open (attempt ' + attempt + ')'); continue; }
         const cb = dlg.querySelector('input[type=checkbox][name="period.ended"]')
           || [...dlg.querySelectorAll('input[type=checkbox]')].find(c => /ended/i.test((c.closest('label') || c.parentElement || {}).textContent || ''));
-        if (cb && !cb.checked) cb.click();
+        if (cb && !cb.checked) { cb.click(); await relWait(() => cb.checked, 1000); }
+        const ok = !!(cb && cb.checked);
         const done = dlg.querySelector('button.positive[type=submit]') || [...dlg.querySelectorAll('button')].find(b => /^\s*done\s*$/i.test(b.textContent));
-        setTimeout(() => { if (done) done.click(); resolve(!!cb); }, 70);
-      }, 240);
+        if (done) done.click();
+        await relWait(() => !dlg.isConnected || dlg.offsetParent === null, 2000);
+        Log.cat('Release').debug('check links: type ' + (idx + 1) + ' of ' + url + (ok ? ' marked ended' : ' — the ended box did not take'));
+        if (ok) return true;
+      }
+      Log.cat('Release').warn('check links: could not mark type ' + (idx + 1) + ' of ' + url + ' as ended');
+      return false;
     });
+    _relLock = run.catch(() => {});
+    return run;
   }
   /* -- #543 paste several external links at once ----------------------------
      majkinetor: "When multiple URLs are pasted, in (+) line, Apollo should add
@@ -18736,7 +18756,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       const r = await checkUrl(L.url);
       _deadLinks.set(L.url, { dead: r.dead, code: r.status });
       markLinkRow(L.row, r.dead, r.status);
-      if (r.dead && setEnded) { for (const rel of L.rels) await setRelEnded(rel); }
+      if (r.dead && setEnded) { for (let i = 0; i < L.rels.length; i++) await setRelEnded(L.url, i); }
       if (r.dead) dead++;
       done++; if (stat) stat.textContent = 'checked ' + done + '/' + links.length + (dead ? ' · ' + dead + ' dead' : '');
     } };
