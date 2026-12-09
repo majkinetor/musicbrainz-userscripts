@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.09.124500
+// @version      2026.12.09.232110
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -4288,6 +4288,8 @@ Click: open the label`;
   }
   let _tagDiscogsRunning = false, _tagDiscogsQueued = false;
   let _discMapFailed = false, _discMapRetried = false;   // #281: Discogs API unreachable → retry affordance
+  // what a slot's Discogs state renders from: a re-fill is needed only when this changes
+  const discSig = s => [s._discogsAddable, s._discogsChecked, s._discogsConflict, s._discogsMismatch, s._discogsPending, s._discogsUrl, s._discByPos].map(v => v && typeof v === 'object' ? JSON.stringify(v) : String(v)).join('|');
   async function tagDiscogsForAll() {
     if (!MODEL || SETTINGS.discogsUrlMatch === false) return;
     // #281: MB lazy-loads the rest of the tracks a beat after we start, which rebuilds
@@ -4328,7 +4330,7 @@ Click: open the label`;
           // single release artist only fills slot 0, NOT a track's feat. guests —
           // assigning the release artist to a guest slot caused false mismatches (#287).
           const durl = durls[i] || discogsFeatUrlFor(dmap, t.title, ti, total, s.creditedAs) || (!hasTrackArtists ? (relArtists[i] || null) : null);   // #442 feat credit
-          if (durl) { s._discByPos = !!(durls[i] && byPos); jobs.push([s, durl]); }
+          if (durl) { const sig0 = discSig(s); s._discByPos = !!(durls[i] && byPos); jobs.push([s, durl, t.mi, sig0]); }
         });
       });
       if (!jobs.length) {
@@ -4340,15 +4342,22 @@ Click: open the label`;
       }
       const firstCheck = _discVerifyUrl !== relUrl;
       if (firstCheck) { _discVerifyUrl = relUrl; Log.cat('Links').info('verifying', jobs.length, 'Discogs artist link(s) across', total, total === 1 ? 'track' : 'tracks', (posUsed ? `(${posUsed} matched by position)` : '') + '…'); }
-      let done = 0, lastRender = 0;
-      for (const [s, durl] of jobs) {
+      // Re-fill only the media whose slots changed, and space the progress re-fills by what they
+      // cost (at least 4x the last one), timed AFTER rendering: with dozens of open media a full
+      // re-fill every 300 ms ran back to back and blocked the tab.
+      const dirty = new Set();
+      const flush = () => { if (!dirty.size || isEditingNow()) return; const t0 = Date.now(); rerender(new Set(dirty)); dirty.clear(); renderCost = Date.now() - t0; };
+      let done = 0, lastRender = Date.now(), renderCost = 0;
+      for (const job of jobs) {
+        const [s, durl, mi] = job;
         await tagDiscogsAddable(s, durl);
+        const sig = discSig(s); if (sig !== job[3]) { job[3] = sig; dirty.add(mi); }
         if (firstCheck) Log.cat('Links').debug('Discogs:', (s.name || s.gid || 'slot'), '—', s._discogsPending ? 'pending (will re-check)' : !s._discogsAddable ? 'already linked' : discAddTooltip(s).split('\n')[0], s._discByPos ? '(matched by position)' : '');
         done++;
         // update rows + the progress text together, throttled — set the text AFTER
         // rerender so refreshStatus can't blank it
         const now = Date.now();
-        if (now - lastRender > 300) { if (!isEditingNow()) rerender(); setDiscProgress(`checking Discogs links ${done}/${jobs.length}…`); lastRender = now; }
+        if (now - lastRender > Math.max(300, renderCost * 4)) { flush(); setDiscProgress(`checking Discogs links ${done}/${jobs.length}…`); lastRender = Date.now(); }
       }
       // A slot whose lookup returned null (cold cache / a transient rate-limit) is
       // left "pending" and never shows in the badge — that's why the FIRST visit
@@ -4359,7 +4368,7 @@ Click: open the label`;
       const pend = jobs.filter(([s]) => s._discogsPending);
       if (pend.length) {
         let r = 0;
-        for (const [s, durl] of pend) { setDiscProgress(`re-checking Discogs links ${++r}/${pend.length}…`); await tagDiscogsAddable(s, durl); }
+        for (const job of pend) { const [s, durl, mi] = job; setDiscProgress(`re-checking Discogs links ${++r}/${pend.length}…`); await tagDiscogsAddable(s, durl); const sig = discSig(s); if (sig !== job[3]) { job[3] = sig; dirty.add(mi); } }
       }
       const addable = jobs.filter(([s]) => s._discogsAddable).length;
       const pendLeft = jobs.filter(([s]) => s._discogsPending).length;
@@ -4367,7 +4376,7 @@ Click: open the label`;
         ? `all ${jobs.length} artist link(s) already in MusicBrainz ✓`
         : `${addable} of ${jobs.length} link(s) can be added to MusicBrainz`) + (pendLeft ? ` (${pendLeft} pending)` : '');
       if (outcome !== _lastDiscCheck) { _lastDiscCheck = outcome; Log.cat('Links').info('Discogs:', outcome); }   // dedupe identical re-run results
-      if (!isEditingNow()) rerender();
+      flush();   // nothing changed (a warm re-run after a medium loads) = no re-fill at all
     } finally {
       _tagDiscogsRunning = false;
       // #281: if a rebuild raced us, re-run for the latest model (it repaints the
@@ -9500,7 +9509,16 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       if (el) { el._quietFocus = true; el.focus(); delete el._quietFocus; }
     };
   };
-  const rerender = () => { const restore = keepScroll(), refocus = keepSlotFocus(); _hlCur = null; renderRiArtist(true); if (ACTIVE.sections) ACTIVE.sections.forEach(s => fillRows(s.tbody, s.mi)); else if (ACTIVE.tbody) fillRows(ACTIVE.tbody); refreshStatus(); refocus(); restore(); };   // #685: re-filling the rows mustn't scroll the view
+  // mis (optional): a Set of medium indexes - only those per-medium sections are re-filled. A release
+  // with dozens of open media took ~300 ms per full re-fill, and a Discogs check re-filled every
+  // section several times a second, which froze the tab; it now re-fills only what changed.
+  const rerender = mis => {
+    const restore = keepScroll(), refocus = keepSlotFocus(); _hlCur = null; renderRiArtist(true);
+    dropRowPopups();
+    if (ACTIVE.sections) ACTIVE.sections.forEach(s => { if (!mis || mis.has(s.mi)) fillRows(s.tbody, s.mi); });
+    else if (ACTIVE.tbody) fillRows(ACTIVE.tbody);
+    refreshStatus(); refocus(); restore();
+  };   // #685: re-filling the rows mustn't scroll the view
   // our rendered row for a track, wherever it lives (a per-medium section or the floating panel)
   const rowEl = (mi, ti) => document.querySelector(`.tc-medsec tr[data-tk="${mi}:${ti}"], #tc-panel tr[data-tk="${mi}:${ti}"]`);
   // ↑/↓ : move to the same field in the prev/next ROW — but for the per-artist fields (search box,
@@ -10458,12 +10476,15 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
   });
   document.addEventListener('mousedown', sweepPops, true);
   document.addEventListener('keydown', sweepPops, true);
-  function fillRows(tbody, mi) {
-    // rebuilding rows detaches inputs — drop any open search/join popups so they can't orphan. Only
-    // the Tracklist's: a matching pass rebuilds the rows again and again, and this also shut the
-    // Label and release artist pickers on Release information the moment they opened
+  // rebuilding rows detaches inputs — drop any open search/join popups so they can't orphan. Only
+  // the Tracklist's: a matching pass rebuilds the rows again and again, and this also shut the
+  // Label and release artist pickers on Release information the moment they opened. Once per
+  // rerender, not once per medium: two document-wide queries per section added up on many media
+  function dropRowPopups() {
     document.querySelectorAll('.tc-acpop').forEach(p => { if (!(p._tcOwner && p._tcOwner.closest('#information'))) p.remove(); });
     if (!document.querySelector('.tc-acpop.tc-acsheet')) document.querySelectorAll('.tc-acsheet-hd').forEach(h => h.remove());   // a phone's sheet goes with its list
+  }
+  function fillRows(tbody, mi) {
     tbody.innerHTML = ''; let lastMi = -1, lastDataMi = -1; const multi = mediums().length > 1 && mi == null;
     const tracks = (mi == null) ? MODEL.tracks : MODEL.tracks.filter(t => t.mi === mi);
     tracks.forEach(t => {
