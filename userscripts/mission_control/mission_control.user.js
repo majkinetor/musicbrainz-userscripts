@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.06
+// @version      2026.12.09.174617
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -2457,7 +2457,7 @@ function paintInspector() {
         + fxOpenBtn(x);
     // #782: the track's versions on the platforms, the one most give first, what differs from the track's own title marked
     const platBody = x => x.versions.map(v => '<div class="mc-fxm">' + mini('<span data-tip="' + esc(v.title) + '">' + ccTitleDiff(v.title, t.title) + '</span>', ccIcons(v.keys))
-        + '<div class="mc-kv"><span>length</span><span>' + (ccLen(v.len) || '?') + '</span>' + (v.isrc ? '<span>ISRC</span><span class="mono">' + isrcHtml(v.isrc) + '</span>' : '') + '</div></div>').join('');
+        + '<div class="mc-kv">' + (v.credit && x.versions.some(o => o.cr && v.cr && o.cr !== v.cr) ? '<span>artists</span><span>' + esc(ccCredit(v.credit)) + '</span>' : '') + '<span>length</span><span>' + (ccLen(v.len) || '?') + '</span>' + (v.isrc ? '<span>ISRC</span><span class="mono">' + isrcHtml(v.isrc) + '</span>' : '') + '</div></div>').join('');
     // each credit names the sources that give it, when more than one source was read (#680)
     const chBody = x => (x.list || []).map(c => mini(esc(c.name), esc(c.role) + (c.sources && /,/.test(x.source || '') ? ' <span class="weak">· ' + esc(c.sources.join(', ')) + '</span>' : ''))).join('') || '<div class="weak" style="font-size:11.5px">no credits</div>';
     box.innerHTML = mbuHtml('<div class="mc-mini">Recording<a class="n" target="_blank" href="/recording/' + esc(t.rec) + '">' + esc((t.rec || '').slice(0, 8)) + '</a></div>'
@@ -5020,7 +5020,6 @@ function ccStyle() {
         + '.mcc-src{display:flex;align-items:center;gap:7px;padding:3px 4px;border-radius:5px;cursor:pointer}.mcc-src:hover{background:var(--mbu-bg-hover)}'
         + '.mcc-src input{margin:0;cursor:pointer;flex:none}.mcc-src>:not(.nm):not(.meta){flex:none}.mcc-src .nm{flex:1 0 auto;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mcc-src .meta{flex:0 1 auto;min-width:0;margin-left:auto;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:var(--mbu-text-weak);white-space:nowrap}'
         + '.mcc-src.off .nm{color:var(--mbu-text-weak)}.mcc-src .meta.err{color:var(--mbu-error)}.mcc-src .meta.busy{color:var(--mbu-info)}.mcc-src .meta.warn{color:var(--mbu-warn)}'
-        + '.mcc-src.source{cursor:default}'
         + '.mcc-icos{display:inline-flex;gap:2px;align-items:center;vertical-align:middle}.mcc-icos svg{display:block}.mcc-abbr{font-size:9px;font-weight:700;border:1px solid var(--mbu-border);border-radius:3px;padding:0 2px;line-height:12px}'
         + '.mcc-sect{background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:var(--mbu-radius-lg);margin:0 0 14px;overflow:hidden}'
         + '.mcc-sect-h{cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--mbu-accent-soft);border-bottom:1px solid var(--mbu-border)}.mcc-sect-h b{font-size:14px}.mcc-sect.closed>:not(.mcc-sect-h){display:none}.mcc-sect.closed .mcc-sect-h{border-bottom:0}.mcc-center svg.chev{flex:none;color:var(--mbu-text-dim);transition:transform .15s}.mcc-center [data-cc="sect"][aria-expanded="true"] svg.chev{transform:rotate(90deg)}.mcc-sect-h .hint{flex:1;font-size:12px;color:var(--mbu-text-dim)}'
@@ -5110,7 +5109,7 @@ function ccSeed() {
 }
 function ccBuildSources() {
     const src = CC.src, sk = ccKey(src.source), was = new Map(CC.sources.map(s => [s.key, s]));
-    const out = [{ key: sk, url: src.url, barcode: src.rel.barcode || null, tracks: ccCount(src.rel), role: 'source', take: true, read: { state: 'done', rel: src.rel, provider: src.platform } }];
+    const out = [{ key: sk, url: src.url, barcode: src.rel.barcode || null, tracks: ccCount(src.rel), role: 'source', take: was.has(sk) ? was.get(sk).take : true, hand: was.has(sk) ? was.get(sk).hand : undefined, read: { state: 'done', rel: src.rel, provider: src.platform } }];
     for (const f of CC.pc.findings) {
         if (!f.url || out.some(s => s.key === f.key)) continue;   // the source's own platform: the album read stands
         const old = was.get(f.key);
@@ -5274,16 +5273,19 @@ function ccTracks(reads) {
 // Platforms agree on a track when the title is the same (case and punctuation count: they matter
 // for the style guidelines), and so are the ISRC and the length within 1 s where both give one.
 // Lengths chain: 4:34, 4:35 and 4:36 are one version, as each is within 1 s of another.
+// #1179: so do the track's artists, in their order (their spelling and join phrases aside), where both give them.
+const ccCrKey = c => c && c.length ? c.map(a => ccNorm(a.name)).join('|') : null;
 function ccVersions(row) {
     const vs = [];
     row.tracks.slice().sort((a, b) => ccRank(a.key) - ccRank(b.key)).forEach(x => {
         // a platform's stray spaces (a trailing one) make no version of their own
-        const t = x.t, title = String(t.title || '').replace(/\s+/g, ' ').trim(), len = t.lengthMs || null, isrc = t.isrc ? t.isrc.toUpperCase() : null;
-        let v = vs.find(v => v.title === title && (!isrc || !v.isrc || v.isrc === isrc) && (!len || !v.lens.length || v.lens.some(l => Math.abs(l - len) <= 1000)));
-        if (!v) vs.push(v = { title, isrc: null, len: null, lens: [], keys: [], tracks: [] });
+        const t = x.t, title = String(t.title || '').replace(/\s+/g, ' ').trim(), len = t.lengthMs || null, isrc = t.isrc ? t.isrc.toUpperCase() : null, cr = ccCrKey(t.credit);
+        let v = vs.find(v => v.title === title && (!isrc || !v.isrc || v.isrc === isrc) && (!cr || !v.cr || v.cr === cr) && (!len || !v.lens.length || v.lens.some(l => Math.abs(l - len) <= 1000)));
+        if (!v) vs.push(v = { title, isrc: null, len: null, lens: [], cr: null, credit: null, keys: [], tracks: [] });
         if (len) v.lens.push(len);
         v.keys.push(x.key); v.tracks.push(t);
         v.isrc = v.isrc || isrc; v.len = v.len || len;
+        if (cr && !v.cr) { v.cr = cr; v.credit = t.credit; v.creditKey = x.key; }
     });
     vs.sort((a, b) => b.keys.length - a.keys.length || ccRank(a.keys[0]) - ccRank(b.keys[0]));
     return vs;
@@ -5309,8 +5311,12 @@ function ccDiff(v, w) {
     if (v.title !== w.title) out.push(String(v.title || '').toLowerCase() === String(w.title || '').toLowerCase() ? 'case' : ccNorm(v.title) === ccNorm(w.title) ? 'spelling' : 'the title');
     if (v.len && w.len && Math.abs(v.len - w.len) > 1000) out.push((v.len > w.len ? '+' : '−') + Math.round(Math.abs(v.len - w.len) / 1000) + ' s');
     if (v.isrc && w.isrc && v.isrc !== w.isrc) out.push('the ISRC');
+    if (ccCrDiffers(v, w)) out.push(v.cr.split('|').sort().join('|') === w.cr.split('|').sort().join('|') ? 'the artist order' : 'the artists');
     return out;
 }
+const ccCrDiffers = (v, w) => !!(v.cr && w.cr && v.cr !== w.cr);
+// a version's artists, shown on every version of a track whose versions differ in them
+const ccCrNote = (vs, v, w) => v.credit && vs.some(o => ccCrDiffers(o, w)) ? ' <span class="weak">· ' + esc(ccCredit(v.credit)) + '</span>' : '';
 // #792: a platform taken on its track count alone (no barcode) may be another album with as many
 // tracks. Once read, its tracks are lined up by position with the release's (on a probe) or the
 // source's (a consolidation). With lengths to compare (on at least half the tracks), they decide: it is
@@ -5463,10 +5469,11 @@ function ccModel() {
 
 /* the release the editor is seeded with */
 
-// Each artist of a credit with its links on every platform read: the source's link stays the
-// credit's own (url); the others go in alt, with their platform, for Apollo to try.
-function ccLinked(credit, credits) {
-    const srcKey = CC.sources[0].key;
+// Each artist of a credit with its links on every platform read: the anchor's link (the first
+// platform taken in, the source unless it's left out, #1178) stays the credit's own (url); the
+// others go in alt, with their platform, for Apollo to try.
+function ccLinked(credit, credits, anchor) {
+    const srcKey = anchor || CC.sources[0].key;
     return (credit || []).map(a => {
         const links = [];
         credits.forEach(({ key, provider, credit: c }) => (c || []).forEach(b => {
@@ -5486,12 +5493,13 @@ function ccLabels(f) {
     return labels;
 }
 function ccSeedRel(m) {
-    const f = m.fields, src = CC.src.rel, srcKey = CC.sources[0].key;
+    // #1178: the first platform taken in anchors the release, the source unless it's left out
+    const f = m.fields, a0 = m.reads[0], src = a0.read.rel, srcKey = a0.key, anchor = srcKey;
     const provOf = k => { const s = CC.sources.find(x => x.key === k); return (s && s.read.provider) || CC.src.platform; };
     const relOf = k => { const s = CC.sources.find(x => x.key === k); return s && s.read.rel; };
     const releaseCredits = m.reads.map(s => ({ key: s.key, provider: s.read.provider || CC.src.platform, credit: s.read.rel.credit }));
     const winRel = g => (g ? relOf(g.keys[0]) : null) || src;
-    const credit = ccLinked(f.artist.win ? f.artist.win.data : src.credit, releaseCredits);
+    const credit = ccLinked(f.artist.win ? f.artist.win.data : src.credit, releaseCredits, anchor);
     const dateRel = winRel(f.date.win);
     const labels = ccLabels(f);
     const typeG = f.type.win;
@@ -5512,10 +5520,12 @@ function ccSeedRel(m) {
         own.forEach(u => { if (!urls.some(x => x.url === u.url && x.linkType === u.linkType)) urls.push({ url: u.url, linkType: u.linkType }); });
     });
     function ccSeedTrack(r) {
+        // #1179: the artists of the version taken, from its highest-ranked platform that gives them
         const v = r.win, first = r.tracks.find(x => v.keys.includes(x.key) && x.t.title === v.title) || r.tracks[0];
+        const crT = (v.credit && r.tracks.find(x => x.key === v.creditKey)) || r.tracks.find(x => x.t.credit && x.t.credit.length) || first;
         const credits = r.tracks.map(x => ({ key: x.key, provider: provOf(x.key), credit: x.t.credit }));
         const srcT = r.tracks.find(x => x.key === srcKey);
-        return { title: v.title, lengthMs: v.len, isrc: v.isrc, url: srcT ? srcT.t.url : first.t.url, credit: ccRespell(ccLinked(first.t.credit, credits)) };
+        return { title: v.title, lengthMs: v.len, isrc: v.isrc, url: srcT ? srcT.t.url : first.t.url, credit: ccRespell(ccLinked(crT.t.credit, credits, anchor)) };
     }
     // a track artist who is also a release artist takes the release artist's chosen spelling (#1164):
     // the track credit comes from one platform, the release credit from the vote
@@ -5585,7 +5595,7 @@ function ccMarkdown() {
     m.tracks.rows.forEach((r, i) => {
         const w = r.win;
         out.push('| ' + (i + 1) + ' | ' + cell(w.title) + ' | ' + ccLen(w.len) + ' | ' + (w.isrc || '') + ' | ' + who(w.keys) + ' | '
-            + r.versions.filter(v => v !== w).map(v => cell(v.title) + ' ' + ccLen(v.len) + ' ' + (v.isrc || '') + ' (' + who(v.keys) + ')').join('<br>') + ' |');
+            + r.versions.filter(v => v !== w).map(v => cell(v.title) + (ccCrDiffers(v, w) ? ' · ' + cell(ccCredit(v.credit)) : '') + ' ' + ccLen(v.len) + ' ' + (v.isrc || '') + ' (' + who(v.keys) + ')').join('<br>') + ' |');
     });
     m.tracks.extras.forEach(x => out.push('| + | ' + cell(x.versions[0].title) + ' | ' + ccLen(x.versions[0].len) + ' | ' + (x.versions[0].isrc || '') + ' | ' + who(x.versions[0].keys) + ' | only there' + (CC.extraTake[x.id] ? ', taken' : ', left out') + ' |'));
     return out.join('\n');
@@ -5614,9 +5624,10 @@ function ccPaintSteps() {
         : ccStepHtml('', 'Source', src ? esc(ccName(src.key)) + ' · ' + src.tracks + ' tracks' : '—', src ? ccIco(src.key, 16) : '');
     box.innerHTML = mbuHtml(srcStep + '<span class="mcc-arrow">→</span>' + pc + '<span class="mcc-arrow">→</span>' + fc);
 }
-// the format the release would get: the source's media, as the seed gives them
+// the format the release would get: the media of the first platform taken in (#1178), as the seed gives them
 function ccFormat() {
-    const md = CC.src && CC.src.rel && Array.isArray(CC.src.rel.mediums) ? CC.src.rel.mediums : [];
+    const a0 = ccRead()[0], rel = a0 ? a0.read.rel : CC.src && CC.src.rel;
+    const md = rel && Array.isArray(rel.mediums) ? rel.mediums : [];
     return md.map(m => m.format || 'Digital Media').join(' + ') || 'Digital Media';
 }
 function ccPaintHeader() {
@@ -5638,7 +5649,7 @@ function ccPaintHeader() {
 // "Digital, the release is CD" → "Digital, not CD"
 const ccMismatch = list => list.map(x => String(x).replace(/, the release (?:has|is) /, ', not ')).join(' · ');
 // #1088: a lane is one barcode, so Platform Check's hold (another barcode than the source's) doesn't keep a platform out of it
-const ccLaneTakes = l => l.list.filter(s => s.role !== 'source' && !(s.mismatch && s.mismatch.length) && !s.read.other && s.read.state !== 'failed');
+const ccLaneTakes = l => l.list.filter(s => !(s.mismatch && s.mismatch.length) && !s.read.other && s.read.state !== 'failed');
 function ccSideHtml() {
     if (!CC.src) return '';
     const lanes = ccLanes();
@@ -5648,7 +5659,7 @@ function ccSideHtml() {
         // majkinetor: take all in sits right of the barcode (or "no barcode")
         const head = l.bc ? '<span class="mcc-bc' + (l.own ? ' own' : '') + '" data-tip="' + (l.own ? 'The source\'s barcode' : 'Another barcode\nAnother release') + '">' + esc(l.shown) + '</span>' : l.own ? '<span class="mcc-lane-note">no barcode</span>' : '';   // the other no-barcode lane's note says it
         const picks = ccLaneTakes(l), n = picks.filter(s => s.take).length;
-        const allBtn = picks.length ? '<button type="button" class="mc-all" data-cc="lane-all" data-bc="' + esc(l.bc) + '" data-tip="' + esc('Take every platform in this group in, or leave them all out' + (l.list.some(s => s.role !== 'source' && !picks.includes(s)) ? '\nNot the ones with an issue: another track count or format, read as another release, or a failed read.' : '')) + '">'
+        const allBtn = picks.length ? '<button type="button" class="mc-all" data-cc="lane-all" data-bc="' + esc(l.bc) + '" data-tip="' + esc('Take every platform in this group in, or leave them all out' + (l.list.some(s => !picks.includes(s)) ? '\nNot the ones with an issue: another track count or format, read as another release, or a failed read.' : '')) + '">'
             + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>' : '';
         h += '<div class="mcc-lane" data-bc="' + esc(l.bc) + '">' + (head || allBtn ? '<div class="mcc-lane-hd">' + head + allBtn + '</div>' : '');
         if (!l.own && l.bc) h += '<div class="mcc-lane-note">another release</div>';
@@ -5656,7 +5667,7 @@ function ccSideHtml() {
         // #1088: take all in, as on a release page: never a platform with an issue (another track count or format, read as another release, a failed read)
         l.list.forEach(s => {
             const r = s.read;
-            const meta = s.role === 'source' ? ['', 'source · ' + s.tracks + ' tracks']
+            const meta = s.role === 'source' ? ['', 'source · ' + (s.take ? s.tracks + ' tracks' : 'left out')]
                 : !s.take ? [r.other ? 'warn' : '', r.other || (s.mismatch && s.mismatch.length ? ccMismatch(s.mismatch) : s.tracks != null ? s.tracks + ' tracks' : '')]
                 : !ccReadable(s.key) ? ['warn', 'link only']
                 : r.state === 'reading' ? ['busy', 'reading' + (r.total ? ' ' + r.n + '/' + r.total : '…')]
@@ -5664,10 +5675,10 @@ function ccSideHtml() {
                 : r.state === 'failed' ? ['err', 'failed']
                 : r.state === 'done' ? ['', ccCount(r.rel) + ' tracks' + (r.rel.mediums.some(md => md.tracks.some(t => t.isrc)) ? ' · ISRCs' : '')]
                 : ['', s.tracks != null ? s.tracks + ' tracks' : ''];
-            const tip = s.role === 'source' ? 'The album First Contact read\n' + s.url
+            const tip = s.role === 'source' ? 'The album First Contact read' + (s.take ? '' : '\nLeft out: it still finds the other platforms, but gives the release nothing') + '\n' + s.url
                 : (meta[1] ? meta[1] + '\n' : '') + (CC_UNREAD[s.key] || (r.state === 'failed' ? 'Reading it failed: ' + r.error : s.why || '')) + '\n' + s.url;   // the note in full: the row may cut it short
             h += '<label class="mcc-src' + (s.take ? '' : ' off') + (s.role === 'source' ? ' source' : '') + '" data-tip="' + esc(tip.trim()) + '">'
-                + '<input type="checkbox" data-cc="take" data-k="' + esc(s.key) + '"' + (s.take ? ' checked' : '') + (s.role === 'source' ? ' disabled' : '') + '>'
+                + '<input type="checkbox" data-cc="take" data-k="' + esc(s.key) + '"' + (s.take ? ' checked' : '') + '>'
                 + ccIco(s.key, 15) + '<span class="nm"><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(ccName(s.key)) + '</a></span><span class="meta ' + meta[0] + '">' + esc(meta[1]) + '</span></label>';
         });
         h += '</div>';
@@ -5732,7 +5743,7 @@ function ccTracksHtml(m) {
             + '<td>' + ccIcons(w.keys, '') + '</td><td class="vers">' + (many ? '<span class="mcc-chip warn">' + r.versions.length + ' versions</span>' : '') + '</td></tr>';
         if (many && op) r.versions.forEach(v => {
             const d = v === w ? [] : ccDiff(v, w);
-            h += '<tr class="ver' + (v === w ? ' on' : '') + '" data-cc="ver" data-r="' + r.id + '" data-k="' + esc(v.keys[0]) + '"><td></td><td><span class="r"></span>' + ccTitleDiff(v.title, w.title) + (d.length ? ' <span class="why">· ' + esc(d.join(', ')) + '</span>' : '') + '</td>'
+            h += '<tr class="ver' + (v === w ? ' on' : '') + '" data-cc="ver" data-r="' + r.id + '" data-k="' + esc(v.keys[0]) + '"><td></td><td><span class="r"></span>' + ccTitleDiff(v.title, w.title) + ccCrNote(r.versions, v, w) + (d.length ? ' <span class="why">· ' + esc(d.join(', ')) + '</span>' : '') + '</td>'
                 + '<td class="len">' + (v.len && w.len && Math.abs(v.len - w.len) > 1000 ? '<span class="hl">' + ccLen(v.len) + '</span>' : ccLen(v.len)) + '</td><td class="isrc">' + (v.isrc && w.isrc && v.isrc !== w.isrc ? '<span class="hl">' + isrcHtml(v.isrc) + '</span>' : v.isrc ? isrcHtml(v.isrc) : 'none') + '</td><td>' + ccIcons(v.keys, 'take this version') + '</td><td></td></tr>';
         });
     });
@@ -5775,7 +5786,7 @@ function ccPaintInspector() {
             const len = !on && v.len && w.len && Math.abs(v.len - w.len) > 1000 ? hl(ccLen(v.len)) : esc(ccLen(v.len) || '?:??');
             const isrc = !v.isrc ? (on || !w.isrc ? 'no ISRC' : hl('no ISRC')) : !on && w.isrc && v.isrc !== w.isrc ? '<span class="hl">' + isrcHtml(v.isrc) + '</span>' : isrcHtml(v.isrc);
             h += '<div class="mcc-ver' + (on ? ' on' : '') + '"' + (on || r.versions.length < 2 ? '' : ' data-cc="ver" data-r="' + esc(r.id) + '" data-k="' + esc(v.keys[0]) + '" data-tip="Take this version"') + '>'
-                + '<span class="r"></span><div class="t">' + title + '</div><span class="n">' + (on ? 'taken · ' : '') + v.keys.length + '</span>'
+                + '<span class="r"></span><div class="t">' + title + ccCrNote(r.versions, v, w) + '</div><span class="n">' + (on ? 'taken · ' : '') + v.keys.length + '</span>'
                 + '<div class="m"><span class="mono">' + len + ' · ' + isrc + '</span><span class="i" data-tip="' + esc(v.keys.map(ccName).join(', ')) + '">' + ccIcons(v.keys) + '</span></div></div>';
         });
         h += '</div>';
@@ -5829,7 +5840,7 @@ function ccOnClick(e) {
     switch (a.dataset.cc) {
         case 'take': {
             const s = CC.sources.find(x => x.key === a.dataset.k);
-            if (!s || s.role === 'source') return;
+            if (!s) return;
             s.take = a.checked; s.hand = true;
             Log.cat('Consolidation').info(ccName(s.key) + (s.take ? ' taken in' : ' left out') + ' by hand');
             if (s.take) ccReadTaken(); else ccPaint();
