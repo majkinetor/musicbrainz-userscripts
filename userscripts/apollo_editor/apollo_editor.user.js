@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.06
+// @version      2026.12.09.090645
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -4106,7 +4106,7 @@ Click: open the label`;
   // can have it added (⚠ when another artist owns it); an unmatched slot whose link nobody owns
   // can create its artist with it.
   async function tagPlatformAddable(slot, url) {
-    slot._platUrl = url || null; slot._platAddable = false; slot._platConflict = null;
+    slot._platUrl = url || null; slot._platAddable = false; slot._platConflict = null; slot._platAlt = [];
     if (!url) return;
     if (slot.gid && SPECIAL_PURPOSE_ARTISTS.has(slot.gid)) return;   // never link a special-purpose artist (#306)
     const hits = await resolveByPlatformUrl(url);
@@ -4118,7 +4118,13 @@ Click: open the label`;
       return;
     }
     slot._platAddable = hits.length === 0;
-    if (hits.length) slot._platConflict = hits[0];
+    if (hits.length) { slot._platConflict = hits[0]; return; }
+    // #1169: the artist's links on the other platforms Mission Control read, which no artist has
+    // yet, go into a created artist too
+    const alt = (_fcSame.get(url) || []).filter(u => !/(^|\.)discogs\.com\//i.test(u));
+    if (!alt.length) return;
+    const owners = await resolvePlatformUrls(alt);
+    slot._platAlt = alt.filter(u => { const o = owners.get(u); return o && !o.length; });
   }
   let _tagPlatRunning = false, _tagPlatQueued = false;
   async function tagPlatformForAll() {
@@ -4149,7 +4155,12 @@ Click: open the label`;
   }
   function platAddTooltip(s) {
     const p = platformOf(s._platUrl) || { name: 'platform' }, conf = s._platConflict, who = s.name || 'this artist';
-    if (!(s.committed && s.gid)) return linkOfferTip(`Create this artist with its ${p.name} link`, s._platUrl, '', 'create it');
+    if (!(s.committed && s.gid)) {
+      const more = (s._platAlt || []).map(u => (platformOf(u) || { name: 'platform' }).name);   // #1169
+      const names = [p.name, ...new Set(more.filter(n => n !== p.name))];
+      const what = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' links' : p.name + ' link';
+      return linkOfferTip(`Create this artist with its ${what}`, s._platUrl, '', 'create it');
+    }
     return linkOfferTip(`Add the ${p.name} link to ${who}${conf ? ' anyway' : ''}`, s._platUrl, conf ? `It is linked to ${conf.name} already` : '', 'add it');
   }
   // add the slot's platform link to its artist (an edit of the artist), or create the artist with it
@@ -5469,12 +5480,14 @@ Click: open the label`;
     if (discogsUrl) { url += `&edit-artist.url.0.text=${encodeURIComponent(discogsUrl)}&edit-artist.url.0.link_type_id=${DISCOGS_ARTIST_LINK_TYPE}`; _discogsResolveCache.delete(discogsUrl); }
     // #651: and First Contact's platform link, unless another artist already has it
     const platUrl = slot && slot._platUrl && !slot._platConflict && slot._platUrl !== discogsUrl ? slot._platUrl : null;
-    if (platUrl) {
-      const k = discogsUrl ? 1 : 0, pt = (platformOf(platUrl) || {}).artistLinkType;
-      url += `&edit-artist.url.${k}.text=${encodeURIComponent(platUrl)}` + (pt ? `&edit-artist.url.${k}.link_type_id=${pt}` : '');
-      forgetPlatformUrl(platUrl);
-      Log.cat('Create').info('seeding the', (platformOf(platUrl) || { name: 'platform' }).name, 'link', platUrl);
-    }
+    // #1169: and the same artist's links on the other platforms, which no artist has yet
+    const platUrls = platUrl ? [platUrl, ...(slot._platAlt || []).filter(u => u !== discogsUrl && u !== platUrl)] : [];
+    platUrls.forEach((u, i) => {
+      const k = (discogsUrl ? 1 : 0) + i, pt = (platformOf(u) || {}).artistLinkType;
+      url += `&edit-artist.url.${k}.text=${encodeURIComponent(u)}` + (pt ? `&edit-artist.url.${k}.link_type_id=${pt}` : '');
+      forgetPlatformUrl(u);
+      Log.cat('Create').info('seeding the', (platformOf(u) || { name: 'platform' }).name, 'link', u);
+    });
     url += `&edit-artist.edit_note=${encodeURIComponent(entityActionNote('Created this artist'))}`;   // proper attribution on the created artist
     const token = (slot && ART_CHANNEL) ? ('tc-' + Date.now() + '-' + (++_createSeq)) : null;
     // #273: right-click → create SILENTLY in a background tab and auto-submit.
