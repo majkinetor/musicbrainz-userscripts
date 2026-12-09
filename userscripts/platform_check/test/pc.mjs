@@ -22,6 +22,9 @@ export async function openPc(page, inject, { release, replay = null, links = nul
   // never the live store, which answers a robot with a captcha page, and no fixture records it. An empty page
   // is what it finds here.
   if (replay) answerGm(page.context(), ({ url }) => /^https:\/\/www\.amazon\.[a-z.]+\//.test(url) ? { status: 200, body: '<!doctype html><html><body><div class="s-main-slot"></div></body></html>' } : null);
+  // Juno's search (#1173) came after the fixtures were recorded, and it answers a robot with
+  // Cloudflare's check: an empty results page here, as for Amazon
+  if (replay) answerGm(page.context(), ({ url }) => /^https:\/\/www\.juno\.co\.uk\/search\//.test(url) ? { status: 200, body: '<!doctype html><html><body></body></html>' } : null);
   if (links) editLinks(page.context(), ws, links);
   if (before) await before();   // after the replay: an answerGm registered here is asked first
   for (let a = 1; ; a++) {
