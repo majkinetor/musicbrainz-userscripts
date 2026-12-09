@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.09.145932
+// @version      2026.12.09.164307
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -19892,8 +19892,9 @@ async function histLoad(n, all) {
             if (!esIsSearch(d.id)) d.edits.sort((a, b) => b.id - a.id); d.more = x.next && fresh.length > 0;
             LOG.debug(`History ${d.id}: page ${p} gave ${x.edits.length} edits, ${fresh.length} new, ${d.edits.length} in all${d.more ? '' : ', no more pages'}`);
             render();
-            // enough once past the target, unless this page was all one burst that may go on
-            if (!all && d.edits.length >= target) { const b = histBursts(d.edits), l = b[b.length - 1]; if (l.es.length < x.edits.length || !x.edits.length) break; }
+            // enough once past the target, unless this page was all one burst that may go on: only grouped by burst, and one more
+            // batch at most, since one editor's search is often a single burst and went on to all 20 pages (1,000 edits) at once
+            if (!all && d.edits.length >= target) { const b = histBursts(d.edits), l = b[b.length - 1]; if (d.grp !== 'burst' || d.edits.length >= target + H_MIN || l.es.length < x.edits.length || !x.edits.length) break; }
         }
     } catch (e) { relGet(); LOG.err('Loading the history of ' + d.id + ' failed: ' + e.message); d.err = e.message; }
     d.busy = false; LOG.info(`History ${d.id}: ${d.edits.length} edits${d.more ? ', more to load' : ', all loaded'}`); if (n === showing && data === d) render();
