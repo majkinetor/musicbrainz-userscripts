@@ -4,6 +4,17 @@ import { test, check, until, SANDBOX } from '../../../dev/test/harness.mjs';
 
 const RELEASE = 'ec116461-5b0d-4c98-bb44-a4de5de63076';
 
+// Ctrl+K, again until the palette shows: a press before the bundle's members have all started is lost
+// (the nightly of 2026-12-05 and 2026-12-09)
+async function openPalette(page) {
+  for (let i = 0; i < 6 && !(await page.locator('#st-pal-q').isVisible()); i++) {
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('Control+k');
+    await page.locator('#st-pal-q').waitFor({ timeout: 2500 }).catch(() => {});
+  }
+  await page.waitForSelector('#st-pal-q', { timeout: 1000 });
+}
+
 test.use({ gm: { name: 'String Theory', values: { 'string_theory.off': ['event_horizon'] } } });
 
 test('Open ISRC Scout opens an empty window on a page with no release, and takes a pasted release', { tag: ['@sandbox'] }, async ({ page, inject }) => {
@@ -11,9 +22,7 @@ test('Open ISRC Scout opens an empty window on a page with no release, and takes
   await page.goto(`${SANDBOX}/search/edits`, { waitUntil: 'load', timeout: 60000 });
   await inject('string_theory');
   check(!(await page.$('#ii-modal')), 'Scout does not run on a page with no release');
-  await page.locator('body').click({ position: { x: 5, y: 5 } });
-  await page.keyboard.press('Control+k');
-  await page.waitForSelector('#st-pal-q', { timeout: 10000 });
+  await openPalette(page);
   await page.keyboard.type('Open ISRC Scout');
   const first = await until(() => page.$$eval('#st-pal-list .st-pal-i .st-pal-l', ls => ls.map(l => l.textContent)), l => l[0] === 'Open ISRC Scout', { timeout: 5000 });
   check(first[0] === 'Open ISRC Scout', `the palette has the command (${first.slice(0, 3)})`);
@@ -40,9 +49,7 @@ test('Open ISRC Scout opens an empty window on a page with no release, and takes
   check(!st.pane && st.win, `the settings close, the window stays (${JSON.stringify(st)})`);
   // the palette again: the running copy opens its window, no second one starts
   await page.keyboard.press('Escape');
-  await page.locator('body').click({ position: { x: 5, y: 5 } });
-  await page.keyboard.press('Control+k');
-  await page.waitForSelector('#st-pal-q', { timeout: 10000 });
+  await openPalette(page);
   await page.keyboard.type('Open ISRC Scout');
   await page.keyboard.press('Enter');
   const again = await until(() => page.evaluate(() => ({ open: !!document.querySelector('#ii-modal.open'), n: document.querySelectorAll('#ii-modal').length })), a => a.open, { timeout: 10000 });
