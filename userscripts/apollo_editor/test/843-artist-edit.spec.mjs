@@ -153,7 +153,8 @@ test('the work, recording and event edit pages get the links column and the name
     check(s.plain, `${kind}: the form has Apollo's layout`);
     check(s.bar, `${kind}: Apollo's header bar is there`);
     check(await page.evaluate(() => ![...document.querySelectorAll('p')].some(p => p.offsetParent && p.querySelector(':scope > a[href*="/doc/"]') && /information/i.test(p.textContent) && !p.closest('form'))), `${kind}: no "For more information" line`);
-    if (kind === 'recording') check(await page.evaluate(() => !!document.querySelector('#artist-credit-editor')?.offsetParent), 'recording: the Artist field shows');
+    // the recording's Artist field is Apollo's artist cell (cf3ac8cf4), MusicBrainz's own editor hidden behind it
+    if (kind === 'recording') { const a = await until(() => page.evaluate(() => ({ cell: !!document.querySelector('table.tc-rg-arttbl')?.offsetParent, slot: document.querySelectorAll('table.tc-rg-arttbl .tc-aslot, #information .tc-ri-art .tc-aslot').length, mb: !!document.querySelector('#artist-credit-editor')?.offsetParent })), v => v.cell && v.slot > 0 && !v.mb); check(a.cell && a.slot > 0, `recording: Apollo's artist cell shows (${JSON.stringify(a)})`); check(!a.mb, "recording: MusicBrainz's Artist editor is hidden behind it"); }
     await page.fill(`[id="id-edit-${kind}.name"]`, 'A  B');
     check(await until(() => page.evaluate(() => document.querySelectorAll('.tc-jp').length), n => n > 0) > 0, `${kind}: the name's double space is marked`);
     await attachShot(testInfo, page, kind + '-edit');
