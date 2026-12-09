@@ -1,4 +1,4 @@
-import { test, check, SANDBOX, pristine, requireLogin, attachShot } from '../../../dev/test/harness.mjs';
+import { test, check, until, keptLog, forgetKeptLog, SANDBOX, pristine, requireLogin, attachShot } from '../../../dev/test/harness.mjs';
 import { apolloGm } from './ap.mjs';
 
 test.use({ gm: apolloGm(null, { persist: true }) });
@@ -6,7 +6,7 @@ test.use({ gm: apolloGm(null, { persist: true }) });
 test('suggest locales as hints, apply one or all, preserve choices and save applied values', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
   const { mbid } = await pristine(page, 'artist');
   await page.goto(`${SANDBOX}/artist/${mbid}/add-alias`); await requireLogin(page);
-  await page.evaluate(() => localStorage.removeItem('apollo:session:current'));
+  await forgetKeptLog(page, 'apollo:session:');
   await inject('apollo_editor');
   const row = i => page.locator('.tc-al-row').nth(i);
   const locale = i => row(i).locator('.tc-al-l').getAttribute('data-v');
@@ -17,10 +17,7 @@ test('suggest locales as hints, apply one or all, preserve choices and save appl
   check(await row(3).locator('.tc-al-l').getAttribute('placeholder') === '' && await row(5).locator('.tc-al-t').getAttribute('placeholder') === null, 'no hint for an uncertain name, no Type placeholder');
   await row(0).getByRole('button', { name: 'Recognize locale', exact: true }).click();
   check(await locale(0) === 'en', 'single-row recognition maps English to a supported base locale');
-  check(await page.evaluate(() => {
-    const id = localStorage.getItem('apollo:session:current');
-    return !!id && (localStorage.getItem('apollo:session:' + id) || '').includes('locale recognized');
-  }), 'recognition is retained in Apollo’s latest log');
+  check((await until(() => keptLog(page, 'apollo:session:'), v => v.includes('locale recognized'))).includes('locale recognized'), 'recognition is retained in Apollo’s latest log');
   if (!await row(0).getByRole('button', { name: 'Clear locale', exact: true }).count()) { check(false, 'a set locale offers a clear action'); return; }
   await row(2).locator('.tc-al-l').fill('de'); await row(2).locator('.tc-al-l').dispatchEvent('change');
   await row(0).getByRole('button', { name: 'Recognize locale', exact: true }).click({ button: 'right' });
@@ -39,10 +36,8 @@ test('suggest locales as hints, apply one or all, preserve choices and save appl
   await page.screenshot({ path: 'dev/_locale-recognition.png' });
   await page.locator('#tc-al-enter').click();
   await page.locator('.tc-al-msg').filter({ hasText: '6 edits entered' }).waitFor();
-  check(await page.evaluate(() => {
-    const id = localStorage.getItem('apollo:session:current'), log = localStorage.getItem('apollo:session:' + id) || '';
-    return log.includes('locale cleared') && log.includes('alias submission');
-  }), 'clearing and submission remain in the saved log');
+  const both = v => v.includes('locale cleared') && v.includes('alias submission');
+  check(both(await until(() => keptLog(page, 'apollo:session:'), both)), 'clearing and submission remain in the saved log');
   await page.goto(`${SANDBOX}/artist/${mbid}/aliases`); await inject('apollo_editor');
   await page.locator('.tc-al-row').nth(6).waitFor();
   const saved = await page.locator('.tc-al-row').evaluateAll(es => Object.fromEntries(es.map(e => [e.querySelector('.tc-al-n').value, e.querySelector('.tc-al-l').dataset.v])));

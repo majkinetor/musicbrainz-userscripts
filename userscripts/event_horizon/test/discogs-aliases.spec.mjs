@@ -1,4 +1,4 @@
-import { test, check, requireLogin, answerGm, attachShot } from '../../../dev/test/harness.mjs';
+import { test, check, until, keptLog, forgetKeptLog, requireLogin, answerGm, attachShot } from '../../../dev/test/harness.mjs';
 
 test.use({ gm: { name: 'Event Horizon' } });
 
@@ -12,7 +12,7 @@ for (const mode of ['popup', 'page']) {
     });
     await page.goto(`https://test.musicbrainz.org/artist/${artist}${mode === 'page' ? '/aliases' : ''}`);
     await requireLogin(page);
-    await page.evaluate(() => localStorage.removeItem('apollo:session:current'));
+    await forgetKeptLog(page, 'apollo:session:');
     await inject('event_horizon');
     if (mode === 'popup') await page.locator('button.eh-edit[data-aliases]').first().click();
     const box = page.locator(mode === 'popup' ? '#eh-aliases #tc-alias' : '#s-ali #tc-alias');
@@ -24,10 +24,8 @@ for (const mode of ['popup', 'page']) {
     check(await box.locator('.tc-al-new .tc-al-source').getAttribute('href') === 'https://www.discogs.com/artist/82730', 'the source link belongs to the imported row');
     await box.locator('.tc-al-new .tc-al-detect').click();
     check(await box.locator('.tc-al-new .tc-al-l').getAttribute('data-v') === 'en', 'the shared detector works in this Event Horizon editor');
-    check(await page.evaluate(() => {
-      const id = localStorage.getItem('apollo:session:current'), log = localStorage.getItem('apollo:session:' + id) || '';
-      return log.includes('locale recognized') && log.includes('Alias editor hosted by Event Horizon');
-    }), 'Event Horizon alias work is retained in Apollo’s history');
+    const both = v => v.includes('locale recognized') && v.includes('Alias editor hosted by Event Horizon');
+    check(both(await until(() => keptLog(page, 'apollo:session:'), both)), 'Event Horizon alias work is retained in Apollo’s history');
     await box.locator('.tc-al-new .tc-al-clear').click();
     check(await box.locator('.tc-al-new .tc-al-l').getAttribute('data-v') === '', 'the clear action works in this Event Horizon view');
     check((await box.locator('.tc-al-note').inputValue()).includes('https://www.discogs.com/artist/'), 'the edit note cites the linked artist');

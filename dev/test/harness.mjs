@@ -66,6 +66,25 @@ export async function until(read, ok = Boolean, o = {}) {
   }
 }
 
+// A log's kept history (#1168) is in IndexedDB ('mbu-log'), with what a closing page spilled
+// in localStorage, which wins. keptLog reads the last kept session of `prefix` ('apollo:session:')
+// as its stored text ('' when none); forgetKeptLog drops the pointer to it, so a spec reads only
+// the session it starts. A write to IndexedDB lands a moment after the line: read it with until().
+const idbLog = (page, prefix, op) => page.evaluate(({ prefix, op }) => new Promise(ok => {
+  const q = indexedDB.open('mbu-log', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('s');
+  q.onerror = () => ok('');
+  q.onsuccess = () => {
+    const d = q.result, st = d.transaction('s', op === 'forget' ? 'readwrite' : 'readonly').objectStore('s');
+    const done = v => { d.close(); ok(v); };
+    if (op === 'forget') { localStorage.removeItem(prefix + 'current'); st.delete(prefix + 'current').onsuccess = () => done(''); return; }
+    const get = (k, then) => { const ls = localStorage.getItem(k); if (ls != null) return then(ls); st.get(k).onsuccess = e => then(e.target.result); };
+    get(prefix + 'current', id => id ? get(prefix + id, v => done(v == null ? '' : typeof v === 'string' ? v : JSON.stringify(v))) : done(''));
+  };
+}), { prefix, op });
+export const keptLog = (page, prefix) => idbLog(page, prefix, 'read');
+export const forgetKeptLog = (page, prefix) => idbLog(page, prefix, 'forget');
+
 // idle(), and first until the page's network has gone quiet: for MusicBrainz's release
 // editor, which loads a medium's tracks when its tab opens and re-renders as they arrive.
 export async function settled(page, { timeout = 30_000 } = {}) {
