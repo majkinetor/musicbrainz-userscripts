@@ -10,11 +10,11 @@ test('a Tidal album: UPC, type, ISRCs, every artist with its Tidal link', { tag:
   await inject('first_contact', { waitFor: '__fcTest' });
   const { rel, ids } = await page.evaluate(async () => {
     const td = window.__fcTest.providers.find(p => p.id === 'tidal');
-    const ids = ['/album/211822890', '/browse/album/211822890', '/album/211822890/', '/track/211822891', '/artist/8847'].map(pathname => td.albumId({ pathname }));
+    const ids = ['/album/211822890', '/browse/album/211822890', '/album/211822890/', '/album/some-title-1/211822890', '/track/211822891', '/artist/8847'].map(pathname => td.albumId({ pathname }));
     return { rel: await td.fetchRelease('211822890'), ids };
   });
   const text = c => c.map(a => a.name + a.join).join('');
-  check(JSON.stringify(ids) === JSON.stringify(['211822890', '211822890', '211822890', null, null]), `album pages only: ${JSON.stringify(ids)}`);
+  check(JSON.stringify(ids) === JSON.stringify(['211822890', '211822890', '211822890', '211822890', null, null]), `album pages only: ${JSON.stringify(ids)}`);
   check(rel.title === 'Random Access Memories' && text(rel.credit) === 'Daft Punk' && rel.credit[0].url === 'https://tidal.com/artist/8847', `title and credit: ${rel.title} — ${text(rel.credit)} ${rel.credit[0].url}`);
   check(rel.barcode === '886443984059' && rel.types.join() === 'Album', `UPC and type: ${rel.barcode} ${rel.types}`);
   check(rel.date.year === 2013 && rel.labels.length === 1 && rel.labels[0].name === 'Columbia Records', `date, and the label from the copyright line (Tidal has no label field): ${JSON.stringify(rel.date)} ${JSON.stringify(rel.labels)}`);
