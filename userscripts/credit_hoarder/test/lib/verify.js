@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 // Property-based assertions for the import test.
 //
 // Inputs:
@@ -318,11 +319,11 @@ export function runAssertions({ existingRels, finalRels, newRels, discogsJson, m
  * Runs inside the page so the request originates from MB's own origin (matching
  * the userscript's own throttle path).
  */
-async function fetchJsonWithRetry(page, url, label) {
-    return await page.evaluate(async ({ url, label }) => {
+async function fetchJsonWithRetry(page, url, label, headers = {}) {
+    return await page.evaluate(async ({ url, label, headers }) => {
         const RETRIES = 4;
         for (let attempt = 0; attempt <= RETRIES; attempt++) {
-            const res = await fetch(url);
+            const res = await fetch(url, { headers });
             if (res.ok) return await res.json();
             if (res.status === 429 || res.status === 503) {
                 if (attempt === RETRIES) {
@@ -335,14 +336,24 @@ async function fetchJsonWithRetry(page, url, label) {
             }
             throw new Error(`${label} ${url} → ${res.status}`);
         }
-    }, { url, label });
+    }, { url, label, headers });
 }
+
+// Discogs answers an anonymous API call with 401 (since 2026-12): the helper signs its
+// calls as the suite's Discogs app, as the scripts do (mbuDiscogsHeaders, #1150). The
+// key is read from the shared block's source, so it lives in one place.
+const DISCOGS_APP = (() => {
+    const src = readFileSync(new URL('../../../../dev/ui/ui-components.mjs', import.meta.url), 'utf8');
+    const m = src.match(/var MBU_DISCOGS_APP = '([^']+)'/);
+    if (!m) throw new Error('MBU_DISCOGS_APP not found in dev/ui/ui-components.mjs');
+    return m[1];
+})();
 
 /** Fetch the Discogs release JSON. */
 export async function fetchDiscogsJson(page, discogsUrl) {
     const m = discogsUrl.match(/discogs\.com\/(?:release|releases)\/(\d+)/);
     if (!m) throw new Error(`Cannot parse Discogs URL: ${discogsUrl}`);
-    return fetchJsonWithRetry(page, `https://api.discogs.com/releases/${m[1]}`, 'Discogs');
+    return fetchJsonWithRetry(page, `https://api.discogs.com/releases/${m[1]}`, 'Discogs', { Authorization: DISCOGS_APP });
 }
 
 /** Fetch the MB release WS2 JSON (with recordings + media), from the server the page is on. */
