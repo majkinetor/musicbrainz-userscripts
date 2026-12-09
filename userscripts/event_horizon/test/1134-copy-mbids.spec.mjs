@@ -44,8 +44,11 @@ test('a release copies the MBIDs of its recordings', { tag: ['@sandbox', '@criti
   await expect(page.locator('#app section.hero [data-kmkids="release"]')).toHaveCount(0);
   // the option copies the list and closes the menu
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.locator('#app section.hero [data-kmkids="recording"]').first().click();
-  expect((await page.evaluate(() => navigator.clipboard.readText())).split(/\s+/).filter(Boolean).sort()).toEqual(want.sort());
+  // the header can render again once its lookups land, closed: open it again until the option shows
+  const opt = page.locator('#app section.hero [data-kmkids="recording"]').first();
+  await expect.poll(async () => { if (!(await opt.isVisible())) { if (await kmk.getAttribute('aria-expanded') === 'true') await kmk.click(); await kmk.click(); } return opt.isVisible(); }, { timeout: 30000 }).toBe(true);
+  await opt.click();
+  await expect.poll(async () => (await page.evaluate(() => navigator.clipboard.readText())).split(/\s+/).filter(Boolean).sort()).toEqual(want.sort());
 });
 
 test('a release group copies the MBIDs of its loaded releases', { tag: '@sandbox' }, async ({ page, inject }) => {
