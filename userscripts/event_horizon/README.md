@@ -176,7 +176,7 @@ With **Show pending changes** on, titles, tracks, credits and links with open ed
 
 ## Collection markers
 
-A link to something in your collections gets the collection icon with the number of collections; point at it for their names. A cover in a grid, the release's Editions included, gets the same icon in its top right corner, and so does the page's header. A release group, or a release on its group's page, gets the icon faded when only another release of the group is in a collection; its tip names those releases and their collections, under their own heading. Click that icon to open the release, or to choose one when there are several; Ctrl+click opens them all in new tabs.
+A link to something in your collections gets the collection icon with the number of collections; point at it for their names. A cover in a grid, the release's Editions included, gets the same icon in its top right corner. When another release of the same release group is in a collection, the count gets a ring around it, or the icon gets an empty ring when only that other release is collected. The page's header shows the ring on its collections button. The ring's tip names those releases and their collections, under their own heading. Click the ring's icon to open the release, or to choose one when there are several; Ctrl+click opens them all in new tabs.
 
 On your collections page, **Markers** opens a popup: turn the markers on or off, choose which collections are marked (**All collections** selects or unselects every one), see how many items are marked, and **Rebuild** to read every collection again. While the collections are read, the button shows how far along it is. A marked collection carries the icon beside its name in every view.
 

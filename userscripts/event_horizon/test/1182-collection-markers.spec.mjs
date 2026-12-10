@@ -53,3 +53,34 @@ test('collection markers mark collected entities and follow the exclusion toggle
     await page.request.post(`${mb}/collection/${col}/own_collection/delete`, { form: {} });
   }
 });
+
+// #1182: on a release whose group has another release in a collection, the header's collections button rings its count, and the ring's click opens that release.
+test('collection markers ring the header button for the group', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
+  const mb = 'https://test.musicbrainz.org';
+  await page.goto(mb);
+  await requireLogin(page);
+  // two new releases in one new group
+  const one = await pristine(page, 'release');
+  const two = await pristine(page, 'release', { release_group: one.releaseGroup });
+  expect(two.releaseGroup).toBe(one.releaseGroup);
+  const rels = [one.mbid, two.mbid];
+  const name = 'EH ring ' + Date.now();
+  const r = await page.request.post(mb + '/collection/create', { form: { 'edit-list.name': name, 'edit-list.type_id': '1', 'edit-list.description': 'Automated sandbox test for #1182' } });
+  const col = (r.url().match(/\/collection\/([0-9a-f-]{36})/) || [])[1];
+  expect(col, await r.text()).toBeTruthy();
+  try {
+    await page.goto(`${mb}/release/${rels[0]}`);
+    const add = await page.locator(`#sidebar a[href*="/collection/${col}/collection_collaborator/add"]`).getAttribute('href');
+    expect((await page.request.get(new URL(add, mb).href)).ok()).toBeTruthy();
+    await page.goto(`${mb}/release/${rels[1]}`);
+    await inject('event_horizon');
+    const ring = page.locator('#app .kicker .eh-collections > button .coll-i .cx-ring[data-cxrel]');
+    await expect(ring).toBeVisible({ timeout: 90e3 });
+    await expect(ring).toHaveAttribute('data-cxrel', rels[0]);
+    await attachShot(testInfo, page.locator('#app .kicker'), 'ring');
+    await ring.click();
+    await page.waitForURL(new RegExp(`/release/${rels[0]}`));
+  } finally {
+    await page.request.post(`${mb}/collection/${col}/own_collection/delete`, { form: {} });
+  }
+});

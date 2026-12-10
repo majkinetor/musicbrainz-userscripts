@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.10.192637
+// @version      2026.12.10.193342
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -13516,6 +13516,8 @@ function collTipCard(el) {
 mbuTipOn('[data-colltip]', collTipCard, { card: true });
 function collectionsIn(x) { const rows = (x && x.rows) || [], nm = collectionNames(rows); return rows.filter(r => r.id && r.on).map(r => nm.get(r.label) || r.label); }
 const collBadge = n => n ? '<span class="coll-n">' + (n > 99 ? '99+' : n) + '</span>' : '';
+// another release of the group is in a collection: a ring in the count's place, the count (if any) inside it
+const collRing = (n, at = '') => '<span class="cx-ring' + (n ? ' c' : '') + '"' + at + '>' + (n ? (n > 99 ? '99+' : n) : '') + '</span>';
 // Collection markers (#1182): every link to an entity in your collections, anywhere on MusicBrainz, gets the collection icon with a count;
 // a release group, or a release on its group's page, gets a lighter one when another release of the group is in a collection.
 // The index is this device's (collIndexCache, a cache String Theory doesn't sync); what is excluded (S.collOff) syncs with the settings.
@@ -13650,7 +13652,7 @@ function cxDrvLines(pairs, self) {
 function cxCard(el) {
     const [a, b] = (el.dataset.tip || '').split('\n\n'), ls = a.split('\n'), m = /^(In \d+ collections?): ([\s\S]*)$/.exec(ls[1] || ''), dl = b ? b.split('\n') : [];
     return mbuTipCard({ title: ls[0], body: (m ? `<div class="eh-ctin">${SVG(MK_COL)}<b>${esc(m[1])}</b></div><div class="eh-ctnm">${esc(m[2])}</div>` : '')
-        + (dl.length ? `<div class="${m ? 'eh-ctsep' : ''}"><div class="eh-ctin drv">${SVG(MK_COL)}<b>${esc(dl[0])}</b></div>${dl.slice(1).map(l => `<div class="eh-ctnm">${esc(l)}</div>`).join('')}</div>` : ''),
+        + (dl.length ? `<div class="${m ? 'eh-ctsep' : ''}"><div class="eh-ctin drv">${collRing(0)}<b>${esc(dl[0])}</b></div>${dl.slice(1).map(l => `<div class="eh-ctnm">${esc(l)}</div>`).join('')}</div>` : ''),
         foot: el.dataset.cxrel ? (el.dataset.cxrel.includes(' ') ? 'Click: choose one of them to open' : 'Click: open it') : '' });
 }
 mbuTipOn('[data-cxtip]', cxCard, { card: true });
@@ -13678,18 +13680,18 @@ function cxRelPop(el) {
     LOG.debug('Collection markers: the group\'s releases listed', rels.length);
 }
 addEventListener('click', e => {
-    const el = e.target.closest && e.target.closest('.eh-cm[data-cxrel]'); if (!el || e.button) return;
+    const el = e.target.closest && e.target.closest('.eh-cm[data-cxrel],.cx-ring[data-cxrel]'); if (!el || e.button) return;
     // a cover's marker sits inside the cover's link: the click is the marker's
     e.preventDefault(); e.stopPropagation();
     if (e.ctrlKey || e.metaKey) { for (const r of el.dataset.cxrel.split(' ')) window.open(MB + relUrl(r), '_blank', 'noopener'); return; }
     cxRelPop(el);
 }, true);
-// one marker: the collections holding it (with their count) and the group's other releases held; only the latter fades it
+// one marker: the collections holding it (with their count) and the group's other releases held, which ring the count
 function cxMark(ins, pairs, label, self) {
     if (!ins.length && !pairs.length) return '';
     const tip = label + collectionsInTip(ins) + (pairs.length ? '\n\n' + cxDrvLines(pairs, self).join('\n') : '');
     const rels = [...new Set(pairs.map(([r]) => r))];
-    return `<span class="eh-cm${ins.length ? '' : ' drv'}${rels.length ? ' nav' : ''}" data-cxtip="" data-tip="${esc(tip)}"${rels.length ? ` data-cxrel="${rels.join(' ')}"` : ''}>${SVG(MK_COL)}${collBadge(ins.length)}</span>`;
+    return `<span class="eh-cm${ins.length ? '' : ' drv'}${rels.length ? ' nav' : ''}" data-cxtip="" data-tip="${esc(tip)}"${rels.length ? ` data-cxrel="${rels.join(' ')}"` : ''}>${SVG(MK_COL)}${pairs.length ? collRing(ins.length) : collBadge(ins.length)}</span>`;
 }
 // this page's group, if it is a release group's or a release's page
 function cxPage() {
@@ -13748,11 +13750,15 @@ function cxScan() {
             let w = a.nextElementSibling; if (w && !w.classList.contains('eh-cmw')) w = null;
             put(w, cxFor(ent, id, txt, pg), () => { const w = document.createElement('span'); w.className = 'eh-cmw'; a.after(w); return w; });
         }
-        // the page's own header: the faded marker, when another release of its group is held (the direct one is the collections button's)
+        // the page's own header: when another release of its group is held, the collections button's count gets the ring; with no button, a marker after the title
         let hd = document.querySelector('.eh-cmw.hd');
         const drv = S.collRg && pg.rg ? cxRgOf(pg.rg, pg.rel) : [], title = (data && data.rel && data.rel.title) || document.title.replace(/\s+[-–—].*$/, '');
-        const hh = drv.length ? cxMark([], drv, title, !pg.rel) : '';
-        if (!hh) { if (hd) hd.remove(); }
+        const hh = drv.length ? cxMark([], drv, title, !pg.rel) : '', btn = document.querySelector('#app .kicker .eh-collections > [data-pop="collections"]');
+        if (btn) {
+            if (hd) hd.remove();
+            const g = drv.length ? { tip: title + '\n\n' + cxDrvLines(drv, !pg.rel).join('\n'), rels: [...new Set(drv.map(([r]) => r))].join(' ') } : null;
+            if (JSON.stringify(g) !== JSON.stringify(btn._cxg || null)) { btn._cxg = g; collIconPaint(btn); }
+        } else if (!hh) { if (hd) hd.remove(); }
         else {
             const at = document.querySelector('#app .kicker .eh-collections') || document.querySelector('.releaseheader h1, .rgheader h1');
             if (at && (!hd || cxHtml.get(hd) !== hh || !hd.isConnected)) {
@@ -13769,6 +13775,7 @@ function cxWatch() { if (cxObs) cxObs.observe(document.documentElement, { childL
 function cxMarkAll() {
     if (cxObs) cxObs.disconnect();
     for (const w of document.querySelectorAll('.eh-cmw')) w.remove();
+    const cb = document.querySelector('#app .kicker .eh-collections > [data-pop="collections"]'); if (cb && cb._cxg) { cb._cxg = null; collIconPaint(cb); }
     cxWatch();
     if (S.collMarks && ME) cxScan();
 }
@@ -13842,17 +13849,19 @@ document.addEventListener('change', ev => {
 function cxStart() {
     if (!document.getElementById('eh-cm-css')) {
         const st = document.createElement('style'); st.id = 'eh-cm-css';
-        st.textContent = '.eh-cmw{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;white-space:nowrap}.eh-cm{position:relative;display:inline-flex;align-items:center;color:var(--mbu-accent-text,var(--mbu-accent,#5f3ec0));cursor:default}.eh-cm svg{width:14px;height:14px;display:block}.eh-cm .coll-n{position:static;display:inline-block;margin-left:2px;min-width:0;height:auto;padding:0;background:none;border-radius:0;color:inherit;font:700 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}.eh-cm.drv{opacity:.45}.eh-cmw.hd{margin-left:8px}.eh-cmw.hd svg{width:16px;height:16px}'
+        st.textContent = '.eh-cmw{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;white-space:nowrap}.eh-cm{position:relative;display:inline-flex;align-items:center;color:var(--mbu-accent-text,var(--mbu-accent,#5f3ec0));cursor:default}.eh-cm svg{width:14px;height:14px;display:block}.eh-cm .coll-n{position:static;display:inline-block;margin-left:2px;min-width:0;height:auto;padding:0;background:none;border-radius:0;color:inherit;font:700 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}.eh-cmw.hd{margin-left:8px}.eh-cmw.hd svg{width:16px;height:16px}'
             // a cover's marker: a dark chip in its top right corner, as the tiles' format badge
-            + '.eh-cmh{position:relative}.eh-cmi{display:inline-block}.eh-cmw.cv{position:absolute;top:6px;right:6px;z-index:2;margin:0;height:24px;min-width:24px;box-sizing:border-box;padding:0 5px;justify-content:center;border-radius:7px;background:rgba(20,14,24,.72)}.eh-cmw.cv .eh-cm{color:#fff}.eh-cmw.cv .eh-cm.drv{opacity:.6}.tile .c:has(>.st)>.eh-cmw.cv{top:30px}'
+            + '.eh-cmh{position:relative}.eh-cmi{display:inline-block}.eh-cmw.cv{position:absolute;top:6px;right:6px;z-index:2;margin:0;height:24px;min-width:24px;box-sizing:border-box;padding:0 5px;justify-content:center;border-radius:7px;background:rgba(20,14,24,.72)}.eh-cmw.cv .eh-cm{color:#fff}.tile .c:has(>.st)>.eh-cmw.cv{top:30px}'
             + '.cx-mk{position:relative;overflow:hidden;gap:6px;background:none;font-family:inherit;cursor:pointer}.cx-mk svg{width:15px;height:15px;color:var(--mbu-accent-text,var(--accent))}.cx-mk.off svg{opacity:.4}.cx-mk .cx-pc{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}.cx-mk.busy::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--accent);transition:width .3s}'
             + '.cx-pop{z-index:30;min-width:300px;max-height:min(520px,calc(100vh - 150px));scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.cx-pop hr{border:0;border-top:1px solid var(--line,var(--border));margin:6px 0}.cx-pop .cx-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}.cx-pop .cx-row:hover{background:var(--hover)}.cx-pop .cx-row input{margin:0;flex:none;accent-color:var(--accent,currentColor)}.cx-pop .cx-row>span:not([class]){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-pop .cx-row i{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.cx-pop .cx-row svg{width:15px;height:15px;flex:none}.cx-pop .cx-main{font-size:14px}.cx-pop .cx-all{border-bottom:1px solid var(--line,var(--border));border-radius:8px 8px 0 0;margin-bottom:2px}.cx-list.off{opacity:.5}.cx-list.off .cx-row{cursor:default}'
             + '.cx-st{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 10px 6px 34px!important;font-size:12px;line-height:1.45}.cx-tx{display:grid;min-width:0}.cx-tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.cx-st .cx-re{font-size:12px;line-height:1.45}.cx-re{flex:none;padding:0;border:0;background:none;color:var(--mbu-accent-text,var(--accent));font:inherit;font-weight:600;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
             + '.cx-in{display:inline-flex;vertical-align:-.15em;margin-left:6px;color:var(--mbu-accent-text,var(--accent));cursor:default}.cx-in[hidden]{display:none}.cx-in svg{width:14px;height:14px}'
             + '.eh-cm.nav{cursor:pointer}'
+            + '.cx-ring{display:inline-grid;place-items:center;flex:none;box-sizing:content-box;min-width:7px;height:7px;margin-left:3px;padding:0;border:1.5px solid currentColor;border-radius:999px;font:700 8px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mbu-accent-text,var(--mbu-accent,#5f3ec0))}.cx-ring.c{min-width:10px;height:10px;padding:0 1px}.eh-cm .cx-ring{color:inherit}.eh-ctin .cx-ring{margin:0 3px}'
+            + '.eh-collections>button .coll-i .cx-ring{color:var(--accent);margin-left:5px;cursor:pointer}.eh-collections>button .coll-i .cx-ring.c{min-width:12px;height:12px;font-size:9px}#eh-pin .pcol .cx-ring{color:var(--accent)}'
             + '#eh-cxrel{position:fixed;z-index:2147483646;display:grid;min-width:220px;max-width:min(420px,calc(100vw - 16px));max-height:min(360px,calc(100vh - 16px));overflow:auto;padding:4px;border:1px solid var(--mbu-border,#ccc);border-radius:8px;background:var(--mbu-bg,#fff);color:var(--mbu-text,#222);font:13px/1.35 system-ui,sans-serif;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}'
             + '#eh-cxrel a{display:grid;padding:6px 8px;border-radius:5px;color:inherit;text-decoration:none}#eh-cxrel a:hover,#eh-cxrel a:focus-visible{background:var(--mbu-bg-hover,rgba(127,127,127,.12));outline:none}#eh-cxrel b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#eh-cxrel span{font-size:12px;color:var(--mbu-text-weak,#777)}'
-            + '.eh-ctin{display:flex;align-items:center;gap:6px}.eh-ctin svg{width:14px;height:14px;flex:none;color:var(--mbu-accent,#5f3ec0)}.eh-ctin.drv svg{opacity:.5}.eh-ctnm{margin-top:2px}';
+            + '.eh-ctin{display:flex;align-items:center;gap:6px}.eh-ctin svg{width:14px;height:14px;flex:none;color:var(--mbu-accent,#5f3ec0)}.eh-ctnm{margin-top:2px}';
         document.documentElement.append(st);
     }
     cxObs = new MutationObserver(rs => {
@@ -13927,10 +13936,17 @@ function collectionPaint(key) {
         // the default: named in the tooltip, and the trigger pressed while the entity is in it
         const dr = d && x.rows.find(r => r.id === d.id), dn = dr && plyCollName(d, x);
         t.classList.toggle('in', n > 0); t.classList.toggle('indft', !!(dr && dr.on));
-        const ci = t.querySelector('.coll-i'); if (ci) ci.innerHTML = SVG(MK_COL) + collBadge(n);
+        t.dataset.n = n; collIconPaint(t);
         t.dataset.colltip = ''; t.dataset.tip = (t.dataset.kick || '') + (dn ? ' · "' + dn + '"' : '') + collectionsInTip(ins) + '\nClick: add to or remove from your collections' + (dr ? '\nRight-click: ' + (dr.on ? 'remove from "' : 'add to "') + dn + '"' : '\nRight-click: choose a default collection');
         pinColl();
     }
+}
+// the collections button's icon: its count, ringed when another release of the group is held (the ring's tip and click are the group's)
+function collIconPaint(t) {
+    const ci = t.querySelector('.coll-i'); if (!ci) return;
+    const n = +t.dataset.n || 0, g = S.collMarks && t._cxg;
+    ci.innerHTML = SVG(MK_COL) + (g ? collRing(n, ` data-cxtip="" data-tip="${esc(g.tip)}" data-cxrel="${g.rels}"`) : collBadge(n));
+    LOG.debug('Collection markers: the collections button painted', n, !!g);
 }
 // the header's default collections, one per entity type, apart from the player's
 const collHeadStore = key => 'h:' + key.split('/')[0];
@@ -21342,7 +21358,7 @@ function cfgBody() {
             + ckRow('pending', 'Show pending changes', 'Mark what has edits open, as MusicBrainz does\nTakes one extra MusicBrainz request per page, sent last')
             + ckRow('collMarks', 'Collection markers', 'Mark what is in your collections, everywhere on MusicBrainz\nChoose the collections under Markers on your collections page')
             + `<div class="cr-sub${S.collMarks ? '' : ' off'}">`
-            + ckRow('collRg', 'Other releases of the group', 'A faded marker when another release of the same release group is in your collections')
+            + ckRow('collRg', 'Other releases of the group', 'A ring on the marker when another release of the same release group is in your collections')
             + row('Read again', [[1, 'Daily'], [7, 'Weekly'], [30, 'Monthly'], [0, 'Never']].map(([n, l]) => chip('collEvery', n, +S.collEvery === n, l)).join(''), 'How often every collection is read again in full\nA collection whose item count changed is read again at once, whatever this says\nNever: only then, or on Rebuild')
             + '</div>'
             + `<div class="keys">${ckRow('keysOn', 'Keyboard shortcuts', 'Single keys open the page\'s edit, relationships, history and more\nCtrl+/ lists them\nOn MusicBrainz\'s pages and in Event Horizon alike')}<button type="button" class="btn" data-keys-open>Change keys…</button></div>`,
