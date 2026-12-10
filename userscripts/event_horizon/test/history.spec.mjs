@@ -17,6 +17,8 @@ test('the history page groups a release\'s edits', { tag: '@sandbox' }, async ({
   await page.locator('[data-hgrp="type"]').click();
   check(await until(() => page.locator('.hday').count(), n => n === 0) === 0, 'grouped by type, no day headers');
   check(await page.locator('.hist .hgrp').count() > 0, 'grouped by type, the groups show');
+  await page.locator('[data-hgrp="entity"]').click();
+  check(await until(() => page.locator('.hist .hgrp .hgh a[href*="/release/"]').count(), n => n > 0) > 0, 'grouped by entity, a group names the release');
   await page.locator('[data-hgrp="day"]').click();
   await page.locator('.hgrp .hgh').first().click();
   check(await until(() => page.locator('.hgrp.open .hwho').count(), n => n > 0) > 0, 'grouped by day, each edit names its editor');

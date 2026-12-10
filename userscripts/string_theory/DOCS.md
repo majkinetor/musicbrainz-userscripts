@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-09 23:21 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-10 15:35 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1044,7 +1044,7 @@ An editor's tags, an entity's tags and MusicBrainz's most used tags show as **Ba
 
 ### Edit history
 
-Group edits by **Bursts**, **Day**, **Editor**, **Type**, **Status** or **Notes**. **Notes** lists every edit note once, newest first, with links to the edits it is on: a note copied over many edits shows one time. A group's **Yes**, **No**, **Abstain** and **None** vote on all its loaded edits you can vote on; more than 20 asks first.
+Group edits by **Bursts**, **Day**, **Editor**, **Type**, **Entity**, **Status** or **Notes**. **Entity** puts together the edits on one release, artist, recording and so on, newest first; a release group's edits join its release when the list holds edits on only one of its releases, as an import's do. **Notes** lists every edit note once, newest first, with links to the edits it is on: a note copied over many edits shows one time. A group's **Yes**, **No**, **Abstain** and **None** vote on all its loaded edits you can vote on; more than 20 asks first.
 
 ### Pending changes
 

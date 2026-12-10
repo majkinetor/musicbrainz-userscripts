@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.09.164307
+// @version      2026.12.10.143411
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -19849,6 +19849,31 @@ const histIco = tk => {
 };
 // what a type is about: "add-cover-art" → "cover art"
 const histEnt = tk => tk.replace(/^(add|edit|remove|reorder|merge|set|change)-/, '').replace(/-/g, ' ');
+// the entity an edit is about: the first entity its details link to (MusicBrainz names the edited one first), else none
+const H_ENT_RE = /<a\b[^>]*\bhref="(?:https?:\/\/[^"/]*)?\/(artist|release-group|release|recording|work|label|area|place|event|series|instrument|url|genre)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+const histEditEnt = e => {
+    if (e.ent !== undefined) return e.ent;
+    const tx = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const ls = [...(e.det || '').matchAll(H_ENT_RE)].map(m => ({ type: m[1].toLowerCase(), mbid: m[2].toLowerCase(), name: tx(m[3]) }));
+    const x = ls.find(l => l.name) || ls[0];
+    e.ent = x ? { ...x, rgs: x.type === 'release' ? [...new Set(ls.filter(l => l.type === 'release-group').map(l => l.mbid))] : [] } : null;
+    return e.ent;
+};
+// edits grouped by entity, newest first; a release group's edits join its one release in the list, as an import's do
+function histEnts(es) {
+    const rg = new Map();
+    for (const e of es) { const x = histEditEnt(e); if (x) for (const g of x.rgs) { if (!rg.has(g)) rg.set(g, new Set()); rg.get(g).add(x.mbid); } }
+    const m = new Map();
+    for (const e of es) {
+        const x = histEditEnt(e), r = x && x.type === 'release-group' && rg.get(x.mbid);
+        const k = !x ? '' : r && r.size === 1 ? [...r][0] : x.mbid;
+        if (!m.has(k)) m.set(k, { es: [], ent: null });
+        const g = m.get(k); g.es.push(e);
+        if (x && (!g.ent || (x.mbid === k && g.ent.mbid !== k))) g.ent = x;
+    }
+    LOG.debug('History: edits grouped by entity', m.size);
+    return [...m].map(([k, g]) => ({ k, ...g }));
+}
 function histBursts(es) {
     const out = [];
     for (const e of es) {
@@ -20198,7 +20223,7 @@ function histRuns(es) {
 function histGroup(key, title, es, av, nm) {
     const d = data, ents = {}; if (d.hgEs) d.hgEs.set(key, es); es.forEach(e => { const k = histEnt(e.tk); ents[k] = (ents[k] || 0) + 1; });
     const when = histSpan(es[es.length - 1].t, es[0].t);
-    return `<div class="hgrp${d.open.has(key) ? ' open' : ''}" data-hg="${esc(key)}"><div class="hgh"><div class="hgi">${av ? `<span class="hav" style="background:hsl(${histHue(nm || '')} 45% 45%)">${esc((nm || '?')[0].toUpperCase())}</span>` : ''}<span class="t">${title}</span><span class="m">${es.length} edit${es.length > 1 ? 's' : ''}${d.grp === 'burst' ? ' · ' + when : ''}</span>${Object.entries(ents).map(([k, c]) => `<span class="htc" data-tip="${c} ${esc(k)}">${SVG(H_ICO[histIk(k)])}${c > 1 ? `<b>${c}</b>` : ''}</span>`).join('')}<span class="sp"></span>${histPills(es)}</div><div class="hga">${histGroupVote(es)}${histGroupCx(es)}</div></div><div class="hgb">${d.open.has(key) ? histRuns(es) : ''}</div></div>`;
+    return `<div class="hgrp${d.open.has(key) ? ' open' : ''}" data-hg="${esc(key)}"><div class="hgh"><div class="hgi">${av ? `<span class="hav" style="background:hsl(${histHue(nm || '')} 45% 45%)">${esc((nm || '?')[0].toUpperCase())}</span>` : ''}<span class="t">${title}</span><span class="m">${es.length} edit${es.length > 1 ? 's' : ''}${d.grp === 'burst' || d.grp === 'entity' ? ' · ' + when : ''}</span>${Object.entries(ents).map(([k, c]) => `<span class="htc" data-tip="${c} ${esc(k)}">${SVG(H_ICO[histIk(k)])}${c > 1 ? `<b>${c}</b>` : ''}</span>`).join('')}<span class="sp"></span>${histPills(es)}</div><div class="hga">${histGroupVote(es)}${histGroupCx(es)}</div></div><div class="hgb">${d.open.has(key) ? histRuns(es) : ''}</div></div>`;
 }
 // opens or folds one group where it is, the others untouched
 function histGroupSet(app, d, g, open, many) {
@@ -20231,6 +20256,11 @@ function histPage(app, d) {
             const dy = histDay(g.es[0].t); if (dy !== day && d.grp === 'burst') { day = dy; body += `<div class="hday">${esc(dy)}</div>`; }
             body += d.grp === 'burst' ? histGroup(histBurstKey(d, g.es), name(g.es[0]), g.es, true, g.es[0].ed) : histGroup('d' + dy, esc(dy), g.es);
         }
+    } else if (d.grp === 'entity') {
+        for (const g of histEnts(es)) {
+            const x = g.ent, t = x ? `<span class="hico oth">${SVG(MBU_ENT_ICONS[x.type] || H_ICO.other)}</span><a href="${MB}/${x.type}/${x.mbid}">${esc(x.name || x.mbid)}</a>` : 'No entity';
+            body += histGroup('n' + g.k, t, g.es);
+        }
     } else {
         const by = d.grp === 'editor' ? e => e.ed || 'Editor hidden' : d.grp === 'type' ? e => e.type : e => H_ST[e.st], m = new Map();
         es.forEach(e => { const k = by(e); if (!m.has(k)) m.set(k, []); m.get(k).push(e); });
@@ -20240,7 +20270,7 @@ function histPage(app, d) {
     // how much is loaded, and the buttons for more, sit at the bar's right end
     const hload = `<span class="hld">${d.busy ? `${fmtN(d.edits.length)}${d.total > d.edits.length ? ` of ${fmtN(d.total)}${d.atLeast ? '+' : ''}` : ''} edits, loading…` : d.more ? `${fmtN(d.edits.length)}${d.total > d.edits.length ? ` of ${fmtN(d.total)}${d.atLeast ? '+' : ''}` : ''} edits <span class="dwrap lmw hlm"><button type="button" class="sk-b" data-hmore>Load more</button>${lmMenu('sk-b', b => `data-hmore="${b}"`)}</span>` : `All ${d.edits.length} edits`}</span>`;
     const collection = src.match(/^\/collection\/[^/?]+\/[^?]+/), notesLinks = /^\/edit\/notes-received/.test(src) ? [['/edit/notes-received', 'All notes'], ['/edit/notes-received?modbot_condition=%3D', 'Only ModBot'], ['/edit/notes-received?modbot_condition=%21%3D', 'Only by someone else']] : [], collectionLinks = notesLinks.length ? notesLinks : collection ? [[collection[0] + '?hide_own=0', 'All edits for this collection'], [collection[0] + '?hide_own=1', 'Others’ edits for this collection']] : [];
-    const bar = `<div class="hbar"><span class="lb">Group</span><span class="hseg">${[['burst', 'Bursts'], ['day', 'Day'], ['editor', 'Editor'], ['type', 'Type'], ['status', 'Status'], ['notes', 'Notes']].map(([k, t]) => `<button type="button" data-hgrp="${k}" class="${d.grp === k ? 'on' : ''}">${t}</button>`).join('')}</span><span class="sp"></span>${Object.keys(H_ST).map(k => cnt(k) ? `<button type="button" class="hchip${d.st === k ? ' on' : ''}" data-hst="${k}">${H_ST[k]} ${cnt(k)}</button>` : '').join('')}${hload}<span class="hnav">${H_NAV.map(([u, t, i]) => `<a href="${MB}${u}"${u === '/search/edits' ? ' data-hnew' : ''} aria-label="${t}" data-tip="${t}">${SVG(i)}${u === '/search/edits' ? '<span>New</span>' : ''}</a>`).join('')}</span></div>` + `<div class="hql">${[...collectionLinks, ...(rid ? [[`/release/${rid}/open_edits`, 'Open edits for this release'], [`/release/${rid}/edits`, 'All its edits']] : []), ].map(([u, t]) => `<a href="${MB}${u}">${t}</a>`).join('')}</div>`;
+    const bar = `<div class="hbar"><span class="lb">Group</span><span class="hseg">${[['burst', 'Bursts'], ['day', 'Day'], ['editor', 'Editor'], ['type', 'Type'], ['entity', 'Entity'], ['status', 'Status'], ['notes', 'Notes']].map(([k, t]) => `<button type="button" data-hgrp="${k}" class="${d.grp === k ? 'on' : ''}">${t}</button>`).join('')}</span><span class="sp"></span>${Object.keys(H_ST).map(k => cnt(k) ? `<button type="button" class="hchip${d.st === k ? ' on' : ''}" data-hst="${k}">${H_ST[k]} ${cnt(k)}</button>` : '').join('')}${hload}<span class="hnav">${H_NAV.map(([u, t, i]) => `<a href="${MB}${u}"${u === '/search/edits' ? ' data-hnew' : ''} aria-label="${t}" data-tip="${t}">${SVG(i)}${u === '/search/edits' ? '<span>New</span>' : ''}</a>`).join('')}</span></div>` + `<div class="hql">${[...collectionLinks, ...(rid ? [[`/release/${rid}/open_edits`, 'Open edits for this release'], [`/release/${rid}/edits`, 'All its edits']] : []), ].map(([u, t]) => `<a href="${MB}${u}">${t}</a>`).join('')}</div>`;
     const foot = esIsSearch(d.id) && !esHasQuery(d.id) ? '' : d.err ? `<div class="hmore msg err">${esc(d.err)} <button type="button" class="sk-b" data-hmore>Retry</button></div>` : d.edits.length ? '' : d.busy ? '<div class="hmore">Loading edits…</div>' : '<div class="hmore">No edits</div>';
     // an editor's own list says whose it is
     const owner = (src.match(/^\/user\/([^/?]+)\//) || [])[1];
