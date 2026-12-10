@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.10.174354
+// @version      2026.12.10.175013
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -11048,7 +11048,7 @@ function collsHtml(d) {
         + `<span class="ed-views"><button type="button" data-clfo aria-pressed="${fOn}" aria-label="Filter" data-tip="${fOn ? 'Hide the filter, clearing it' : 'Filter by type'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></span>` : '';
     const tools = its.length ? `<span class="cl-tools">${chips}${viewBs(['grid', 'row', 'table'], cv, 'clview', 'View').replaceAll('"Row"', '"List"')}</span>` : '';
     const top = userHead(c.name || d.name, c.av, c.tabs)
-        + userBar(d.err ? `<p class="u-sub"><span class="u-err">${esc(d.err)}</span></p>` : '', add && `<nav class="u-tabs">${add}</nav>`, tools);
+        + userBar(d.err ? `<p class="u-sub"><span class="u-err">${esc(d.err)}</span></p>` : mine ? `<p class="u-sub cx-st">${cxLine()}</p>` : '', add && `<nav class="u-tabs">${add}</nav>`, tools);
     // what MusicBrainz says of an empty part (no collaborative collections) is one quiet line under the list
     const notes = c.secs.filter(s => s.note).map(s => `<p class="hm-none cl-note">${esc(s.grp)}: ${esc(s.note)}</p>`).join('');
     const body = grid
@@ -13566,7 +13566,6 @@ async function cxRefresh(all, force) {
     if (!ME || !S.collMarks || cxBusy) return;
     CX = null; const ix = cxGet(), now = Date.now();
     if (!all && !force && now - (ix.chk || 0) < CX_MIN) { cxMarkAll(); return; }
-    all = all || now - (ix.full || 0) > CX_WEEK;
     cxBusy = true; ix.chk = now; cxSave(); cxStatus();
     let ok = true;
     try {
@@ -13575,13 +13574,14 @@ async function cxRefresh(all, force) {
         const its = clItems(collsParse(await r.text()));
         if (!its.length) { LOG.info('Collection markers: no collections listed, the index is kept'); return; }
         const seen = new Set(), off = new Set(S.collOff || []);
-        LOG.info('Collection markers: ' + its.length + ' collections' + (all ? ', a full reload' : ''));
+        LOG.info('Collection markers: ' + its.length + ' collections' + (all ? ', a rebuild' : ''));
         for (const x of its) {
             const gid = cxGid(x), ent = cxEnt(x); if (!gid || !ent) continue;
             seen.add(gid);
             if (off.has(gid)) { if (ix.cols[gid]) { delete ix.cols[gid]; cxMap = null; } continue; }
             const o = ix.cols[gid];
-            if (o && !all && o.n === x.n && o.ent === ent) { o.name = x.name; continue; }
+            // a collection is read again when its count or type changed, when it is a week old (so an interrupted build resumes), or on Rebuild
+            if (o && !all && o.n === x.n && o.ent === ent && now - (o.at || 0) < CX_WEEK) { o.name = x.name; continue; }
             try {
                 const got = await cxLoad(gid, ent);
                 ix.cols[gid] = { name: x.name, ent, n: x.n, at: Date.now(), ...got }; cxMap = null; cxSave(); cxMarkAll();
@@ -13589,7 +13589,6 @@ async function cxRefresh(all, force) {
             } catch (e) { ok = false; LOG.warn('Collection markers: ' + x.name + ' could not be loaded: ' + e.message); }
         }
         for (const gid of Object.keys(ix.cols)) if (!seen.has(gid)) { delete ix.cols[gid]; cxMap = null; }
-        if (all && ok) ix.full = Date.now();
         ix.at = Date.now();
     } catch (e) { LOG.warn('Collection markers: the collections could not be listed: ' + e.message); }
     finally { cxBusy = false; ix.chk = Date.now(); cxSave(); cxMarkAll(); cxStatus(); }
@@ -13701,7 +13700,7 @@ function cxNote(key, path, name, add) {
 // the collections page: the index line, and each collection's toggle
 function cxLine() {
     const ix = cxGet(), cols = Object.values(ix.cols), n = cols.reduce((s, c) => s + (c.ids ? c.ids.length : 0), 0);
-    const st = !S.collMarks ? 'Collection markers are off' : cxBusy ? 'Collection markers: refreshing…' : ix.at ? `Collection markers: ${fmtN(n)} items in ${fmtN(cols.length)} collections · refreshed ${new Date(ix.at).toLocaleString()}` : 'Collection markers: not loaded yet';
+    const st = !S.collMarks ? 'Collection markers are off' : cxBusy ? 'Collection markers: refreshing…' : cols.length ? `Collection markers: ${fmtN(n)} items in ${fmtN(cols.length)} collections` + (ix.at ? ` · refreshed ${new Date(ix.at).toLocaleString()}` : ' · loading the rest') : 'Collection markers: not loaded yet';
     return `<span class="cx-tx">${esc(st)}</span>` + (S.collMarks ? ` <button type="button" class="cx-re" data-cxre${cxBusy ? ' disabled' : ''} data-tip="Load every collection again">Rebuild</button>` : '');
 }
 const cxStatus = () => { for (const p of document.querySelectorAll('.cx-st')) p.innerHTML = cxLine(); };
@@ -13726,7 +13725,7 @@ function cxStart() {
     if (!document.getElementById('eh-cm-css')) {
         const st = document.createElement('style'); st.id = 'eh-cm-css';
         st.textContent = '.eh-cmw{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;white-space:nowrap}.eh-cm{position:relative;display:inline-flex;align-items:center;color:var(--mbu-accent,#5f3ec0);cursor:default}.eh-cm svg{width:14px;height:14px;display:block}.eh-cm .coll-n{position:static;display:inline-block;margin-left:2px;min-width:0;height:auto;padding:0;background:none;border-radius:0;color:inherit;font:700 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}.eh-cm.drv{opacity:.45}.eh-cmw.hd{margin-left:8px}.eh-cmw.hd svg{width:16px;height:16px}'
-            + '.cx-tog.off{opacity:.35}.cx-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cx-re{padding:0;border:0;background:none;color:var(--mbu-accent,#5f3ec0);font:inherit;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
+            + '.cx-tog.off{opacity:.35}.cl-tile .cl-acts:has(.cx-tog.off){opacity:1}.cl-tile:not(:hover):not(:focus-within) .cl-acts:has(.cx-tog.off)>:not(.cx-tog){visibility:hidden}.cx-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cx-re{padding:0;border:0;background:none;color:var(--mbu-accent,#5f3ec0);font:inherit;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
             + '.eh-ctin{display:flex;align-items:center;gap:6px}.eh-ctin svg{width:14px;height:14px;flex:none;color:var(--mbu-accent,#5f3ec0)}.eh-ctnm{margin-top:2px}';
         document.documentElement.append(st);
     }
