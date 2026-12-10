@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.09.232110
+// @version      2026.12.10.213013
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -2951,7 +2951,7 @@
     _selfEdit = true;
     try { rel.artistCredit({ names }); } catch (x) { Log.cat('Artist').warn('release artist: writing the credit failed —', x.message); } finally { _selfEdit = false; }
     _riCommittedKey = riLiveKey();
-    if (AC_PAGE && rgMissingIds()) rgFillIds().catch(() => {});   // #842: the form posts row ids, fetched now rather than at submit
+    if (AC_PAGE && rgMissingIds()) rgFillIds().then(rgPushMb).catch(() => {});   // #842: the form posts row ids, fetched now rather than at submit; MusicBrainz's credit gets them too (#1186)
     Log.cat('Artist').info('release artist credit →', JSON.stringify(names.map(n => n.name + n.joinPhrase).join('')), '·', names.map(n => (n.artist && n.artist.gid) ? 'linked' : 'unlinked').join(', '));
   }
   async function matchReleaseArtist(manual) {
@@ -19332,8 +19332,22 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     artistCredit(v) {
       if (v === undefined) return _rgAC;
       _rgAC = { names: ((v && v.names) || []).map(n => ({ artist: u(n.artist) || null, name: u(n.name) || '', joinPhrase: u(n.joinPhrase) || '' })) };
+      rgPushMb();
     },
   };
+  /* #1186: Apollo's credit into MusicBrainz's own (its source entity's artistCredit, which its editor follows), so the native view,
+   * its Guess feat. and other scripts see Apollo's edit. _rgMbKey takes it first, so rgFollowMb doesn't take it back as MusicBrainz's change */
+  function rgPushMb() {
+    try {
+      const s = W.MB && typeof W.MB.getSourceEntityInstance === 'function' && W.MB.getSourceEntityInstance();
+      if (!s || typeof s.artistCredit !== 'function' || !_rgAC) return;
+      // an unlinked name goes without an artist: MusicBrainz's editor makes its own blank one for it
+      const names = (_rgAC.names || []).map(n => { const a = n.artist && u(n.artist.gid) ? n.artist : null; return { artist: a, name: n.name || (a && u(a.name)) || '', joinPhrase: n.joinPhrase || '' }; });
+      _rgMbKey = rgMbKey(names);
+      s.artistCredit({ names });
+      Log.cat('Artist').debug(ENT_KIND + ' artist: MusicBrainz\'s credit ←', _rgMbKey);
+    } catch (e) { Log.cat('Artist').warn(ENT_KIND + ' artist: writing MusicBrainz\'s credit failed —', e.message); }
+  }
   // #843: an artist's, label's, place's, work's, recording's or event's edit page, the same layout without the artist cell; ENT_KIND names the page's entity
   const ENT_M = location.pathname.match(new RegExp('^/(artist|label|place|work|recording|event|series)/(?:create|' + MBID_RE.source + '/edit)/?$', 'i'));
   const ENT_PLAIN = !!ENT_M;
@@ -19568,7 +19582,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
     Log.cat('Artist').debug(ENT_KIND + ' artist: read the credit', _rgACInit);
   }
   /* #1163: MusicBrainz changes its own credit after the page loads: Guess feat. on the name, or its editor while Apollo is off.
-   * Apollo writes only _rgAC, never MusicBrainz's credit, so a change there is MusicBrainz's: Apollo takes it over. */
+   * Apollo's own writes there (rgPushMb, #1186) set _rgMbKey first, so any other change is MusicBrainz's: Apollo takes it over. */
   const rgMbKey = names => JSON.stringify(names.map(n => [(n.artist && u(n.artist.gid)) || '', n.name, n.joinPhrase]));
   // MusicBrainz's live credit: its source entity, which its editor writes (with the artists' gids), else its hidden inputs
   function rgMbCredit() {
