@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.10.192449
+// @version      2026.12.10.192637
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -13543,6 +13543,7 @@ async function cxLoad(gid, ent, step = () => {}) {
     const pl = COL_PL[ent], rel = ent === 'release', ids = [], rg = {}, t = {};
     try {
         for (let off = 0; ;) {
+            await cxIdle();
             const j = JSON.parse(await wsText(`${ent}?collection=${gid}${rel ? '&inc=release-groups' : ''}&limit=100&offset=${off}`, true));
             const xs = j[pl] || [], total = +j[ent + '-count'] || 0;
             for (const x of xs) { ids.push(x.id); if (rel) { t[x.id] = x.title || ''; if (x['release-group']) rg[x.id] = x['release-group'].id; } }
@@ -13556,6 +13557,7 @@ async function cxLoad(gid, ent, step = () => {}) {
     ids.length = 0;
     const re = new RegExp('href="[^"]*/' + ent + '/(' + MBID.source + ')"[^>]*>([\\s\\S]*?)</a>', 'i'), seen = new Set();
     for (let page = 1; ; page++) {
+        await cxIdle();
         const x = await mbTab('collection', gid, '', page);
         const n0 = ids.length;
         for (const row of x.rows) { const m = Array.isArray(row) && row.join(' ').match(re), g = m && m[1].toLowerCase(); if (g && !seen.has(g)) { seen.add(g); ids.push(g); if (rel) t[g] = colIoTxt(m[2]); } }
@@ -13563,20 +13565,29 @@ async function cxLoad(gid, ent, step = () => {}) {
         if (!x.more) break;
     }
     if (rel) for (let i = 0; i < ids.length; i += 25) {
+        await cxIdle();
         const part = ids.slice(i, i + 25), j = JSON.parse(await wsText(`release?query=${encodeURIComponent(part.map(id => 'reid:' + id).join(' OR '))}&limit=25`, true));
         for (const x of j.releases || []) if (x['release-group']) rg[x.id] = x['release-group'].id;
     }
     return rel ? { ids, rg, t } : { ids };
 }
 // one request lists your collections with their counts; those whose count or type changed are reloaded, every one once a week or on Rebuild
+// a background read waits until the page has loaded and the browser is idle, before the list and before each request, so it never competes with the page;
+// one the user asked for (Rebuild, a setting) runs at once
+let cxIdleOn = false;
+const cxIdle = () => !cxIdleOn ? Promise.resolve() : new Promise(r => {
+    const go = () => (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => r(), { timeout: 10000 });
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+});
 async function cxRefresh(all, force) {
     if (!ME || !S.collMarks || cxBusy) return;
     CX = null; const ix = cxGet(), now = Date.now();
     // once a minute, unless the last check was cut short (the page was left mid-build): that one resumes at once
     if (!all && !force && now - (ix.chk || 0) < CX_MIN && (ix.end || 0) >= (ix.chk || 0)) { cxMarkAll(); return; }
-    cxBusy = true; ix.chk = now; cxSave(); cxStatus();
+    cxBusy = true; cxIdleOn = !all && !force; ix.chk = now; cxSave(); cxStatus();
     let ok = true;
     try {
+        await cxIdle();
         const r = await mbnFetch(`${MB}/user/${encodeURIComponent(ME)}/collections`, { credentials: 'include' }, { reason: 'collections', background: true });
         if (!r || !r.ok) throw new Error(r ? 'HTTP ' + r.status : 'Request cancelled');
         const its = clItems(collsParse(await r.text()));
