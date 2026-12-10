@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-10 19:36 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-10 20:11 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -968,7 +968,7 @@ Click the track name for the queue. Drag a track to move it, or a release headin
 
 The bottom bar has the playing track on the left, the controls with the seek bar and the times in the middle, and the volume and the menus on the right. Other scripts' corner buttons move up above it. A phone always has the bottom bar, whatever **Player place** says. There it keeps the cover, the title, the heart, play and next, and the seek line runs along its top edge.
 
-**Full page** makes the player fill the tab: the playing release with a large cover on the left, and the playlist beside it, grouped by release. The playlist keeps the head it has in the menu, with the counts, the lengths, the filter and the share link. Each release heading shows the release's artist and year. Point at a track to see its collect button left of its length, and at a heading for the release's. These buttons work like the collect buttons of the playing track: a click adds the track or release to your default collection, and a right-click lists your collections. To open it, do one of these:
+**Full page** makes the player fill the tab: the playing release with a large cover on the left, and the playlist beside it, grouped by release. The playlist keeps the head it has in the menu, with the counts, the lengths, the filter and the share link. Each release heading shows the release's artist and year. Point at a track to see its collect button left of its length, and at a heading for the release's. With [collection markers](#collection-markers) on, the button of every track and release in your collections stays lit, with the number of collections. These buttons work like the collect buttons of the playing track: a click adds the track or release to your default collection, and a right-click lists your collections. To open it, do one of these:
 
 - Click the corner arrows at the right of the bar, or in the playlist's head.
 - Click the cover or the title in the bar, or right-click the title where a click opens the playlist.
