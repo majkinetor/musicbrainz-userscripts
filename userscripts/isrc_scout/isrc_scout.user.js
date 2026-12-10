@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.06
+// @version      2026.12.10.212904
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -1127,7 +1127,28 @@
           const d = q && q.state && q.state.data;
           if (d && Array.isArray(d.tracks) && d.tracks.length) { refs = d.tracks; break; }
         }
-        if (!refs) return false;
+        if (!refs) {
+          // #1185: since 2026-12-10 the page's release is a summary without even the track URLs; the site reads the
+          // tracks, ISRCs included, from Beatport's API with the anonymous token the page carries, and so does this
+          const tok = ((((j || {}).props || {}).pageProps || {}).anonSession || {}).access_token;
+          if (!tok) return false;
+          if (grab.busy) return 'busy';
+          grab.busy = true;
+          (async () => {
+            try {
+              const out = [];
+              for (let next = 'https://api.beatport.com/v4/catalog/releases/' + bpId + '/tracks/?page=1&per_page=100'; next;) {
+                const r = await fetch(next.replace(/^https?:\/\/[^/]+/, 'https://api.beatport.com'), { headers: { Authorization: 'Bearer ' + tok } });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                const q = await r.json();
+                out.push(...(q.results || []));
+                next = q.next || null;
+              }
+              grab.results = out;
+            } catch (e) { grab.failed = true; }
+          })();
+          return 'busy';
+        }
         if (grab.busy) return 'busy';
         grab.busy = true;
         const ids = refs.map(u => (String(u).match(/tracks\/(\d+)/) || [])[1]).filter(Boolean);

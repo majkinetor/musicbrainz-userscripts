@@ -232,6 +232,7 @@ class ImageMaximizer {
                 try {
                     const d = JSON.parse(m[1]), r = d.props && d.props.pageProps && d.props.pageProps.release;
                     if (r && r.image && r.image.uri) return [{ url: r.image.uri, types: ['Front'] }];
+                    if (r && r.image_url) return [{ url: r.image_url.replace('{w}x{h}', '1400x1400'), types: ['Front'] }];   // #1185: the page's new release summary
                 } catch (e) { this._log('debug', 'Beatport: page data unreadable — ' + e.message); }
             }
             const og = ImageMaximizer.metaImage(html, u.href);
