@@ -206,6 +206,14 @@ Import/Export ([#1145](https://github.com/majkinetor/musicbrainz-userscripts/iss
 
 `/collection/<mbid>/own_collection/edit` is the in-app kind `coledit` (key `coledit/<mbid>`): the same form as `colnew`, with `data.gid` set. `colnewVals` reads the current values from the page's JSON blob (`form.field`), the only place that holds the collaborators, since React draws that field; the inputs are the fallback. The submit POSTs every kept collaborator as `edit-list.collaborators.N.id` and `.name`: MusicBrainz removes one left out, and adds one only with its editor ID. Adding is not offered, as finding an ID needs `/ws/js/editor`, a new MusicBrainz request. [`collection-edit.spec.mjs`](test/collection-edit.spec.mjs) renames a collection, then removes its collaborator, without reloading, and opens the edit page directly.
 
+### Collection markers
+
+The markers ([#1182](https://github.com/majkinetor/musicbrainz-userscripts/issues/1182)) read GM `collIndexCache`, this device's index: `{ cols: { <collection gid>: { name, ent, n, at, ids, rg?, t? } }, full, at, chk }`. `rg` and `t` map a release collection's releases to their release group and title. The key ends in `Cache`, so String Theory's sync policy leaves it out; `S.collOff` (the collections left out), `S.collMarks` and `S.collRg` are in `view`, which syncs.
+
+`cxRefresh` runs on each page load, at most once a minute (`chk`): one `mbnFetch` of `/user/<you>/collections`, parsed by `collsParse`/`clItems`. A collection is reloaded when its count or type changed, all of them when `full` is a week old or on **Rebuild**. `cxLoad` browses ws/2 (`<type>?collection=<gid>&limit=100`, `inc=release-groups` for releases); a private collection answers 401, so it reads the collection's pages through `mbTab`, and its releases' groups through ws/2's search, 25 `reid:` at a time. An empty collections list never wipes the index. Nothing runs with the setting off.
+
+`cxScan` marks plain same-origin entity links (no query, no image inside, not the page's own entity) with a `span.eh-cmw` after the link, rewritten only when its HTML changes; a debounced MutationObserver rescans when links are added or a marker is removed. `collectionChange` calls `cxNote`, so an add or remove made through Event Horizon updates the index at once.
+
 ## Leading the gate
 
 While a page loads, its tab leads the shared request gate (`mbnLead`, [#847](https://github.com/majkinetor/musicbrainz-userscripts/issues/847)): every other background ws/2 request, in any script or tab, waits until the lead ends, so the page the reader asked for isn't queued behind Platform Check's or ISRC Scout's scans. The page's own requests pass `{ lead }` to `mbnFetch` and renew it; it ends once all the page's parts are in, or when the page fails. A lead not renewed lapses after 8 seconds (the gate caps one at 10), so a tab closed mid-load holds no one for long. A hidden tab doesn't lead, and `kpCheck`'s requests don't carry the lead.

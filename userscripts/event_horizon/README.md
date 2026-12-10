@@ -23,6 +23,7 @@ A clean, modern redesign of MusicBrainz's pages, with themes, automatic light an
 - **[Tags](#tags)** shows an editor's, an entity's or MusicBrainz's most used tags as bars, a cloud, chips, A–Z or a table.
 - **[Edit history](#edit-history)** groups edits and votes on a group at once.
 - **[Pending changes](#pending-changes)** marks what has edits open.
+- **[Collection markers](#collection-markers)** mark what is in your collections, everywhere on MusicBrainz.
 - **[Keyboard shortcuts](#keyboard-shortcuts)** open an entity's pages and drive the player.
 - **[Other scripts](#other-scripts)** put their launchers in the header and reuse what Event Horizon already loaded.
 
@@ -173,6 +174,15 @@ Group edits by **Bursts**, **Day**, **Editor**, **Type**, **Entity**, **Status**
 
 With **Show pending changes** on, titles, tracks, credits and links with open edits are greyed, as on MusicBrainz.
 
+## Collection markers
+
+A link to something in your collections gets the collection icon with the number of collections; point at it for their names. A release group, or a release on its group's page, gets a lighter icon when another release of the group is in a collection, and so does the page's header; its tip names those releases and their collections.
+
+On your collections page, the icon in each row turns a collection's markers off or on. The line under your name says how many items are marked and when they were last read; **Rebuild** reads every collection again.
+
+> [!NOTE]
+> Event Horizon keeps a copy of your collections on each device and checks their item counts on each page load, so a change made elsewhere shows within a minute. Every collection is read again once a week. Which collections are left out syncs with your other settings.
+
 ## Keyboard shortcuts
 
 Single keys work on an entity's page, in the viewer or on MusicBrainz's. **Ctrl+/** lists them; click a key there to change it, right-click it to remove it. With [String Theory](../string_theory/README.md), they are also String Theory's _Command palette_ commands, which show and change the same keys, and Ctrl+/ lists the palette's keys in a section of their own, where the palette's hotkey and your own command keys change the same way; the theme chooser's and Network log's keys only show.
@@ -228,6 +238,8 @@ Right-click the corner icon.
 | Annotation → Show annotation on hover | on                                                          | preview a folded annotation                                          |
 | General → Page width                  | Wide                                                        | how wide the page grows                                              |
 | General → Show pending changes        | off                                                         | [mark open edits](#pending-changes)                                  |
+| General → Collection markers          | on                                                          | [mark what you collect](#collection-markers)                         |
+| General → Other releases of the group | on                                                          | the lighter marker                                                   |
 | General → Keyboard shortcuts          | on                                                          | [the keys](#keyboard-shortcuts)                                      |
 | Effects                               | Cover aura                                                  | [background and effects](#background-effects)                        |
 | Menu → Show menu titles               | off                                                         | text beside main menu icons                                          |
