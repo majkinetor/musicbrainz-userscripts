@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.10.190843
+// @version      2026.12.10.192449
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4246,7 +4246,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 .kicker .ab[data-subbell]{background:none!important;border-color:transparent;filter:none!important;color:var(--chip-text)!important;cursor:pointer}.kicker .ab[data-subbell]:hover{border-color:var(--accent)}.kicker .ab[data-subbell][aria-pressed=true] svg{color:var(--accent)!important;fill:currentColor}.kicker .ab[data-subbell][aria-busy]{opacity:.6;cursor:wait}.kicker .acts>*+.ab[data-subbell]{margin-left:10px}.kicker .ab[data-subbell]+.ab[data-star]{margin-left:0}
 .eh-collections{position:relative;display:inline-flex;min-width:0}.eh-collections>button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}.eh-collections>button:hover{color:var(--accent)}.eh-collections>button::after{content:'▾';margin-left:5px;font-size:10px}.eh-collections .pop{letter-spacing:normal;text-transform:none;font-weight:400;font-size:13px;max-width:min(380px,calc(100vw - 32px));max-height:65vh;overflow:auto;white-space:normal}.eh-collections .row{width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;cursor:pointer}.eh-collections .row:hover{background:var(--chip)}.eh-collections .row[aria-pressed=true]{color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 13%,transparent)}.eh-collections .row[aria-pressed=true]:hover{background:color-mix(in srgb,var(--accent) 19%,transparent)}.eh-collections .row[aria-pressed]+.row[aria-pressed]{margin-top:1px}.eh-collections .row.def{outline:1.5px dashed var(--accent);outline-offset:-1.5px}.eh-collections .row>span:first-child{flex:0 1 auto}.eh-collections .row:disabled{opacity:.5;cursor:wait}.eh-collections .row.pend:disabled{opacity:1}.coll-spin{flex:none;margin-left:auto;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:coll-spin .8s linear infinite;color:var(--accent)}@keyframes coll-spin{to{transform:rotate(360deg)}}.eh-collections .h{padding:8px 12px}.eh-collections .row svg{flex:none;width:14px;height:14px}.eh-collections .row[aria-pressed=false] svg,.eh-collections .coll-ft .row{color:var(--muted)}.eh-collections .coll-ft{border-top:1px solid var(--border);margin-top:4px;padding-top:4px}.eh-collections .coll-gh a{display:inline-flex;align-items:center;gap:6px}.eh-collections .coll-gh svg{width:13px;height:13px}.eh-collections>button .coll-i{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--muted)}.eh-collections>button .coll-i svg{width:12px;height:12px}.eh-collections>button.in .coll-i{color:var(--accent)}.eh-collections>button .coll-i{position:relative;align-items:center;vertical-align:middle}.eh-collections>button .coll-i svg{display:block}.eh-collections>button .coll-i .coll-n{background:none;color:var(--muted);font:inherit;font-weight:700;min-width:0;height:auto;padding:0;margin-left:5px;border-radius:0;line-height:1}.eh-collections .cn{display:flex;flex-direction:column;gap:6px;padding:4px 6px 6px}.eh-collections .cn .hd{padding:4px 3px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.eh-collections .cn input[type=text],.eh-collections .cn textarea{box-sizing:border-box;width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font:13px/1.35 system-ui,sans-serif;outline:0;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.eh-collections .cn input[type=text]:focus,.eh-collections .cn textarea:focus{border-color:var(--accent)}.eh-collections .cn .pb{display:flex;align-items:center;gap:6px;color:var(--text);font-size:13px;cursor:pointer}.eh-collections .cn .pb input{margin:0;accent-color:var(--accent)}.eh-collections .cn .st{padding:0 3px;color:#c0392b}.eh-collections .cn .bt{display:flex;justify-content:flex-end;gap:6px}.eh-collections .cn .bt button{padding:5px 12px;border:0;border-radius:6px;background:transparent;color:var(--muted);font:13px/1.3 system-ui,sans-serif;cursor:pointer}.eh-collections .cn .bt button:hover:not(:disabled){color:var(--text)}.eh-collections .cn .bt .ok{background:var(--accent);color:#fff}.eh-collections .cn .bt .ok:hover:not(:disabled){color:#fff;filter:brightness(1.1)}.eh-collections .cn .bt button:disabled{opacity:.6;cursor:default}.eh-collections>button .coll-i .coll-n{position:static;display:inline-block;margin-left:4px;align-self:center;min-width:15px;height:15px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:var(--accent);color:#fff;font:700 10px/15px system-ui,sans-serif;letter-spacing:0;text-transform:none;text-align:center;pointer-events:none}
 .eh-collections .row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eh-collections .row .dtag{flex:none;margin-left:auto;padding-left:10px;color:var(--accent);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.eh-collections .coll-hint{color:var(--muted);font-size:12px}.eh-collections>button.indft{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
-.eh-collections .pop{scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}@supports selector(::-webkit-scrollbar){.eh-collections .pop{scrollbar-width:auto;scrollbar-color:auto}.eh-collections .pop::-webkit-scrollbar{width:6px;height:6px;background:transparent}.eh-collections .pop::-webkit-scrollbar-thumb{background:var(--mbu-border);border-radius:3px}.eh-collections .pop::-webkit-scrollbar-button{display:none}}
+.eh-collections .pop{scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}@supports selector(::-webkit-scrollbar){.eh-collections .pop,.cx-pop.pop{scrollbar-width:auto;scrollbar-color:auto}.eh-collections .pop::-webkit-scrollbar,.cx-pop::-webkit-scrollbar{width:6px;height:6px;background:transparent}.eh-collections .pop::-webkit-scrollbar-thumb,.cx-pop::-webkit-scrollbar-thumb{background:var(--mbu-border);border-radius:3px}.eh-collections .pop::-webkit-scrollbar-button,.cx-pop::-webkit-scrollbar-button{display:none}}
 
 .kicker .ab[data-star]:hover{border-color:var(--accent)}
 .kicker .acts > * + .ab[data-star]{margin-left:10px}
@@ -5592,7 +5592,7 @@ S.playerSrcOff = []; // the sources the player never uses
 S.playerVideo = false; // YouTube's video stays hidden until the menu's Show the video turns it on
 S.playerScrobble = false; // what the player plays goes to ListenBrainz as listens, under the token kept apart in 'lbToken'
 // collection markers (#1182): on, the lighter marker for other releases of a group, and the collections left out
-VIEW.push('collOff', 'collMarks', 'collRg'); S.collOff = []; S.collMarks = true; S.collRg = true;
+VIEW.push('collOff', 'collMarks', 'collRg', 'collEvery'); S.collOff = []; S.collMarks = true; S.collRg = true; S.collEvery = 7;
 // the page's width; --eh-wn is the same as a length (the screen's for Full), for the launchers' column
 const ehWidth = () => { const s = document.documentElement.style; s.setProperty('--eh-w', S.width ? S.width + 'px' : 'none'); s.setProperty('--eh-wn', S.width ? S.width + 'px' : '100vw'); };
 const DEFAULTS = JSON.stringify(Object.fromEntries(VIEW.map(k => [k, S[k]])));
@@ -13519,7 +13519,9 @@ const collBadge = n => n ? '<span class="coll-n">' + (n > 99 ? '99+' : n) + '</s
 // Collection markers (#1182): every link to an entity in your collections, anywhere on MusicBrainz, gets the collection icon with a count;
 // a release group, or a release on its group's page, gets a lighter one when another release of the group is in a collection.
 // The index is this device's (collIndexCache, a cache String Theory doesn't sync); what is excluded (S.collOff) syncs with the settings.
-const CX_KEY = 'collIndexCache', CX_WEEK = 7 * 864e5, CX_MIN = 60e3;
+const CX_KEY = 'collIndexCache', CX_MIN = 60e3;
+// how old a collection's copy may grow before it is read again: S.collEvery days, 0 never (only a count or type change, or Rebuild)
+const cxAge = () => { const d = +S.collEvery; return d > 0 ? d * 864e5 : Infinity; };
 const CX_ENT = ['release-group', 'release', 'recording', 'artist', 'label', 'work', 'area', 'instrument', 'place', 'series', 'event'];
 const CX_HREF = new RegExp('^/(' + CX_ENT.join('|') + ')/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/?$', 'i');
 const CX_SKIP = '.eh-collections,#pop-collections,.eh-cmw,[role=tooltip],[role=dialog],.mbu-ov,.mbu-tip,#eh-cfg';
@@ -13587,7 +13589,7 @@ async function cxRefresh(all, force) {
             if (off.has(gid)) { if (ix.cols[gid]) { delete ix.cols[gid]; cxMap = null; } continue; }
             const o = ix.cols[gid];
             // a collection is read again when its count or type changed, when it is a week old (so an interrupted build resumes), or on Rebuild
-            if (o && !all && o.n === x.n && o.ent === ent && now - (o.at || 0) < CX_WEEK) { o.name = x.name; continue; }
+            if (o && !all && o.n === x.n && o.ent === ent && now - (o.at || 0) < cxAge()) { o.name = x.name; continue; }
             todo.push([x, gid, ent]);
         }
         // the collection on screen is read first
@@ -13637,14 +13639,46 @@ function cxDrvLines(pairs, self) {
 function cxCard(el) {
     const [a, b] = (el.dataset.tip || '').split('\n\n'), ls = a.split('\n'), m = /^(In \d+ collections?): ([\s\S]*)$/.exec(ls[1] || ''), dl = b ? b.split('\n') : [];
     return mbuTipCard({ title: ls[0], body: (m ? `<div class="eh-ctin">${SVG(MK_COL)}<b>${esc(m[1])}</b></div><div class="eh-ctnm">${esc(m[2])}</div>` : '')
-        + (dl.length ? `<div class="${m ? 'eh-ctsep' : ''}"><div class="eh-ctin drv">${SVG(MK_COL)}<b>${esc(dl[0])}</b></div>${dl.slice(1).map(l => `<div class="eh-ctnm">${esc(l)}</div>`).join('')}</div>` : '') });
+        + (dl.length ? `<div class="${m ? 'eh-ctsep' : ''}"><div class="eh-ctin drv">${SVG(MK_COL)}<b>${esc(dl[0])}</b></div>${dl.slice(1).map(l => `<div class="eh-ctnm">${esc(l)}</div>`).join('')}</div>` : ''),
+        foot: el.dataset.cxrel ? (el.dataset.cxrel.includes(' ') ? 'Click: choose one of them to open' : 'Click: open it') : '' });
 }
 mbuTipOn('[data-cxtip]', cxCard, { card: true });
+// a click on a marker that holds the group's other releases: one opens at once, several list as links under the marker
+function cxRelTitle(rel) { for (const g of Object.values(cxGet().cols)) if (g.t && g.t[rel]) return g.t[rel]; return 'Untitled release'; }
+function cxRelPop(el) {
+    document.getElementById('eh-cxrel')?.remove();
+    const rels = el.dataset.cxrel.split(' '), cols = cxGet().cols, of = rel => Object.values(cols).filter(c => c.rg && c.rg[rel]).map(c => c.name);
+    if (rels.length === 1) { location.href = MB + relUrl(rels[0]); return; }
+    mbuTipHide(true);
+    const p = document.createElement('div'); p.id = 'eh-cxrel'; p.setAttribute('role', 'menu');
+    p.innerHTML = rels.map(r => `<a role="menuitem" href="${esc(MB + relUrl(r))}"><b>${esc(cxRelTitle(r))}</b><span>${esc(of(r).join(', '))}</span></a>`).join('');
+    document.documentElement.append(p);
+    const b = el.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    p.style.left = Math.max(8, Math.min(b.left, innerWidth - w - 8)) + 'px';
+    p.style.top = (b.bottom + 6 + h > innerHeight - 8 ? Math.max(8, b.top - 6 - h) : b.bottom + 6) + 'px';
+    p.querySelector('a').focus({ preventScroll: true });
+    const off = e => {
+        if (e.type === 'keydown' ? e.key !== 'Escape' : p.contains(e.target)) return;
+        // a click outside closes the list and does nothing else
+        if (e.type === 'pointerdown') { const sw = x => { x.preventDefault(); x.stopPropagation(); }; addEventListener('click', sw, { capture: true, once: true }); setTimeout(() => removeEventListener('click', sw, true), 400); }
+        p.remove(); removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); removeEventListener('scroll', off, true);
+    };
+    addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); addEventListener('scroll', off, true);
+    LOG.debug('Collection markers: the group\'s releases listed', rels.length);
+}
+addEventListener('click', e => {
+    const el = e.target.closest && e.target.closest('.eh-cm[data-cxrel]'); if (!el || e.button) return;
+    // a cover's marker sits inside the cover's link: the click is the marker's
+    e.preventDefault(); e.stopPropagation();
+    if (e.ctrlKey || e.metaKey) { for (const r of el.dataset.cxrel.split(' ')) window.open(MB + relUrl(r), '_blank', 'noopener'); return; }
+    cxRelPop(el);
+}, true);
 // one marker: the collections holding it (with their count) and the group's other releases held; only the latter fades it
 function cxMark(ins, pairs, label, self) {
     if (!ins.length && !pairs.length) return '';
     const tip = label + collectionsInTip(ins) + (pairs.length ? '\n\n' + cxDrvLines(pairs, self).join('\n') : '');
-    return `<span class="eh-cm${ins.length ? '' : ' drv'}" data-cxtip="" data-tip="${esc(tip)}">${SVG(MK_COL)}${collBadge(ins.length)}</span>`;
+    const rels = [...new Set(pairs.map(([r]) => r))];
+    return `<span class="eh-cm${ins.length ? '' : ' drv'}${rels.length ? ' nav' : ''}" data-cxtip="" data-tip="${esc(tip)}"${rels.length ? ` data-cxrel="${rels.join(' ')}"` : ''}>${SVG(MK_COL)}${collBadge(ins.length)}</span>`;
 }
 // this page's group, if it is a release group's or a release's page
 function cxPage() {
@@ -13667,7 +13701,8 @@ function cxFor(ent, id, label, pg) {
     return cxMark(cxNames(ins), p, label, self);
 }
 // a cover big enough to carry a marker in its corner (a small thumbnail's title link is marked instead)
-const cxCover = a => { const i = a.querySelector('img'); return i && (i.clientWidth || i.width || 0) >= 60 ? i : null; };
+// an Editions tile's cover box counts as one whether its image has loaded or not (a lazy image is 0 wide until then, one in a hidden tab too), and so does a tile with no cover
+const cxCover = a => { const t = a.matches('a.tile') && a.querySelector(':scope > .c'); if (t) return t; const i = a.querySelector('img'); return i && (i.clientWidth || i.width || 0) >= 60 ? i.parentElement : null; };
 function cxScan() {
     cxT = 0;
     if (!S.collMarks || !ME) return;
@@ -13684,11 +13719,12 @@ function cxScan() {
             const m = a.pathname.match(CX_HREF); if (!m) continue;
             if (a.pathname.replace(/\/$/, '') === here || a.closest(CX_SKIP)) continue;
             const ent = m[1].toLowerCase(), id = m[2].toLowerCase(), txt = a.textContent.trim().replace(/\s+/g, ' ');
-            const img = cxCover(a);
-            if (img) {
+            const host = cxCover(a);
+            if (host) {
                 // a cover: the marker in its top right corner
                 // a cover card's title only: not its caption, its buttons or the marker's own count
-                const host = img.parentElement, t = a.querySelector('bdi'), label = img.alt || (t && t.textContent.trim()) || a.title || 'This cover';
+                const img = host.querySelector('img'), t = a.querySelector('bdi'), ed = a.dataset.ed && ED_TIP.get(a.dataset.ed);
+                const label = (img && img.alt) || (t && t.textContent.trim()) || (ed && ed.e.title) || a.title || 'This cover';
                 put(host.querySelector(':scope > .eh-cmw.cv'), cxFor(ent, id, label, pg), () => {
                     const cs = getComputedStyle(host);
                     if (cs.position === 'static') host.classList.add('eh-cmh');
@@ -13743,8 +13779,10 @@ const cxPct = () => cxProg.total ? Math.min(100, Math.floor(cxProg.done * 100 / 
 const cxOn = gid => S.collMarks && !(S.collOff || []).includes(gid);
 function cxLine() {
     const ix = cxGet(), cols = Object.values(ix.cols), n = cols.reduce((s, c) => s + (c.ids ? c.ids.length : 0), 0);
-    const st = !S.collMarks ? 'Markers are off' : cxBusy ? (cxProg.total ? `Reading the collections: ${fmtN(cxProg.done)} of ${fmtN(cxProg.total)} items` : 'Reading the collections…') : cols.length ? `${fmtN(n)} items in ${fmtN(cols.length)} collections` + (ix.at ? `\nRead ${new Date(ix.at).toLocaleString()}` : '') : 'Not read yet';
-    return `<span class="cx-tx">${esc(st).replace('\n', '<br>')}</span>` + (S.collMarks ? `<button type="button" class="cx-re" data-cxre${cxBusy ? ' disabled' : ''} data-tip="Read every collection again">Rebuild</button>` : '');
+    // two short lines, one fact each: what is marked, and when it was read (no seconds)
+    const at = ix.at ? new Date(ix.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const ls = !S.collMarks ? ['Markers are off'] : cxBusy ? (cxProg.total ? ['Reading the collections', `${fmtN(cxProg.done)} of ${fmtN(cxProg.total)} items`] : ['Reading the collections…']) : cols.length ? [`${fmtN(n)} items · ${fmtN(cols.length)} collections`, at && 'Read ' + at] : ['Not read yet'];
+    return `<span class="cx-tx">${ls.filter(Boolean).map(l => `<span>${esc(l)}</span>`).join('')}</span>` + (S.collMarks ? `<button type="button" class="cx-re" data-cxre${cxBusy ? ' disabled' : ''} data-tip="Read every collection again">Rebuild</button>` : '');
 }
 const cxMkIn = () => `${SVG(MK_COL)}<span>Markers</span>${cxBusy && S.collMarks ? `<span class="cx-pc">${cxProg.total ? cxPct() + '%' : '…'}</span>` : ''}`;
 function cxPop() {
@@ -13797,9 +13835,12 @@ function cxStart() {
             // a cover's marker: a dark chip in its top right corner, as the tiles' format badge
             + '.eh-cmh{position:relative}.eh-cmi{display:inline-block}.eh-cmw.cv{position:absolute;top:6px;right:6px;z-index:2;margin:0;height:24px;min-width:24px;box-sizing:border-box;padding:0 5px;justify-content:center;border-radius:7px;background:rgba(20,14,24,.72)}.eh-cmw.cv .eh-cm{color:#fff}.eh-cmw.cv .eh-cm.drv{opacity:.6}.tile .c:has(>.st)>.eh-cmw.cv{top:30px}'
             + '.cx-mk{position:relative;overflow:hidden;gap:6px;background:none;font-family:inherit;cursor:pointer}.cx-mk svg{width:15px;height:15px;color:var(--mbu-accent-text,var(--accent))}.cx-mk.off svg{opacity:.4}.cx-mk .cx-pc{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}.cx-mk.busy::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--accent);transition:width .3s}'
-            + '.cx-pop{z-index:30;min-width:280px;max-height:min(520px,calc(100vh - 150px));scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.cx-pop hr{border:0;border-top:1px solid var(--line,var(--border));margin:6px 0}.cx-pop .cx-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}.cx-pop .cx-row:hover{background:var(--hover)}.cx-pop .cx-row input{margin:0;flex:none;accent-color:var(--accent,currentColor)}.cx-pop .cx-row>span:not([class]){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-pop .cx-row i{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.cx-pop .cx-row svg{width:15px;height:15px;flex:none}.cx-pop .cx-main{font-size:14px}.cx-pop .cx-all{border-bottom:1px solid var(--line,var(--border));border-radius:8px 8px 0 0;margin-bottom:2px}.cx-list.off{opacity:.5}.cx-list.off .cx-row{cursor:default}'
-            + '.cx-st{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 10px 6px 34px!important}.cx-re{flex:none;padding:0;border:0;background:none;color:var(--mbu-accent-text,var(--accent));font:inherit;font-weight:600;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
-            + '.cx-in{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--mbu-accent-text,var(--accent));cursor:default}.cx-in[hidden]{display:none}.cx-in svg{width:14px;height:14px}'
+            + '.cx-pop{z-index:30;min-width:300px;max-height:min(520px,calc(100vh - 150px));scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.cx-pop hr{border:0;border-top:1px solid var(--line,var(--border));margin:6px 0}.cx-pop .cx-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}.cx-pop .cx-row:hover{background:var(--hover)}.cx-pop .cx-row input{margin:0;flex:none;accent-color:var(--accent,currentColor)}.cx-pop .cx-row>span:not([class]){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-pop .cx-row i{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.cx-pop .cx-row svg{width:15px;height:15px;flex:none}.cx-pop .cx-main{font-size:14px}.cx-pop .cx-all{border-bottom:1px solid var(--line,var(--border));border-radius:8px 8px 0 0;margin-bottom:2px}.cx-list.off{opacity:.5}.cx-list.off .cx-row{cursor:default}'
+            + '.cx-st{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 10px 6px 34px!important;font-size:12px;line-height:1.45}.cx-tx{display:grid;min-width:0}.cx-tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.cx-st .cx-re{font-size:12px;line-height:1.45}.cx-re{flex:none;padding:0;border:0;background:none;color:var(--mbu-accent-text,var(--accent));font:inherit;font-weight:600;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
+            + '.cx-in{display:inline-flex;vertical-align:-.15em;margin-left:6px;color:var(--mbu-accent-text,var(--accent));cursor:default}.cx-in[hidden]{display:none}.cx-in svg{width:14px;height:14px}'
+            + '.eh-cm.nav{cursor:pointer}'
+            + '#eh-cxrel{position:fixed;z-index:2147483646;display:grid;min-width:220px;max-width:min(420px,calc(100vw - 16px));max-height:min(360px,calc(100vh - 16px));overflow:auto;padding:4px;border:1px solid var(--mbu-border,#ccc);border-radius:8px;background:var(--mbu-bg,#fff);color:var(--mbu-text,#222);font:13px/1.35 system-ui,sans-serif;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}'
+            + '#eh-cxrel a{display:grid;padding:6px 8px;border-radius:5px;color:inherit;text-decoration:none}#eh-cxrel a:hover,#eh-cxrel a:focus-visible{background:var(--mbu-bg-hover,rgba(127,127,127,.12));outline:none}#eh-cxrel b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#eh-cxrel span{font-size:12px;color:var(--mbu-text-weak,#777)}'
             + '.eh-ctin{display:flex;align-items:center;gap:6px}.eh-ctin svg{width:14px;height:14px;flex:none;color:var(--mbu-accent,#5f3ec0)}.eh-ctin.drv svg{opacity:.5}.eh-ctnm{margin-top:2px}';
         document.documentElement.append(st);
     }
@@ -20912,7 +20953,7 @@ const CFG_CSS = '#eh-cfg{background:none;pointer-events:none}#eh-cfg>.mbu-ov-pan
     + '#eh-cfg .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:0 0 8px}#eh-cfg .gt{all:unset;display:flex;flex-direction:column;border:1px solid var(--mbu-border);border-radius:6px;overflow:hidden;cursor:pointer;box-sizing:border-box}#eh-cfg .gt:hover{border-color:var(--mbu-accent)}#eh-cfg .gt .th{width:100%;height:78px;border-radius:0}#eh-cfg .th.live{background:#10131d}#eh-cfg .th.live canvas{display:block;width:100%;height:100%}#eh-cfg .th.live svg{display:block;width:100%;height:100%;color:var(--mbu-accent);opacity:.6;stroke:none}'
     + '#eh-cfg .gt .gx{padding:6px 9px 8px}#eh-cfg .gt b{display:block;color:var(--mbu-text)}#eh-cfg .gt .gx span{color:var(--mbu-text-weak);font-size:12px}#eh-cfg .gt.on{border-color:var(--mbu-accent);box-shadow:0 0 0 1px var(--mbu-accent)}#eh-cfg .gt[disabled]{opacity:.45;cursor:default}#eh-cfg .gt[disabled]:hover{border-color:var(--mbu-border)}'
     + '#eh-cfg .btn.sm{height:26px;padding:0 9px;font-size:13px}#eh-cfg .btn.sm svg{width:13px;height:13px}#eh-cfg .pbar .ib{flex:none}'
-    + '#eh-cfg .grp{margin-top:14px}#eh-cfg .grp-h{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mbu-text-weak);margin:0 0 4px}#eh-cfg .grp-h::after{content:"";flex:1;height:1px;background:var(--mbu-border-soft,var(--mbu-border))}'
+    + '#eh-cfg .cr-sub{margin-left:26px}#eh-cfg .cr-sub.off{opacity:.45;pointer-events:none}#eh-cfg .grp{margin-top:14px}#eh-cfg .grp-h{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mbu-text-weak);margin:0 0 4px}#eh-cfg .grp-h::after{content:"";flex:1;height:1px;background:var(--mbu-border-soft,var(--mbu-border))}'
     + '#eh-cfg .grp.own{padding:8px 10px 6px;background:var(--mbu-bg-sunken,var(--mbu-bg-raised));border-radius:8px}#eh-cfg .grp.own .grp-h{color:var(--mbu-text)}'
     + '#eh-cfg .seg{display:inline-flex;justify-self:start;border:1px solid var(--mbu-border);border-radius:6px;overflow:hidden;max-width:100%;flex-wrap:nowrap;background:none}'
     + '#eh-cfg .seg button{position:relative;flex:0 1 auto;width:36px;min-width:26px;height:28px;padding:0 2px;border:0;border-right:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text-weak);font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;border-left:0}#eh-cfg .seg button:last-child{border-right:0}'
@@ -21289,7 +21330,10 @@ function cfgBody() {
         general: row('Page width', [[960, 'Narrow'], [1280, 'Medium'], [1600, 'Wide'], [0, 'Full']].map(([n, l]) => chip('width', n, S.width === n, l)).join(''), 'How wide the page grows on a big screen')
             + ckRow('pending', 'Show pending changes', 'Mark what has edits open, as MusicBrainz does\nTakes one extra MusicBrainz request per page, sent last')
             + ckRow('collMarks', 'Collection markers', 'Mark what is in your collections, everywhere on MusicBrainz\nChoose the collections under Markers on your collections page')
-            + ckRow('collRg', 'Other releases of the group', 'A lighter marker when another release of the same release group is in your collections')
+            + `<div class="cr-sub${S.collMarks ? '' : ' off'}">`
+            + ckRow('collRg', 'Other releases of the group', 'A faded marker when another release of the same release group is in your collections')
+            + row('Read again', [[1, 'Daily'], [7, 'Weekly'], [30, 'Monthly'], [0, 'Never']].map(([n, l]) => chip('collEvery', n, +S.collEvery === n, l)).join(''), 'How often every collection is read again in full\nA collection whose item count changed is read again at once, whatever this says\nNever: only then, or on Rebuild')
+            + '</div>'
             + `<div class="keys">${ckRow('keysOn', 'Keyboard shortcuts', 'Single keys open the page\'s edit, relationships, history and more\nCtrl+/ lists them\nOn MusicBrainz\'s pages and in Event Horizon alike')}<button type="button" class="btn" data-keys-open>Change keys…</button></div>`,
         player: ckRow('player', 'Enable player', 'A play button on each track of a release that has it on a streaming site\nPlays the release from there, track after track')
             + row('Player place', [['bar', 'Bottom bar'], ['chip', 'Top bar']].map(([v, l]) => chip('playerPlace', v, S.playerPlace === v, l)).join(''), 'Where the player shows\nA phone always has the bottom bar')
@@ -21583,6 +21627,7 @@ function cfgWire(panel, b, body) {
             else if (g === 'playerFade') S.playerFade = +k;
             else if (g === 'plSize') S.plSize = +k;
             else if (g === 'width') S.width = +k;
+            else if (g === 'collEvery') { S.collEvery = +k; if (S.collMarks) cxRefresh(false, true); }
             else if (g === 'bg') { S.bg = k; bgApply(); }
             else if (g === 'bgArt') { S.bgArt = k; bgApply(); }
             else if (g === 'bgSeed') { S.bgSeed = 1 + (Math.random() * 1e9 | 0); bgApply(); }

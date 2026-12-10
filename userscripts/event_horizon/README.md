@@ -176,12 +176,12 @@ With **Show pending changes** on, titles, tracks, credits and links with open ed
 
 ## Collection markers
 
-A link to something in your collections gets the collection icon with the number of collections; point at it for their names. A cover in a grid gets the same icon in its top right corner, and so does the page's header. A release group, or a release on its group's page, gets the icon faded when only another release of the group is in a collection; its tip names those releases and their collections, under their own heading.
+A link to something in your collections gets the collection icon with the number of collections; point at it for their names. A cover in a grid, the release's Editions included, gets the same icon in its top right corner, and so does the page's header. A release group, or a release on its group's page, gets the icon faded when only another release of the group is in a collection; its tip names those releases and their collections, under their own heading. Click that icon to open the release, or to choose one when there are several; Ctrl+click opens them all in new tabs.
 
 On your collections page, **Markers** opens a popup: turn the markers on or off, choose which collections are marked (**All collections** selects or unselects every one), see how many items are marked, and **Rebuild** to read every collection again. While the collections are read, the button shows how far along it is. A marked collection carries the icon beside its name in every view.
 
 > [!NOTE]
-> Event Horizon keeps a copy of your collections on each device and checks their item counts on each page load, so a change made elsewhere shows within a minute. Every collection is read again once a week, and a read cut short by leaving the page picks up on the next one. Which collections are marked syncs with your other settings.
+> Event Horizon keeps a copy of your collections on each device and checks their item counts on each page load, so a change made elsewhere shows within a minute. Every collection is read again once a week (**Read again** in the settings: daily, weekly, monthly or never), a collection whose item count changed at once, and a read cut short by leaving the page picks up on the next one. Which collections are marked syncs with your other settings.
 
 ## Keyboard shortcuts
 
@@ -240,6 +240,7 @@ Right-click the corner icon.
 | General → Show pending changes        | off                                                         | [mark open edits](#pending-changes)                                  |
 | General → Collection markers          | on                                                          | [mark what you collect](#collection-markers)                         |
 | General → Other releases of the group | on                                                          | mark a release group when another of its releases is collected       |
+| General → Read again                  | Weekly                                                      | how often every collection is read in full                           |
 | General → Keyboard shortcuts          | on                                                          | [the keys](#keyboard-shortcuts)                                      |
 | Effects                               | Cover aura                                                  | [background and effects](#background-effects)                        |
 | Menu → Show menu titles               | off                                                         | text beside main menu icons                                          |

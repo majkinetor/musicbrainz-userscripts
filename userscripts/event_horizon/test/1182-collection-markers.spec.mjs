@@ -33,7 +33,7 @@ test('collection markers mark collected entities and follow the exclusion toggle
     };
     let box = await open();
     await expect(box).toBeChecked();
-    await expect(page.locator('#pop-cxm .cx-st')).toContainText(/items in|Reading/);
+    await expect(page.locator('#pop-cxm .cx-st')).toContainText(/items · |Reading/);
     await expect(page.locator(`[data-cxg="${col}"]`).first()).toBeVisible();
     await attachShot(testInfo, page, 'popup');
     await box.click();
