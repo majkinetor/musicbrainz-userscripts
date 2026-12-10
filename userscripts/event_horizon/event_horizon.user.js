@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.10.184134
+// @version      2026.12.10.190843
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -11029,11 +11029,12 @@ const userHead = (name, av, tabs, _t = tabsKept(name, tabs)) => `<section class=
 const userBar = (...xs) => { xs = xs.filter(Boolean); return xs.length ? `<div class="u-pbar">${xs.join('')}</div>` : ''; };
 function collsHtml(d) {
     const c = d.c, abs = h => h.startsWith('/') ? MB + h : h, mine = d.name === ME; clMine = mine && !!c;
-    const add = mine ? `<a class="u-tab" href="${MB}/collection/create">Add a new collection</a>` : '';
+    const add = mine ? `<a class="u-tab" href="${MB}/collection/create">Add a new collection</a>` + (c ? (cxIts = clItems(c), cxMarkers()) : '') : '';
     const hero = userHead(c && c.name || d.name, c && c.av, c && c.tabs)
-        + userBar(d.err ? `<p class="u-sub"><span class="u-err">${esc(d.err)}</span></p>` : !c ? '<p class="u-sub u-load">Loading the collections…</p>' : mine ? `<p class="u-sub cx-st">${cxLine()}</p>` : '', add && `<nav class="u-tabs">${add}</nav>`);
+        + userBar(d.err ? `<p class="u-sub"><span class="u-err">${esc(d.err)}</span></p>` : !c ? '<p class="u-sub u-load">Loading the collections…</p>' : '', add && `<nav class="u-tabs">${add}</nav>`);
     if (!c) return hero;
-    const its = clItems(c), cv = ['grid', 'row', 'table'].includes(S.clView) ? S.clView : 'grid', grid = cv === 'grid';
+    const its = clItems(c);
+    const cv = ['grid', 'row', 'table'].includes(S.clView) ? S.clView : 'grid', grid = cv === 'grid';
     // the rows' headings sort, and the tiles follow the same order
     const desc = String(S.clSort || '').startsWith('-'), sk = ['name', 'type', 'pv', 'items'].includes(String(S.clSort || '').replace(/^-/, '')) ? String(S.clSort).replace(/^-/, '') : 'name';
     const byName = (x, y) => x.t.localeCompare(y.t, undefined, { numeric: true, sensitivity: 'base' });
@@ -11048,13 +11049,13 @@ function collsHtml(d) {
         + `<span class="ed-views"><button type="button" data-clfo aria-pressed="${fOn}" aria-label="Filter" data-tip="${fOn ? 'Hide the filter, clearing it' : 'Filter by type'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button></span>` : '';
     const tools = its.length ? `<span class="cl-tools">${chips}${viewBs(['grid', 'row', 'table'], cv, 'clview', 'View').replaceAll('"Row"', '"List"')}</span>` : '';
     const top = userHead(c.name || d.name, c.av, c.tabs)
-        + userBar(d.err ? `<p class="u-sub"><span class="u-err">${esc(d.err)}</span></p>` : mine ? `<p class="u-sub cx-st">${cxLine()}</p>` : '', add && `<nav class="u-tabs">${add}</nav>`, tools);
+        + userBar(d.err ? `<p class="u-sub"><span class="u-err">${esc(d.err)}</span></p>` : '', add && `<nav class="u-tabs">${add}</nav>`, tools);
     // what MusicBrainz says of an empty part (no collaborative collections) is one quiet line under the list
     const notes = c.secs.filter(s => s.note).map(s => `<p class="hm-none cl-note">${esc(s.grp)}: ${esc(s.note)}</p>`).join('');
     const body = grid
         ? grps.map((g, i) => { if (clType && g !== clType) return ''; const xs = ord(its.filter(x => x.grp === g)); return sect('cl' + i, `${clIco(xs[0])}${esc(g)} <span class="count">${fmtN(xs.length)}</span>`, '', `<div class="cl-tiles">${xs.map(x => clItem(x, true)).join('')}</div>` + (i === grps.length - 1 ? notes : ''), ''); }).join('') + (grps.length ? '' : notes)
-        : cv === 'row' ? (its.length ? `<div class="hm-rec cl-rows">${ord(its.filter(x => !clType || x.grp === clType)).map(x => `<a class="cl-li" href="${esc(x.href.startsWith('/') ? MB + x.href : x.href)}" data-tip="${esc(clTy(x))}">${clIcoP(x)}<span class="hm-rt">${esc(x.name)}</span><span class="cl-n">${esc(x.ns || '0')}</span></a>`).join('')}</div>` : '')
-        : its.length ? `<ul class="cl-list">${clHead(sk, desc, clMine || its.some(x => x.edit || x.del))}${ord(its.filter(x => !clType || x.grp === clType)).map(x => clItem(x, false)).join('')}</ul>` : '';
+        : cv === 'row' ? (its.length ? `<div class="hm-rec cl-rows">${ord(its.filter(x => !clType || x.grp === clType)).map(x => `<a class="cl-li" href="${esc(x.href.startsWith('/') ? MB + x.href : x.href)}" data-tip="${esc(clTy(x))}">${clIcoP(x)}<span class="hm-rt">${esc(x.name)}${cxIco(x)}</span><span class="cl-n">${esc(x.ns || '0')}</span></a>`).join('')}</div>` : '')
+        : its.length ? `<ul class="cl-list">${clHead(sk, desc, its.some(x => x.edit || x.del))}${ord(its.filter(x => !clType || x.grp === clType)).map(x => clItem(x, false)).join('')}</ul>` : '';
     return top + body + (grid ? '' : notes);
 }
 // MusicBrainz's collection tables, one item per collection; it translates the headings, so a cell is known by what it holds:
@@ -11103,9 +11104,9 @@ const clIcoP = x => { const p = clPlay(x); return p ? `<span class="clp-w">${clI
 function clItem(x, tile) {
     const abs = h => h.startsWith('/') ? MB + h : h, q = s => esc(s), pub = /^public$/i.test(x.pv);
     const pv = x.pv ? `<span class="${tile ? 'cl-bg' : 'cl-pv'}${pub ? '' : ' off'}" role="img" aria-label="${q(x.pv)}"${tile ? '' : ` data-tip="${q(x.pv)}"`}>${SVG(pub ? CL_GLOBE : CL_LOCK)}</span>` : '';
-    const name = `<span class="cl-hd">${tile ? '' : clIcoP(x)}<a class="cl-a" href="${q(abs(x.href))}">${q(x.name)}</a></span>`;
+    const name = `<span class="cl-hd">${tile ? '' : clIcoP(x)}<a class="cl-a" href="${q(abs(x.href))}">${q(x.name)}</a>${cxIco(x)}</span>`;
     const meta = [x.owner && `<span class="cl-by">${x.owner.replace(/href="\//g, `href="${MB}/`)}</span>`, x.co && `<span>${q(x.co)}</span>`, x.sub && `<span>${q(x.sub)}</span>`].filter(Boolean).join('');
-    const tog = clMine ? cxTog(x) : '', acts = tog || x.edit || x.del ? `<span class="cl-acts">${tog}${x.edit ? `<a class="cl-ib" href="${q(abs(x.edit))}" aria-label="Edit ${q(x.name)}" data-tip="Edit">${MBU_EDIT_ICON}</a>` : ''}${x.del ? `<a class="cl-ib cl-rm" href="${q(abs(x.del))}" aria-label="Remove ${q(x.name)}" aria-haspopup="dialog" aria-expanded="false" data-tip="Remove">${SVG(CL_TRASH)}</a>` : ''}</span>` : '';
+    const acts = x.edit || x.del ? `<span class="cl-acts">${x.edit ? `<a class="cl-ib" href="${q(abs(x.edit))}" aria-label="Edit ${q(x.name)}" data-tip="Edit">${MBU_EDIT_ICON}</a>` : ''}${x.del ? `<a class="cl-ib cl-rm" href="${q(abs(x.del))}" aria-label="Remove ${q(x.name)}" aria-haspopup="dialog" aria-expanded="false" data-tip="Remove">${SVG(CL_TRASH)}</a>` : ''}</span>` : '';
     return tile
         ? `<div class="cl-item cl-tile">${pv}${name}<span class="cl-foot"><span class="cl-big">${q(x.ns || '0')}</span>${clPlay(x)}${acts}</span>${meta ? `<span class="cl-meta">${meta}</span>` : ''}</div>`
         : `<li class="cl-item cl-row"><span class="cl-nm">${name}${meta ? `<span class="cl-meta">${meta}</span>` : ''}</span><span class="cl-ty">${q(clTy(x))}</span><span class="cl-pc${x.pv && !pub ? ' off' : ''}">${x.pv ? `<span class="cl-pv" aria-hidden="true">${SVG(pub ? CL_GLOBE : CL_LOCK)}</span>${q(x.pv)}` : ''}</span><span class="cl-ct">${q(x.ns || '0')}</span>${acts}</li>`;
@@ -13522,9 +13523,11 @@ const CX_KEY = 'collIndexCache', CX_WEEK = 7 * 864e5, CX_MIN = 60e3;
 const CX_ENT = ['release-group', 'release', 'recording', 'artist', 'label', 'work', 'area', 'instrument', 'place', 'series', 'event'];
 const CX_HREF = new RegExp('^/(' + CX_ENT.join('|') + ')/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/?$', 'i');
 const CX_SKIP = '.eh-collections,#pop-collections,.eh-cmw,[role=tooltip],[role=dialog],.mbu-ov,.mbu-tip,#eh-cfg';
-let CX = null, cxMap = null, cxBusy = false, cxObs = null, cxT = 0, clMine = false;
+let CX = null, cxMap = null, cxBusy = false, cxObs = null, cxT = 0, clMine = false, cxIts = [];
+// the build's progress: items read of the items to read
+let cxProg = { done: 0, total: 0 };
 const cxHtml = new WeakMap();
-// the index: { cols: { gid: { name, ent, n, at, ids, rg?: { release: rg }, t?: { release: title } } }, full, at, chk }
+// the index: { cols: { gid: { name, ent, n, at, ids, rg?: { release: rg }, t?: { release: title } } }, full, at, chk, end }: chk when a check began, end when one finished
 function cxGet() {
     if (!CX) { try { const v = GM_getValue(CX_KEY, null); CX = v && typeof v === 'object' && v.cols ? v : null; } catch (e) {} if (!CX) CX = { cols: {}, full: 0, at: 0, chk: 0 }; }
     return CX;
@@ -13534,14 +13537,14 @@ const cxSave = () => { try { GM_setValue(CX_KEY, CX); } catch (e) { LOG.warn('Co
 const cxEnt = x => { const t = (x.ty || x.grp || '').toLowerCase(), k = CL_IK.find(k => t.includes(k.replace(/-/g, ' '))); return k && COL_PL[k] ? k : ''; };
 const cxGid = x => ((x.href || '').match(/\/collection\/([0-9a-f-]{36})/i) || [])[1] || '';
 // one collection's items: ws/2's browse, 100 a request (releases with their group); a private one (401) from its pages, and its releases' groups from ws/2's search
-async function cxLoad(gid, ent) {
+async function cxLoad(gid, ent, step = () => {}) {
     const pl = COL_PL[ent], rel = ent === 'release', ids = [], rg = {}, t = {};
     try {
         for (let off = 0; ;) {
             const j = JSON.parse(await wsText(`${ent}?collection=${gid}${rel ? '&inc=release-groups' : ''}&limit=100&offset=${off}`, true));
             const xs = j[pl] || [], total = +j[ent + '-count'] || 0;
             for (const x of xs) { ids.push(x.id); if (rel) { t[x.id] = x.title || ''; if (x['release-group']) rg[x.id] = x['release-group'].id; } }
-            off += xs.length;
+            off += xs.length; step(xs.length);
             if (!xs.length || off >= total) return rel ? { ids, rg, t } : { ids };
         }
     } catch (e) {
@@ -13552,7 +13555,9 @@ async function cxLoad(gid, ent) {
     const re = new RegExp('href="[^"]*/' + ent + '/(' + MBID.source + ')"[^>]*>([\\s\\S]*?)</a>', 'i'), seen = new Set();
     for (let page = 1; ; page++) {
         const x = await mbTab('collection', gid, '', page);
+        const n0 = ids.length;
         for (const row of x.rows) { const m = Array.isArray(row) && row.join(' ').match(re), g = m && m[1].toLowerCase(); if (g && !seen.has(g)) { seen.add(g); ids.push(g); if (rel) t[g] = colIoTxt(m[2]); } }
+        step(ids.length - n0);
         if (!x.more) break;
     }
     if (rel) for (let i = 0; i < ids.length; i += 25) {
@@ -13565,7 +13570,8 @@ async function cxLoad(gid, ent) {
 async function cxRefresh(all, force) {
     if (!ME || !S.collMarks || cxBusy) return;
     CX = null; const ix = cxGet(), now = Date.now();
-    if (!all && !force && now - (ix.chk || 0) < CX_MIN) { cxMarkAll(); return; }
+    // once a minute, unless the last check was cut short (the page was left mid-build): that one resumes at once
+    if (!all && !force && now - (ix.chk || 0) < CX_MIN && (ix.end || 0) >= (ix.chk || 0)) { cxMarkAll(); return; }
     cxBusy = true; ix.chk = now; cxSave(); cxStatus();
     let ok = true;
     try {
@@ -13574,7 +13580,7 @@ async function cxRefresh(all, force) {
         const its = clItems(collsParse(await r.text()));
         if (!its.length) { LOG.info('Collection markers: no collections listed, the index is kept'); return; }
         const seen = new Set(), off = new Set(S.collOff || []);
-        LOG.info('Collection markers: ' + its.length + ' collections' + (all ? ', a rebuild' : ''));
+        const todo = [];
         for (const x of its) {
             const gid = cxGid(x), ent = cxEnt(x); if (!gid || !ent) continue;
             seen.add(gid);
@@ -13582,16 +13588,28 @@ async function cxRefresh(all, force) {
             const o = ix.cols[gid];
             // a collection is read again when its count or type changed, when it is a week old (so an interrupted build resumes), or on Rebuild
             if (o && !all && o.n === x.n && o.ent === ent && now - (o.at || 0) < CX_WEEK) { o.name = x.name; continue; }
+            todo.push([x, gid, ent]);
+        }
+        // the collection on screen is read first
+        const here = (location.pathname.match(/^\/collection\/([0-9a-f-]{36})/i) || [])[1];
+        if (here) todo.sort((a, b) => (b[1] === here) - (a[1] === here));
+        cxProg = { done: 0, total: todo.reduce((n, [x]) => n + (+x.n || 0), 0) };
+        LOG.info('Collection markers: ' + its.length + ' collections, ' + todo.length + ' to read (' + cxProg.total + ' items)' + (all ? ', a rebuild' : ''));
+        if (todo.length) cxStatus();
+        let sum = 0;
+        for (const [x, gid, ent] of todo) {
             try {
-                const got = await cxLoad(gid, ent);
+                // an empty collection needs no request
+                const got = +x.n === 0 ? (ent === 'release' ? { ids: [], rg: {}, t: {} } : { ids: [] }) : await cxLoad(gid, ent, k => { cxProg.done += k; cxStatus(); });
                 ix.cols[gid] = { name: x.name, ent, n: x.n, at: Date.now(), ...got }; cxMap = null; cxSave(); cxMarkAll();
                 LOG.debug('Collection markers: loaded', x.name, got.ids.length);
             } catch (e) { ok = false; LOG.warn('Collection markers: ' + x.name + ' could not be loaded: ' + e.message); }
+            sum += +x.n || 0; cxProg.done = sum; cxStatus();
         }
         for (const gid of Object.keys(ix.cols)) if (!seen.has(gid)) { delete ix.cols[gid]; cxMap = null; }
         ix.at = Date.now();
     } catch (e) { LOG.warn('Collection markers: the collections could not be listed: ' + e.message); }
-    finally { cxBusy = false; ix.chk = Date.now(); cxSave(); cxMarkAll(); cxStatus(); }
+    finally { cxBusy = false; cxProg = { done: 0, total: 0 }; ix.chk = ix.end = Date.now(); cxSave(); cxMarkAll(); cxPopSync(); }
 }
 // lookups: entity id → the collections holding it, by type; release group → its releases held, with the collection
 function cxBuild() {
@@ -13608,20 +13626,26 @@ function cxBuild() {
 const cxIn = (ent, id) => { const e = cxBuild().m[ent]; return (e && e.get(id)) || []; };
 const cxNames = gids => gids.map(g => cxGet().cols[g]?.name).filter(Boolean);
 const cxRgOf = (rg, notRel) => (cxBuild().rg.get(rg) || []).filter(([rel]) => rel !== notRel);
-// the lighter marker's tip: the other releases of the group that are held, each with its collections
-function cxDrvTip(label, pairs, self) {
+// the other releases of the group that are held, each with its collections: a heading, then one line a release
+function cxDrvLines(pairs, self) {
     const by = new Map(), cols = cxGet().cols;
     for (const [rel, g] of pairs) { const a = by.get(rel) || []; a.push(cols[g]?.name || '?'); by.set(rel, a); }
     const ls = [...by].map(([rel, ns]) => { let t = ''; for (const g of Object.values(cols)) if (g.t && g.t[rel]) { t = g.t[rel]; break; } return (t || 'Untitled release') + ' — ' + ns.join(', '); });
-    return [label, self ? 'A release of this group is in your collections' : 'Another release of this group is in your collections', ...ls.slice(0, 8), ...(ls.length > 8 ? ['and ' + (ls.length - 8) + ' more'] : [])].join('\n');
+    return [self ? 'A release of this group is in your collections' : 'Another release of this group is in your collections', ...ls.slice(0, 8), ...(ls.length > 8 ? ['and ' + (ls.length - 8) + ' more'] : [])];
 }
-function cxDrvCard(el) {
-    const ls = (el.dataset.tip || '').split('\n');
-    return mbuTipCard({ title: ls[0], body: `<div class="eh-ctin">${SVG(MK_COL)}<b>${esc(ls[1] || '')}</b></div>` + ls.slice(2).map(l => `<div class="eh-ctnm">${esc(l)}</div>`).join('') });
+// a marker's tip: the label, "In N collections: …", and the group's other releases after a blank line; as a card, that part goes under a rule
+function cxCard(el) {
+    const [a, b] = (el.dataset.tip || '').split('\n\n'), ls = a.split('\n'), m = /^(In \d+ collections?): ([\s\S]*)$/.exec(ls[1] || ''), dl = b ? b.split('\n') : [];
+    return mbuTipCard({ title: ls[0], body: (m ? `<div class="eh-ctin">${SVG(MK_COL)}<b>${esc(m[1])}</b></div><div class="eh-ctnm">${esc(m[2])}</div>` : '')
+        + (dl.length ? `<div class="${m ? 'eh-ctsep' : ''}"><div class="eh-ctin drv">${SVG(MK_COL)}<b>${esc(dl[0])}</b></div>${dl.slice(1).map(l => `<div class="eh-ctnm">${esc(l)}</div>`).join('')}</div>` : '') });
 }
-mbuTipOn('[data-cxdrv]', cxDrvCard, { card: true });
-const cxMark = (ins, label) => `<span class="eh-cm" data-colltip="" data-tip="${esc(label + collectionsInTip(ins))}">${SVG(MK_COL)}${collBadge(ins.length)}</span>`;
-const cxDrv = (pairs, label, self) => `<span class="eh-cm drv" data-cxdrv="" data-tip="${esc(cxDrvTip(label, pairs, self))}">${SVG(MK_COL)}</span>`;
+mbuTipOn('[data-cxtip]', cxCard, { card: true });
+// one marker: the collections holding it (with their count) and the group's other releases held; only the latter fades it
+function cxMark(ins, pairs, label, self) {
+    if (!ins.length && !pairs.length) return '';
+    const tip = label + collectionsInTip(ins) + (pairs.length ? '\n\n' + cxDrvLines(pairs, self).join('\n') : '');
+    return `<span class="eh-cm${ins.length ? '' : ' drv'}" data-cxtip="" data-tip="${esc(tip)}">${SVG(MK_COL)}${collBadge(ins.length)}</span>`;
+}
 // this page's group, if it is a release group's or a release's page
 function cxPage() {
     const m = location.pathname.match(CX_HREF); if (!m) return {};
@@ -13632,39 +13656,55 @@ function cxPage() {
     if (!rg) { const a = document.querySelector('.releaseheader a[href*="/release-group/"]'), mm = a && a.getAttribute('href').match(MBID); rg = mm && mm[0].toLowerCase(); }
     return { rg: rg || '', rel: id };
 }
-// one link's markers, '' when it has none
+// one link's marker, '' when it has none
 function cxFor(ent, id, label, pg) {
-    let h = '';
     const ins = cxIn(ent, id);
-    if (ins.length) h += cxMark(cxNames(ins), label);
+    let p = [], self = false;
     if (S.collRg) {
-        if (ent === 'release-group') { const p = cxRgOf(id); if (p.length) h += cxDrv(p, label, true); }
-        else if (ent === 'release' && pg.rg && !ins.length) { const p = cxRgOf(pg.rg, id); if (p.length) h += cxDrv(p, label, false); }
+        if (ent === 'release-group') { p = cxRgOf(id); self = true; }
+        else if (ent === 'release' && pg.rg && !ins.length) p = cxRgOf(pg.rg, id);
     }
-    return h;
+    return cxMark(cxNames(ins), p, label, self);
 }
+// a cover big enough to carry a marker in its corner (a small thumbnail's title link is marked instead)
+const cxCover = a => { const i = a.querySelector('img'); return i && (i.clientWidth || i.width || 0) >= 60 ? i : null; };
 function cxScan() {
     cxT = 0;
     if (!S.collMarks || !ME) return;
     const pg = cxPage(), here = location.pathname.replace(/\/$/, ''), origin = new URL(MB).origin;
     if (cxObs) cxObs.disconnect();
     try {
-        for (const w of document.querySelectorAll('.eh-cmw')) if (!(w.previousElementSibling && w.previousElementSibling.tagName === 'A' && !w.classList.contains('hd'))) w.remove();
+        for (const w of document.querySelectorAll('.eh-cmw')) {
+            if (w.classList.contains('hd')) continue;
+            if (w.classList.contains('cv') ? !w.parentElement.closest('a[href]') : !(w.previousElementSibling && w.previousElementSibling.tagName === 'A')) w.remove();
+        }
+        const put = (w, h, make) => { if (!h) { if (w) w.remove(); return; } if (w && cxHtml.get(w) === h) return; if (!w) w = make(); w.innerHTML = h; cxHtml.set(w, h); };
         for (const a of document.querySelectorAll('a[href]')) {
             if (a.origin !== origin || a.search || a.hash) continue;
             const m = a.pathname.match(CX_HREF); if (!m) continue;
-            if (a.pathname.replace(/\/$/, '') === here || a.closest(CX_SKIP) || a.querySelector('img,svg') || !a.textContent.trim()) continue;
-            const h = cxFor(m[1].toLowerCase(), m[2].toLowerCase(), a.textContent.trim().replace(/\s+/g, ' '), pg);
+            if (a.pathname.replace(/\/$/, '') === here || a.closest(CX_SKIP)) continue;
+            const ent = m[1].toLowerCase(), id = m[2].toLowerCase(), txt = a.textContent.trim().replace(/\s+/g, ' ');
+            const img = cxCover(a);
+            if (img) {
+                // a cover: the marker in its top right corner
+                // a cover card's title only: not its caption, its buttons or the marker's own count
+                const host = img.parentElement, t = a.querySelector('bdi'), label = img.alt || (t && t.textContent.trim()) || a.title || 'This cover';
+                put(host.querySelector(':scope > .eh-cmw.cv'), cxFor(ent, id, label, pg), () => {
+                    const cs = getComputedStyle(host);
+                    if (cs.position === 'static') host.classList.add('eh-cmh');
+                    if (cs.display === 'inline') host.classList.add('eh-cmi');
+                    const w = document.createElement('span'); w.className = 'eh-cmw cv'; host.append(w); return w;
+                });
+                continue;
+            }
+            if (a.querySelector('img,svg') || !txt) continue;
             let w = a.nextElementSibling; if (w && !w.classList.contains('eh-cmw')) w = null;
-            if (!h) { if (w) w.remove(); continue; }
-            if (w && cxHtml.get(w) === h) continue;
-            if (!w) { w = document.createElement('span'); w.className = 'eh-cmw'; a.after(w); }
-            w.innerHTML = h; cxHtml.set(w, h);
+            put(w, cxFor(ent, id, txt, pg), () => { const w = document.createElement('span'); w.className = 'eh-cmw'; a.after(w); return w; });
         }
-        // the page's own header: the lighter marker, when another release of its group is held (the direct one is the collections button's)
+        // the page's own header: the faded marker, when another release of its group is held (the direct one is the collections button's)
         let hd = document.querySelector('.eh-cmw.hd');
         const drv = S.collRg && pg.rg ? cxRgOf(pg.rg, pg.rel) : [], title = (data && data.rel && data.rel.title) || document.title.replace(/\s+[-–—].*$/, '');
-        const hh = drv.length ? cxDrv(drv, title, !pg.rel) : '';
+        const hh = drv.length ? cxMark([], drv, title, !pg.rel) : '';
         if (!hh) { if (hd) hd.remove(); }
         else {
             const at = document.querySelector('#app .kicker .eh-collections') || document.querySelector('.releaseheader h1, .rgheader h1');
@@ -13697,42 +13737,76 @@ function cxNote(key, path, name, add) {
     cxMap = null; cxSave(); cxMarkAll();
     LOG.debug('Collection markers: ' + (add ? 'added to ' : 'removed from ') + c.name, key);
 }
-// the collections page: the index line, and each collection's toggle
+// Your collections page: the Markers button (its bar is the build's progress) opens the popup: on or off, the build's state with Rebuild, and the collections marked.
+// A marked collection carries the icon beside its name in every view.
+const cxPct = () => cxProg.total ? Math.min(100, Math.floor(cxProg.done * 100 / cxProg.total)) : 0;
+const cxOn = gid => S.collMarks && !(S.collOff || []).includes(gid);
 function cxLine() {
     const ix = cxGet(), cols = Object.values(ix.cols), n = cols.reduce((s, c) => s + (c.ids ? c.ids.length : 0), 0);
-    const st = !S.collMarks ? 'Collection markers are off' : cxBusy ? 'Collection markers: refreshing…' : cols.length ? `Collection markers: ${fmtN(n)} items in ${fmtN(cols.length)} collections` + (ix.at ? ` · refreshed ${new Date(ix.at).toLocaleString()}` : ' · loading the rest') : 'Collection markers: not loaded yet';
-    return `<span class="cx-tx">${esc(st)}</span>` + (S.collMarks ? ` <button type="button" class="cx-re" data-cxre${cxBusy ? ' disabled' : ''} data-tip="Load every collection again">Rebuild</button>` : '');
+    const st = !S.collMarks ? 'Markers are off' : cxBusy ? (cxProg.total ? `Reading the collections: ${fmtN(cxProg.done)} of ${fmtN(cxProg.total)} items` : 'Reading the collections…') : cols.length ? `${fmtN(n)} items in ${fmtN(cols.length)} collections` + (ix.at ? `\nRead ${new Date(ix.at).toLocaleString()}` : '') : 'Not read yet';
+    return `<span class="cx-tx">${esc(st).replace('\n', '<br>')}</span>` + (S.collMarks ? `<button type="button" class="cx-re" data-cxre${cxBusy ? ' disabled' : ''} data-tip="Read every collection again">Rebuild</button>` : '');
 }
-const cxStatus = () => { for (const p of document.querySelectorAll('.cx-st')) p.innerHTML = cxLine(); };
-const cxTog = x => {
-    const gid = cxGid(x); if (!gid || !cxEnt(x)) return '';
-    const off = (S.collOff || []).includes(gid);
-    return `<button type="button" class="cl-ib cx-tog${off ? ' off' : ''}" data-cxoff="${gid}" aria-pressed="${!off}" aria-label="Collection markers for ${esc(x.name)}" data-tip="${off ? 'Not marked across MusicBrainz\nClick: mark its entities' : 'Marked across MusicBrainz\nClick: stop marking its entities'}">${SVG(MK_COL)}</button>`;
-};
+const cxMkIn = () => `${SVG(MK_COL)}<span>Markers</span>${cxBusy && S.collMarks ? `<span class="cx-pc">${cxProg.total ? cxPct() + '%' : '…'}</span>` : ''}`;
+function cxPop() {
+    const its = cxIts.filter(x => cxGid(x) && cxEnt(x)), off = new Set(S.collOff || []), on = its.filter(x => !off.has(cxGid(x))).length;
+    return `<label class="opt cx-row cx-main"><input type="checkbox" data-cxon${S.collMarks ? ' checked' : ''}><span>Mark what is in your collections</span></label>`
+        + `<div class="hint cx-st">${cxLine()}</div>`
+        + (its.length ? `<hr><div class="cx-list${S.collMarks ? '' : ' off'}"><label class="opt cx-row cx-all"><input type="checkbox" data-cxall${on === its.length ? ' checked' : ''}${S.collMarks ? '' : ' disabled'}><span>All collections</span><i>${fmtN(on)}/${fmtN(its.length)}</i></label>`
+            + its.map(x => { const g = cxGid(x); return `<label class="opt cx-row"><input type="checkbox" data-cxoff="${g}"${off.has(g) ? '' : ' checked'}${S.collMarks ? '' : ' disabled'}>${clIco(x)}<span>${esc(x.name)}</span><i>${esc(x.ns || '0')}</i></label>`; }).join('') + '</div>' : '');
+}
+function cxMarkers() {
+    return `<span class="popwrap"><button type="button" class="u-tab cx-mk${cxBusy && S.collMarks ? ' busy' : ''}${S.collMarks ? '' : ' off'}" data-pop="cxm" aria-expanded="false" style="--p:${cxPct()}%" data-tip="Collection markers: what is in your collections, marked across MusicBrainz">${cxMkIn()}</button><div class="pop cx-pop" id="pop-cxm" hidden>${cxPop()}</div></span>`;
+}
+// a marked collection's icon, beside its name on your collections page
+const cxIco = x => { const g = cxGid(x); return clMine && g && cxEnt(x) ? `<span class="cx-in" data-cxg="${g}" data-tip="Marked across MusicBrainz\nChoose under Markers"${cxOn(g) ? '' : ' hidden'}>${SVG(MK_COL)}</span>` : ''; };
+// the Markers button, the popup and the collections' icons, in place: a redraw would close the popup
+function cxStatus() {
+    for (const b of document.querySelectorAll('.cx-mk')) { b.classList.toggle('busy', cxBusy && S.collMarks); b.classList.toggle('off', !S.collMarks); b.style.setProperty('--p', cxPct() + '%'); b.innerHTML = cxMkIn(); }
+    for (const p of document.querySelectorAll('#pop-cxm .cx-st')) p.innerHTML = cxLine();
+}
+function cxPopSync() {
+    const p = document.getElementById('pop-cxm');
+    if (p) { const y = p.scrollTop; p.innerHTML = cxPop(); p.scrollTop = y; const a = p.querySelector('[data-cxall]'), n = p.querySelectorAll('[data-cxoff]:checked').length; if (a) a.indeterminate = n > 0 && !a.checked; }
+    for (const el of document.querySelectorAll('[data-cxg]')) el.hidden = !cxOn(el.dataset.cxg);
+    cxStatus();
+}
 document.addEventListener('click', ev => {
-    const t = ev.target.closest && ev.target.closest('[data-cxoff],[data-cxre]'); if (!t) return;
+    const t = ev.target.closest && ev.target.closest('[data-cxre]'); if (!t) return;
     ev.preventDefault(); ev.stopPropagation();
-    if (t.matches('[data-cxre]')) { LOG.info('Collection markers: rebuild'); cxRefresh(true); return; }
-    const gid = t.dataset.cxoff, off = new Set(S.collOff || []), was = off.has(gid);
-    was ? off.delete(gid) : off.add(gid);
-    S.collOff = [...off]; save();
-    LOG.info('Collection markers: ' + gid + (was ? ' marked' : ' not marked'));
-    if (!was) { const ix = cxGet(); delete ix.cols[gid]; cxSave(); cxMap = null; cxMarkAll(); }
-    else cxRefresh(false, true);
-    if (data && data.kind === 'colls') render();
+    LOG.info('Collection markers: rebuild'); cxRefresh(true);
 }, true);
+document.addEventListener('change', ev => {
+    const t = ev.target; if (!t.matches || !t.matches('#pop-cxm input')) return;
+    if (t.matches('[data-cxon]')) {
+        S.collMarks = t.checked; save(); cxMap = null;
+        LOG.info('Collection markers: ' + (S.collMarks ? 'on' : 'off'));
+        cxMarkAll(); if (S.collMarks) cxRefresh(false); cxPopSync(); return;
+    }
+    const gids = t.matches('[data-cxall]') ? cxIts.map(cxGid).filter((g, i) => g && cxEnt(cxIts[i])) : [t.dataset.cxoff], off = new Set(S.collOff || []), on = t.checked;
+    for (const g of gids) on ? off.delete(g) : off.add(g);
+    S.collOff = [...off]; save();
+    LOG.info('Collection markers: ' + gids.length + ' collection(s) ' + (on ? 'marked' : 'not marked'));
+    if (!on) { const ix = cxGet(); for (const g of gids) delete ix.cols[g]; cxSave(); cxMap = null; cxMarkAll(); }
+    else cxRefresh(false, true);
+    cxPopSync();
+});
 function cxStart() {
     if (!document.getElementById('eh-cm-css')) {
         const st = document.createElement('style'); st.id = 'eh-cm-css';
         st.textContent = '.eh-cmw{display:inline-flex;align-items:center;gap:3px;margin-left:4px;vertical-align:middle;line-height:1;white-space:nowrap}.eh-cm{position:relative;display:inline-flex;align-items:center;color:var(--mbu-accent-text,var(--mbu-accent,#5f3ec0));cursor:default}.eh-cm svg{width:14px;height:14px;display:block}.eh-cm .coll-n{position:static;display:inline-block;margin-left:2px;min-width:0;height:auto;padding:0;background:none;border-radius:0;color:inherit;font:700 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none}.eh-cm.drv{opacity:.45}.eh-cmw.hd{margin-left:8px}.eh-cmw.hd svg{width:16px;height:16px}'
-            + '.cx-tog.off{opacity:.35}.cl-tile .cl-acts:has(.cx-tog.off){opacity:1}.cl-tile:not(:hover):not(:focus-within) .cl-acts:has(.cx-tog.off)>:not(.cx-tog){visibility:hidden}.cx-st{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cx-re{padding:0;border:0;background:none;color:var(--mbu-accent,#5f3ec0);font:inherit;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
-            + '.eh-ctin{display:flex;align-items:center;gap:6px}.eh-ctin svg{width:14px;height:14px;flex:none;color:var(--mbu-accent,#5f3ec0)}.eh-ctnm{margin-top:2px}';
+            // a cover's marker: a dark chip in its top right corner, as the tiles' format badge
+            + '.eh-cmh{position:relative}.eh-cmi{display:inline-block}.eh-cmw.cv{position:absolute;top:6px;right:6px;z-index:2;margin:0;height:24px;min-width:24px;box-sizing:border-box;padding:0 5px;justify-content:center;border-radius:7px;background:rgba(20,14,24,.72)}.eh-cmw.cv .eh-cm{color:#fff}.eh-cmw.cv .eh-cm.drv{opacity:.6}.tile .c:has(>.st)>.eh-cmw.cv{top:30px}'
+            + '.cx-mk{position:relative;overflow:hidden;gap:6px;background:none;font-family:inherit;cursor:pointer}.cx-mk svg{width:15px;height:15px;color:var(--mbu-accent-text,var(--accent))}.cx-mk.off svg{opacity:.4}.cx-mk .cx-pc{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted)}.cx-mk.busy::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p,0%);background:var(--accent);transition:width .3s}'
+            + '.cx-pop{z-index:30;min-width:280px;max-height:min(520px,calc(100vh - 150px));scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.cx-pop hr{border:0;border-top:1px solid var(--line,var(--border));margin:6px 0}.cx-pop .cx-row{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}.cx-pop .cx-row:hover{background:var(--hover)}.cx-pop .cx-row input{margin:0;flex:none;accent-color:var(--accent,currentColor)}.cx-pop .cx-row>span:not([class]){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-pop .cx-row i{font-style:normal;font-weight:500;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.cx-pop .cx-row svg{width:15px;height:15px;flex:none}.cx-pop .cx-main{font-size:14px}.cx-pop .cx-all{border-bottom:1px solid var(--line,var(--border));border-radius:8px 8px 0 0;margin-bottom:2px}.cx-list.off{opacity:.5}.cx-list.off .cx-row{cursor:default}'
+            + '.cx-st{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:2px 10px 6px 34px!important}.cx-re{flex:none;padding:0;border:0;background:none;color:var(--mbu-accent-text,var(--accent));font:inherit;font-weight:600;cursor:pointer}.cx-re:hover:not(:disabled){text-decoration:underline}.cx-re:disabled{opacity:.5;cursor:wait}'
+            + '.cx-in{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--mbu-accent-text,var(--accent));cursor:default}.cx-in[hidden]{display:none}.cx-in svg{width:14px;height:14px}'
+            + '.eh-ctin{display:flex;align-items:center;gap:6px}.eh-ctin svg{width:14px;height:14px;flex:none;color:var(--mbu-accent,#5f3ec0)}.eh-ctin.drv svg{opacity:.5}.eh-ctnm{margin-top:2px}';
         document.documentElement.append(st);
     }
     cxObs = new MutationObserver(rs => {
         if (cxT || !S.collMarks) return;
         for (const r of rs) {
-            for (const n of r.addedNodes) if (n.nodeType === 1 && !n.matches('.eh-cmw') && (n.tagName === 'A' || n.querySelector('a[href]'))) return cxSoon();
+            for (const n of r.addedNodes) if (n.nodeType === 1 && !n.matches('.eh-cmw') && (n.tagName === 'A' || n.tagName === 'IMG' || n.querySelector('a[href]'))) return cxSoon();
             for (const n of r.removedNodes) if (n.nodeType === 1 && (n.matches('.eh-cmw') || n.querySelector('.eh-cmw'))) return cxSoon();
         }
     });
@@ -21214,7 +21288,7 @@ function cfgBody() {
     const panes = {
         general: row('Page width', [[960, 'Narrow'], [1280, 'Medium'], [1600, 'Wide'], [0, 'Full']].map(([n, l]) => chip('width', n, S.width === n, l)).join(''), 'How wide the page grows on a big screen')
             + ckRow('pending', 'Show pending changes', 'Mark what has edits open, as MusicBrainz does\nTakes one extra MusicBrainz request per page, sent last')
-            + ckRow('collMarks', 'Collection markers', 'Mark what is in your collections, everywhere on MusicBrainz\nLeave a collection out on your collections page')
+            + ckRow('collMarks', 'Collection markers', 'Mark what is in your collections, everywhere on MusicBrainz\nChoose the collections under Markers on your collections page')
             + ckRow('collRg', 'Other releases of the group', 'A lighter marker when another release of the same release group is in your collections')
             + `<div class="keys">${ckRow('keysOn', 'Keyboard shortcuts', 'Single keys open the page\'s edit, relationships, history and more\nCtrl+/ lists them\nOn MusicBrainz\'s pages and in Event Horizon alike')}<button type="button" class="btn" data-keys-open>Change keys…</button></div>`,
         player: ckRow('player', 'Enable player', 'A play button on each track of a release that has it on a streaming site\nPlays the release from there, track after track')
@@ -21497,7 +21571,7 @@ function cfgWire(panel, b, body) {
             else if (g === 'fact') S.facts = toggle(S.facts, k);
             else if (g === 'thumbs') S.thumbs = !S.thumbs;
             else if (g === 'pending') S.pending = !S.pending;
-            else if (g === 'collMarks' || g === 'collRg') { S[g] = !S[g]; cxMap = null; cxMarkAll(); if (S.collMarks) cxRefresh(false); cxStatus(); }
+            else if (g === 'collMarks' || g === 'collRg') { S[g] = !S[g]; cxMap = null; cxMarkAll(); if (S.collMarks) cxRefresh(false); cxPopSync(); }
             else if (g === 'noAliases') S.noAliases = !S.noAliases;
             else if (g === 'factOff') { const [kd, fk] = k.split(':'); S.factOff = { ...S.factOff, [kd]: toggle(S.factOff[kd] || [], fk) }; }
             else if (g === 'extra') S.extras = toggle(S.extras, k);
