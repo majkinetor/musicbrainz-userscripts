@@ -17,7 +17,7 @@ A cover and event art editor for MusicBrainz: one gallery to view, sort, reorder
 - **[Add images](#add-images)**: files, folders, zips, URLs, MH Covers, reverse-image search.
 - **[Upscaled images](#upscaled-images)**: a big file that is a smaller picture enlarged shows its real size.
 - **[Full-screen viewer](#full-screen-viewer)** with zoom, pan and slideshow.
-- **[Release group artwork](#release-group-artwork)**: the art of all a group's releases, in Event Horizon.
+- **[Release sets](#release-sets)**: the art of many releases at once: a release group's, an artist's, a label's, a series', a collection's.
 - **[File names ⇄ types](#file-names--types)**: a downloaded archive re-adds with its types and comments.
 - **[AI scan](#ai-scan)** reads a cover's printed credits for Group Therapy's Text parser.
 - **[Applying changes](#applying-changes)** as parallel edits, with automatic retries.
@@ -99,15 +99,30 @@ Its keys are in [Shortcuts](#shortcuts). A zoomed image follows the mouse, or dr
 
 **✂ Trim** crops the plain border around a cover, such as the white table around a photographed CD. A little JPEG noise or dust does not stop it. It stages the result as rotate does, and says so when there is no plain border.
 
-## Release group artwork
+## Release sets
 
-In [Event Horizon](../event_horizon/README.md), a release group's **Artwork** tab shows the art of all its releases. Images of a type that look alike are merged into one, shown by its largest copy and marked with how many releases have them; each release's booklet is one stack, marked with its page count, whether merging is on or not. A PDF booklet whose comment gives its pages (`44 pages`) is marked the same way. Group by release (as it opens), type or nothing; grouped, **Jump to** lists the groups and takes you to one, in **Edit** too. **Booklets only** and **PDF** narrow the view, and **Merge look-alikes** turns merging off; the count above the gallery says how many look-alikes were merged. An image whose removal is open for votes is marked **removal open**, and one the release no longer has says **Not on the release**. Select covers with right-click or right-drag, as in the main gallery, to download only those. **Pause** stops the reading.
+A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab. On an artist, label, series or collection page, **Artwork** by the page's name opens that page's releases, the first 500, in the page. **←** takes you back.
 
-**Download zip** saves the selected images, the largest copy of each merged image, or everything, in a folder per release, each file [named](#file-names--types) as that release's own download names it: `1984 JP CP35-3017/05 booklet.jpg`. Clicking an image opens the viewer over its row.
+**Viewing.** Images of a type that look alike are merged into one, shown by its largest copy and marked with how many releases have them. Each release's booklet is one stack, marked with its page count. A PDF booklet whose comment gives its pages (`44 pages`) is marked the same way. Merging works only in Event Horizon's tab.
+- Group by release (as it opens), type or nothing. Grouped, **Jump to** lists the groups and takes you to one.
+- **Booklets only** and **PDF** narrow the view. **Merge look-alikes** turns merging off; the count above the gallery says how many were merged.
+- An image whose removal is open for votes is marked **removal open**. One the release no longer has says **Not on the release**.
+- Select images with right-click or right-drag, then **Download zip**: the selection, the largest copy of each merged image, or everything. Each release gets a folder, and each file is [named](#file-names--types) as that release's own download names it: `1984 JP CP35-3017/05 booklet.jpg`.
+- Clicking an image opens the viewer. The thumbnail sizes work as in the main gallery.
+- **Pause** stops the reading.
 
-The thumbnail sizes work as in the main gallery: the size buttons, the wheel over them, or right-click + wheel anywhere.
-
-**Edit** opens the main gallery over every image of every release, with nothing merged or stacked, and you edit them the same way: selection, **Type ▾**, **Comment ▾**, the type pills, the trash, the viewer and the commit window all work as on a release's page. The grouping buttons above it still apply. Grouped by type or not at all, each cover shows its release; grouped by release, you can drag a cover to move it within its release. Adding, sourcing, upscaling, AI scan, rotating, downloading and reporting are left out. The cover at the top of the view stays there as you go in and out. **Edit** again leaves, and asks first if changes are staged. A cover whose removal is open for votes can't be removed again. After you commit, the cover art archive can take a while to show the changes.
+**Edit** opens the main gallery over the set, nothing merged, and starts by itself on an artist, label, series or collection set. The rail on the left lists every release, the ones without art too. Its edge drags it wider.
+- The filters: **All**, **No front**, **Low-res**, **Staged**, and **No front found** and **Excluded** when they have any.
+- **One** shows a release's gallery with adding on: files, the picker, **URL**, the sources. **All** shows every release in one scroll; double-click a release there to open it in **One**.
+- **All** has **Sections** and **Fronts**. **Fronts** is a tile per release with its front. A staged new front is marked; click it to drop it.
+- Files dropped on a rail row are staged on that release.
+- **Exclude** a release with **⊘** on its row, or press `x`. It stays excluded for the set; best front and **Enter edit** skip it.
+- Click a row to go to it. Shift-click selects a range of rows, and ctrl-click adds one more.
+- **★ Best front** finds a front for many releases at once, 3 at a time. Pick what it works on: the releases with no front; those plus fronts under 500 or under 1000 px; or the selected rows. Each release imports from the sources it links and keeps the largest image as its Front. **Replace a front only with a larger image** is on by default; **Also stage the sources' other images** keeps the rest, untyped. Each row says what it found. **Pause** and **Stop** hold the run, and what is staged stays. When it ends, the rail shows **Staged** and the gallery **Fronts**. Middle-click **★ Best front** to run the last choice at once.
+- **+ Releases** adds releases to the set: paste release or release group links or MBIDs. They stay in the set.
+- **Copy to…**, with images selected, stages copies of them on other releases of the set, with their types and comments.
+- All the changes are staged per release. One **Enter edit** applies them all, each edit naming its release.
+- After you commit, the Cover Art Archive can take a while to show the changes.
 
 ## File names ⇄ types
 
@@ -152,17 +167,19 @@ The answer is the credits as printed, each line with its [pattern](../group_ther
 
 ## Shortcuts
 
-| Key       | Where           |                                          |
-| --------- | --------------- | ---------------------------------------- |
-| Ctrl+V    | gallery         | import the URL on the clipboard          |
-| ← → ↑ ↓   | gallery         | move between covers                      |
-| Enter     | gallery         | open the cover full-screen               |
-| Space     | gallery         | select or deselect the cover             |
-| Delete    | gallery, viewer | mark for removal (the selection, if any) |
-| ← → / ↑ ↓ | viewer          | previous, next / zoom                    |
-| Enter     | viewer          | edit the comment                         |
-| D         | viewer          | download the original                    |
-| P         | viewer          | slideshow                                |
+| Key       | Where           |                                           |
+| --------- | --------------- | ----------------------------------------- |
+| Ctrl+V    | gallery         | import the URL on the clipboard           |
+| ← → ↑ ↓   | gallery         | move between covers                       |
+| Enter     | gallery         | open the cover full-screen                |
+| Space     | gallery         | select or deselect the cover              |
+| Delete    | gallery, viewer | mark for removal (the selection, if any)  |
+| ← → / ↑ ↓ | viewer          | previous, next / zoom                     |
+| Enter     | viewer          | edit the comment                          |
+| D         | viewer          | download the original                     |
+| P         | viewer          | slideshow                                 |
+| J / K     | release set     | the next / previous release               |
+| X         | release set     | exclude the release, or the selected rows |
 
 | Mouse                                                   |                                                    |
 | ------------------------------------------------------- | -------------------------------------------------- |

@@ -153,7 +153,7 @@ The funnel filters by title, or by column with `column:value`:
 
 The arrow at the end of the box saves a filter by name.
 
-A release group's **Artwork** tab, in its header, reads the cover art of all its releases. With [Art Station](../art_station/README.md#release-group-artwork) it is a gallery of the whole group; without it, a card where each release's booklet has its own row and look-alike images count once. In the table, **Art** shows each release's image count, and the **Has booklet** and **Has PDF** switches filter the releases.
+A release group's **Artwork** tab, in its header, reads the cover art of all its releases. With [Art Station](../art_station/README.md#release-sets) it is a gallery of the whole group; without it, a card where each release's booklet has its own row and look-alike images count once. In the table, **Art** shows each release's image count, and the **Has booklet** and **Has PDF** switches filter the releases.
 
 ## Edit search
 

@@ -83,7 +83,7 @@ Outside an art page Art Station draws nothing and runs only as a read-only full-
 
 Art Station answers with `preventDefault()`. A caller that sees no answer shows the images its own way. On a cover-art page, the event opens the page's own full-screen view when it is for the same release, and goes unanswered otherwise.
 
-### A release group's gallery
+### A release set's gallery
 
 On Event Horizon's `/release-group/<mbid>/artwork` tab, Event Horizon reads the releases and hashes the images, and on each step sends a cancelable `mbu-art-group` on `document` (a JSON string):
 
@@ -97,6 +97,12 @@ On Event Horizon's `/release-group/<mbid>/artwork` tab, Event Horizon reads the 
 Art Station draws into `#as-gslot` and answers with `preventDefault()`; unanswered, Event Horizon shows its own card. Started after the tab, Art Station sends `mbu-art-group-ask` and gets the snapshot again. **Pause** sends `mbu-art-group-pause` with `{ rg, paused }`.
 
 **Edit** (`grpEnter`) points the gallery at the whole group: it saves the page's state (`MODEL`, `CAA`, `VIEW_ONLY`, an embedded release's gallery…), fills `MODEL` with every image, each with its release (`_rel`, `_R` for the edit URLs), and mounts `#as-root` in the group gallery's `.as-gv-as`; `grpExit` puts it all back. While `_grp` is set, `buildPlan` makes a reorder per release whose order changed, and the commit window runs as usual. After a live run, each release that changed gets `mbu-art-group-edit` with `{ rg, release, now: true }`, so Event Horizon reads it again; what went in is kept over the snapshot (`_grp.done`) until the archive shows it too.
+
+Art Station's own sets (artist, label, series, collection; `setLoad`) send the same snapshot to themselves, with `rg` and `setKey` both `<kind>:<mbid>` and `links: { <release id>: [url] }`, so no `/ws/2/release?release-group=` read follows and no open removals are read. The releases come from `/ws/2/release?<kind>=<mbid>&inc=labels+media+url-rels` in pages of 100, up to `SET_MAX` (500); a series from its `release-rels` and `release-group-rels`, one lookup each. Only releases whose `cover-art-archive.count` is above 0 get their archive listing read, 4 at a time. No hashes: merging stays off. `#as-artwork` in the address reopens the set on a reload. After a live run, `mbu-art-group-edit` with `now` makes Art Station read the edited releases' listings again (at once, then after 20, 60 and 180 s).
+
+Per set (`grpSetKey()`, `rg:<mbid>` for a release group), GM storage keeps `artstation:excl:<key>` (the excluded releases) and `artstation:extra:<key>` (the pasted ones, read again when the set opens and added to every snapshot after). A pasted release joins without rebuilding `MODEL` (`grpAddRels`), so what is staged stays.
+
+A new image knows its release from `meta.rel` (`newItem` → `grpTag`). A source import captures `_grp.to || _grp.cur` when it starts, so imports that run at once for several releases (Best front, `grpBestOne`) stay on their own. **Copy to…** fetches each published original (`gmFetch`) and calls `addFiles` with one meta per target release.
 
 ## AI scan
 
