@@ -74,4 +74,16 @@ test('a release group\'s rail lists every release and stages a drop on its relea
   const op = page.locator('#as-commit .as-cm-op').first();
   check(/Add/.test(await op.textContent()), `the commit window has the upload (${(await op.textContent()).trim().slice(0, 80)})`);
   await page.locator('#as-commit .as-cm-cancel').click();
+  // All's Fronts: a tile per release the rail lists (Staged: the one), the staged front marked; a click drops it
+  await gv.locator('[data-gvview="all"]').click();
+  await gv.locator('[data-gvsheet="fronts"]').click();
+  const fr = page.locator('#as-root .as-fronts .as-fr');
+  check(await until(() => fr.count(), n => n > 0) === 1, 'Fronts has a tile for each release on the rail');
+  check(await fr.first().evaluate(e => e.classList.contains('st')), 'the staged front is marked');
+  await attachShot(testInfo, gv, 'fronts');
+  await fr.first().locator('.as-fr-im').click();
+  check(!(await until(() => page.evaluate(() => window.__asTest.grp.plan()), p => !p.some(o => o.kind === 'add'))).some(o => o.kind === 'add'), 'a click on it drops it');
+  await rail.locator('[data-grprf="all"]').click();
+  check(await until(() => fr.count(), n => n === rows) === rows, `All's rail gives every release a tile (${rows})`);
+  await gv.locator('[data-gvsheet="sections"]').click();
 });

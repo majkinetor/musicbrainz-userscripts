@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.193841
+// @version      2026.12.11.194934
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -2209,14 +2209,15 @@
     const groups = grouped();
     // #238 Detailed view: a flat list, image left + all type checkboxes & the full
     // comment beside it (read long comments / see every type without the popover).
-    const body = _grp ? groups.map(g => section(g.type, g.items, SETTINGS.detailed, g.rel)).join('')   // a release group's: sections by release, type or none
+    const fronts = _grp && GV.view === 'all' && GV.sheet === 'fronts';
+    const body = fronts ? grpFronts() : _grp ? groups.map(g => section(g.type, g.items, SETTINGS.detailed, g.rel)).join('')   // a release group's: sections by release, type or none
       : SETTINGS.detailed
       ? `<div class="as-dlist">${MODEL.filter(inGallery).slice().sort(sortFn).map(detailRow).join('')}</div>`
       : SETTINGS.group
         ? groups.map(g => groupRow(g.type, g.items)).join('')   // compact: label column + cards beside it
         : groups.map(g => section(g.type, g.items)).join('');
     root.innerHTML = iaNoticeHtml() + bar(n) + commentPresets() + dropZone() + newSection()
-      + (_loadingArt ? '<div class="as-loading"><div class="as-spinner"></div><span>Loading cover art…</span></div>' : body + deletedSection());
+      + (_loadingArt ? '<div class="as-loading"><div class="as-spinner"></div><span>Loading cover art…</span></div>' : body + (fronts ? '' : deletedSection()));
     root.classList.toggle('as-darkened', !!_iaDark);   // #368 disable editing while a darkened notice is up
     wire();
     hydrateImgs();     // re-attach cached <img> for new/pending covers so they don't reload
@@ -2224,7 +2225,7 @@
     fitTypePills();    // show as many types as the pill width allows
     fitFooters();      // hide a comment that can't fit even a few chars (no ugly sliver)
     fitToolbar();      // icon-only buttons if the toolbar would otherwise wrap
-    if (_grp) { grpMeasure(); grpRail(); }
+    if (_grp) { grpMeasure(); grpRail(); grpFrontsWire(); }
     if (window.scrollY !== y) window.scrollTo(0, y);
   }
   // #234: a grid card's type pill shows as many of its types as fit on one line;
@@ -2350,7 +2351,7 @@
   // One: only the release it shows; every release grouped by release keeps a section, an empty one a place to drop
   const grpMine = it => GV.view !== 'one' || it._rel === _grp.cur;
   function grpGroups() {
-    const items = MODEL.filter(it => inGallery(it) && grpMine(it)).slice().sort(sortFn);
+    const flt = grpFlt(), items = MODEL.filter(it => inGallery(it) && grpMine(it) && (!flt || flt(it))).slice().sort(sortFn);
     if (GV.by === 'none') return [{ type: null, items }];
     const m = new Map();
     if (GV.by === 'release') for (const r of _grp.rels.values()) if (GV.view !== 'one' || r.id === _grp.cur) m.set(r.id, { type: gvRelLabel(r), rel: r.id, items: [] });
@@ -2359,7 +2360,7 @@
       if (!m.has(k)) m.set(k, { k, type: k === NO_TYPE ? 'No type' : k, items: [] });
       m.get(k).items.push(it);
     }
-    const gs = [...m.values()].filter(g => g.items.length || g.rel);
+    const gs = [...m.values()].filter(g => g.items.length || (g.rel && !flt));
     if (GV.by === 'type') gs.sort((a, b) => (a.k === NO_TYPE) - (b.k === NO_TYPE) || typeRank(a.k) - typeRank(b.k) || a.k.localeCompare(b.k));
     return gs;
   }
@@ -10603,6 +10604,19 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-rr-st{font:600 10.5px var(--mbu-font);padding:0 6px;border-radius:999px;background:var(--mbu-accent);color:var(--mbu-text-on-accent);margin-left:4px}
   .as-rr-none{padding:10px 6px;color:var(--mbu-text-dim)}
   .as-grp-empty{margin:0 0 10px;padding:16px;border:1px dashed var(--mbu-border);border-radius:var(--mbu-radius);color:var(--mbu-text-dim);font:12.5px var(--mbu-font);text-align:center}
+  #as-root .as-fronts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 12px;margin:6px 0 18px}
+  #as-root .as-fr{margin:0;min-width:0}
+  #as-root .as-fr-im{position:relative;aspect-ratio:1;border-radius:var(--mbu-radius);overflow:hidden;background:var(--mbu-bg-sunken);display:flex;align-items:center;justify-content:center;border:2px solid transparent}
+  #as-root .as-fr-im>img:first-child{width:100%;height:100%;object-fit:contain;display:block}
+  #as-root .as-fr.st .as-fr-im{border-color:var(--mbu-accent);cursor:pointer}
+  #as-root .as-fr.none .as-fr-im{border:1px dashed var(--mbu-border)}
+  #as-root .as-fr-old{position:absolute;right:6px;bottom:6px;width:32%;aspect-ratio:1;object-fit:contain;background:var(--mbu-bg-sunken);border:1px solid var(--mbu-border);border-radius:4px}
+  #as-root .as-fr-tag{position:absolute;left:6px;top:6px;font:600 10.5px var(--mbu-font);padding:1px 7px;border-radius:999px;background:var(--mbu-accent);color:var(--mbu-text-on-accent)}
+  #as-root .as-fr-tag.dr{background:var(--mbu-bg-sunken);color:var(--mbu-text-dim);border:1px solid var(--mbu-border)}
+  #as-root .as-fr.st[data-frid]:hover .as-fr-tag::after{content:' · click: drop'}
+  #as-root .as-fr figcaption{display:flex;flex-direction:column;gap:1px;padding:5px 2px 0;font:12px var(--mbu-font);min-width:0}
+  #as-root .as-fr figcaption b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #as-root .as-fr figcaption span{color:var(--mbu-text-dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #as-root :is(.as-grid,.as-dlist,.as-grp-empty).as-grp-over{outline:2px dashed var(--mbu-accent);outline-offset:3px}
   @media (max-width:760px){.as-gv.editing .as-gv-as{grid-template-columns:minmax(0,1fr)}.as-rr-grip{display:none}.as-gv-rail{position:static;max-height:40vh;border-right:0;border-bottom:1px solid var(--mbu-border);padding:0 0 8px}}
   .as-relban{position:absolute;left:4px;top:4px;z-index:4;max-width:calc(100% - 8px);padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:600 11px var(--mbu-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
@@ -10682,7 +10696,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // release, grouped by type, release or not at all. See DEVELOP.md.
   const GV = { rm: new Map(), rmRg: '', dims: new Map(), d: null, by: 'release', merge: true, book: false, pdf: false, sel: new Set(), el: null, dl: '', menu: false, html: '',
     edit: false,   // editing: Art Station's own gallery over every release's images (grpEnter)
-    view: 'all', rf: 'all' };   // #1191 editing shows One release or All; the rail's filter
+    view: 'all', rf: 'all', sheet: 'sections' };   // #1191 editing shows One release or All; the rail's filter
   const GV_BOOK = ['Booklet', 'Liner', 'Poster'];
   const GV_ORDER = ['Front', 'Back', 'Booklet', 'Medium', 'Tray', 'Obi', 'Spine', 'Track', 'Liner', 'Sticker', 'Poster', 'Panel', 'Top', 'Bottom', 'Matrix/Runout', 'Watermark', 'Raw/Unedited', 'Other', 'PDF'];
   const gvHam = (a, b, at = 0) => { let n = 0; for (let i = at; i < at + 16; i++) { let x = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (x) { n += x & 1; x >>= 1; } } return n; };
@@ -10865,7 +10879,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   }
   const grpPin = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--eh-pin-h')) || 0;
   function grpJumpRel(rid) {
-    const sec = root.querySelector(`.as-sec[data-grprel="${rid}"]`); if (!sec) return;
+    const sec = root.querySelector(`.as-sec[data-grprel="${rid}"],.as-fr[data-grprel="${rid}"]`); if (!sec) return;
     const head = GV.el.querySelector('.as-gv-head'), bar = root.querySelector('.as-bar');
     const over = grpPin() + (head ? head.offsetHeight : 0) + (bar ? bar.offsetHeight : 0);
     window.scrollTo(0, Math.max(0, window.scrollY + sec.getBoundingClientRect().top - over - 8));
@@ -10887,6 +10901,50 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     return { n: its.filter(x => !x._new).length, front, has, staged: staged.get(rid) || 0 };
   }
   const GRP_RF = [['all', 'All', 'Every release of the set'], ['nofront', 'No front', 'Releases with no Front image, staged or on the release'], ['staged', 'Staged', 'Releases with changes waiting for Enter edit']];
+  const GRP_PASS = { all: () => true, nofront: x => !x.i.front, staged: x => x.i.staged > 0 };
+  // All's filters while editing: booklet pages, PDFs (#1191)
+  const grpFlt = () => GV.view === 'all' && GV.sheet !== 'fronts' && (GV.book || GV.pdf) ? it => (GV.book && it.types.includes('Booklet')) || (GV.pdf && !!it._pdf) : null;
+  // All's own part of the bar: Sections or Fronts, and on Sections the booklet / PDF filters
+  function grpAllBar(chip) {
+    const live = MODEL.filter(x => !x._del && !x._sourcing), nb = live.filter(x => x.types.includes('Booklet')).length, np = live.filter(x => x._pdf).length;
+    const sh = GV.sheet === 'fronts' ? 'fronts' : 'sections';
+    return `<div class="as-gv-seg">${[['sections', 'Sections', "Each release's images"], ['fronts', 'Fronts', 'A front per release, staged or current']].map(([v, l, tip]) => `<button type="button" data-gvsheet="${v}" aria-pressed="${sh === v}" class="${sh === v ? 'on' : ''}" data-tip="${tip}">${l}</button>`).join('')}</div>`
+      + (sh === 'sections' ? chip('book', 'book', 'Booklets only', nb, 'Booklet pages only') + (np ? chip('pdf', 'doc', 'PDF', np, 'PDF booklets only') : '') : '');
+  }
+  // All's Fronts: a tile per release the rail lists, with its staged or current front. A staged front has the one it
+  // replaces in its corner and is dropped with a click; a double-click opens the release in One
+  function grpFronts() {
+    const staged = new Map(); for (const o of grpPlan()) staged.set(o._rid, (staged.get(o._rid) || 0) + 1);
+    const f = GRP_PASS[GV.rf] ? GV.rf : 'all';
+    const rels = (GV.d.releases || []).filter(r => _grp.rels.has(r.id)).map(r => ({ r, i: grpInfo(r.id, staged) })).filter(GRP_PASS[f]);
+    if (!rels.length) return '<div class="as-grp-empty">No release in this list</div>';
+    const src = it => it._new ? it._file : it._pending && it._img ? it._img : thumb(it.id, 500);
+    const tile = ({ r, i }) => {
+      const fr = i.front, rid = r.id;
+      const st = !!fr && (fr._new || !(fr._origTypes || []).includes('Front'));
+      const old = st ? MODEL.find(x => x._rel === rid && !x._new && x !== fr && (x._origTypes || []).includes('Front')) : null;
+      const dropped = !st && MODEL.some(x => x._rel === rid && x._new && x._del && !x._sourcing && x.types.includes('Front'));
+      const sub = [fr && fr.w ? `${fr.w}×${fr.h}` : '', fr && fr._new && fr._provider ? fr._provider : '', r.format].filter(Boolean).join(' · ');
+      return `<figure class="as-fr${st ? ' st' : ''}${fr ? '' : ' none'}" data-grprel="${esc(rid)}"${fr ? ` data-frid="${esc(fr.id)}"` : ''}>
+        <div class="as-fr-im">${fr ? `<img alt="" loading="lazy" draggable="false" src="${esc(src(fr))}">` : '<span class="as-rr-no">no front</span>'}${old ? `<img class="as-fr-old" alt="" loading="lazy" draggable="false" src="${esc(src(old))}">` : ''}${st ? `<span class="as-fr-tag">${fr._new ? 'staged' : 'made front'}</span>` : dropped ? '<span class="as-fr-tag dr">dropped</span>' : ''}</div>
+        <figcaption><b>${esc(gvRelLabel(r))}</b><span>${esc(sub || ' ')}</span></figcaption></figure>`;
+    };
+    return `<div class="as-fronts">${rels.map(tile).join('')}</div>`;
+  }
+  // a click on a staged front drops it, unless a second click makes it a double-click (One)
+  function grpFrontsWire() {
+    const g = root.querySelector('.as-fronts'); if (!g) return;
+    let t0 = 0;
+    g.addEventListener('click', e => {
+      const t = e.target.closest('.as-fr.st[data-frid]'); if (!t || e.detail > 1) { clearTimeout(t0); return; }
+      clearTimeout(t0);
+      t0 = setTimeout(() => {
+        const it = byId(t.dataset.frid); if (!it || !it._new) return;
+        it._del = true; it._sel = false; asLog.info(`Release set: the staged front on ${t.dataset.grprel} dropped`); render();
+      }, 260);
+    });
+    g.addEventListener('dblclick', e => { clearTimeout(t0); const t = e.target.closest('.as-fr[data-grprel]'); if (t) grpView('one', t.dataset.grprel); });
+  }
   function grpRail() {
     const host = GV.el && GV.el.querySelector('.as-gv-as'); if (!host) return;
     let el = host.querySelector(':scope > .as-gv-rail');
@@ -10895,7 +10953,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     else if (el !== host.firstElementChild) host.prepend(el);
     const staged = new Map(); for (const o of grpPlan()) staged.set(o._rid, (staged.get(o._rid) || 0) + 1);
     const rels = (GV.d.releases || []).filter(r => _grp.rels.has(r.id)).map(r => ({ r, i: grpInfo(r.id, staged) }));
-    const pass = { all: () => true, nofront: x => !x.i.front, staged: x => x.i.staged > 0 };
+    const pass = GRP_PASS;
     const f = pass[GV.rf] ? GV.rf : 'all', shown = rels.filter(pass[f]);
     const th = it => !it ? '<span class="as-rr-no">no front</span>' : `<img alt="" loading="lazy" src="${esc(it._new ? it._file : it._pending && it._img ? it._img : thumb(it.id, 250))}">`;
     const mk = (i, t, l) => `<i class="${i.has(t) ? 'on' : ''}" title="${t}${i.has(t) ? '' : ': none'}">${l}</i>`;
@@ -10924,7 +10982,7 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
     el.addEventListener('dblclick', e => { if (!e.target.closest('.as-rr-grip')) return; SETTINGS.railW = 380; GV.el.style.setProperty('--as-rail-w', '380px'); save(); });
     el.addEventListener('click', e => {
       const fb = e.target.closest('[data-grprf]');
-      if (fb) { GV.rf = fb.dataset.grprf; asLog.debug(`Release set: rail shows ${GV.rf}`); grpRail(); return; }
+      if (fb) { GV.rf = fb.dataset.grprf; asLog.debug(`Release set: rail shows ${GV.rf}`); if (GV.view === 'all' && GV.sheet === 'fronts') render(); else grpRail(); return; }
       const row = e.target.closest('.as-rr[data-grprel]'); if (!row || !_grp) return;
       const rid = row.dataset.grprel;
       if (GV.view === 'one') { if (rid !== _grp.cur) grpView('one', rid); }
@@ -10943,8 +11001,8 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
       const head = GV.el && GV.el.querySelector('.as-gv-head'), bar = root.querySelector('.as-bar');
       const line = grpPin() + (head ? head.offsetHeight : 0) + (bar ? bar.offsetHeight : 0) + 24;
       let cur = '';
-      for (const s of root.querySelectorAll('.as-sec[data-grprel]')) { if (s.getBoundingClientRect().top <= line) cur = s.dataset.grprel; else break; }
-      if (!cur) { const f = root.querySelector('.as-sec[data-grprel]'); cur = f ? f.dataset.grprel : ''; }
+      for (const s of root.querySelectorAll('.as-sec[data-grprel],.as-fr[data-grprel]')) { if (s.getBoundingClientRect().top <= line) cur = s.dataset.grprel; else break; }
+      if (!cur) { const f = root.querySelector('.as-sec[data-grprel],.as-fr[data-grprel]'); cur = f ? f.dataset.grprel : ''; }
       if (cur !== _grp.spy) {
         _grp.spy = cur; grpSpyPaint();
         const row = GV.el.querySelector(`.as-rr[data-grprel="${cur}"]`), l = row && row.closest('.as-rr-l');
@@ -11193,7 +11251,7 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
 Copies of one image across releases show as one`) + chip('book', 'book', 'Booklets only', nb, 'Booklets only')}${np && !GV.edit ? chip('pdf', 'doc', 'PDF', np, 'PDF booklets only') : ''}
       <button type="button" class="as-gv-chip as-gv-edc${GV.edit ? ' on' : ''}" data-gvedmode aria-pressed="${GV.edit}"${GV.edit || (!d.wait && !(p.read < p.total)) ? '' : ' disabled'} data-tip="${GV.edit ? `Stop editing
 Staged changes are dropped (it asks first)` : `Edit every release's art here, in Art Station's gallery
-Types, comments and removals in any grouping; the order grouped by release`}">${GV_SVG.edit}${L('Edit')}</button>${GV.edit ? `<div class="as-gv-seg">${[['one', 'One', 'A single release, with adding: drop, picker, sources\nj / k: the next / previous release'], ['all', 'All', 'Every release in one scroll; the rail jumps to one\nDouble-click a rail row: that release alone']].map(([v, l, tip]) => `<button type="button" data-gvview="${v}" aria-pressed="${GV.view === v}" class="${GV.view === v ? 'on' : ''}" data-tip="${tip}">${l}</button>`).join('')}</div>` : ''}
+Types, comments and removals in any grouping; the order grouped by release`}">${GV_SVG.edit}${L('Edit')}</button>${GV.edit ? `<div class="as-gv-seg">${[['one', 'One', 'A single release, with adding: drop, picker, sources\nj / k: the next / previous release'], ['all', 'All', 'Every release in one scroll; the rail jumps to one\nDouble-click a rail row: that release alone']].map(([v, l, tip]) => `<button type="button" data-gvview="${v}" aria-pressed="${GV.view === v}" class="${GV.view === v ? 'on' : ''}" data-tip="${tip}">${l}</button>`).join('')}</div>` : ''}${GV.edit && _grp && GV.view === 'all' ? grpAllBar(chip) : ''}
       <span class="as-gv-sp"></span><span class="as-size" data-tip="${SIZE_TIP}">${TILE_SIZES.map(([n], i) => `<button type="button" data-gvsize="${i}" class="${i === tileIdx() ? 'on' : ''}" aria-label="${n}">${tileIcon(i)}</button>`).join('')}</span><div class="as-gv-dlw"><button type="button" class="as-gv-dl" data-gvdl${items.length ? '' : ' disabled'}>${GV_SVG.dl}${L('Download zip')}</button>
       <div class="as-gv-menu${GV.menu ? ' open' : ''}"><button type="button" data-gvzip="sel"${GV.sel.size ? '' : ' disabled'}>Selected (${GV.sel.size})</button><button type="button" data-gvzip="big">Largest of each (${shown.length})</button><button type="button" data-gvzip="all">Everything (${items.length})</button></div></div></div>
       <div class="as-gv-note">${gvNote(d, items, tiles)}</div>`;
@@ -11372,7 +11430,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
         if (b.dataset.gvsize) { gvSize(TILE_SIZES[+b.dataset.gvsize][1]); return; }
         if (b.dataset.gvby) { GV.by = b.dataset.gvby; gvRender(); if (_grp) render(); return; }
         if (b.dataset.gvview) { if (_grp && b.dataset.gvview !== GV.view) grpView(b.dataset.gvview, GV.view === 'all' && _grp.spy ? _grp.spy : _grp.cur); return; }
-        if (b.dataset.gvchip) { const k = b.dataset.gvchip; GV[k] = !GV[k]; if (k === 'merge') gvHashTell(); gvRender(); return; }
+        if (b.dataset.gvchip) { const k = b.dataset.gvchip; GV[k] = !GV[k]; if (k === 'merge') gvHashTell(); gvRender(); if (GV.edit) render(); return; }
+        if (b.dataset.gvsheet) { GV.sheet = b.dataset.gvsheet; GV.bar = null; asLog.info(`Release set: All shows ${GV.sheet}`); gvRender(); render(); return; }
         if ('gvedmode' in b.dataset) { if (GV.edit) grpExit(); else grpEnter(); return; }
         if ('gvpause' in b.dataset) { const p = (GV.d && GV.d.progress) || {}; document.dispatchEvent(new CustomEvent('mbu-art-group-pause', { detail: JSON.stringify({ rg: GV.d.rg, paused: !p.paused }) })); return; }
         if ('gvdl' in b.dataset) { GV.menu = !GV.menu; GV.toc = false; gvRender(); return; }
