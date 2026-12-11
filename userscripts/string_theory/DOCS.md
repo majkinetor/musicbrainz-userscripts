@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-11 22:41 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-11 22:51 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -647,7 +647,7 @@ Its keys are in [Shortcuts](#shortcuts-1). A zoomed image follows the mouse, or 
 
 ### Release sets
 
-A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab. On an artist, label, series or collection page, **Artwork** by the page's name opens that page's releases, the first 500, in the page. On any other page, String Theory's palette (Ctrl+K) opens your own set: it starts empty, you fill it with **+ Releases**, and it is the same set on every page. **←** takes you back.
+A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab. On an artist, label, series or collection page, **Artwork** opens that page's releases, the first 500, in the page: with Event Horizon it is an action in the header's row, as on a release group, otherwise a button by the page's name. On any other page, String Theory's palette (Ctrl+K) opens your own set: it starts empty, you fill it with **+ Releases**, and it is the same set on every page. **←** takes you back.
 
 **Viewing.** Images of a type that look alike are merged into one, shown by its largest copy and marked with how many releases have them. Each release's booklet is one stack, marked with its page count. A PDF booklet whose comment gives its pages (`44 pages`) is marked the same way. Merging works only in Event Horizon's tab.
 - Group by release (as it opens), type or nothing. Grouped, **Jump to** lists the groups and takes you to one.
@@ -663,7 +663,7 @@ A release set is many releases whose art you work on together. Event Horizon giv
 - **All** has **Sections** and **Fronts**. **Fronts** is a tile per release with its front. A staged new front is marked; click it to drop it.
 - Files dropped on a rail row are staged on that release.
 - **Exclude** a release with **⊘** on its row, or press `x`. It stays excluded for the set; best front and **Enter edit** skip it.
-- Click a row to go to it. Shift-click selects a range of rows, and ctrl-click adds one more.
+- Click a row to go to it. Right-click or right-drag selects rows, as images in the gallery; shift-click selects a range, and ctrl-click adds one more.
 - **★ Best front** finds a front for many releases at once, 3 at a time. Pick what it works on: the releases with no front; those plus fronts under 500 or under 1000 px; or the selected rows. Each release imports from the sources it links and keeps the largest image as its Front. **Replace a front only with a larger image** is on by default; **Also stage the sources' other images** keeps the rest, untyped. Each row says what it found. **Pause** and **Stop** hold the run, and what is staged stays. When it ends, the rail shows **Staged** and the gallery **Fronts**. Middle-click **★ Best front** to run the last choice at once.
 - **+ Releases** adds releases to the set: paste release or release group links or MBIDs. They stay in the set.
 - **Copy to…**, with images selected, stages copies of them on other releases of the set, with their types and comments.

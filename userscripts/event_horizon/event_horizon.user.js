@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.11.184816
+// @version      2026.12.11.215047
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6115,7 +6115,10 @@ function menuSort(ids, order) {
 }
 function menuPlace(id) {
     const p = S.menuPlaces && S.menuPlaces[id];
-    return p === 'main' || p === 'more' ? p : MENU_MORE.includes(id) || id.startsWith('external:') ? 'more' : 'main';
+    if (p === 'main' || p === 'more') return p;
+    // an external launcher may ask for the row (data-mbu-menu-place="main"); the Menu settings still win
+    if (id.startsWith('external:')) return foreignMenuSources().find(b => b.getAttribute('data-mbu-menu-item') === id.slice(9))?.getAttribute('data-mbu-menu-place') === 'main' ? 'main' : 'more';
+    return MENU_MORE.includes(id) ? 'more' : 'main';
 }
 function menuIds(ids) {
     const base = menuCatalog().map(x => x[0]);
@@ -6140,7 +6143,7 @@ function menuLayout(acts, fold = false) {
         const noTitle = main && titleOff.includes(n.dataset.menuKey);
         n.classList.toggle('menu-no-title', noTitle);
         n.setAttribute('aria-label', n.dataset.menuTip || n.textContent);
-        n.querySelector('span')?.classList.add('abt');
+        n.querySelector('span:not(.eh-xic)')?.classList.add('abt');
         const box = main ? acts : list;
         if (main) { const t = n.dataset.menuTip || n.textContent; if (n.dataset.tip !== t) n.dataset.tip = t; } else n.removeAttribute('data-tip');
         if (n.parentElement !== box || n.nextElementSibling !== next) box.insertBefore(n, next);
@@ -6235,11 +6238,13 @@ function foreignMenuSync() {
                 try {
                     const url = new URL(icon, location.href);
                     if (/^https?:$/.test(url.protocol) || /^data:image\/(?:png|gif|jpeg|webp|svg\+xml)[;,]/i.test(url.href)) {
-                        const img = document.createElement('img'); img.src = url.href; img.alt = ''; img.width = img.height = 16; b.append(img);
+                        // an SVG takes the text colour, as Event Horizon's own icons do
+                        if (/^data:image[/]svg[+]xml/i.test(url.href)) { const m = document.createElement('span'); m.className = 'eh-xic'; m.style.cssText = 'display:inline-block;width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("' + url.href.replace(/"/g, '%22') + '") center/contain no-repeat;mask:url("' + url.href.replace(/"/g, '%22') + '") center/contain no-repeat'; b.append(m); }
+                        else { const img = document.createElement('img'); img.src = url.href; img.alt = ''; img.width = img.height = 16; b.append(img); }
                     }
                 } catch (e) { /* an invalid optional icon does not disable the launcher */ }
             }
-            const label = document.createElement('span'); label.textContent = source.getAttribute('data-mbu-menu-title'); b.append(label);
+            const label = document.createElement('span'); label.className = 'abt'; label.textContent = source.getAttribute('data-mbu-menu-title'); b.append(label);
             b.onclick = e => {
                 e.preventDefault(); e.stopPropagation(); more.open = false;
                 if (source.isConnected && !source.disabled) source.click();

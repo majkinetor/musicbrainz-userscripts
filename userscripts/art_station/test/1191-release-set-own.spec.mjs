@@ -36,6 +36,15 @@ test('a release set\'s All has the toolbar, for the release in view', { tag: '@s
   const dz = page.locator('#as-root .as-dropzone');
   check(await dz.count() === 1 && await dz.getAttribute('data-grprel') === on, `Add opens the drop zone in the release in view (${on})`);
   await attachShot(testInfo, page.locator('#as-set'), 'all');
+  // right-drag down 5 rows selects them; right-drag again over them unselects
+  const box = async i => { const bb = await rail.locator('.as-rr').nth(i).boundingBox(); return [bb.x + 60, bb.y + bb.height / 2]; };
+  const drag = async (i, j) => { await page.mouse.move(...await box(i)); await page.mouse.down({ button: 'right' }); await page.mouse.move(...await box(j), { steps: 3 }); await page.mouse.up({ button: 'right' }); };
+  await rail.locator('.as-rr').nth(1).scrollIntoViewIfNeeded();
+  await drag(1, 5);
+  check(await until(() => rail.locator('.as-rr.pk').count(), n => n === 5) === 5, 'a right-drag over 5 rows selects them');
+  check(/5/.test(await rail.locator('.as-rr-pk').textContent()), 'the rail counts them');
+  await drag(2, 3);
+  check(await until(() => rail.locator('.as-rr.pk').count(), n => n === 3) === 3, 'a right-drag over selected rows unselects them');
 });
 
 // the palette's release set on a page with none of its own: empty, + Releases fills it
@@ -56,4 +65,20 @@ test('the palette opens a release set anywhere, filled with + Releases', { tag: 
   await until(() => page.evaluate(() => window.__asTest.grp.rels()), r => r.includes(PASTED), { timeout: 60000 });
   check(await until(() => rail.locator('.as-rr').count(), n => n === 1) === 1, 'the pasted release is on the rail');
   await attachShot(testInfo, page.locator('#as-set'), 'own');
+});
+
+// with Event Horizon, Artwork is an item in the header's row, as on a release group, not a button by the name
+test.describe('with Event Horizon', () => {
+  test.use({ gm: { name: 'String Theory' } });
+  test('Artwork is in the header\'s row and opens the set', { tag: '@sandbox' }, async ({ page, inject }) => {
+    test.setTimeout(300000);
+    await inject('string_theory', { atStart: true, transform: whenHtml });
+    await page.goto('https://test.musicbrainz.org/label/14221f01-8939-4ea0-b8f1-b5a21beae80a', { waitUntil: 'domcontentloaded' });
+    await idle(page);
+    const item = page.locator('#app .kicker .acts > [data-eh-menu-item="art-station:artwork"]');
+    check(await until(() => item.count(), n => n === 1, { timeout: 30000 }) === 1, 'Artwork is in the row, not in More');
+    check(await page.locator('.as-set-btn').count() === 0, 'no button by the name');
+    await item.click();
+    check(await until(() => page.locator('#as-set').count(), n => n === 1) === 1, 'the item opens the set');
+  });
 });
