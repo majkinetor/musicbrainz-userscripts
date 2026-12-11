@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.201033
+// @version      2026.12.11.203411
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -11806,7 +11806,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   // ── #1191 a release set from an artist, label, series or collection page, or pasted: the releases read from ws/2
   // (approved), each one's art from the archive's listing, as Event Horizon's snapshot of a release group; an
   // Artwork button by the page's name opens it in the page (#as-artwork keeps it on a reload)
-  const SET_PAGE = location.pathname.match(/^\/(artist|label|series|collection)\/([0-9a-f-]{36})(?:\/|$)/i);
+  // read each time: Event Horizon moves between pages without loading them
+  const setPage = () => location.pathname.match(/^\/(artist|label|series|collection)\/([0-9a-f-]{36})(?:\/|$)/i);
   const SET_MAX = 500, SET_HASH = '#as-artwork';
   const SET_KIND = { artist: 'Artist', label: 'Label', series: 'Series', collection: 'Collection' };
   const SET_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="M8 3h11.5A1.5 1.5 0 0 1 21 4.5V16"/><path d="m3 16 4-4 3.5 3.5L13 13l3 3"/></svg>';
@@ -11949,14 +11950,16 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   });
   // the page: an Artwork button by its name; the set in place of the page's body
   // the page's name: Event Horizon's page when it runs (MB's then stays hidden), else MB's
-  const setH1 = () => [...document.querySelectorAll('#app h1, #content h1')].find(h => h.offsetParent && !h.closest('#as-set'));
+  // (Event Horizon's, once drawn, even before it shows: it hides MB's then, changing no node a watch would see)
+  const setH1 = () => document.querySelector('#app h1') || [...document.querySelectorAll('#content h1')].find(h => h.offsetParent && !h.closest('#as-set'));
   function setOpen(on) {
     const h1 = setH1(), host = h1 && h1.closest('#app, #content');
     let w = document.getElementById('as-set');
     if (!on) { if (w) w.remove(); if (SET.host) SET.host.style.display = ''; SET.host = null; SET.gen++; if (_grp) grpExit(true); GV.d = null; GV.el = null; return; }
     if (!host) return;
     const hc = h1.cloneNode(true); hc.querySelectorAll('.as-set-btn').forEach(x => x.remove());
-    const name = (hc.querySelector('bdi') || hc).textContent.trim(), kind = SET_PAGE[1].toLowerCase();
+    const name = (hc.querySelector('bdi') || hc).textContent.trim(), pg = setPage(), kind = pg && pg[1].toLowerCase();
+    if (!pg) return;
     if (!w) {
       w = document.createElement('div'); w.id = 'as-set';
       w.innerHTML = `<div class="as-set-h"><button type="button" class="as-set-back" data-tip="Back to the page">←</button>${SET_SVG}<b>${esc(name)}</b><span>Artwork · ${SET_KIND[kind]}</span></div><div id="as-gslot"></div>`;
@@ -11964,21 +11967,28 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
       host.after(w);
     }
     host.style.display = 'none'; SET.host = host;   // not hidden: MB's CSS shows #content
-    setLoad(kind, SET_PAGE[2].toLowerCase(), name);
+    setLoad(kind, pg[2].toLowerCase(), name);
   }
   function setButton() {
-    if (!SET_PAGE || SET.host) return;
-    const h1 = setH1(); if (!h1) return;
-    const old = document.querySelector('.as-set-btn'); if (old && h1.contains(old)) return;
-    if (old) old.remove();
+    if (SET.host) return;
+    const h1 = setPage() && setH1();
+    // Event Horizon's compact header copies its name, the button too: a copy works (the click is caught on the
+    // document); MB's hidden one and any off a set page go
+    document.querySelectorAll('.as-set-btn').forEach(b => { if (!h1 || (b.closest('#content') && !h1.closest('#content'))) b.remove(); });
+    if (!h1 || h1.querySelector('.as-set-btn')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'as-set-btn';
     b.setAttribute('data-tip', 'Art Station: the artwork of every release here, to edit as one set');
     b.innerHTML = `${SET_SVG}<span>Artwork</span>`;
-    b.onclick = e => { e.preventDefault(); e.stopPropagation(); if (location.hash !== SET_HASH) history.pushState(null, '', SET_HASH); setOpen(true); };
     h1.append(b);
     if (SET.want) { SET.want = false; setOpen(true); }   // #as-artwork on a reload: once the page has its name
   }
-  if (SET_PAGE && !SETTINGS_ONLY) {
+  if (/(^|\.)musicbrainz\.org$/.test(location.hostname) && !SETTINGS_ONLY) {
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('.as-set-btn'); if (!b || !setPage()) return;
+      e.preventDefault(); e.stopPropagation();
+      if (location.hash !== SET_HASH) history.pushState(null, '', SET_HASH);
+      setOpen(true);
+    }, true);
     const css = document.createElement('style');
     css.textContent = `.as-set-btn{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:3px 10px;vertical-align:middle;font:500 13px var(--mbu-font, sans-serif);border:1px solid var(--mbu-border, #ccc);border-radius:var(--mbu-radius, 4px);background:transparent;color:var(--mbu-accent, #ba478f);cursor:pointer}
       .as-set-btn:hover{background:var(--mbu-bg-hover, #f2f2f2)}
