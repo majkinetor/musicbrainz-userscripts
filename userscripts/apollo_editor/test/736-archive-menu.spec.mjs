@@ -17,7 +17,7 @@ test.describe('archive menu', () => {
     await requireLogin(page);
     await idle(page);
     await inject('apollo_editor', { waitFor: '__apolloEditor' });
-    const rows = await until(() => page.$$eval('#sidebar ul.external_links > li', lis => lis.map(li => ({ href: (li.querySelector('a[href^="http"]') || {}).href || '', clock: !!li.querySelector('.tc-wb') }))), v => v.some(r => r.clock));
+    const rows = await until(() => page.$$eval('#sidebar ul.external_links > li', lis => lis.map(li => ({ href: (li.querySelector('a[href^="http"],a[href^="//"]') || {}).href || '', clock: !!li.querySelector('.tc-wb') }))), v => v.some(r => r.clock));
     console.log(JSON.stringify(rows));
     check(rows.length >= 2 && rows.filter(r => r.href && !/musicbrainz\.org/.test(r.href)).every(r => r.clock), `every external link has a clock (${JSON.stringify(rows)})`);
 
