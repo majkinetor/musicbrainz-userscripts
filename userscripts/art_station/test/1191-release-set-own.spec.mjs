@@ -118,6 +118,18 @@ test.describe('with Event Horizon', () => {
     await item.click();
     check(await until(() => page.locator('#as-set').count(), n => n === 1) === 1, 'the item opens the set');
   });
+  // Event Horizon switched off: MusicBrainz's own pages get the icon by the name, an artist's and a release group's
+  test('switched off, MusicBrainz\'s own pages have the Artwork icon', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
+    test.setTimeout(300000);
+    await page.addInitScript(() => { try { sessionStorage.setItem('eh-off', '1'); } catch (e) {} });
+    await inject('string_theory', { atStart: true, transform: whenHtml });
+    for (const [path, what] of [[`/artist/${ARTIST}`, 'an artist'], ['/release-group/b1392450-e666-3926-a536-22c65f834433', 'a release group']]) {
+      await page.goto(`https://test.musicbrainz.org${path}`, { waitUntil: 'domcontentloaded' });
+      await idle(page);
+      check(await until(() => page.locator('#content h1 .as-set-btn:visible').count(), n => n === 1, { timeout: 30000 }) === 1, `${what}'s page has the icon by its name`);
+      await attachShot(testInfo, page.locator('#content h1'), what);
+    }
+  });
   // a release group series: Artwork in the row, the set every release of its release groups
   test('a release group series\' Artwork has the releases of its release groups', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
     test.setTimeout(300000);
