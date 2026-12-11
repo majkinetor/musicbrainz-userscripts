@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-11 23:24 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-11 23:29 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -660,7 +660,7 @@ A release set is many releases whose art you work on together. Event Horizon giv
 **Edit** opens the main gallery over the set, nothing merged, and starts by itself on an artist, label, series or collection set. The rail on the left lists every release, the ones without art too. Its edge drags it wider.
 - The filters: **All**, **No front**, **Low-res**, **Staged**, and **No front found** and **Excluded** when they have any.
 - **One** shows a release's gallery with adding on: files, the picker, **URL**, the sources. **All** shows every release in one scroll, a line between them, with the same toolbar working on the release in view, which is marked; **Add image** puts its drop zone in that release. Double-click a release there to open it in **One**.
-- **All** has **Sections** and **Fronts**. **Fronts** is a tile per release with its front. A staged new front is marked; click it to drop it.
+- **All** has **Sections** and **Fronts**. **Fronts** is a tile per release with its front. Click a front to preview it. A staged new front is marked; right-click it to drop it.
 - Files dropped on a rail row are staged on that release.
 - **Exclude** a release with **⊘** on its row, or press `x`. It stays excluded for the set; best front and **Enter edit** skip it.
 - Click a row to go to it. Right-click or right-drag selects rows, as images in the gallery; shift-click selects a range, and ctrl-click adds one more.
