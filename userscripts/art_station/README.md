@@ -101,7 +101,7 @@ Its keys are in [Shortcuts](#shortcuts). A zoomed image follows the mouse, or dr
 
 ## Release sets
 
-A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab. On an artist, label, series or collection page, **Artwork** opens that page's releases, the first 500, in the page (a series of release groups gives every release of each group): with Event Horizon it is an action in the header's row, as on a release group, otherwise a button by the page's name. On any other page, String Theory's palette (Ctrl+K) opens your own set: it starts empty, you fill it with **+ Releases**, and it is the same set on every page. **←** takes you back.
+A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab; without it, a release group's page has an **Artwork** button by its name. On an artist, label, series or collection page, **Artwork** opens that page's releases, the first 500, in the page (a series of release groups gives every release of each group): with Event Horizon it is an action in the header's row, as on a release group, otherwise a button by the page's name. On any other page, String Theory's palette (Ctrl+K) opens your own set: it starts empty, you fill it with **+ Releases**, and it is the same set on every page. **←** takes you back.
 
 **Viewing.** Images of a type that look alike are merged into one, shown by its largest copy and marked with how many releases have them. Each release's booklet is one stack, marked with its page count. A PDF booklet whose comment gives its pages (`44 pages`) is marked the same way. Merging works only in Event Horizon's tab.
 - Group by release (as it opens), type or nothing. Grouped, **Jump to** lists the groups and takes you to one.
@@ -113,7 +113,7 @@ A release set is many releases whose art you work on together. Event Horizon giv
 
 **Edit** opens the main gallery over the set, nothing merged, and starts by itself on an artist, label, series or collection set. The rail on the left lists every release, the ones without art too. Its edge drags it wider.
 - The filters: **All**, **No front**, **Low-res**, **Staged**, and **No front found** and **Excluded** when they have any. **All** shows the releases the filter lists.
-- **One** shows a release's gallery with adding on: files, the picker, **URL**, the sources. **All** shows every release in one scroll, a line between them, with the same toolbar working on the release in view, which is marked; **Add image** puts its drop zone in that release. Double-click a release there to open it in **One**.
+- **One** shows a release's gallery with adding on: files, the picker, **URL**, the sources. **All** shows every release in one scroll, a line between them, with the same toolbar working on the release in view, which is marked; a click on a release's empty space makes it that release; **Add image** puts its drop zone in that release. Double-click a release there to open it in **One**.
 - **All** has **Sections** and **Fronts**. **Fronts** is a tile per release with its front. Click a front to preview it. A staged new front is marked; right-click it to drop it.
 - Files dropped on a rail row are staged on that release.
 - **Exclude** a release with **⊘** on its row, or press `x`. It stays excluded for the set; best front and **Enter edit** skip it.

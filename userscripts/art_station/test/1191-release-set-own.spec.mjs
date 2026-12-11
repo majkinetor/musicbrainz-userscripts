@@ -26,6 +26,7 @@ test('a release set\'s All has the toolbar, for the release in view', { tag: '@s
     await pause.click();
     await until(() => pause.textContent(), t => /Resume/.test(t));
     const read = async () => +((await page.locator('#as-set').textContent()).match(/Reading (\d+) of/) || [0, -1])[1];
+    await page.waitForTimeout(2500);   // the reads already under way finish
     const a = await read(); await page.waitForTimeout(2500);
     check(a >= 0 && await read() === a, `Pause holds the reading (${a})`);
     await pause.click();
@@ -48,6 +49,13 @@ test('a release set\'s All has the toolbar, for the release in view', { tag: '@s
   const dz = page.locator('#as-root .as-dropzone');
   check(await dz.count() === 1 && await dz.getAttribute('data-grprel') === on, `Add opens the drop zone in the release in view (${on})`);
   await attachShot(testInfo, page.locator('#as-set'), 'all');
+  // a click in a release's empty space makes it the one the toolbar works on
+  const sec2 = page.locator('#as-root :is(.as-grid,.as-grp-empty)[data-grprel]').nth(22);
+  const rid2 = await sec2.getAttribute('data-grprel');
+  await sec2.scrollIntoViewIfNeeded();
+  const sb = await sec2.boundingBox();
+  await page.mouse.click(sb.x + sb.width - 8, sb.y + sb.height - 8);
+  check(await until(() => rail.locator('.as-rr.on').getAttribute('data-grprel'), r => r === rid2) === rid2, `a click beside a release's images picks it (${rid2})`);
   // right-drag down 5 rows selects them; right-drag again over them unselects
   const box = async i => { const bb = await rail.locator('.as-rr').nth(i).boundingBox(); return [bb.x + 60, bb.y + bb.height / 2]; };
   const drag = async (i, j) => { await page.mouse.move(...await box(i)); await page.mouse.down({ button: 'right' }); await page.mouse.move(...await box(j), { steps: 3 }); await page.mouse.up({ button: 'right' }); };
@@ -77,6 +85,21 @@ test('the palette opens a release set anywhere, filled with + Releases', { tag: 
   await until(() => page.evaluate(() => window.__asTest.grp.rels()), r => r.includes(PASTED), { timeout: 60000 });
   check(await until(() => rail.locator('.as-rr').count(), n => n === 1) === 1, 'the pasted release is on the rail');
   await attachShot(testInfo, page.locator('#as-set'), 'own');
+});
+
+// MusicBrainz's own release group page, no Event Horizon: Artwork by the name opens the group's releases
+test('a release group\'s own page has Artwork, opening its releases', { tag: '@sandbox' }, async ({ page, inject }) => {
+  test.setTimeout(300000);
+  const RG = 'b1392450-e666-3926-a536-22c65f834433';   // OK Computer
+  await inject('art_station', { atStart: true, transform: whenHtml });
+  await page.goto(`https://test.musicbrainz.org/release-group/${RG}`, { waitUntil: 'domcontentloaded' });
+  await idle(page);
+  const btn = page.locator('#content h1 .as-set-btn');
+  check(await until(() => btn.count(), n => n === 1) === 1, 'Artwork is by the release group\'s name');
+  await btn.click();
+  await until(() => page.evaluate(() => window.__asTest.grp && window.__asTest.grp.set()), k => k === `release-group:${RG}`, { timeout: 300000 });
+  const n = await until(() => page.locator('#as-set .as-gv-rail .as-rr').count(), c => c > 30, { timeout: 120000 });
+  check(n > 30, `the rail lists the group's releases (${n})`);
 });
 
 // with Event Horizon, Artwork is an item in the header's row, as on a release group, not a button by the name
