@@ -29,6 +29,8 @@ test('an artist\'s releases open as a set; a pasted release joins it, and Copy t
   check(await page.evaluate(() => window.__asTest.grp.links()) >= rows, 'the releases\' links came with the set');
   check(/·/.test(await rail.locator('.as-rr b').first().textContent()), `a row names its release (${await rail.locator('.as-rr b').first().textContent()})`);
   await attachShot(testInfo, page.locator('#as-set'), 'artist');
+  const note = await page.evaluate(() => window.__asTest.grp.note());
+  check(note.includes('Art Station release set') && note.includes(`/artist/${ARTIST}`), `the edit note names the set (${note.replace(/\n/g, ' / ')})`);
   // paste a release of another artist into the rail
   await rail.locator('[data-grpadd="open"]').click();
   await rail.locator('.as-rr-addt').fill(`see https://test.musicbrainz.org/release/${PASTED} please`);

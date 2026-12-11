@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.230821
+// @version      2026.12.11.231207
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -5559,7 +5559,17 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
   let R = ENT.base;            // /release/<mbid> | /event/<gid> (let: mbu-art-mount moves it to another release)
   const ART = ENT.art;         // cover-art | event-art — the MB endpoint + form-field suffix
   // credit the tool in every edit note (user's note first, then the attribution)
-  const editNote = m => [m.note && m.note.trim(), ATTRIBUTION].filter(Boolean).join('\n\n');
+  // an edit made in a release set says so, naming the set (#1191): the release group's, the page's, or your own
+  function setNote() {
+    if (!_grp || !GV.d) return '';
+    const key = grpSetKey(), m = key.match(/^(artist|label|series|collection|release-group|rg):([0-9a-f-]{36})$/i);
+    const name = (GV.d.name || '').replace(/\s*\(the first \d+ of \d+ releases\)$/, '');
+    if (!m) return 'Made in an Art Station release set.';
+    const kind = m[1] === 'rg' ? 'release-group' : m[1].toLowerCase();
+    return `Made in an Art Station release set: the releases of ${kind.replace('-', ' ')} ${name ? `"${name}" ` : ''}${location.origin}/${kind}/${m[2]}`;
+  }
+  const ATTRIB = () => [setNote(), ATTRIBUTION].filter(Boolean).join('\n');
+  const editNote = m => [m.note && m.note.trim(), ATTRIB()].filter(Boolean).join('\n\n');
   // #260 a sourced cover records where it came from in ITS OWN add edit note. The commit
   // note is shared across all ops, so this per-cover provenance is appended only to that
   // upload (sourced covers carry _provider/_provUrl; local uploads have neither → nothing added).
@@ -5584,7 +5594,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
   // #1121 a trimmed copy (_trim) says so too, alone or after the rotation.
   const xformDesc = (it, tail) => [(it._rotDeg || !(it._trim || it._crop)) ? `rotated ${it._rotDeg || 90}°` : '', it._trim ? tail : '', it._crop ? 'cropped' : ''].filter(Boolean).join(' and ');
   const rotLine = it => (it && it._rotatedFrom) ? `${xformDesc(it, 'margins trimmed').replace(/^./, c => c.toUpperCase())} from this release's existing image ${it._rotatedFrom} (which this edit replaces)` : '';
-  const editNoteFor = (m, it) => [m.note && m.note.trim(), sourceLine(it), bestLine(it), rotLine(it), ATTRIBUTION].filter(Boolean).join('\n\n');
+  const editNoteFor = (m, it) => [m.note && m.note.trim(), sourceLine(it), bestLine(it), rotLine(it), ATTRIB()].filter(Boolean).join('\n\n');
   // #819 the new cover that takes a removed one's place: its rotated copy (#678), or the best front Mission Control
   // put in for the smaller one (#784)
   const replacementOf = old => MODEL.find(x => x._new && !x._del && !x._sourcing && (x._rotatedFrom === old.id || (x === _mcBest && _mcReplaced === old)));
@@ -5680,7 +5690,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     try { form = await getPostForm(`${it._R || R}/remove-${ART}/${it.id}`); }
     catch (e) { if (/\b404\b/.test(String((e && e.message) || e))) return { noop: true, note: 'already removed (not on the release)' }; throw e; }
     const p = new URLSearchParams(); copyHidden(form, p);
-    p.append('confirm.edit_note', [meta.note && meta.note.trim(), replacedLine(it, meta.dry), ATTRIBUTION].filter(Boolean).join('\n\n'));   // #819
+    p.append('confirm.edit_note', [meta.note && meta.note.trim(), replacedLine(it, meta.dry), ATTRIB()].filter(Boolean).join('\n\n'));   // #819
     if (meta.votable) p.append('confirm.make_votable', '1');
     return { method: 'POST', url: form._action, body: p };
   }
@@ -11516,7 +11526,7 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
     }
     return plan.filter(o => !_grp.excl.has(o._rid));
   }
-  if (mbuTestHooks()) (window.__asTest || (window.__asTest = {})).grp = { plan: () => _grp ? grpPlan().map(o => ({ kind: o.kind, rid: o._rid })) : null, excl: () => _grp ? [..._grp.excl] : [], rels: () => _grp ? [..._grp.rels.keys()] : [], set: () => GV.d && GV.d.setKey || '', bf: () => _grp ? Object.fromEntries(_grp.bf) : null, scope: sc => _grp ? grpScope(sc) : [], runs: () => !!(_grp && _grp.run), cur: () => _grp ? _grp.cur : null, mbid: () => MBID, links: () => _grp ? _grp.links.size : -1 };   // test hook only (#1191)
+  if (mbuTestHooks()) (window.__asTest || (window.__asTest = {})).grp = { plan: () => _grp ? grpPlan().map(o => ({ kind: o.kind, rid: o._rid })) : null, excl: () => _grp ? [..._grp.excl] : [], rels: () => _grp ? [..._grp.rels.keys()] : [], set: () => GV.d && GV.d.setKey || '', bf: () => _grp ? Object.fromEntries(_grp.bf) : null, scope: sc => _grp ? grpScope(sc) : [], runs: () => !!(_grp && _grp.run), cur: () => _grp ? _grp.cur : null, mbid: () => MBID, links: () => _grp ? _grp.links.size : -1, note: () => editNote({}) };   // test hook only (#1191)
   // after a live run: what went in becomes the gallery's own (kept over the archive until it catches up), and Event
   // Horizon reads those releases again
   function gvAfterRun(plan, meta) {
