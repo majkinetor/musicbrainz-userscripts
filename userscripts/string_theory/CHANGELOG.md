@@ -1,5 +1,52 @@
 # String Theory Changelog
 
+## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
+
+### [Apollo Editor](../apollo_editor/README.md)
+
+#### Features
+
+1. Pass all entity links to Apollo for creation ([#1169](https://github.com/majkinetor/musicbrainz-userscripts/issues/1169))
+
+#### Fixes
+
+1. Artist credit edits on /recording/create (and /recording/*/edit) are not synced to native MusicBrainz view ([#1186](https://github.com/majkinetor/musicbrainz-userscripts/issues/1186))
+1. "Check links" sets to dead only one listed link type ([#1175](https://github.com/majkinetor/musicbrainz-userscripts/issues/1175))
+
+### [Art Station](../art_station/README.md)
+
+1. Small improvements
+
+### [Event Horizon](../event_horizon/README.md)
+
+#### Features
+
+1. Edit history grouped by entity ([#1183](https://github.com/majkinetor/musicbrainz-userscripts/issues/1183))
+1. Collection markers on entity links ([#1182](https://github.com/majkinetor/musicbrainz-userscripts/issues/1182))
+
+### [Falcon](../falcon/README.md)
+
+1. Small improvements
+
+### [First Contact](../first_contact/README.md)
+
+#### Fixes
+
+1. Releases imported from beatport contain an undefined link ([#1185](https://github.com/majkinetor/musicbrainz-userscripts/issues/1185))
+1. Loads then disappears on Tidal ([#1176](https://github.com/majkinetor/musicbrainz-userscripts/issues/1176))
+
+### [ISRC Scout](../isrc_scout/README.md)
+
+1. Small improvements
+
+### [Mission Control](../mission_control/README.md)
+
+#### Features
+
+1. Compare track artists in a consolidation ([#1179](https://github.com/majkinetor/musicbrainz-userscripts/issues/1179))
+1. Leave out the source in a consolidation ([#1178](https://github.com/majkinetor/musicbrainz-userscripts/issues/1178))
+1. Pass all entity links to Apollo for creation ([#1169](https://github.com/majkinetor/musicbrainz-userscripts/issues/1169))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 ### Features

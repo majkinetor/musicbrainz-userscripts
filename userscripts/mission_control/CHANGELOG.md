@@ -1,5 +1,13 @@
 # Mission Control Changelog
 
+## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
+
+### Features
+
+1. Compare track artists in a consolidation ([#1179](https://github.com/majkinetor/musicbrainz-userscripts/issues/1179))
+1. Leave out the source in a consolidation ([#1178](https://github.com/majkinetor/musicbrainz-userscripts/issues/1178))
+1. Pass all entity links to Apollo for creation ([#1169](https://github.com/majkinetor/musicbrainz-userscripts/issues/1169))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 ### Fixes

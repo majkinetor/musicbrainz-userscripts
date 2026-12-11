@@ -1,5 +1,16 @@
 # Apollo Editor Changelog
 
+## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
+
+### Features
+
+1. Pass all entity links to Apollo for creation ([#1169](https://github.com/majkinetor/musicbrainz-userscripts/issues/1169))
+
+### Fixes
+
+1. Artist credit edits on /recording/create (and /recording/*/edit) are not synced to native MusicBrainz view ([#1186](https://github.com/majkinetor/musicbrainz-userscripts/issues/1186))
+1. "Check links" sets to dead only one listed link type ([#1175](https://github.com/majkinetor/musicbrainz-userscripts/issues/1175))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 ### Fixes

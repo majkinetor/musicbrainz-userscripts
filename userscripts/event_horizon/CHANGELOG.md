@@ -1,5 +1,12 @@
 # Event Horizon Changelog
 
+## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
+
+### Features
+
+1. Edit history grouped by entity ([#1183](https://github.com/majkinetor/musicbrainz-userscripts/issues/1183))
+1. Collection markers on entity links ([#1182](https://github.com/majkinetor/musicbrainz-userscripts/issues/1182))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 ### Features

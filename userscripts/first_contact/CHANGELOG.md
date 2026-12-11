@@ -1,5 +1,12 @@
 # First Contact Changelog
 
+## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
+
+### Fixes
+
+1. Releases imported from beatport contain an undefined link ([#1185](https://github.com/majkinetor/musicbrainz-userscripts/issues/1185))
+1. Loads then disappears on Tidal ([#1176](https://github.com/majkinetor/musicbrainz-userscripts/issues/1176))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 ### Features
