@@ -93,4 +93,19 @@ test.describe('with Event Horizon', () => {
     await item.click();
     check(await until(() => page.locator('#as-set').count(), n => n === 1) === 1, 'the item opens the set');
   });
+  // a release group series: Artwork in the row, the set every release of its release groups
+  test('a release group series\' Artwork has the releases of its release groups', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
+    test.setTimeout(300000);
+    const SER = '3048a8dc-49df-4b06-93cf-a090033018b7';   // Hittiparaati
+    await inject('string_theory', { atStart: true, transform: whenHtml });
+    await page.goto(`https://test.musicbrainz.org/series/${SER}`, { waitUntil: 'domcontentloaded' });
+    await idle(page);
+    const item = page.locator('#app .kicker .acts > [data-eh-menu-item="art-station:artwork"]');
+    check(await until(() => item.count(), n => n === 1, { timeout: 30000 }) === 1, 'Artwork is in the series\' row');
+    await item.click();
+    await until(() => page.evaluate(() => window.__asTest.grp && window.__asTest.grp.set()), k => k === `series:${SER}`, { timeout: 300000 });
+    const n = await until(() => page.locator('#as-set .as-gv-rail .as-rr').count(), c => c > 3, { timeout: 120000 });
+    check(n > 3, `the rail lists the release groups' releases (${n})`);
+    await attachShot(testInfo, page.locator('#as-set'), 'rg-series');
+  });
 });

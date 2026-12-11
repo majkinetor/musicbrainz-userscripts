@@ -101,7 +101,7 @@ Its keys are in [Shortcuts](#shortcuts). A zoomed image follows the mouse, or dr
 
 ## Release sets
 
-A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab. On an artist, label, series or collection page, **Artwork** opens that page's releases, the first 500, in the page: with Event Horizon it is an action in the header's row, as on a release group, otherwise a button by the page's name. On any other page, String Theory's palette (Ctrl+K) opens your own set: it starts empty, you fill it with **+ Releases**, and it is the same set on every page. **←** takes you back.
+A release set is many releases whose art you work on together. Event Horizon gives you a release group's set in its **Artwork** tab. On an artist, label, series or collection page, **Artwork** opens that page's releases, the first 500, in the page (a series of release groups gives every release of each group): with Event Horizon it is an action in the header's row, as on a release group, otherwise a button by the page's name. On any other page, String Theory's palette (Ctrl+K) opens your own set: it starts empty, you fill it with **+ Releases**, and it is the same set on every page. **←** takes you back.
 
 **Viewing.** Images of a type that look alike are merged into one, shown by its largest copy and marked with how many releases have them. Each release's booklet is one stack, marked with its page count. A PDF booklet whose comment gives its pages (`44 pages`) is marked the same way. Merging works only in Event Horizon's tab.
 - Group by release (as it opens), type or nothing. Grouped, **Jump to** lists the groups and takes you to one.
