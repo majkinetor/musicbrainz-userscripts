@@ -31,6 +31,7 @@ test('a release set\'s All has the toolbar, for the release in view', { tag: '@s
   await until(() => rail.locator('.as-rr.on').getAttribute('data-grprel'), r => r === rid);
   await page.mouse.wheel(0, 40); await page.waitForTimeout(400);
   const on = await rail.locator('.as-rr.on').getAttribute('data-grprel');
+  check(await page.locator('#as-root .as-sec.as-cur').getAttribute('data-grprel') === on && await page.locator('#as-root .as-cur').count() === 2, 'the release in view is marked in the gallery');
   await page.locator('#as-root .as-add').click();
   const dz = page.locator('#as-root .as-dropzone');
   check(await dz.count() === 1 && await dz.getAttribute('data-grprel') === on, `Add opens the drop zone in the release in view (${on})`);
