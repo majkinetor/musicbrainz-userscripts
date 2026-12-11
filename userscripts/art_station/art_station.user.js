@@ -3582,24 +3582,9 @@
               const html = await this._text(u.href);
               // data-tralbum's art_id where the page has it, else the og:image
               const art = (html.match(/&quot;art_id&quot;:(\d+)/) || html.match(/"art_id":(\d+)/) || [])[1];
-              const og = art ? null : ImageMaximizer.metaImage(html, u.href);
-              const out = art ? [{ url: `https://f4.bcbits.com/img/a${art}_10.jpg`, types: ['Front'] }] : og ? [{ url: og, types: ['Front'] }] : [];
-              // #1188: each physical package (2LP, CD, …) carries its own photos in data-tralbum's
-              // packages[].arts; image_id, padded to 10 digits, addresses the original (_10)
-              try {
-                  const raw = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-tralbum]');
-                  const tr = raw && JSON.parse(raw.getAttribute('data-tralbum'));
-                  const seen = new Set();
-                  for (const p of (tr && tr.packages) || []) {
-                      for (const a of p.arts || []) {
-                          if (!a.image_id || seen.has(a.image_id)) continue;
-                          seen.add(a.image_id);
-                          out.push({ url: `https://f4.bcbits.com/img/${String(a.image_id).padStart(10, '0')}_10.jpg`, types: [], comment: (p.title || '').trim() });
-                      }
-                  }
-                  this._log('debug', `Bandcamp: ${seen.size} package image(s) besides the cover`);
-              } catch (e) { this._log('debug', 'Bandcamp: package data unreadable — ' + e.message); }
-              return out;
+              if (art) return [{ url: `https://f4.bcbits.com/img/a${art}_10.jpg`, types: ['Front'] }];
+              const og = ImageMaximizer.metaImage(html, u.href);
+              return og ? [{ url: og, types: ['Front'] }] : [];
           } },
           { id: 'tidal', name: 'Tidal', host: /^(listen\.|store\.|www\.)?tidal\.com$/, async find(u) {
               const id = (u.pathname.match(/\/album\/(\d+)/) || [])[1];
