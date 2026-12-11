@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.11.221440
+// @version      2026.12.11.223835
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6239,7 +6239,7 @@ function foreignMenuSync() {
                     const url = new URL(icon, location.href);
                     if (/^https?:$/.test(url.protocol) || /^data:image\/(?:png|gif|jpeg|webp|svg\+xml)[;,]/i.test(url.href)) {
                         // an SVG takes the text colour, as Event Horizon's own icons do
-                        if (/^data:image[/]svg[+]xml/i.test(url.href)) { const m = document.createElement('span'); m.className = 'eh-xic'; m.style.cssText = 'display:inline-block;width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:url("' + url.href.replace(/"/g, '%22') + '") center/contain no-repeat;mask:url("' + url.href.replace(/"/g, '%22') + '") center/contain no-repeat'; b.append(m); }
+                        if (/^data:image[/]svg[+]xml/i.test(url.href)) { const m = document.createElement('span'); m.className = 'eh-xic'; m.style.cssText = 'display:inline-block;width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:url("' + url.href.replace(/"/g, '%22') + '") center/contain no-repeat;mask:url("' + url.href.replace(/"/g, '%22') + '") center/contain no-repeat'; m.style.setProperty('color', 'inherit', 'important'); b.append(m); }   // a dark userstyle (kellnerd's) gives a span with a background in its style color:initial, black
                         else { const img = document.createElement('img'); img.src = url.href; img.alt = ''; img.width = img.height = 16; b.append(img); }
                     }
                 } catch (e) { /* an invalid optional icon does not disable the launcher */ }
