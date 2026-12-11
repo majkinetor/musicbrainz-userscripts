@@ -1934,6 +1934,8 @@ function mbuLog(o) {
         // it (ISRC Scout's closes on Escape too) stays open
         var onKey = function (e) {
             if (e.key !== 'Escape') return;
+            // another window's title-bar close presses Escape on that window: that key is not for the log
+            if (!pop.contains(e.target) && e.target.closest && e.target.closest('.mbu-cfg-x')) return;
             e.stopPropagation();
             if (e.target === v.q && v.q.value) { v.q.value = ''; v.q.dispatchEvent(new Event('input')); return; }
             close();
