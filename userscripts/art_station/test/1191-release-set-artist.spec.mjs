@@ -5,15 +5,18 @@ test.use({ gm: { name: 'Art Station' } });
 // Thom Yorke: about a hundred releases, most with art
 const ARTIST = '8ed2e0b3-aa4c-4e13-bec3-dc7393ed4d6b';
 const PASTED = '425d8db9-88a3-31e2-bd23-b1a967626dd5';   // an OK Computer release, not his
+// at document-start, as a manager runs it (before <html> exists in Playwright's init script)
+const whenHtml = code => `(() => { const go = () => { ${code}
+}; if (document.documentElement) go(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); go(); } }).observe(document, { childList: true }); })();`;
 
 // A release set from an artist's page (#1191): Artwork by the name opens every release of the artist in the page,
 // read from ws/2, with editing on; a release pasted into the rail joins the set; Copy to… stages the selected
 // images on another release of it.
 test('an artist\'s releases open as a set; a pasted release joins it, and Copy to… stages images on it', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
   test.setTimeout(600000);
+  await inject('art_station', { atStart: true, transform: whenHtml });
   await page.goto(`https://test.musicbrainz.org/artist/${ARTIST}`, { waitUntil: 'domcontentloaded' });
   await idle(page);
-  await inject('art_station');
   const btn = page.locator('#content h1 .as-set-btn');
   await until(() => btn.count(), n => n === 1);
   await btn.click();
