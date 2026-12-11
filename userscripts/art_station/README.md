@@ -64,16 +64,17 @@ Each other link the release has, such as a label's or a blog's page, gets **All 
 
 A URL can be a store's release page or an image. Art Station takes the store's largest version; the edit note names the page, the image and the smaller one offered:
 
-| Store pages                                               |                                                           |
-| --------------------------------------------------------- | --------------------------------------------------------- |
-| Apple Music, Deezer, Spotify, Tidal, Qobuz                | the cover; Qobuz adds its digital booklet when it has one |
-| Bandcamp, Beatport, 7digital, Juno, Melon, Bugs, AllMusic | the cover                                                 |
-| Discogs, Amazon, eBay                                     | every image                                               |
-| YouTube Music, from any YouTube link to an album          | the cover                                                 |
-| Amazon Music                                              | the cover, which Amazon keeps at 500 px                   |
-| Audiomack                                                 | the cover as uploaded, converted from WebP                |
-| VGMdb                                                     | every scan, typed by its caption                          |
-| any other page                                            | its preview image                                         |
+| Store pages                                      |                                                           |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| Apple Music, Deezer, Spotify, Tidal, Qobuz       | the cover; Qobuz adds its digital booklet when it has one |
+| Bandcamp                                         | the cover and each package's photos, named by package     |
+| Beatport, 7digital, Juno, Melon, Bugs, AllMusic  | the cover                                                 |
+| Discogs, Amazon, eBay                            | every image                                               |
+| YouTube Music, from any YouTube link to an album | the cover                                                 |
+| Amazon Music                                     | the cover, which Amazon keeps at 500 px                   |
+| Audiomack                                        | the cover as uploaded, converted from WebP                |
+| VGMdb                                            | every scan, typed by its caption                          |
+| any other page                                   | its preview image                                         |
 
 Links that open the add page with images, as Harmony's do, import with their types and comment.
 
