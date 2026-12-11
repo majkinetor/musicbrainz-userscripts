@@ -88,7 +88,7 @@ test('the palette opens a release set anywhere, filled with + Releases', { tag: 
 });
 
 // MusicBrainz's own release group page, no Event Horizon: Artwork by the name opens the group's releases
-test('a release group\'s own page has Artwork, opening its releases', { tag: '@sandbox' }, async ({ page, inject }) => {
+test('a release group\'s own page has Artwork, opening its releases', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
   test.setTimeout(300000);
   const RG = 'b1392450-e666-3926-a536-22c65f834433';   // OK Computer
   await inject('art_station', { atStart: true, transform: whenHtml });
@@ -96,6 +96,8 @@ test('a release group\'s own page has Artwork, opening its releases', { tag: '@s
   await idle(page);
   const btn = page.locator('#content h1 .as-set-btn');
   check(await until(() => btn.count(), n => n === 1) === 1, 'Artwork is by the release group\'s name');
+  check(!(await btn.textContent()).trim() && await btn.locator('svg').count() === 1, 'it is the icon alone, as in Event Horizon');
+  await attachShot(testInfo, page.locator('#content h1'), 'rg-button');
   await btn.click();
   await until(() => page.evaluate(() => window.__asTest.grp && window.__asTest.grp.set()), k => k === `release-group:${RG}`, { timeout: 300000 });
   const n = await until(() => page.locator('#as-set .as-gv-rail .as-rr').count(), c => c > 30, { timeout: 120000 });
