@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.195730
+// @version      2026.12.11.201033
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -11,6 +11,10 @@
 // @match        *://*.musicbrainz.org/event/*/event-art*
 // @match        *://*.musicbrainz.org/event/*/add-event-art*
 // @match        *://*.musicbrainz.org/release-group/*/artwork
+// @match        *://*.musicbrainz.org/artist/*
+// @match        *://*.musicbrainz.org/label/*
+// @match        *://*.musicbrainz.org/series/*
+// @match        *://*.musicbrainz.org/collection/*
 // @match        *://vgmdb.net/album/*
 // @match        *://*.vgmdb.net/album/*
 // @grant        GM.xmlHttpRequest
@@ -1950,7 +1954,7 @@
   let _resortT = null;
   function scheduleResort() { if (_resortT) return; _resortT = setTimeout(() => { _resortT = null; render(); }, 120); }
 
-  const selectable = () => MODEL.filter(it => !it._del);
+  const selectable = () => MODEL.filter(it => !it._del && (!_grp || grpMine(it)));   // a release set's One: its release's
   // reorder (drag) only in the canonical Position view — ungrouped + sorted by position.
   // Grouping is view-only; other sorts don't map to the committed order.
   // a release group's gallery: within a release, grouped by release
@@ -2337,6 +2341,8 @@
       ${sel.length ? `<button class="as-btn as-bk-type" data-tip="Set the type of the selection">Type ▾</button>
       <button class="as-btn as-bk-cmt" data-tip="Set a comment on the selection"><span class="as-bi">✎</span><span class="mbu-bt">Comment ▾</span></button>
       ${dlBtn()}
+      ${_grp ? `<button class="as-btn as-bk-copy" data-tip="Copy the selection to other releases of the set
+Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span class="mbu-bt">Copy to…</span></button>` : ''}
       <button class="as-btn as-bk-report" data-tip="A report of the selection\nMarkdown or HTML, ready to post"><span class="as-bi">📋</span><span class="mbu-bt">Report</span></button>
       <button class="as-btn as-bk-rm" data-tip="Mark the selected ${ITEMS} for removal\nDelete: the same"><span class="as-bi">${trashSvg(16)}</span><span class="mbu-bt">Delete</span></button>` : _zipProg ? dlBtn() : ''}
       ${all ? '<button class="as-ic as-selmore" aria-label="More">⋯</button>' : ''}`;
@@ -2823,6 +2829,7 @@
     });
     q('.as-bk-type') && (q('.as-bk-type').onclick = e => { e.stopPropagation(); openBulkTypePop(q('.as-bk-type')); });
     q('.as-bk-cmt') && (q('.as-bk-cmt').onclick = e => { e.stopPropagation(); openBulkCommentPop(q('.as-bk-cmt')); });
+    q('.as-bk-copy') && (q('.as-bk-copy').onclick = e => { e.stopPropagation(); openCopyPop(q('.as-bk-copy')); });
     q('.as-bk-report') && (q('.as-bk-report').onclick = e => { e.stopPropagation(); openReport(); });
   }
   // right-button paint selection (held + move)
@@ -7203,6 +7210,58 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     setTimeout(() => document.addEventListener('mousedown', off), 0);
   }
 
+  // ── #1191 Copy to…: the selected images staged on other releases of the set, with their types and comment
+  const GRP_COPY_SVG = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.2"/><path d="M10.5 3.5v-.3c0-.7-.5-1.2-1.2-1.2H3.2C2.5 2 2 2.5 2 3.2v6.1c0 .7.5 1.2 1.2 1.2h.3"/></svg>';
+  function openCopyPop(btn) {
+    document.querySelectorAll('.as-pop').forEach(p => p.remove());
+    const sel = MODEL.filter(it => it._sel && !it._del && !it._sourcing); if (!sel.length || !_grp) return;
+    const rels = (GV.d.releases || []).filter(r => _grp.rels.has(r.id) && !_grp.excl.has(r.id));
+    const pick = new Set([..._grp.pick].filter(r => _grp.rels.has(r))), own = new Set(sel.map(it => it._rel));
+    let flt = '';
+    const pop = document.createElement('div'); pop.className = 'as-pop as-copy-pop';
+    const shown = () => rels.filter(r => !flt || (gvRelLabel(r) + ' ' + (r.format || '') + ' ' + (r.label || '')).toLowerCase().includes(flt));
+    const n = () => [...pick].filter(r => sel.some(it => it._rel !== r)).length;
+    const list = () => shown().map(r => `<label${own.has(r.id) && sel.every(it => it._rel === r.id) ? ' class="own"' : ''}><input type="checkbox" value="${esc(r.id)}"${pick.has(r.id) ? ' checked' : ''}><span>${esc(gvRelLabel(r))}</span><i>${esc([r.format, r.label].filter(Boolean).join(' · '))}</i></label>`).join('') || '<p class="as-cp-none">No release matches</p>';
+    const foot = () => { const b = pop.querySelector('.as-pop-apply'), k = n(); b.textContent = `Copy ${sel.length} ${sel.length === 1 ? ITEM : ITEMS} to ${k} release${k === 1 ? '' : 's'}`; b.disabled = !k; };
+    pop.innerHTML = `<div class="as-pop-h">Copy ${sel.length} ${sel.length === 1 ? ITEM : ITEMS} to…</div><input class="as-cp-f" placeholder="Filter the releases…" spellcheck="false">
+      <div class="as-cp-l">${list()}</div><div class="as-pop-f"><button class="as-btn as-cp-all">All shown</button><button class="as-btn as-cp-none">None</button><button class="as-btn as-pop-apply"></button></div>`;
+    document.body.appendChild(pop);
+    placePop(pop, btn.getBoundingClientRect());
+    const l = pop.querySelector('.as-cp-l'), inp = pop.querySelector('.as-cp-f');
+    foot(); inp.focus();
+    inp.oninput = () => { flt = inp.value.trim().toLowerCase(); l.innerHTML = list(); };
+    l.onchange = e => { const c = e.target; if (c.type !== 'checkbox') return; if (c.checked) pick.add(c.value); else pick.delete(c.value); foot(); };
+    pop.querySelector('.as-cp-all').onclick = () => { shown().forEach(r => pick.add(r.id)); l.innerHTML = list(); foot(); };
+    pop.querySelector('.as-cp-none').onclick = () => { pick.clear(); l.innerHTML = list(); foot(); };
+    pop.querySelector('.as-pop-apply').onclick = () => { pop.remove(); document.removeEventListener('mousedown', off); grpCopy(sel, [...pick]); };
+    inp.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); pop.remove(); } };
+    const off = e => { if (!pop.contains(e.target) && e.target !== btn) { pop.remove(); document.removeEventListener('mousedown', off); } };
+    setTimeout(() => document.addEventListener('mousedown', off), 0);
+  }
+  async function grpCopy(sel, to) {
+    const g = _grp; if (!g || !to.length) return;
+    asLog.info(`Release set: copying ${sel.length} ${sel.length === 1 ? ITEM : ITEMS} to ${to.length} release${to.length === 1 ? '' : 's'}`);
+    toast(`Copying ${sel.length} ${sel.length === 1 ? ITEM : ITEMS} to ${to.length} release${to.length === 1 ? '' : 's'}…`);
+    let n = 0, bad = 0;
+    for (const it of sel) {
+      const tgt = to.filter(r => r !== it._rel); if (!tgt.length) continue;
+      let f = it._fileObj;
+      if (!f) {
+        try {
+          const src = it._img || imgUrl(it.id), b = await gmFetch(src), ext = (String(src).match(/\.([a-z0-9]+)(?:\?|$)/i) || [])[1] || 'jpg';
+          const mime = b.type && /^(image\/|application\/pdf)/.test(b.type) ? b.type : it._pdf ? 'application/pdf' : ext.toLowerCase() === 'png' ? 'image/png' : 'image/jpeg';
+          f = new File([b], `${it.id}.${ext}`, { type: mime });
+        } catch (e) { bad++; asLog.warn(`Release set: image ${it.id} not read to copy: ${(e && e.message) || e}`); continue; }
+      }
+      if (_grp !== g) return;
+      await addFiles(tgt.map(() => f), tgt.map(rel => ({ rel, types: it.types.slice(), comment: it.comment || '', exactName: true, provider: it._provider || '', provUrl: it._provUrl || '' })));
+      n += tgt.length;
+    }
+    if (_grp !== g) return;
+    if (SETTINGS.clearSelAfterOp) { sel.forEach(it => it._sel = false); render(); }
+    asLog.info(`Release set: ${n} cop${n === 1 ? 'y' : 'ies'} staged${bad ? `, ${bad} image${bad === 1 ? '' : 's'} not read` : ''}`);
+    toast(`${n} cop${n === 1 ? 'y' : 'ies'} staged${bad ? `; ${bad} ${bad === 1 ? ITEM : ITEMS} could not be read` : ''}`, 4000);
+  }
   // ── #239 postable report (Markdown / HTML) of the selected covers ─────────────
   // release artist(s) + title, linked, parsed from the page header
   function releaseInfo() {
@@ -10633,6 +10692,16 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-rr-t .as-rr-bf.run{color:var(--mbu-accent)}
   .as-rr-t .as-rr-bf.none,.as-rr-t .as-rr-bf.nolink{color:var(--mbu-warn,var(--mbu-text-dim))}
   .as-rr-xg{display:flex;align-items:center;gap:6px;width:100%;margin:8px 0 2px;padding:5px 6px;border:0;border-top:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text-dim);font:600 12px var(--mbu-font);cursor:pointer;text-align:left}
+  .as-rr-addt{width:100%;box-sizing:border-box;resize:vertical;min-height:70px;padding:6px 8px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:var(--mbu-bg);color:var(--mbu-text);font:12px var(--mbu-font);scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
+  .as-copy-pop{width:380px;max-width:calc(100vw - 24px)}
+  .as-cp-f{width:100%;box-sizing:border-box;margin:2px 0 6px;padding:5px 8px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:var(--mbu-bg);color:var(--mbu-text);font:12.5px var(--mbu-font)}
+  .as-cp-l{max-height:300px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}
+  .as-cp-l label{display:flex;align-items:center;gap:7px;padding:3px 2px;font:12.5px var(--mbu-font);color:var(--mbu-text);cursor:pointer}
+  .as-cp-l label:hover{background:var(--mbu-bg-hover)}
+  .as-cp-l label.own{color:var(--mbu-text-weak)}
+  .as-cp-l label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .as-cp-l label i{font-style:normal;font-size:11.5px;color:var(--mbu-text-dim);white-space:nowrap}
+  .as-cp-none{margin:6px 2px;color:var(--mbu-text-dim);font:12px var(--mbu-font)}
   .as-rr-xg b{font-weight:600}
   .as-rr-xg:hover{color:var(--mbu-text)}
   #as-root .as-fronts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 12px;margin:6px 0 18px}
@@ -10734,7 +10803,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // look-alikes: the whole image's difference hash close, or the average hash of its middle (Event Horizon sends
   // both, 32 hex digits): two scans of one cover cropped differently are far apart in the first, close in the second
   const gvLike = (a, b) => gvHam(a, b) <= 10 || (a.length >= 32 && b.length >= 32 && gvHam(a, b, 16) <= 8);
-  const gvRelLabel = r => [r.date, r.country, r.catno].filter(Boolean).join(' ') || r.rel || r.id;
+  const gvRelLabel = r => r.title ? [r.title, [r.date, r.country].filter(Boolean).join(' ')].filter(Boolean).join(' · ') : [r.date, r.country, r.catno].filter(Boolean).join(' ') || r.rel || r.id;
   // a release's format, as Event Horizon draws it (its kind: disc, vinyl, digital, cassette, reel, usb, other)
   const GV_FMT = {
     digital: '<path d="M8 25h16a6 6 0 0 0 .8-11.95A9 9 0 0 0 7.4 15.2 5 5 0 0 0 8 25z"/>',
@@ -10780,7 +10849,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // shows it too
   // #787 the group's removals open for votes, one read of its open-edits page: marked on the tiles and the cards
   async function gvLoadRm() {
-    const rg = GV.d && GV.d.rg; if (!rg) return;
+    const rg = GV.d && GV.d.rg; if (!rg || GV.d.setKey) return;
     GV.rmRg = rg;
     let l = null; try { l = await readOpenRemovals('/release-group/' + rg); } catch (e) { asLog.debug('Open removals: ' + (e && e.message)); }
     if (!l || !GV.d || GV.d.rg !== rg) return;
@@ -10810,13 +10879,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
         const id = String(im.id), e = done.ed.get(id), image = im.image || '';
         let types = (im.types || []).slice(), comment = im.comment || '';
         if (e) { if (e.types.join('|') === types.join('|') && e.comment === comment) done.ed.delete(id); else { types = e.types.slice(); comment = e.comment; } }
-        // the archive the listing names (the sandbox's differs from production's), from a thumbnail's or the image's URL
-        const th = im.thumbnails || {}, u = th['250'] || th.small || image;
-        _gvCaa.set(id, /\/release\/[0-9a-f-]{36}\/[^/]+$/i.test(u) ? u.replace(/\/[^/]+$/, '').replace(/^http:/, 'https:') : CAA_ORIGIN + '/release/' + r.id);
-        const p = was.get(id) || {};
-        out.push({ id, types, comment, order: out.length, w: p.w || 0, h: p.h || 0, _noDim: p._noDim, bytes: SIZES.get(id) || 0, fmt: FORMATS.get(id) || fileFormat(image), _del: false, _new: false, _pending: false,
-          _pdf: /\.pdf(\?|$)/i.test(image), _img: image, _origTypes: types.slice(), _origComment: comment, _origOrder: out.length,
-          _rel: r.id, _R: '/release/' + r.id, _relLabel: gvRelLabel(r), _sel: sel.has(id), _rmOpen: GV.rm.get(r.id + ':' + id) });
+        out.push(grpItem(r, im, out.length, was.get(id) || {}, sel.has(id), types, comment));
       }
       // what a run uploaded, until the listing names it
       for (const [id, it] of [...done.add]) {
@@ -10828,6 +10891,40 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     if (!_grp.rels.has(_grp.cur)) _grp.cur = (d.releases || [])[0] ? d.releases[0].id : '';
     MODEL = out; _grp.sig = grpSig(d);   // measured as the cards come into view (grpMeasure): there are many originals
     asLog.debug(`Group gallery: ${MODEL.length} images on ${_grp.rels.size} releases in the gallery`);
+  }
+  // an image of a release's listing as the gallery's item; p: what was measured of it before
+  function grpItem(r, im, order, p, isSel, types, comment) {
+    const id = String(im.id), image = im.image || '';
+    // the archive the listing names (the sandbox's differs from production's), from a thumbnail's or the image's URL
+    const th = im.thumbnails || {}, u = th['250'] || th.small || image;
+    _gvCaa.set(id, /\/release\/[0-9a-f-]{36}\/[^/]+$/i.test(u) ? u.replace(/\/[^/]+$/, '').replace(/^http:/, 'https:') : CAA_ORIGIN + '/release/' + r.id);
+    return { id, types, comment, order, w: p.w || 0, h: p.h || 0, _noDim: p._noDim, bytes: SIZES.get(id) || 0, fmt: FORMATS.get(id) || fileFormat(image), _del: false, _new: false, _pending: false,
+      _pdf: /\.pdf(\?|$)/i.test(image), _img: image, _origTypes: types.slice(), _origComment: comment, _origOrder: order,
+      _rel: r.id, _R: '/release/' + r.id, _relLabel: gvRelLabel(r), _sel: isSel, _rmOpen: GV.rm.get(r.id + ':' + id) };
+  }
+  // releases pasted into the set: on the rail and in the gallery, what is staged kept
+  function grpAddRels(rels) {
+    if (!_grp || !GV.d) return;
+    GV.d.releases = GV.d.releases || [];
+    for (const r of rels) {
+      if (_grp.rels.has(r.id)) continue;
+      GV.d.releases.push(r); _grp.rels.set(r.id, r);
+      for (const im of r.images || []) MODEL.push(grpItem(r, im, MODEL.length, {}, false, (im.types || []).slice(), im.comment || ''));
+    }
+    _grp.sig = grpSig(GV.d);
+    render(); grpSizes();
+  }
+  function grpAddBox() {
+    return `<div class="as-bf-menu as-rr-add"><textarea class="as-rr-addt" rows="4" spellcheck="false" placeholder="Release or release group links or MBIDs, with any text around them">${esc(_grp.addText || '')}</textarea>
+      <div class="as-bf-go"><button type="button" class="as-rr-hb" data-grpadd="go"${_grp.adding ? ' disabled' : ''}>${_grp.adding ? 'Adding…' : 'Add to the set'}</button></div></div>`;
+  }
+  async function grpAddGo() {
+    const g = _grp; if (!g || g.adding || !(g.addText || '').trim()) return;
+    g.adding = true; grpRail();
+    let n = 0; try { n = await setAdd(g.addText); } catch (e) { asLog.warn(`Release set: adding failed: ${(e && e.message) || e}`); }
+    if (_grp !== g) return;
+    g.adding = false; if (n) { g.addOpen = false; g.addText = ''; }
+    grpRail();
   }
   // ── #1191 a release set: the rail of its releases, One (a release's gallery) / All (every release in one scroll),
   // adding to any release. Each image knows its release (_rel, _R); the toolbar's adding works on _grp.cur.
@@ -10852,6 +10949,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   async function grpLinks() {
     const g = _grp; if (!g || g.linksRead || !GV.d || !GV.d.rg) return;
     g.linksRead = true;
+    if (GV.d.links) { for (const [rid, l] of Object.entries(GV.d.links)) g.links.set(rid, l); if (!_urlRels && g.links.has(MBID)) { _urlRels = g.links.get(MBID); _provLinks = null; } render(); return; }   // read with the set
     const log = (lv, m) => asLog[lv === 'warn' ? 'warn' : 'info'](m);
     for (let off = 0, total = 1; _grp === g && off < total;) {
       const label = `/ws/2/release?release-group=${GV.d.rg}&inc=url-rels&offset=${off}`;
@@ -11131,13 +11229,14 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     const run = _grp.run, sc = SETTINGS.bfScope || 'nofront';
     const head = run
       ? `<div class="as-rr-h run"><span class="as-rr-hl">★ Best front · ${run.done} / ${run.total}${run.paused ? ' · paused' : ''}</span><button type="button" class="as-rr-hb" data-grpbf="pause">${run.paused ? 'Resume' : 'Pause'}</button><button type="button" class="as-rr-hb" data-grpbf="stop">Stop</button></div>`
-      : `<div class="as-rr-h"><button type="button" class="as-rr-hb as-rr-bfb${_grp.bfMenu ? ' on' : ''}" data-grpbf="menu" aria-expanded="${!!_grp.bfMenu}" data-tip="Find the best front for many releases at once\nMiddle-click: run it for ${esc(GRP_BF_SCOPE.find(s => s[0] === sc)[1].toLowerCase())}">★ Best front</button>${_grp.pick.size ? `<span class="as-rr-pk"><b>${_grp.pick.size}</b> selected<button type="button" class="as-rr-hb" data-grpx="pick">${GRP_X_SVG}${f === 'excluded' ? 'Bring back' : 'Exclude'}</button><button type="button" class="as-rr-hb" data-grppk="clear" aria-label="Clear the selection">✕</button></span>` : ''}</div>`
+      : `<div class="as-rr-h"><button type="button" class="as-rr-hb as-rr-bfb${_grp.bfMenu ? ' on' : ''}" data-grpbf="menu" aria-expanded="${!!_grp.bfMenu}" data-tip="Find the best front for many releases at once\nMiddle-click: run it for ${esc(GRP_BF_SCOPE.find(s => s[0] === sc)[1].toLowerCase())}">★ Best front</button><button type="button" class="as-rr-hb${_grp.addOpen ? ' on' : ''}" data-grpadd="open" aria-expanded="${!!_grp.addOpen}" data-tip="Add releases to the set
+Paste release or release group links or MBIDs">+ Releases</button>${_grp.pick.size ? `<span class="as-rr-pk"><b>${_grp.pick.size}</b> selected<button type="button" class="as-rr-hb" data-grpx="pick">${GRP_X_SVG}${f === 'excluded' ? 'Bring back' : 'Exclude'}</button><button type="button" class="as-rr-hb" data-grppk="clear" aria-label="Clear the selection">✕</button></span>` : ''}</div>`
         + (_grp.bfMenu ? `<div class="as-bf-menu">${GRP_BF_SCOPE.map(([v, l]) => { const n = grpScope(v).length; return `<label class="${n ? '' : 'off'}"><input type="radio" name="as-bf-sc" value="${v}"${v === sc ? ' checked' : ''}${n ? '' : ' disabled'}>${l}<b>${n}</b></label>`; }).join('')}
           <hr><label><input type="checkbox" data-bfopt="bfLarger"${SETTINGS.bfLarger !== false ? ' checked' : ''}>Replace a front only with a larger image</label><label><input type="checkbox" data-bfopt="bfOthers"${SETTINGS.bfOthers ? ' checked' : ''}>Also stage the sources' other images</label>
           <div class="as-bf-go"><button type="button" class="as-rr-hb" data-grpbf="run">Find ${grpScope(sc).length} front${grpScope(sc).length === 1 ? '' : 's'}</button></div></div>` : '');
     const rf = GRP_RF.filter(([v]) => v === f || !['notfound', 'excluded'].includes(v) || R_.count(v));
     el.innerHTML = `<div class="as-rr-grip" data-tip="Drag: the rail's width
-Double-click: back to the default"></div>${head}<div class="as-rr-f">${rf.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${R_.count(v)}</b></button>`).join('')}</div>
+Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddBox() : ''}<div class="as-rr-f">${rf.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${R_.count(v)}</b></button>`).join('')}</div>
       <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}${f === 'all' && out.length ? `<button type="button" class="as-rr-xg${GV.xOpen ? ' open' : ''}" data-grpxg>${GRP_X_SVG}Excluded<b>${out.length}</b></button>${GV.xOpen ? out.map(row).join('') : ''}` : ''}</div>`;
     el.querySelector('.as-rr-l').scrollTop = y;
   }
@@ -11154,6 +11253,8 @@ Double-click: back to the default"></div>${head}<div class="as-rr-f">${rf.map(([
       g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
     });
     el.addEventListener('dblclick', e => { if (!e.target.closest('.as-rr-grip')) return; SETTINGS.railW = 380; GV.el.style.setProperty('--as-rail-w', '380px'); save(); });
+    el.addEventListener('input', e => { if (_grp && e.target.matches('.as-rr-addt')) _grp.addText = e.target.value; });
+    el.addEventListener('keydown', e => { if (_grp && e.target.matches('.as-rr-addt') && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); grpAddGo(); } });
     el.addEventListener('change', e => {
       const t = e.target; if (!_grp) return;
       if (t.name === 'as-bf-sc') { SETTINGS.bfScope = t.value; save(); grpRail(); return; }
@@ -11169,12 +11270,14 @@ Double-click: back to the default"></div>${head}<div class="as-rr-f">${rf.map(([
       const bf = e.target.closest('[data-grpbf]');
       if (bf) {
         const a = bf.dataset.grpbf, run = _grp.run;
-        if (a === 'menu') { _grp.bfMenu = !_grp.bfMenu; grpRail(); }
+        if (a === 'menu') { _grp.bfMenu = !_grp.bfMenu; _grp.addOpen = false; grpRail(); }
         else if (a === 'run') grpBestRun(SETTINGS.bfScope || 'nofront');
         else if (a === 'pause' && run) { run.paused = !run.paused; asLog.info(`Best front: ${run.paused ? 'paused' : 'resumed'}`); grpRail(); }
         else if (a === 'stop' && run) { run.stopped = true; run.paused = false; asLog.info('Best front: stopping; what is staged stays'); grpRail(); }
         return;
       }
+      const ad = e.target.closest('[data-grpadd]');
+      if (ad) { if (ad.dataset.grpadd === 'open') { _grp.addOpen = !_grp.addOpen; _grp.bfMenu = false; grpRail(); const t = _grp.addOpen && el.querySelector('.as-rr-addt'); if (t) t.focus(); } else grpAddGo(); return; }
       if (e.target.closest('[data-grppk]')) { _grp.pick.clear(); grpRail(); return; }
       if (e.target.closest('[data-grpxg]')) { GV.xOpen = !GV.xOpen; grpRail(); return; }
       if (e.target.closest('.as-bf-menu')) return;
@@ -11255,6 +11358,7 @@ Double-click: back to the default"></div>${head}<div class="as-rr-f">${rf.map(([
     grpModel();
     _grp.excl = grpExclLoad();
     grpUse(_grp.cur);
+    setExtraLoad();
     GV.edit = true; GV.menu = GV.toc = false;
     asLog.info(`Group gallery: editing on, ${MODEL.length} images`);
     gvRender(); render(); grpRestore(at, GRP_EDIT); grpSizes(); _grp.linksP = grpLinks();
@@ -11355,7 +11459,7 @@ Double-click: back to the default"></div>${head}<div class="as-rr-f">${rf.map(([
     }
     return plan.filter(o => !_grp.excl.has(o._rid));
   }
-  if (mbuTestHooks()) (window.__asTest || (window.__asTest = {})).grp = { plan: () => _grp ? grpPlan().map(o => ({ kind: o.kind, rid: o._rid })) : null, excl: () => _grp ? [..._grp.excl] : [], bf: () => _grp ? Object.fromEntries(_grp.bf) : null, scope: sc => _grp ? grpScope(sc) : [], runs: () => !!(_grp && _grp.run), cur: () => _grp ? _grp.cur : null, mbid: () => MBID, links: () => _grp ? _grp.links.size : -1 };   // test hook only (#1191)
+  if (mbuTestHooks()) (window.__asTest || (window.__asTest = {})).grp = { plan: () => _grp ? grpPlan().map(o => ({ kind: o.kind, rid: o._rid })) : null, excl: () => _grp ? [..._grp.excl] : [], rels: () => _grp ? [..._grp.rels.keys()] : [], set: () => GV.d && GV.d.setKey || '', bf: () => _grp ? Object.fromEntries(_grp.bf) : null, scope: sc => _grp ? grpScope(sc) : [], runs: () => !!(_grp && _grp.run), cur: () => _grp ? _grp.cur : null, mbid: () => MBID, links: () => _grp ? _grp.links.size : -1 };   // test hook only (#1191)
   // after a live run: what went in becomes the gallery's own (kept over the archive until it catches up), and Event
   // Horizon reads those releases again
   function gvAfterRun(plan, meta) {
@@ -11699,12 +11803,205 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     slot.append(el);
     return el;
   }
+  // ── #1191 a release set from an artist, label, series or collection page, or pasted: the releases read from ws/2
+  // (approved), each one's art from the archive's listing, as Event Horizon's snapshot of a release group; an
+  // Artwork button by the page's name opens it in the page (#as-artwork keeps it on a reload)
+  const SET_PAGE = location.pathname.match(/^\/(artist|label|series|collection)\/([0-9a-f-]{36})(?:\/|$)/i);
+  const SET_MAX = 500, SET_HASH = '#as-artwork';
+  const SET_KIND = { artist: 'Artist', label: 'Label', series: 'Series', collection: 'Collection' };
+  const SET_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="M8 3h11.5A1.5 1.5 0 0 1 21 4.5V16"/><path d="m3 16 4-4 3.5 3.5L13 13l3 3"/></svg>';
+  async function setJson(path) {
+    const url = location.origin + path + (path.includes('?') ? '&' : '?') + 'fmt=json';
+    const r = await mbnFetch(url, { headers: { Accept: 'application/json' } }, { label: path.slice(0, 120), log: (lv, m) => asLog[lv === 'warn' ? 'warn' : 'debug'](m) });
+    if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+    return r.json();
+  }
+  // a ws/2 release as a snapshot's: the art's count, its links (so sourcing needs no read of its own)
+  function setRel(x) {
+    const li = (x['label-info'] || [])[0] || {}, med = x.media || [], n = new Map();
+    for (const m of med) n.set(m.format || 'Medium', (n.get(m.format || 'Medium') || 0) + 1);
+    const caa = x['cover-art-archive'] || {};
+    return { id: x.id, title: x.title || '', rel: x.title || '', date: x.date || '', country: x.country || '', catno: li['catalog-number'] || '', label: (li.label && li.label.name) || '',
+      format: [...n].map(([f, c]) => (c > 1 ? c + '×' : '') + f).join(' + '), kind: (med[0] && med[0].format) || '', images: [],
+      _n: caa.count || (caa.artwork ? 1 : 0), _links: [...new Set((x.relations || []).filter(r => !r.ended).map(r => r.url && r.url.resource).filter(Boolean))] };
+  }
+  const SET_INC = 'inc=labels+media+url-rels';
+  // a browse of up to SET_MAX releases, 100 a read
+  async function setBrowse(by, id, tick) {
+    const out = []; let total = 1;
+    for (let off = 0; off < total && out.length < SET_MAX;) {
+      const j = await setJson(`/ws/2/release?${by}=${id}&${SET_INC}&limit=100&offset=${off}`);
+      const rs = j.releases || []; total = j['release-count'] || 0;
+      out.push(...rs.map(setRel)); off += rs.length; if (tick) tick(out.length, total);
+      if (!rs.length) break;
+    }
+    return { rels: out.slice(0, SET_MAX), total };
+  }
+  // pasted text, or a series: release and release group MBIDs, in their order
+  async function setIds(ids, tick) {
+    const out = [];
+    for (const [kind, id] of ids) {
+      try {
+        if (kind === 'release-group') out.push(...(await setBrowse('release-group', id)).rels);
+        else out.push(setRel(await setJson(`/ws/2/release/${id}?${SET_INC}`)));
+      } catch (e) { asLog.warn(`Release set: ${kind} ${id} not read: ${(e && e.message) || e}`); }
+      if (tick) tick(out.length, ids.length);
+    }
+    return out;
+  }
+  const setParse = t => [...String(t || '').matchAll(/(?:(release-group|release)\/)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi)].map(m => [(m[1] || 'release').toLowerCase(), m[2].toLowerCase()]);
+  // each release with art: its listing, 4 at a time
+  async function setImages(rels, tick) {
+    const want = rels.filter(r => r._n > 0); let i = 0, n = 0;
+    const one = async () => {
+      for (let r; (r = want[i++]);) {
+        try { const j = await mbnLog(`${CAA_ORIGIN}/release/${r.id}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) }, { entity: 'release' }).then(x => x.ok ? x.json() : null); r.images = (j && j.images) || []; }
+        catch (e) { asLog.debug(`Release set: the art of ${r.id} not read: ${(e && e.message) || e}`); }
+        n++; if (tick) tick(n, want.length);
+      }
+    };
+    await Promise.all([one(), one(), one(), one()]);
+  }
+  const SET = { d: null, gen: 0 };
+  const setSend = d => document.dispatchEvent(new CustomEvent('mbu-art-group', { cancelable: true, detail: JSON.stringify(d) }));
+  function setSnap(key, name, rels, p) {
+    const links = {}; for (const r of rels) links[r.id] = r._links;
+    return { rg: key, setKey: key, name, wait: !!p.wait, err: p.err || null, links, releases: rels.map(({ _n, _links, ...r }) => r), progress: { read: p.read || 0, total: p.total || 0, hn: 0, ht: 0, busy: !!p.busy, paused: false, hashed: true }, hashes: {} };
+  }
+  // the page's set: its releases, then their art, the gallery drawn as it comes; editing starts when it is read
+  async function setLoad(kind, id, name) {
+    const gen = ++SET.gen, key = kind + ':' + id;
+    let last = 0;
+    const send = (rels, p, now) => { if (gen !== SET.gen) return; const t = Date.now(); if (!now && t - last < 400) return; last = t; SET.d = setSnap(key, name, rels, p); setSend(SET.d); };
+    send([], { wait: true }, true);
+    asLog.info(`Release set: reading the releases of ${kind} ${id}`);
+    let rels = [], total = 0;
+    try {
+      if (kind === 'series') {
+        const j = await setJson(`/ws/2/series/${id}?inc=release-rels+release-group-rels`);
+        const ids = (j.relations || []).filter(r => r.release || r['release-group']).sort((a, b) => (+a['ordering-key'] || 0) - (+b['ordering-key'] || 0))
+          .map(r => r.release ? ['release', r.release.id] : ['release-group', r['release-group'].id]);
+        rels = await setIds(ids.slice(0, SET_MAX), (n, t) => send([], { wait: true, read: n, total: t }));
+        total = rels.length;
+      } else {
+        ({ rels, total } = await setBrowse(kind, id, (n, t) => send([], { wait: true, read: n, total: t })));
+        rels.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.title.localeCompare(b.title));
+      }
+    } catch (e) { asLog.warn(`Release set: the releases not read: ${(e && e.message) || e}`); send([], { err: `The releases could not be read (${(e && e.message) || e})` }, true); return; }
+    const seen = new Set(); rels = rels.filter(r => !seen.has(r.id) && seen.add(r.id));
+    if (total > rels.length) asLog.warn(`Release set: the first ${rels.length} of ${total} releases`);
+    const nm = total > rels.length ? `${name} (the first ${rels.length} of ${total} releases)` : name;
+    const withArt = rels.filter(r => r._n > 0).length;
+    send(rels, { busy: true, read: 0, total: withArt }, true);
+    await setImages(rels, (n, t) => send(rels, { busy: n < t, read: n, total: t }));
+    if (gen !== SET.gen) return;
+    send(rels, { read: withArt, total: withArt }, true);
+    asLog.info(`Release set: ${rels.length} releases, ${withArt} with art`);
+    if (!_grp && GV.d && GV.d.setKey === key) grpEnter();
+  }
+  // the releases pasted into the set's rail, kept for the set
+  const setExtraKey = k => 'artstation:extra:' + k;
+  async function setAdd(text) {
+    if (!_grp || !GV.d) return 0;
+    const key = grpSetKey(), have = new Set((GV.d.releases || []).map(r => r.id));
+    const ids = setParse(text).filter(([k, id]) => k !== 'release' || !have.has(id));
+    if (!ids.length) { toast('No new release or release group in what was pasted'); return 0; }
+    toast(`Reading ${ids.length} release${ids.length === 1 ? '' : 's'}…`);
+    const rels = (await setIds(ids)).filter(r => !have.has(r.id) && have.add(r.id));
+    await setImages(rels);
+    if (!_grp || grpSetKey() !== key || !rels.length) return 0;
+    const kept = GV.extra && GV.extra.key === key ? GV.extra.rels : [];
+    GV.extra = { key, rels: kept.concat(rels.map(({ _n, _links, ...r }) => r)) };
+    gmSave(setExtraKey(key), JSON.stringify(GV.extra.rels.map(r => r.id)));
+    for (const r of rels) _grp.links.set(r.id, r._links);
+    grpAddRels(GV.extra.rels.slice(-rels.length));
+    asLog.info(`Release set: ${rels.length} release${rels.length === 1 ? '' : 's'} added`);
+    toast(`${rels.length} release${rels.length === 1 ? '' : 's'} added to the set`);
+    return rels.length;
+  }
+  // a set's pasted releases, read again when it opens
+  async function setExtraLoad() {
+    const key = grpSetKey(); if (!key || (GV.extra && GV.extra.key === key)) return;
+    let ids = []; try { ids = JSON.parse(gmLoad(setExtraKey(key)) || '[]'); } catch (e) {}
+    GV.extra = { key, rels: [] };
+    const have = new Set((GV.d.releases || []).map(r => r.id));
+    ids = ids.filter(id => !have.has(id)); if (!ids.length) return;
+    const rels = await setIds(ids.map(id => ['release', id])); await setImages(rels);
+    if (!_grp || grpSetKey() !== key) return;
+    for (const r of rels) _grp.links.set(r.id, r._links);
+    GV.extra.rels = rels.map(({ _n, _links, ...r }) => r);
+    grpAddRels(GV.extra.rels);
+    asLog.info(`Release set: ${rels.length} pasted release${rels.length === 1 ? '' : 's'} read again`);
+  }
+  // after a commit: the edited releases' listings again, at once and as the archive catches up
+  document.addEventListener('mbu-art-group-edit', e => {
+    let x = {}; try { x = JSON.parse(e.detail || '{}'); } catch (_) {}
+    if (!x.now || !x.release || !GV.d || x.rg !== GV.d.rg) return;
+    const own = SET.d && SET.d.rg === x.rg, ex = GV.extra && GV.extra.rels.find(r => r.id === x.release);
+    if (!own && !ex) return;
+    const again = async () => {
+      const r = own ? SET.d.releases.find(y => y.id === x.release) : ex; if (!r) return;
+      try { const j = await mbnLog(`${CAA_ORIGIN}/release/${r.id}`, { headers: { Accept: 'application/json' }, cache: 'no-store' }, { entity: 'release' }).then(y => y.ok ? y.json() : null); r.images = (j && j.images) || []; }
+      catch (err) { r.images = r.images || []; }
+      if (own) setSend(SET.d); else if (GV.d) { setSend(Object.assign({}, GV.d)); }
+    };
+    for (const s of [0, 20, 60, 180]) setTimeout(again, s * 1000);
+  });
+  // the page: an Artwork button by its name; the set in place of the page's body
+  // the page's name: Event Horizon's page when it runs (MB's then stays hidden), else MB's
+  const setH1 = () => [...document.querySelectorAll('#app h1, #content h1')].find(h => h.offsetParent && !h.closest('#as-set'));
+  function setOpen(on) {
+    const h1 = setH1(), host = h1 && h1.closest('#app, #content');
+    let w = document.getElementById('as-set');
+    if (!on) { if (w) w.remove(); if (SET.host) SET.host.style.display = ''; SET.host = null; SET.gen++; if (_grp) grpExit(true); GV.d = null; GV.el = null; return; }
+    if (!host) return;
+    const hc = h1.cloneNode(true); hc.querySelectorAll('.as-set-btn').forEach(x => x.remove());
+    const name = (hc.querySelector('bdi') || hc).textContent.trim(), kind = SET_PAGE[1].toLowerCase();
+    if (!w) {
+      w = document.createElement('div'); w.id = 'as-set';
+      w.innerHTML = `<div class="as-set-h"><button type="button" class="as-set-back" data-tip="Back to the page">←</button>${SET_SVG}<b>${esc(name)}</b><span>Artwork · ${SET_KIND[kind]}</span></div><div id="as-gslot"></div>`;
+      w.querySelector('.as-set-back').onclick = () => { if (_grp && opsCount() && !confirm(`Drop ${opsCount()} unsubmitted change${opsCount() === 1 ? '' : 's'}?`)) return; history.pushState(null, '', location.pathname + location.search); setOpen(false); };
+      host.after(w);
+    }
+    host.style.display = 'none'; SET.host = host;   // not hidden: MB's CSS shows #content
+    setLoad(kind, SET_PAGE[2].toLowerCase(), name);
+  }
+  function setButton() {
+    if (!SET_PAGE || SET.host) return;
+    const h1 = setH1(); if (!h1) return;
+    const old = document.querySelector('.as-set-btn'); if (old && h1.contains(old)) return;
+    if (old) old.remove();
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'as-set-btn';
+    b.setAttribute('data-tip', 'Art Station: the artwork of every release here, to edit as one set');
+    b.innerHTML = `${SET_SVG}<span>Artwork</span>`;
+    b.onclick = e => { e.preventDefault(); e.stopPropagation(); if (location.hash !== SET_HASH) history.pushState(null, '', SET_HASH); setOpen(true); };
+    h1.append(b);
+    if (SET.want) { SET.want = false; setOpen(true); }   // #as-artwork on a reload: once the page has its name
+  }
+  if (SET_PAGE && !SETTINGS_ONLY) {
+    const css = document.createElement('style');
+    css.textContent = `.as-set-btn{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:3px 10px;vertical-align:middle;font:500 13px var(--mbu-font, sans-serif);border:1px solid var(--mbu-border, #ccc);border-radius:var(--mbu-radius, 4px);background:transparent;color:var(--mbu-accent, #ba478f);cursor:pointer}
+      .as-set-btn:hover{background:var(--mbu-bg-hover, #f2f2f2)}
+      #as-set{margin:0 0 24px}
+      .as-set-h{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font:14px var(--mbu-font, sans-serif);color:var(--mbu-text, #222)}
+      .as-set-h b{font-size:18px;font-weight:600}
+      .as-set-h span{color:var(--mbu-text-dim, #777)}
+      .as-set-back{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mbu-text, #222);font-size:16px;cursor:pointer}
+      .as-set-back:hover{background:var(--mbu-bg-hover, #f2f2f2)}`;
+    document.head.append(css);
+    SET.want = location.hash === SET_HASH;
+    setButton();
+    let tick = 0;
+    new MutationObserver(() => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; setButton(); }); }).observe(document.body, { childList: true, subtree: true });   // Event Horizon draws its page later
+    window.addEventListener('popstate', () => { const on = location.hash === SET_HASH; if (on !== !!document.getElementById('as-set')) setOpen(on); });
+  }
   document.addEventListener('mbu-art-group', e => {
     if (e.defaultPrevented) return;
     let d = null; try { d = JSON.parse(e.detail); } catch (x) { return; }
     const slot = document.getElementById('as-gslot');
     if (!d || !d.rg || !slot) return;
     e.preventDefault();
+    if (GV.extra && GV.extra.key === (d.setKey || 'rg:' + d.rg)) { const have = new Set((d.releases || []).map(r => r.id)); d.releases = (d.releases || []).concat(GV.extra.rels.filter(r => !have.has(r.id))); }   // pasted (#1191)
     if (!GV.d || GV.d.rg !== d.rg) { if (_grp) grpExit(true); GV.sel.clear(); GV.menu = false; GV.rm = new Map(); asLog.info(`Group gallery: ${d.rg}`); }
     const newRg = !GV.d || GV.d.rg !== d.rg;
     GV.d = d;
