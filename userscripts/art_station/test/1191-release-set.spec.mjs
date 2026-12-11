@@ -25,6 +25,16 @@ test('a release group\'s rail lists every release and stages a drop on its relea
   const rail = gv.locator('.as-gv-rail');
   const rows = await until(() => rail.locator('.as-rr').count(), n => n > 0);
   check(rows > total, `the rail lists every release, the empty ones too (${rows} rows, ${total} with art)`);
+  // the rail is wide by default and its edge drags it wider (kept in the settings)
+  const rw = () => rail.evaluate(e => e.getBoundingClientRect().width);
+  const w0 = await rw();
+  check(w0 >= 340, `the rail is wide by default (${Math.round(w0)} px)`);
+  const gb = await rail.locator('.as-rr-grip').boundingBox();
+  await page.mouse.move(gb.x + gb.width / 2, gb.y + 40); await page.mouse.down(); await page.mouse.move(gb.x + gb.width / 2 + 80, gb.y + 40, { steps: 4 }); await page.mouse.up();
+  const w1 = await until(rw, w => w > w0 + 50);
+  check(w1 > w0 + 50, `dragging its edge widens it (${Math.round(w0)} → ${Math.round(w1)} px)`);
+  await rail.locator('.as-rr-grip').dblclick();
+  check(Math.abs(await until(rw, w => Math.abs(w - w0) < 2) - w0) < 2, 'a double-click on the edge gives the default back');
   const empty = await page.locator('#as-root .as-grp-empty').count();
   check(empty === rows - total, `All has a drop place for each empty release (${empty})`);
   check(await until(() => page.evaluate(() => window.__asTest.grp.links()), n => n >= rows) >= rows, 'the releases\' links were read with the set');

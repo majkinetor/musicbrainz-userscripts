@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.185926
+// @version      2026.12.11.193007
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -1719,7 +1719,7 @@
   // timeout (currently visible as IA is slow) while it passes in native uploader.
   // Let's make timeout configurable in minutes, and make default double the
   // current value." Was a hardcoded 5 minutes; the default is 10 now.
-  function load() { const d = { tile: 200, group: false, sort: 'type', detailed: false, hideMbFooter: true, showOrig: false, autoRepeat: true, autoRepeatMin: 10, autoRepeatTimes: 10, arV: AR_SETTINGS_V, autoType: true, autoComment: true, autoFront: true, autoFrontMode: 'whenNone', clearSelAfterOp: true, followPan: true, uploadTimeoutMin: 10, showFileType: false }; try { const stored = JSON.parse(gmLoad('artstation:settings') || '{}'); return arMigrate(Object.assign(d, stored), stored); } catch (e) { return d; } }
+  function load() { const d = { tile: 200, railW: 380, group: false, sort: 'type', detailed: false, hideMbFooter: true, showOrig: false, autoRepeat: true, autoRepeatMin: 10, autoRepeatTimes: 10, arV: AR_SETTINGS_V, autoType: true, autoComment: true, autoFront: true, autoFrontMode: 'whenNone', clearSelAfterOp: true, followPan: true, uploadTimeoutMin: 10, showFileType: false }; try { const stored = JSON.parse(gmLoad('artstation:settings') || '{}'); return arMigrate(Object.assign(d, stored), stored); } catch (e) { return d; } }
   /* #566 follow-up (majkinetor): "change defaults to 10/10 and enable the option
      by default". Raising the defaults alone reaches nobody who already has
      settings stored — save() persists every key, so a stored 20 shadows the new
@@ -10572,7 +10572,9 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   /* #1116 editing: Art Station's gallery over the group's images, without what adds, sources or changes the files */
   /* #1191 All adds by dropping on a release (its section or rail row); One adds as a release's gallery does */
   [data-as-grp]:not([data-as-one]) #as-root :is(.as-add,.as-mh,.as-src,.as-up,.as-only,.as-fai),[data-as-grp] #as-root :is(.as-bk-dl,.as-bk-report),[data-as-grp] .as-more-rep,[data-as-grp]:not([data-as-one]) #as-lb .as-lb-rotwrap{display:none!important}
-  .as-gv.editing .as-gv-as{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);gap:16px;align-items:start}
+  .as-gv.editing .as-gv-as{display:grid;grid-template-columns:min(var(--as-rail-w,380px),45vw) minmax(0,1fr);gap:16px;align-items:start}
+  .as-rr-grip{position:absolute;top:0;bottom:0;right:-6px;width:11px;cursor:col-resize;z-index:2;touch-action:none}
+  .as-rr-grip:hover,.as-rr-grip.on{background:linear-gradient(var(--mbu-accent),var(--mbu-accent)) center/2px 100% no-repeat}
   .as-gv-rail{position:sticky;top:calc(var(--eh-pin-h,0px) + var(--as-gv-headh,0px) + 4px);max-height:calc(100vh - var(--eh-pin-h,0px) - var(--as-gv-headh,0px) - 16px);display:flex;flex-direction:column;min-width:0;font:12.5px var(--mbu-font);color:var(--mbu-text);border-right:1px solid var(--mbu-border);padding-right:10px}
   .as-rr-f{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}
   .as-rr-f button{display:inline-flex;align-items:center;gap:5px;font:12px var(--mbu-font);padding:3px 9px;border:1px solid var(--mbu-border);border-radius:999px;background:transparent;color:var(--mbu-text);cursor:pointer}
@@ -10602,7 +10604,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-rr-none{padding:10px 6px;color:var(--mbu-text-dim)}
   .as-grp-empty{margin:0 0 10px;padding:16px;border:1px dashed var(--mbu-border);border-radius:var(--mbu-radius);color:var(--mbu-text-dim);font:12.5px var(--mbu-font);text-align:center}
   #as-root :is(.as-grid,.as-dlist,.as-grp-empty).as-grp-over{outline:2px dashed var(--mbu-accent);outline-offset:3px}
-  @media (max-width:760px){.as-gv.editing .as-gv-as{grid-template-columns:minmax(0,1fr)}.as-gv-rail{position:static;max-height:40vh;border-right:0;border-bottom:1px solid var(--mbu-border);padding:0 0 8px}}
+  @media (max-width:760px){.as-gv.editing .as-gv-as{grid-template-columns:minmax(0,1fr)}.as-rr-grip{display:none}.as-gv-rail{position:static;max-height:40vh;border-right:0;border-bottom:1px solid var(--mbu-border);padding:0 0 8px}}
   .as-relban{position:absolute;left:4px;top:4px;z-index:4;max-width:calc(100% - 8px);padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:600 11px var(--mbu-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
   .as-dlist .as-relban{position:static;display:inline-block;margin-right:6px;vertical-align:middle}
   .as-gv.editing .as-gv-head .as-size,.as-gv.editing .as-gv-dlw,.as-gv.editing .as-gv-note{display:none}
@@ -10897,17 +10899,29 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     const f = pass[GV.rf] ? GV.rf : 'all', shown = rels.filter(pass[f]);
     const th = it => !it ? '<span class="as-rr-no">no front</span>' : `<img alt="" loading="lazy" src="${esc(it._new ? it._file : it._pending && it._img ? it._img : thumb(it.id, 250))}">`;
     const mk = (i, t, l) => `<i class="${i.has(t) ? 'on' : ''}" title="${t}${i.has(t) ? '' : ': none'}">${l}</i>`;
-    const row = ({ r, i }) => `<div class="as-rr${r.id === _grp.cur ? ' on' : ''}${r.id === _grp.spy && GV.view === 'all' ? ' vis' : ''}" data-grprel="${esc(r.id)}" data-tip="${esc(gvRelLabel(r))}
-Click: ${GV.view === 'all' ? 'scroll to its images' : 'show its images'}${GV.view === 'all' ? '\nDouble-click: only this release' : ''}
-Drop files: staged on this release">
+    const row = ({ r, i }) => `<div class="as-rr${r.id === _grp.cur ? ' on' : ''}${r.id === _grp.spy && GV.view === 'all' ? ' vis' : ''}" data-grprel="${esc(r.id)}">
       <span class="as-rr-th">${th(i.front)}</span><span class="as-rr-t"><b>${esc(gvRelLabel(r))}</b><span>${esc([r.format, r.label].filter(Boolean).join(' · ') || (r.rel && r.rel !== gvRelLabel(r) ? r.rel : ''))}</span></span>
       <span class="as-rr-m">${mk(i, 'Front', 'F')}${mk(i, 'Back', 'B')}${mk(i, 'Medium', 'M')}<span class="as-rr-n">${i.n}</span>${i.staged ? `<span class="as-rr-st" title="${i.staged} change${i.staged === 1 ? '' : 's'} staged">${i.staged}</span>` : ''}</span></div>`;
     const list = el.querySelector('.as-rr-l'), y = list ? list.scrollTop : 0;
-    el.innerHTML = `<div class="as-rr-f">${GRP_RF.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${rels.filter(pass[v]).length}</b></button>`).join('')}</div>
+    GV.el.style.setProperty('--as-rail-w', grpRailW() + 'px');
+    el.innerHTML = `<div class="as-rr-grip" data-tip="Drag: the rail's width
+Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${rels.filter(pass[v]).length}</b></button>`).join('')}</div>
       <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}</div>`;
     el.querySelector('.as-rr-l').scrollTop = y;
   }
+  // the rail's width, dragged on its edge and kept (#1191)
+  const GRP_RAIL_W = [200, 640];
+  const grpRailW = () => Math.max(GRP_RAIL_W[0], Math.min(GRP_RAIL_W[1], +SETTINGS.railW || 380));
   function grpRailWire(el) {
+    el.addEventListener('pointerdown', e => {
+      const g = e.target.closest('.as-rr-grip'); if (!g || e.button !== 0) return;
+      e.preventDefault(); g.setPointerCapture(e.pointerId); g.classList.add('on');
+      const x0 = e.clientX, w0 = grpRailW();
+      const mv = ev => { SETTINGS.railW = Math.max(GRP_RAIL_W[0], Math.min(GRP_RAIL_W[1], Math.round(w0 + ev.clientX - x0))); GV.el.style.setProperty('--as-rail-w', SETTINGS.railW + 'px'); };
+      const up = () => { g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); g.classList.remove('on'); save(); asLog.debug(`Release set: rail ${SETTINGS.railW}px`); };
+      g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('dblclick', e => { if (!e.target.closest('.as-rr-grip')) return; SETTINGS.railW = 380; GV.el.style.setProperty('--as-rail-w', '380px'); save(); });
     el.addEventListener('click', e => {
       const fb = e.target.closest('[data-grprf]');
       if (fb) { GV.rf = fb.dataset.grprf; asLog.debug(`Release set: rail shows ${GV.rf}`); grpRail(); return; }
