@@ -1,0 +1,58 @@
+import { test, check, until, idle, attachShot } from '../../../dev/test/harness.mjs';
+
+test.use({ gm: { name: 'Art Station' } });
+
+const ARTIST = '8ed2e0b3-aa4c-4e13-bec3-dc7393ed4d6b';   // Thom Yorke
+const PASTED = '425d8db9-88a3-31e2-bd23-b1a967626dd5';   // an OK Computer release
+// at document-start, as a manager runs it (before <html> exists in Playwright's init script)
+const whenHtml = code => `(() => { const go = () => { ${code}
+}; if (document.documentElement) go(); else new MutationObserver((m, o) => { if (document.documentElement) { o.disconnect(); go(); } }).observe(document, { childList: true }); })();`;
+
+// All has the whole toolbar, working on the release in view (#1191): scrolling moves it, Add puts the drop zone in
+// that release's section, a line parts the releases, and an empty one is tall enough to be the one in view
+test('a release set\'s All has the toolbar, for the release in view', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
+  test.setTimeout(400000);
+  await inject('art_station', { atStart: true, transform: whenHtml });
+  await page.goto(`https://test.musicbrainz.org/artist/${ARTIST}`, { waitUntil: 'domcontentloaded' });
+  await idle(page);
+  await until(() => page.locator('#content h1 .as-set-btn').count(), n => n === 1);
+  await page.locator('#content h1 .as-set-btn').click();
+  await until(() => page.evaluate(() => window.__asTest.grp && window.__asTest.grp.set()), k => k === `artist:${ARTIST}`, { timeout: 300000 });
+  const rail = page.locator('#as-set .as-gv-rail');
+  await until(() => rail.locator('.as-rr').count(), n => n > 50, { timeout: 60000 });
+  await page.locator('#as-set [data-gvview="all"]').click();
+  for (const b of ['.as-add', '.as-src', '.as-mh']) check(await page.locator(`#as-root ${b}`).isVisible(), `All shows ${b}`);
+  check(await page.locator('#as-root .as-grp-hr:visible').count() > 10, 'a line parts the releases');
+  const empty = page.locator('#as-root .as-grp-empty').first();
+  if (await empty.count()) check((await empty.boundingBox()).height >= 140, 'an empty release is tall');
+  // scroll to the 20th release: it is the one the toolbar works on
+  const rid = await page.locator('#as-root .as-sec[data-grprel]').nth(20).getAttribute('data-grprel');
+  await rail.locator(`.as-rr[data-grprel="${rid}"]`).click();
+  await until(() => rail.locator('.as-rr.on').getAttribute('data-grprel'), r => r === rid);
+  await page.mouse.wheel(0, 40); await page.waitForTimeout(400);
+  const on = await rail.locator('.as-rr.on').getAttribute('data-grprel');
+  await page.locator('#as-root .as-add').click();
+  const dz = page.locator('#as-root .as-dropzone');
+  check(await dz.count() === 1 && await dz.getAttribute('data-grprel') === on, `Add opens the drop zone in the release in view (${on})`);
+  await attachShot(testInfo, page.locator('#as-set'), 'all');
+});
+
+// the palette's release set on a page with none of its own: empty, + Releases fills it
+test('the palette opens a release set anywhere, filled with + Releases', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
+  test.setTimeout(300000);
+  await inject('art_station', { atStart: true, transform: whenHtml });
+  await page.goto('https://test.musicbrainz.org/search?query=radiohead&type=artist', { waitUntil: 'domcontentloaded' });
+  await idle(page);
+  const cmds = await until(() => page.evaluate(() => window.__mbuPalette && window.__mbuPalette['Art Station'] && window.__mbuPalette['Art Station']().map(c => c.label)), c => c && c.length === 1);
+  check(/Release set/.test(cmds[0]), `the palette offers a release set (${cmds[0]})`);
+  await page.evaluate(() => window.__mbuPalette['Art Station']()[0].run());
+  check(await until(() => page.locator('#as-set').count(), n => n === 1) === 1, 'the set opens');
+  await until(() => page.evaluate(() => window.__asTest.grp && window.__asTest.grp.set()), k => k === 'own:set', { timeout: 60000 });
+  const rail = page.locator('#as-set .as-gv-rail');
+  await rail.locator('[data-grpadd="open"]').click();
+  await rail.locator('.as-rr-addt').fill(`https://test.musicbrainz.org/release/${PASTED}`);
+  await rail.locator('[data-grpadd="go"]').click();
+  await until(() => page.evaluate(() => window.__asTest.grp.rels()), r => r.includes(PASTED), { timeout: 60000 });
+  check(await until(() => rail.locator('.as-rr').count(), n => n === 1) === 1, 'the pasted release is on the rail');
+  await attachShot(testInfo, page.locator('#as-set'), 'own');
+});

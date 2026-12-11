@@ -1,20 +1,11 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.205832
+// @version      2026.12.11.212848
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
-// @match        *://*.musicbrainz.org/release/*
-// @match        *://*.musicbrainz.org/release/*/cover-art*
-// @match        *://*.musicbrainz.org/release/*/add-cover-art*
-// @match        *://*.musicbrainz.org/event/*/event-art*
-// @match        *://*.musicbrainz.org/event/*/add-event-art*
-// @match        *://*.musicbrainz.org/release-group/*/artwork
-// @match        *://*.musicbrainz.org/artist/*
-// @match        *://*.musicbrainz.org/label/*
-// @match        *://*.musicbrainz.org/series/*
-// @match        *://*.musicbrainz.org/collection/*
+// @match        *://*.musicbrainz.org/*
 // @match        *://vgmdb.net/album/*
 // @match        *://*.vgmdb.net/album/*
 // @grant        GM.xmlHttpRequest
@@ -2349,8 +2340,9 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
   }
   function section(type, items, detailed, rel) {   // rel: a release set's release (drops go to it)
     const label = type === null ? ('All ' + ITEMS) : type, dr = rel ? ` data-grprel="${esc(rel)}"` : '';
-    if (rel && !items.length) return `<div class="as-sec"${dr}><h3>${esc(label)}</h3><span class="as-cnt">0</span><span class="as-line"></span></div><div class="as-grp-empty"${dr}>No ${ITEMS} on this release · drop files here</div>`;
-    return `<div class="as-sec"${dr}><h3>${esc(label)}</h3><span class="as-cnt">${items.length}</span><span class="as-line"></span></div>
+    const hr = rel && grpSecs() ? '<hr class="as-grp-hr">' : '', dz = rel && grpSecs() && rel === _grp.cur ? dropZone(rel) : '';
+    if (rel && !items.length) return `${hr}<div class="as-sec"${dr}><h3>${esc(label)}</h3><span class="as-cnt">0</span><span class="as-line"></span></div>${dz}<div class="as-grp-empty"${dr}>No ${ITEMS} on this release · drop files here</div>`;
+    return `${hr}<div class="as-sec"${dr}><h3>${esc(label)}</h3><span class="as-cnt">${items.length}</span><span class="as-line"></span></div>${dz}
       ${detailed ? `<div class="as-dlist"${dr}>${items.map(detailRow).join('')}</div>` : `<div class="as-grid" data-group="${esc(type||'')}"${dr}>${items.map(card).join('')}</div>`}`;
   }
   // a release group's sections: by release (in Event Horizon's order), by first type, or one
@@ -2379,9 +2371,11 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     return `<div class="as-grow"><div class="as-glabel"><span class="as-gl-name">${esc(label)}</span><span class="as-gl-cnt">${items.length}</span></div>
       <div class="as-grid" data-group="${esc(type||'')}">${items.map(card).join('')}</div></div>`;
   }
-  function dropZone() {
-    if (!_dropZone) return '';
-    return `<div class="as-dropzone" tabindex="0" data-tip="Drop images, PDFs, a folder or a .zip\nFolders and zips upload one level of subfolders deep, up to ${DIR_MAX_FILES} files.\nClick: browse for files\nShift+click: browse for a folder">
+  // a release set's All, grouped by release: the drop zone sits in the section of the release in view
+  const grpSecs = () => _grp && GV.view === 'all' && GV.by === 'release';
+  function dropZone(rel) {
+    if (!_dropZone || (!rel && grpSecs())) return '';
+    return `<div class="as-dropzone" tabindex="0"${rel ? ` data-grprel="${esc(rel)}"` : ''} data-tip="Drop images, PDFs, a folder or a .zip\nFolders and zips upload one level of subfolders deep, up to ${DIR_MAX_FILES} files.\nClick: browse for files\nShift+click: browse for a folder">
       <div class="as-dz-in">⬇ Drop ${ENT.noun} files, a folder or a .zip here<span>or click to browse · Shift-click for a folder · new ${ITEMS} go first</span></div></div>`;
   }
   function newSection() {
@@ -2703,7 +2697,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     const mh = root.querySelector('.as-mh'); if (mh) mh.onclick = openMHCovers;
     const upb = root.querySelector('.as-up'); if (upb) upb.onclick = () => _upBusy ? upStop() : upScan();   // #972
     const src = root.querySelector('.as-src');
-    if (src && (!_grp || GV.view === 'one')) {   // a release set's adds from sources in One (its buttons are hidden in All)
+    if (src) {   // a release set's: to the release in view (All) or shown (One)
       src.onclick = e => { e.stopPropagation(); openSourcePop(src); };
       // #558: right-click imports from every source at once, skipping the popover
       // — the common case ("I almost always use import all"). preventDefault so
@@ -2761,7 +2755,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
 
     const dz = root.querySelector('.as-dropzone');
     if (dz) {
-      dz.onclick = e => (e.shiftKey ? pickFolder : pickFiles)();   // #359: Shift-click browses a folder
+      dz.onclick = e => { if (_grp && dz.dataset.grprel) grpUse(dz.dataset.grprel); (e.shiftKey ? pickFolder : pickFiles)(); };   // #359: Shift-click browses a folder
       dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
       dz.ondragleave = () => dz.classList.remove('over');
       dz.ondrop = async e => { e.preventDefault(); dz.classList.remove('over'); await addFromDrop(e.dataTransfer); };
@@ -7265,6 +7259,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // ── #239 postable report (Markdown / HTML) of the selected covers ─────────────
   // release artist(s) + title, linked, parsed from the page header
   function releaseInfo() {
+    if (_grp) { const r = grpRel(_grp.cur) || {}; return { title: r.title || r.rel || 'release', url: `${location.origin}/release/${_grp.cur}`, artists: r.artist ? [{ name: r.artist, url: '' }] : [] }; }
     const title = (PAGE_DOC.querySelector('h1 bdi') || PAGE_DOC.querySelector('h1'))?.textContent?.trim() || 'release';
     const sub = PAGE_DOC.querySelector('p.subheader') || PAGE_DOC.querySelector('.subheader');
     const artists = sub ? [...sub.querySelectorAll('a[href*="/artist/"]')]
@@ -10635,7 +10630,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-gv-edc{display:inline-flex;align-items:center;gap:5px}
   /* #1116 editing: Art Station's gallery over the group's images, without what adds, sources or changes the files */
   /* #1191 All adds by dropping on a release (its section or rail row); One adds as a release's gallery does */
-  [data-as-grp]:not([data-as-one]) #as-root :is(.as-add,.as-mh,.as-src,.as-up,.as-only,.as-fai),[data-as-grp] #as-root :is(.as-bk-dl,.as-bk-report),[data-as-grp] .as-more-rep,[data-as-grp]:not([data-as-one]) #as-lb .as-lb-rotwrap{display:none!important}
+  [data-as-grp]:not([data-as-one]) #as-root :is(.as-only,.as-fai),[data-as-grp] #as-root :is(.as-bk-dl,.as-bk-report),[data-as-grp] .as-more-rep,[data-as-grp]:not([data-as-one]) #as-lb .as-lb-rotwrap{display:none!important}
   .as-gv.editing .as-gv-as{display:grid;grid-template-columns:min(var(--as-rail-w,380px),45vw) minmax(0,1fr);gap:16px;align-items:start}
   .as-rr-grip{position:absolute;top:0;bottom:0;right:-6px;width:11px;cursor:col-resize;z-index:2;touch-action:none}
   .as-rr-grip:hover,.as-rr-grip.on{background:linear-gradient(var(--mbu-accent),var(--mbu-accent)) center/2px 100% no-repeat}
@@ -10666,7 +10661,9 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-rr-n{font:600 11px var(--mbu-font);color:var(--mbu-text-dim);min-width:16px;text-align:right;margin-left:3px}
   .as-rr-st{font:600 10.5px var(--mbu-font);padding:0 6px;border-radius:999px;background:var(--mbu-accent);color:var(--mbu-text-on-accent);margin-left:4px}
   .as-rr-none{padding:10px 6px;color:var(--mbu-text-dim)}
-  .as-grp-empty{margin:0 0 10px;padding:16px;border:1px dashed var(--mbu-border);border-radius:var(--mbu-radius);color:var(--mbu-text-dim);font:12.5px var(--mbu-font);text-align:center}
+  .as-grp-hr{border:0;border-top:1px solid var(--mbu-border);margin:22px 0 14px}
+  .as-grp-hr:first-child,#as-root > .as-grp-hr:first-of-type{display:none}
+  .as-grp-empty{display:flex;align-items:center;justify-content:center;min-height:150px;box-sizing:border-box;margin:0 0 10px;padding:16px;border:1px dashed var(--mbu-border);border-radius:var(--mbu-radius);color:var(--mbu-text-dim);font:12.5px var(--mbu-font);text-align:center}
   .as-rr-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 6px}
   .as-rr-hl{font:600 12px var(--mbu-font);color:var(--mbu-text)}
   .as-rr-hb{display:inline-flex;align-items:center;gap:5px;font:12px var(--mbu-font);padding:3px 10px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:transparent;color:var(--mbu-text);cursor:pointer}
@@ -11305,7 +11302,7 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
     el.addEventListener('dblclick', e => { const row = e.target.closest('.as-rr[data-grprel]'); if (row && _grp && !e.target.closest('button') && !e.shiftKey && !e.ctrlKey && !e.metaKey) grpView('one', row.dataset.grprel); });
   }
   // All: the row of the section at the top of the view is marked
-  function grpSpyPaint() { if (GV.el) GV.el.querySelectorAll('.as-rr[data-grprel]').forEach(x => x.classList.toggle('vis', GV.view === 'all' && x.dataset.grprel === (_grp && _grp.spy))); }
+  function grpSpyPaint() { if (GV.el) GV.el.querySelectorAll('.as-rr[data-grprel]').forEach(x => { x.classList.toggle('vis', GV.view === 'all' && x.dataset.grprel === (_grp && _grp.spy)); x.classList.toggle('on', !!_grp && x.dataset.grprel === _grp.cur); }); }
   let _grpSpyT = 0;
   window.addEventListener('scroll', () => {
     if (!_grp || GV.view !== 'all' || _grpSpyT) return;
@@ -11318,7 +11315,8 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
       for (const s of root.querySelectorAll('.as-sec[data-grprel],.as-fr[data-grprel]')) { if (s.getBoundingClientRect().top <= line) cur = s.dataset.grprel; else break; }
       if (!cur) { const f = root.querySelector('.as-sec[data-grprel],.as-fr[data-grprel]'); cur = f ? f.dataset.grprel : ''; }
       if (cur !== _grp.spy) {
-        _grp.spy = cur; grpSpyPaint();
+        _grp.spy = cur; if (cur) { grpUse(cur); refreshSrcCount(); asLog.debug(`Release set: the toolbar works on ${cur}`); }
+        grpSpyPaint();
         const row = GV.el.querySelector(`.as-rr[data-grprel="${cur}"]`), l = row && row.closest('.as-rr-l');
         if (row && l) { const a = row.offsetTop - l.offsetTop, b = a + row.offsetHeight; if (a < l.scrollTop || b > l.scrollTop + l.clientHeight) l.scrollTop = a - l.clientHeight / 3; }
       }
@@ -11809,7 +11807,9 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   // read each time: Event Horizon moves between pages without loading them
   const setPage = () => location.pathname.match(/^\/(artist|label|series|collection)\/([0-9a-f-]{36})(?:\/|$)/i);
   const SET_MAX = 500, SET_HASH = '#as-artwork';
-  const SET_KIND = { artist: 'Artist', label: 'Label', series: 'Series', collection: 'Collection' };
+  const SET_KIND = { artist: 'Artist', label: 'Label', series: 'Series', collection: 'Collection', own: 'Your releases' };
+  // the set the palette opens on a page with none of its own: empty, filled with + Releases, the same one on every page
+  const SET_OWN = ['', 'own', 'set'];
   const SET_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="M8 3h11.5A1.5 1.5 0 0 1 21 4.5V16"/><path d="m3 16 4-4 3.5 3.5L13 13l3 3"/></svg>';
   async function setJson(path) {
     const url = location.origin + path + (path.includes('?') ? '&' : '?') + 'fmt=json';
@@ -11822,11 +11822,11 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     const li = (x['label-info'] || [])[0] || {}, med = x.media || [], n = new Map();
     for (const m of med) n.set(m.format || 'Medium', (n.get(m.format || 'Medium') || 0) + 1);
     const caa = x['cover-art-archive'] || {};
-    return { id: x.id, title: x.title || '', rel: x.title || '', date: x.date || '', country: x.country || '', catno: li['catalog-number'] || '', label: (li.label && li.label.name) || '',
+    return { id: x.id, title: x.title || '', rel: x.title || '', artist: (x['artist-credit'] || []).map(c => c.name + (c.joinphrase || '')).join('').trim(), date: x.date || '', country: x.country || '', catno: li['catalog-number'] || '', label: (li.label && li.label.name) || '',
       format: [...n].map(([f, c]) => (c > 1 ? c + '×' : '') + f).join(' + '), kind: (med[0] && med[0].format) || '', images: [],
       _n: caa.count || (caa.artwork ? 1 : 0), _links: [...new Set((x.relations || []).filter(r => !r.ended).map(r => r.url && r.url.resource).filter(Boolean))] };
   }
-  const SET_INC = 'inc=labels+media+url-rels';
+  const SET_INC = 'inc=labels+media+url-rels+artist-credits';
   // a browse of up to SET_MAX releases, 100 a read
   async function setBrowse(by, id, tick) {
     const out = []; let total = 1;
@@ -11878,7 +11878,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     asLog.info(`Release set: reading the releases of ${kind} ${id}`);
     let rels = [], total = 0;
     try {
-      if (kind === 'series') {
+      if (kind === 'own') { rels = []; total = 0; }
+      else if (kind === 'series') {
         const j = await setJson(`/ws/2/series/${id}?inc=release-rels+release-group-rels`);
         const ids = (j.relations || []).filter(r => r.release || r['release-group']).sort((a, b) => (+a['ordering-key'] || 0) - (+b['ordering-key'] || 0))
           .map(r => r.release ? ['release', r.release.id] : ['release-group', r['release-group'].id]);
@@ -11953,13 +11954,13 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   // (Event Horizon's, once drawn, even before it shows: it hides MB's then, changing no node a watch would see)
   const setH1 = () => document.querySelector('#app h1') || [...document.querySelectorAll('#content h1')].find(h => h.offsetParent && !h.closest('#as-set'));
   function setOpen(on) {
-    const h1 = setH1(), host = h1 && h1.closest('#app, #content');
+    const pg = setPage() || SET_OWN, own = pg === SET_OWN, h1 = !own && setH1();
+    const host = h1 ? h1.closest('#app, #content') : [...document.querySelectorAll('#app, #content, #page')].find(x => x.offsetParent);
     let w = document.getElementById('as-set');
     if (!on) { if (w) w.remove(); if (SET.host) SET.host.style.display = ''; SET.host = null; SET.gen++; if (_grp) grpExit(true); GV.d = null; GV.el = null; return; }
     if (!host) return;
-    const hc = h1.cloneNode(true); hc.querySelectorAll('.as-set-btn').forEach(x => x.remove());
-    const name = (hc.querySelector('bdi') || hc).textContent.trim(), pg = setPage(), kind = pg && pg[1].toLowerCase();
-    if (!pg) return;
+    const hc = h1 && h1.cloneNode(true); if (hc) hc.querySelectorAll('.as-set-btn').forEach(x => x.remove());
+    const name = hc ? (hc.querySelector('bdi') || hc).textContent.trim() : 'Release set', kind = pg[1].toLowerCase();
     if (!w) {
       w = document.createElement('div'); w.id = 'as-set';
       w.innerHTML = `<div class="as-set-h"><button type="button" class="as-set-back" data-tip="Back to the page">←</button>${SET_SVG}<b>${esc(name)}</b><span>Artwork · ${SET_KIND[kind]}</span></div><div id="as-gslot"></div>`;
@@ -11983,6 +11984,9 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     if (SET.want) { SET.want = false; setOpen(true); }   // #as-artwork on a reload: once the page has its name
   }
   if (/(^|\.)musicbrainz\.org$/.test(location.hostname) && !SETTINGS_ONLY) {
+    // String Theory's palette (Ctrl+K): a release set on any page, the page's own where it has one
+    const setGo = () => { if (_grp || document.getElementById('as-set')) return; if (location.hash !== SET_HASH) history.pushState(null, '', SET_HASH); setOpen(true); };
+    try { (window.__mbuPalette = window.__mbuPalette || {})['Art Station'] = () => document.getElementById('as-set') || _grp ? [] : [{ id: 'set', label: setPage() ? `Artwork of this ${SET_KIND[setPage()[1].toLowerCase()].toLowerCase()}'s releases` : 'Release set: artwork of releases you add', hint: setPage() ? '' : '+ Releases', run: setGo }]; } catch (e) { /* no palette */ }
     document.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('.as-set-btn'); if (!b || !setPage()) return;
       e.preventDefault(); e.stopPropagation();
@@ -11999,6 +12003,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
       .as-set-back{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mbu-text, #222);font-size:16px;cursor:pointer}
       .as-set-back:hover{background:var(--mbu-bg-hover, #f2f2f2)}`;
     SET.want = location.hash === SET_HASH;
+    if (SET.want && !setPage()) { SET.want = false; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setOpen(true), { once: true }); else setOpen(true); }   // your own set, on a reload
     // Art Station runs at document-start: no head or body yet
     const setStart = () => {
       document.head.append(css);
@@ -12147,6 +12152,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   // #1046: MB answers an unknown mbid with its "not found" page under the same path; it has no
   // entity header, so there is nothing to show art for and the gallery stays out.
   const boot = () => {
+    if (!ART_PAGE && !['release', 'event'].includes(location.pathname.split('/')[1])) return;   // a page with no art of its own (Art Station runs everywhere for the palette's release set)
     if (!document.querySelector('.releaseheader, .eventheader')) { console.info('[Art Station] no ' + ENT.kind + ' on this page (not found), not mounting'); return; }
     loadArt().then(initAdd).then(mcSeeded);
   };
