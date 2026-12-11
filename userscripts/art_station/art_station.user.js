@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.221440
+// @version      2026.12.11.221912
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -4413,7 +4413,10 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
   function refreshSrcCount() {
     const src = document.querySelector('.as-src'); const n = src && src.querySelector('.as-src-n'); if (!n) return;
     const pg = src.querySelector('.as-src-pg');
+    // the newest count wins: in a release set the release changes as you scroll, and an older, slower count came in last (#1191)
+    const tok = refreshSrcCount.tok = (refreshSrcCount.tok || 0) + 1;
     Promise.all([getProvLinks(), matchedCustomProviders(), otherPageLinks()]).then(([l, m, o]) => {
+      if (tok !== refreshSrcCount.tok) return;
       const total = l.length + m.length;
       n.textContent = total ? String(total) : '';
       // the outlined count: the release's other pages ("All images from"), apart from the
@@ -10721,7 +10724,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   @media (max-width:760px){.as-gv.editing .as-gv-as{grid-template-columns:minmax(0,1fr)}.as-rr-grip{display:none}.as-gv-rail{position:static;max-height:40vh;border-right:0;border-bottom:1px solid var(--mbu-border);padding:0 0 8px}}
   .as-relban{position:absolute;left:4px;top:4px;z-index:4;max-width:calc(100% - 8px);padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font:600 11px var(--mbu-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
   .as-dlist .as-relban{position:static;display:inline-block;margin-right:6px;vertical-align:middle}
-  .as-gv.editing .as-gv-head .as-size,.as-gv.editing .as-gv-dlw,.as-gv.editing .as-gv-note{display:none}
+  .as-gv.editing .as-gv-head .as-size,.as-gv.editing .as-gv-dlw,.as-gv.editing .as-gv-note:not(:has([data-gvpause])){display:none}
   .as-gv-as:empty{display:none}
   `;
   // an id keeps it on where another script turns MusicBrainz's own sheets off (Event Horizon)
@@ -11458,7 +11461,18 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
   function grpSnapshot() {
     if (!_grp) return;
     if (grpSig(GV.d) !== _grp.sig && !opsCount()) { grpModel(); render(); grpSizes(); return; }
+    if (grpSig(GV.d) !== _grp.sig) grpMerge();
     const host = GV.el && GV.el.querySelector('.as-gv-as'); if (host && root.parentNode !== host) render();
+  }
+  // with something staged the gallery isn't rebuilt: the releases read since (a set still reading, #1191) join it as they are
+  function grpMerge() {
+    const have = new Set(MODEL.filter(x => !x._new).map(x => x._rel)); let n = 0;
+    for (const r of GV.d.releases || []) {
+      if (!_grp.rels.has(r.id)) _grp.rels.set(r.id, r);
+      if (have.has(r.id)) continue;
+      for (const im of r.images || []) { MODEL.push(grpItem(r, im, MODEL.length, {}, false, (im.types || []).slice(), im.comment || '')); n++; }
+    }
+    if (n) { asLog.debug(`Group gallery: ${n} images of releases read since joined, what is staged kept`); render(); grpSizes(); }
   }
   // removals, edits, and a reorder per release whose order changed; each label says the release
   function grpPlan() {
@@ -11858,6 +11872,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   async function setBrowse(by, id, tick) {
     const out = []; let total = 1;
     for (let off = 0; off < total && out.length < SET_MAX;) {
+      await setHold();
       const j = await setJson(`/ws/2/release?${by}=${id}&${SET_INC}&limit=100&offset=${off}`);
       const rs = j.releases || []; total = j['release-count'] || 0;
       out.push(...rs.map(setRel)); off += rs.length; if (tick) tick(out.length, total);
@@ -11869,6 +11884,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   async function setIds(ids, tick) {
     const out = [];
     for (const [kind, id] of ids) {
+      await setHold();
       try {
         if (kind === 'release-group') out.push(...(await setBrowse('release-group', id)).rels);
         else out.push(setRel(await setJson(`/ws/2/release/${id}?${SET_INC}`)));
@@ -11882,7 +11898,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   async function setImages(rels, tick) {
     const want = rels.filter(r => r._n > 0); let i = 0, n = 0;
     const one = async () => {
-      for (let r; (r = want[i++]);) {
+      for (let r; (await setHold(), r = want[i++]);) {
         try { const j = await mbnLog(`${CAA_ORIGIN}/release/${r.id}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) }, { entity: 'release' }).then(x => x.ok ? x.json() : null); r.images = (j && j.images) || []; }
         catch (e) { asLog.debug(`Release set: the art of ${r.id} not read: ${(e && e.message) || e}`); }
         n++; if (tick) tick(n, want.length);
@@ -11890,15 +11906,23 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     };
     await Promise.all([one(), one(), one(), one()]);
   }
-  const SET = { d: null, gen: 0 };
+  const SET = { d: null, gen: 0, paused: false };
+  // Pause in the set's progress line: the reads wait between releases until Resume
+  const setHold = async () => { while (SET.paused) await new Promise(r => setTimeout(r, 300)); };
+  document.addEventListener('mbu-art-group-pause', e => {
+    let d; try { d = JSON.parse(e.detail); } catch (x) { return; }
+    if (!SET.d || !d || d.rg !== SET.d.rg || !('paused' in d)) return;
+    SET.paused = !!d.paused; asLog.info(`Release set: reading ${SET.paused ? 'paused' : 'resumed'}`);
+    SET.d.progress.paused = SET.paused; setSend(SET.d);
+  });
   const setSend = d => document.dispatchEvent(new CustomEvent('mbu-art-group', { cancelable: true, detail: JSON.stringify(d) }));
   function setSnap(key, name, rels, p) {
     const links = {}; for (const r of rels) links[r.id] = r._links;
-    return { rg: key, setKey: key, name, wait: !!p.wait, err: p.err || null, links, releases: rels.map(({ _n, _links, ...r }) => r), progress: { read: p.read || 0, total: p.total || 0, hn: 0, ht: 0, busy: !!p.busy, paused: false, hashed: true }, hashes: {} };
+    return { rg: key, setKey: key, name, wait: !!p.wait, err: p.err || null, links, releases: rels.map(({ _n, _links, ...r }) => r), progress: { read: p.read || 0, total: p.total || 0, hn: 0, ht: 0, busy: !!p.busy, paused: !!(p.busy || p.wait) && SET.paused, hashed: true }, hashes: {} };
   }
-  // the page's set: its releases, then their art, the gallery drawn as it comes; editing starts when it is read
+  // the page's set: its releases, then their art, the gallery drawn as it comes; editing starts once the releases are listed
   async function setLoad(kind, id, name) {
-    const gen = ++SET.gen, key = kind + ':' + id;
+    const gen = ++SET.gen, key = kind + ':' + id; SET.paused = false;
     let last = 0;
     const send = (rels, p, now) => { if (gen !== SET.gen) return; const t = Date.now(); if (!now && t - last < 400) return; last = t; SET.d = setSnap(key, name, rels, p); setSend(SET.d); };
     send([], { wait: true }, true);
@@ -11922,6 +11946,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     const nm = total > rels.length ? `${name} (the first ${rels.length} of ${total} releases)` : name;
     const withArt = rels.filter(r => r._n > 0).length;
     send(rels, { busy: true, read: 0, total: withArt }, true);
+    // editing starts with the list: the art fills in as it is read
+    if (!_grp && GV.d && GV.d.setKey === key) grpEnter();
     await setImages(rels, (n, t) => send(rels, { busy: n < t, read: n, total: t }));
     if (gen !== SET.gen) return;
     send(rels, { read: withArt, total: withArt }, true);

@@ -20,6 +20,18 @@ test('a release set\'s All has the toolbar, for the release in view', { tag: '@s
   await until(() => page.evaluate(() => window.__asTest.grp && window.__asTest.grp.set()), k => k === `artist:${ARTIST}`, { timeout: 300000 });
   const rail = page.locator('#as-set .as-gv-rail');
   await until(() => rail.locator('.as-rr').count(), n => n > 50, { timeout: 60000 });
+  // editing starts with the list, while the art is read; Pause holds the reading
+  const pause = page.locator('#as-set [data-gvpause]');
+  if (await pause.count()) {
+    await pause.click();
+    await until(() => pause.textContent(), t => /Resume/.test(t));
+    const read = async () => +((await page.locator('#as-set').textContent()).match(/Reading (\d+) of/) || [0, -1])[1];
+    const a = await read(); await page.waitForTimeout(2500);
+    check(a >= 0 && await read() === a, `Pause holds the reading (${a})`);
+    await pause.click();
+    await until(() => read(), n => n === -1 || n > a, { timeout: 60000 });
+  } else console.log('the art was read before editing showed; Pause not tried');
+  await until(() => page.locator('#as-set [data-gvpause]').count(), n => n === 0, { timeout: 300000 });
   await page.locator('#as-set [data-gvview="all"]').click();
   for (const b of ['.as-add', '.as-src', '.as-mh']) check(await page.locator(`#as-root ${b}`).isVisible(), `All shows ${b}`);
   check(await page.locator('#as-root .as-grp-hr:visible').count() > 10, 'a line parts the releases');
