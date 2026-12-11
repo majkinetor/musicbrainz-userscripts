@@ -424,7 +424,7 @@ On release, release group, artist and label pages, a clock after each sidebar li
 | All snapshots (calendar)   | every saved copy, by date                      |
 | Save it now                | saves the page now, in Save Page Now's own tab |
 
-A Discogs link offers its saved release data. Nothing is sent to archive.org until you pick an item.
+A Discogs link offers its saved release data. Nothing is sent to archive.org until you pick an item. In [Event Horizon](../event_horizon/README.md#the-viewer), right-click a link icon in the header for the same items.
 
 > [!NOTE]
 > Archiving sends the address of every link on the releases you edit to archive.org, and with keys, under your account. Turn **Archive links on the Internet Archive** off in [Settings](#settings) if you don't want that.

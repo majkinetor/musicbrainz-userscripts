@@ -43,6 +43,7 @@ On a page Event Horizon can show, its dock button replaces MusicBrainz's page. L
 - **Recording links**: a work's recordings list each recording's links. So does an artist's Recordings page, for an artist with up to 1000 recordings. MusicBrainz cannot list an area's, an instrument's, a place's or an event's recordings with their links.
 - **Collection import and export**: _Import/Export_ in a collection's More menu saves every item to a CSV or JSON file: MBID, name, and the artist, type, date and disambiguation where there are some (a private collection gives MBID and name only). Importing a CSV or JSON file adds what it names: its `mbid` column or field, else each line's MBID or MusicBrainz link. It first says how many are already in the collection, and **Add** adds the rest.
 - **Copy menu**: click the entity icon in the header to copy its MBID or "Artist - Title - Year". It also copies, one per line, the MBIDs of what the page has loaded: a release's recordings, or the releases of a release group, artist, label, series or collection, and a collection's recordings. On a label or a release group it copies only the releases the filter shows.
+- **Link menu**: right-click a link icon in the header for **Copy link**. With [Apollo Editor](../apollo_editor/README.md#archive-menu)'s _Archive menu on external links_ on, the menu also lists the link's copies on the Wayback Machine. A site with several links lists each one.
 - **Pinned header**: once the header scrolls away, a bar keeps the cover, title, artist and actions in reach.
 
 ## Header menu

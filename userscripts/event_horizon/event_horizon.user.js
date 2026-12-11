@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.11.173551
+// @version      2026.12.11.183830
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4410,7 +4410,7 @@ button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .more-sites .mg .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .more-sites .mk+.mk{margin-top:6px}
 .more-sites .mflt{box-sizing:border-box;width:100%;margin:0 0 6px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit}
-.pop .h{padding:8px 10px 4px}.pop .h a.coll-me{color:inherit;text-decoration:none}.pop .h a.coll-me:hover{color:var(--accent);text-decoration:underline}
+.pop .h{padding:8px 10px 4px}.eh-lkpop{min-width:240px}.eh-lkpop a.row{font-weight:400}.eh-lkpop .acts{display:flex;flex-wrap:wrap;gap:2px 12px;padding:0 10px 8px;font-size:12px}.eh-lkpop .acts>*{all:unset;color:var(--accent);cursor:pointer}.eh-lkpop .acts>:hover{text-decoration:underline}.rl-one a.qi.lk-on{opacity:1;filter:none;background:var(--hover);border-radius:50%}.pop .h a.coll-me{color:inherit;text-decoration:none}.pop .h a.coll-me:hover{color:var(--accent);text-decoration:underline}
 .pop .hint{padding:0 10px 8px;font-size:13px;color:var(--muted)}
 .pop a.row,.pop button.opt{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:8px;color:var(--text);font-weight:600;font-size:14px;border:0;background:none;cursor:pointer;text-align:left;text-transform:none;letter-spacing:0}
 .pop a.row:hover,.pop button.opt:hover{background:var(--hover);text-decoration:none}
@@ -6621,10 +6621,13 @@ function rlQuiet(r0, scope = '', rgl0 = []) {
     // a site with several links: a row per link, its address under the kind (majkinetor)
     const uRow = (p, u) => `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener">${icon(p, 22)}<span>${kname(KIND(u.type) || primaryKind(p))}${u.region ? ' · ' + esc(u.region.toUpperCase()) : ''}<br><small>${esc(u.url.replace(/^https?:\/\/(www\.)?/, ''))}</small></span></a>`;
     const qi = (p, i) => {
-        const a = plA(lead(p), S.plSize + 6, 'qi').replace('<a ', `<a data-i="${i}" `), rest = p.rgk ? [] : KINDS.map(x => x[0]).filter(k => k !== primaryKind(p) && p.kinds.includes(k));
         const many = p.urls.length > 1;
+        // right-click: the link menu (copy, Internet Archive); the dot beside a site with more keeps its list
+        const lk = esc(JSON.stringify(lead(p).urls.map(u => [u.url, kname(KIND(u.type) || primaryKind(p)) + (u.region ? ' · ' + u.region.toUpperCase() : '')])));
+        const a = plA(lead(p), S.plSize + 6, 'qi').replace('<a ', `<a data-i="${i}" data-lk="${lk}" data-lkn="${esc(p.name)}" `)
+            .replace('" aria-label=', `&#10;Right-click: ${many ? 'its ' + p.urls.length + ' links, ' : ''}copy${lkArch() ? ', Internet Archive' : ''}" aria-label=`), rest = p.rgk ? [] : KINDS.map(x => x[0]).filter(k => k !== primaryKind(p) && p.kinds.includes(k));
         if (!rest.length && !many) return a;
-        const ar = a.replace('" aria-label=', `&#10;Right-click: ${many ? 'its ' + p.urls.length + ' links' : 'its other kinds'}" aria-label=`);
+        const ar = a;
         const lbl = many ? `${p.urls.length} links on ${esc(p.name)}` : `${rest.length} more kinds on ${esc(p.name)}`;
         const tip = many ? `${p.urls.length} links${rest.length ? ': also ' + rest.map(kname).join(', ') : ''}` : `+${rest.length}: also ${rest.map(kname).join(', ')}`;
         const body = many ? lead(p).urls.map(u => uRow(p, u)).join('') : `${kRow(p, primaryKind(p))}<div class="h label also">Also</div>${rest.map(k => kRow(p, k)).join('')}`;
@@ -6637,6 +6640,49 @@ function rlQuiet(r0, scope = '', rgl0 = []) {
     const rows = KS.map(([k, name]) => { const g = ps.map((p, i) => [p, i]).filter(([p]) => pk(p) === k).sort(az); return g.length ? `<div class="mk"><div class="h label">${name}</div><div class="mg">${g.map(([p, i]) => `<a class="row" data-i="${i}" href="${esc(p.urls[0].url)}" target="_blank" rel="noopener" data-tip="${esc(p.name)}${p.kinds.length > 1 ? ': ' + kindOf(p) : ''}">${icon(p, 22)}<span>${esc(p.name)}</span></a>`).join('')}</div></div>` : ''; }).join('');
     return `<div class="rl-one quiet${S.plHover ? ' pl-hov' : ''}" style="--rl-size:${S.plSize + 6}px"><span class="icons">${icons}</span><span class="popwrap" hidden><button class="chip pn" type="button" data-pop="rlmore${scope}" aria-expanded="false"></button><div class="pop r more-sites" id="pop-rlmore${scope}" hidden><input class="mflt" type="search" placeholder="Filter sites" aria-label="Filter sites" hidden>${rows}</div></span>${ended.length ? rlEnded(ended, scope) : ''}</div>`;
 }
+// A header link's right-click menu (majkinetor): copy the link, and its Internet Archive pages, as Apollo's
+// sidebar clock offers them. Plain links to the Wayback Machine: nothing goes to archive.org until one is picked.
+// Discogs refuses archiving; its API data is archived instead.
+// Apollo Editor marks the page while its Archive menu on external links is on; without it, Copy only
+const lkArch = () => document.documentElement.dataset.mbuArchiveMenu === 'on';
+const lkSavable = url => { const d = String(url).match(/^https?:\/\/(?:www\.)?discogs\.com\/(?:[a-z]{2}\/)?(release|master|artist|label)\/(\d+)(?:[-/?#]|$)/i); return d ? `https://api.discogs.com/${d[1].toLowerCase()}s/${d[2]}` : url; };
+function lkArchive(url) {
+    const save = lkSavable(url), wb = 'https://web.archive.org/';
+    if (save !== url) return [['Latest API data snapshot', wb + 'web/' + save], ['All API data snapshots', wb + 'web/*/' + save], ['Save the API data now', wb + 'save/' + save]];
+    return [['Open the latest snapshot', wb + 'web/' + url], ['Open the latest screenshot', wb + 'web/http://web.archive.org/screenshot/' + url], ['All snapshots (calendar)', wb + 'web/*/' + url], ['Save it now', wb + 'save/' + url]];
+}
+function lkClose() { const p = document.getElementById('pop-lk'); if (p) p.remove(); document.querySelectorAll('a.qi.lk-on').forEach(a => a.classList.remove('lk-on')); }
+function lkMenu(a) {
+    const open = document.getElementById('pop-lk'), same = open && open.dataset.for === a.dataset.lk;
+    lkClose(); if (same) return;
+    let urls = []; try { urls = JSON.parse(a.dataset.lk) || []; } catch (e) { return; }
+    if (!urls.length) return;
+    const p = document.createElement('div'); p.className = 'pop eh-lkpop'; p.id = 'pop-lk'; p.dataset.for = a.dataset.lk;
+    const short = u => u.replace(/^https?:\/\/(www\.)?/, '');
+    const one = urls.length === 1;
+    // one link: every entry in full words; several: each link, its address, and its entries on one line
+    p.innerHTML = `<div class="h label">${esc(a.dataset.lkn || '')}</div>` + (one
+        ? `<button class="opt" type="button" data-lkcopy="${esc(urls[0][0])}">Copy link</button>` + (lkArch() ? '<div class="h label also">Internet Archive</div>' : '') + (lkArch() ? lkArchive(urls[0][0]) : []).map(([t, h]) => `<a class="row" href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')
+        : urls.map(([u, k]) => `<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(k)}<small>${esc(short(u))}</small></span></a><div class="acts"><button type="button" data-lkcopy="${esc(u)}">Copy</button>${(lkArch() ? lkArchive(u) : []).map(([t, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener" data-tip="Internet Archive: ${esc(t)}">${esc(t.replace(/^Open the latest |^Latest /, '').replace(/^All (.*?)( \(calendar\))?$/, 'calendar').replace(/^Save.*/, 'save'))}</a>`).join('')}</div>`).join(''));
+    document.body.append(p);
+    a.classList.add('lk-on');
+    const r = a.getBoundingClientRect();
+    Object.assign(p.style, { position: 'fixed', top: Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8) + 'px', left: Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px', right: 'auto', zIndex: 9995 });
+    LOG.debug('link menu: ' + (a.dataset.lkn || '') + ', ' + urls.length + ' link(s)');
+}
+document.addEventListener('mousedown', ev => { const p = document.getElementById('pop-lk'); if (p && !p.contains(ev.target)) lkClose(); }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') lkClose(); });
+addEventListener('scroll', ev => { const p = document.getElementById('pop-lk'); if (p && !p.contains(ev.target)) lkClose(); }, { capture: true, passive: true });
+document.addEventListener('click', ev => {
+    const c = ev.target.closest && ev.target.closest('#pop-lk [data-lkcopy]');
+    if (c) {
+        const u = c.dataset.lkcopy;
+        try { navigator.clipboard.writeText(u).then(() => toast('Copied ' + u), () => toast('Copy failed')); } catch (e) { toast('Copy failed'); }
+        LOG.debug('link menu: copied ' + u);
+        lkClose(); return;
+    }
+    if (ev.target.closest && ev.target.closest('#pop-lk a')) setTimeout(lkClose);
+}, true);
 function rlEnded(ps, scope) {
     const n = ps.reduce((s, p) => s + p.urls.length, 0);
     const rows = sortP(ps).flatMap(p => p.urls.map(u => `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener" data-tip="${esc(u.url)}&#10;No longer current">${icon(p, 22)}<span>${esc(p.name)}<br><small>${esc(u.url.replace(/^https?:[/][/](www[.])?/, ''))}</small></span></a>`)).join('');
@@ -20784,6 +20830,8 @@ function build() {
         const km = ev.target.closest('.kmk[data-picard]');
         if (km) { ev.preventDefault(); picardSend(km.dataset.picard); return; }
         // a platform icon with more links: right-click opens its menu, the dot beside it is a small target (majkinetor)
+        const lkA = ehOn && ev.target.closest('.rl-one a.qi[data-lk]');
+        if (lkA) { ev.preventDefault(); lkMenu(lkA); return; }
         const q = ehOn && ev.target.closest && ev.target.closest('.qk');
         if (q && q.querySelector('.kn')) { ev.preventDefault(); q.querySelector('.kn').click(); return; }
         // a link keeps the browser's own menu (open in a new tab, copy the address), never a fold
