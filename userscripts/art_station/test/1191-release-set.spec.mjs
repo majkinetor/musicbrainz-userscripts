@@ -86,4 +86,31 @@ test('a release group\'s rail lists every release and stages a drop on its relea
   await rail.locator('[data-grprf="all"]').click();
   check(await until(() => fr.count(), n => n === rows) === rows, `All's rail gives every release a tile (${rows})`);
   await gv.locator('[data-gvsheet="sections"]').click();
+  // Exclude: ⊘ on a row folds it away, leaves every count and the commit; it is kept for the set; ⊘ again brings it back
+  const x1 = await rail.locator('.as-rr').first().getAttribute('data-grprel');
+  await rail.locator('.as-rr').first().hover();
+  await rail.locator('.as-rr').first().locator('[data-grpx]').click();
+  check((await until(() => page.evaluate(() => window.__asTest.grp.excl()), e => e.length === 1))[0] === x1, `⊘ excludes the release (${x1})`);
+  check(await rail.locator('[data-grprf="all"] b').textContent() === String(rows - 1), 'an excluded release leaves the counts');
+  check(await page.locator(`#as-root .as-sec[data-grprel="${x1}"]`).count() === 0, 'All leaves it out');
+  await rail.locator('[data-grprf="excluded"]').click();
+  check(await rail.locator('.as-rr').count() === 1, 'Excluded lists it');
+  await rail.locator('.as-rr').first().hover();
+  await rail.locator('.as-rr').first().locator('[data-grpx]').click();
+  check((await until(() => page.evaluate(() => window.__asTest.grp.excl()), e => !e.length)).length === 0, '⊘ again brings it back');
+  await rail.locator('[data-grprf="all"]').click();
+  // shift-click selects a range; Best front on the selection gives each row a result and ends on Staged and Fronts
+  const r2 = rail.locator('.as-rr');
+  await r2.nth(1).click(); await r2.nth(2).click({ modifiers: ['Shift'] });
+  check(await rail.locator('.as-rr.pk').count() === 2, 'shift-click selects a range of releases');
+  await rail.locator('[data-grpbf="menu"]').click();
+  await rail.locator('input[name="as-bf-sc"][value="sel"]').check();
+  check(/Find 2 fronts/.test(await rail.locator('[data-grpbf="run"]').textContent()), 'the menu counts the selection');
+  const picked = await rail.locator('.as-rr.pk').evaluateAll(rs => rs.map(r => r.dataset.grprel));
+  await rail.locator('[data-grpbf="run"]').click();
+  await until(() => page.evaluate(() => window.__asTest.grp.runs()), v => !v, { timeout: 300000 });
+  const bf = await page.evaluate(() => window.__asTest.grp.bf());
+  check(picked.every(r => bf[r] && ['found', 'none', 'nolink', 'smaller', 'ok'].includes(bf[r].st)), `each selected release has its result (${JSON.stringify(bf)})`);
+  check(await gv.locator('[data-gvsheet="fronts"].on').count() === 1 && await rail.locator('[data-grprf="staged"].on, [data-grprf="notfound"].on').count() === 1, 'the run ends on Fronts, with its results on the rail');
+  await attachShot(testInfo, gv, 'best-front');
 });

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.194934
+// @version      2026.12.11.195730
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -1719,7 +1719,7 @@
   // timeout (currently visible as IA is slow) while it passes in native uploader.
   // Let's make timeout configurable in minutes, and make default double the
   // current value." Was a hardcoded 5 minutes; the default is 10 now.
-  function load() { const d = { tile: 200, railW: 380, group: false, sort: 'type', detailed: false, hideMbFooter: true, showOrig: false, autoRepeat: true, autoRepeatMin: 10, autoRepeatTimes: 10, arV: AR_SETTINGS_V, autoType: true, autoComment: true, autoFront: true, autoFrontMode: 'whenNone', clearSelAfterOp: true, followPan: true, uploadTimeoutMin: 10, showFileType: false }; try { const stored = JSON.parse(gmLoad('artstation:settings') || '{}'); return arMigrate(Object.assign(d, stored), stored); } catch (e) { return d; } }
+  function load() { const d = { tile: 200, railW: 380, bfScope: 'nofront', bfLarger: true, bfOthers: false, group: false, sort: 'type', detailed: false, hideMbFooter: true, showOrig: false, autoRepeat: true, autoRepeatMin: 10, autoRepeatTimes: 10, arV: AR_SETTINGS_V, autoType: true, autoComment: true, autoFront: true, autoFrontMode: 'whenNone', clearSelAfterOp: true, followPan: true, uploadTimeoutMin: 10, showFileType: false }; try { const stored = JSON.parse(gmLoad('artstation:settings') || '{}'); return arMigrate(Object.assign(d, stored), stored); } catch (e) { return d; } }
   /* #566 follow-up (majkinetor): "change defaults to 10/10 and enable the option
      by default". Raising the defaults alone reaches nobody who already has
      settings stored — save() persists every key, so a stored 20 shadows the new
@@ -2351,10 +2351,11 @@
   // One: only the release it shows; every release grouped by release keeps a section, an empty one a place to drop
   const grpMine = it => GV.view !== 'one' || it._rel === _grp.cur;
   function grpGroups() {
-    const flt = grpFlt(), items = MODEL.filter(it => inGallery(it) && grpMine(it) && (!flt || flt(it))).slice().sort(sortFn);
+    const flt = grpFlt(), hid = rid => GV.view === 'all' && GV.rf !== 'excluded' && _grp.excl.has(rid);
+    const items = MODEL.filter(it => inGallery(it) && grpMine(it) && !hid(it._rel) && (!flt || flt(it))).slice().sort(sortFn);
     if (GV.by === 'none') return [{ type: null, items }];
     const m = new Map();
-    if (GV.by === 'release') for (const r of _grp.rels.values()) if (GV.view !== 'one' || r.id === _grp.cur) m.set(r.id, { type: gvRelLabel(r), rel: r.id, items: [] });
+    if (GV.by === 'release') for (const r of _grp.rels.values()) if ((GV.view !== 'one' || r.id === _grp.cur) && !hid(r.id)) m.set(r.id, { type: gvRelLabel(r), rel: r.id, items: [] });
     for (const it of items) {
       const k = GV.by === 'release' ? it._rel : (it.types[0] || NO_TYPE);
       if (!m.has(k)) m.set(k, { k, type: k === NO_TYPE ? 'No type' : k, items: [] });
@@ -4142,7 +4143,7 @@
     return null;
   }
   function sourceFromProvider(prov, links) {
-    const slot = addSourcingSlot(`Sourcing ${prov.name}…`);
+    const slot = addSourcingSlot(`Sourcing ${prov.name}…`), rel = _grp ? (_grp.to || _grp.cur) : '';
     asLog.info(`Integration: sourcing covers from ${prov.name}`);
     const info = releaseInfo();
     // #250 (vzell) ctx.link/links = the release's external link(s) this provider matched,
@@ -4163,7 +4164,7 @@
         const types = Array.isArray(it.types) ? it.types.filter(t => ALL_TYPES.includes(t)) : [];
         const srcUrl = it.source || it.url || '';
         files.push(new File([blob], `prov-${Date.now()}-${files.length}.${ext}`, { type: mime }));
-        metas.push({ types, comment: it.comment || '', provider: prov.name, provIcon: prov.icon || hostIcon(srcUrl), provUrl: srcUrl });
+        metas.push({ rel, types, comment: it.comment || '', provider: prov.name, provIcon: prov.icon || hostIcon(srcUrl), provUrl: srcUrl });
       }
       finish();
       if (files.length) { await addFiles(files, metas); toast(`Added ${files.length} image${files.length > 1 ? 's' : ''} from ${prov.name} ✓`); }
@@ -4193,6 +4194,7 @@
   function sourceFromUrl(rawUrl, prov, seed, opts) {
     const url = (rawUrl || '').trim();
     opts = opts || {};
+    const rel = _grp ? (_grp.to || _grp.cur) : '';   // a release set's: the release this import is for (#1191)
     // test breadcrumb, same idea as window.__asAutoRepeat: an import leaves no
     // other trace a test can read (asLog is in-memory, nothing reaches console),
     // and "did one actually start" is the check #554 turns on.
@@ -4221,7 +4223,7 @@
         files.push(new File([g.blob], `src-${Date.now()}-${files.length}.${ext}`, { type: mime }));
         const types = ((seed && seed.types) || g.types || []).filter(t => ALL_TYPES.includes(t));
         const comment = (seed && seed.comment != null) ? seed.comment : (g.comment || '');
-        metas.push({ types, comment, provider: prov && prov.name, provIcon: prov && prov.icon, provUrl: g.page || url, provImageUrl: g.url, provMaxFrom: g.original !== g.url ? g.original : '' });
+        metas.push({ rel, types, comment, provider: prov && prov.name, provIcon: prov && prov.icon, provUrl: g.page || url, provImageUrl: g.url, provMaxFrom: g.original !== g.url ? g.original : '' });
         asLog.info(`Source: ${who} — ${g.width ? g.width + '×' + g.height : 'size unknown'} ${fmtBytes(g.blob.size)} from ${g.url}${g.original !== g.url ? ` (maximised from ${g.original})` : ''}`);
       }
       dropSourcingSlot(slot);
@@ -5223,7 +5225,7 @@
       // thumb tooltip. Sourced/seeded covers carry a synthetic File name, so skip those
       // (they show their provider/source via provBadge instead). Disk path isn't recoverable.
       _uploadName: (meta && (meta.provider || meta.seedSrc)) ? '' : ((f && f.name) || ''),
-      _origTypes: [], _origComment: '', _origOrder: -1, ...grpTag() };
+      _origTypes: [], _origComment: '', _origOrder: -1, ...grpTag(meta && meta.rel) };
   }
   // #262 AS doesn't import a source's per-cover types (dropped as unreliable, #253), so
   // imports arrive untyped. Front is by far the most common, so optionally type the FIRST
@@ -5319,7 +5321,8 @@
   // stage files, skipping any whose content already exists as a staged NEW cover
   // (or repeats within this batch). Returns how many were actually added.
   async function addFilesDeduped(files, metas) {
-    const have = new Set(MODEL.filter(m => m._new && !m._del && m._contentKey).map(m => m._contentKey));
+    const rel = _grp && metas && metas[0] && metas[0].rel;   // a release set's: the same image may go on another release
+    const have = new Set(MODEL.filter(m => m._new && !m._del && m._contentKey && (!rel || m._rel === rel)).map(m => m._contentKey));
     const outF = [], outM = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i]; if (!(f.type.startsWith('image/') || f.type === 'application/pdf')) continue;
@@ -7017,7 +7020,8 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
       else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); const it = byId(_lb); if (it) dlOne(it); }   // download original
       return;
     }
-    if (_grp && !_lb && (e.key === 'j' || e.key === 'k') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); grpStep(e.key === 'j' ? 1 : -1); return; }   // a release set's next / previous release
+    if (_grp && !_lb && (e.key === 'j' || e.key === 'k') && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); grpStep(e.key === 'j' ? 1 : -1); return; }   // a release set's next / previous
+    if (_grp && !_lb && e.key === 'x' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); grpExclude(_grp.pick.size ? [..._grp.pick] : [GV.view === 'all' && _grp.spy ? _grp.spy : _grp.cur], _grp.pick.size ? GV.rf !== 'excluded' : undefined); return; }   // exclude / bring back release
     if (!root.isConnected || !root.querySelector('.as-card')) return;
     const map = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (map[e.key]) { e.preventDefault(); moveCursor(map[e.key][0], map[e.key][1]); }
@@ -10604,6 +10608,33 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-rr-st{font:600 10.5px var(--mbu-font);padding:0 6px;border-radius:999px;background:var(--mbu-accent);color:var(--mbu-text-on-accent);margin-left:4px}
   .as-rr-none{padding:10px 6px;color:var(--mbu-text-dim)}
   .as-grp-empty{margin:0 0 10px;padding:16px;border:1px dashed var(--mbu-border);border-radius:var(--mbu-radius);color:var(--mbu-text-dim);font:12.5px var(--mbu-font);text-align:center}
+  .as-rr-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+  .as-rr-hl{font:600 12px var(--mbu-font);color:var(--mbu-text)}
+  .as-rr-hb{display:inline-flex;align-items:center;gap:5px;font:12px var(--mbu-font);padding:3px 10px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:transparent;color:var(--mbu-text);cursor:pointer}
+  .as-rr-hb:hover,.as-rr-hb.on{background:var(--mbu-bg-hover)}
+  .as-rr-bfb{color:var(--mbu-accent);font-weight:600}
+  .as-rr-pk{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font:12px var(--mbu-font);color:var(--mbu-text-dim)}
+  .as-rr-pk b{color:var(--mbu-text)}
+  .as-bf-menu{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:var(--mbu-bg);font:12.5px var(--mbu-font)}
+  .as-bf-menu label{display:flex;align-items:center;gap:7px;padding:2px 0;cursor:pointer;color:var(--mbu-text)}
+  .as-bf-menu label.off{color:var(--mbu-text-weak);cursor:default}
+  .as-bf-menu label b{margin-left:auto;font-weight:600;color:var(--mbu-text-dim)}
+  .as-bf-menu hr{border:0;border-top:1px solid var(--mbu-border);margin:5px 0;width:100%}
+  .as-bf-go{display:flex;justify-content:flex-end;margin-top:4px}
+  .as-bf-go .as-rr-hb{border-color:var(--mbu-accent);background:var(--mbu-accent);color:var(--mbu-text-on-accent);font-weight:600}
+  .as-rr-x{display:none;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--mbu-text-dim);cursor:pointer}
+  .as-rr:hover .as-rr-x,.as-rr.x .as-rr-x{display:inline-flex}
+  .as-rr-x:hover{background:var(--mbu-bg-hover);color:var(--mbu-text)}
+  .as-rr.x{opacity:.55}
+  .as-rr.x .as-rr-x{color:var(--mbu-accent)}
+  .as-rr.pk{background:var(--mbu-bg-hover);border-style:solid;border-color:var(--mbu-accent)}
+  .as-rr-bf{font-size:11.5px}
+  .as-rr-t .as-rr-bf.found{color:var(--mbu-ok)}
+  .as-rr-t .as-rr-bf.run{color:var(--mbu-accent)}
+  .as-rr-t .as-rr-bf.none,.as-rr-t .as-rr-bf.nolink{color:var(--mbu-warn,var(--mbu-text-dim))}
+  .as-rr-xg{display:flex;align-items:center;gap:6px;width:100%;margin:8px 0 2px;padding:5px 6px;border:0;border-top:1px solid var(--mbu-border);background:transparent;color:var(--mbu-text-dim);font:600 12px var(--mbu-font);cursor:pointer;text-align:left}
+  .as-rr-xg b{font-weight:600}
+  .as-rr-xg:hover{color:var(--mbu-text)}
   #as-root .as-fronts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 12px;margin:6px 0 18px}
   #as-root .as-fr{margin:0;min-width:0}
   #as-root .as-fr-im{position:relative;aspect-ratio:1;border-radius:var(--mbu-radius);overflow:hidden;background:var(--mbu-bg-sunken);display:flex;align-items:center;justify-content:center;border:2px solid transparent}
@@ -10802,9 +10833,9 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // adding to any release. Each image knows its release (_rel, _R); the toolbar's adding works on _grp.cur.
   const grpRel = rid => (_grp && _grp.rels.get(rid)) || null;
   // a new image's release: a drop's target, else the release the gallery shows or the rail has focused
-  function grpTag() {
+  function grpTag(to) {
     if (!_grp) return {};
-    const rid = _grp.to || _grp.cur, r = grpRel(rid);
+    const rid = to || _grp.to || _grp.cur, r = grpRel(rid);
     return { _rel: rid, _R: '/release/' + rid, _relLabel: r ? gvRelLabel(r) : rid };
   }
   // the release the toolbar's adding (sources, picker, drop zone) works on, as an embedded release's is set
@@ -10900,8 +10931,142 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     const front = its.find(x => x.types.includes('Front')) || null;
     return { n: its.filter(x => !x._new).length, front, has, staged: staged.get(rid) || 0 };
   }
-  const GRP_RF = [['all', 'All', 'Every release of the set'], ['nofront', 'No front', 'Releases with no Front image, staged or on the release'], ['staged', 'Staged', 'Releases with changes waiting for Enter edit']];
-  const GRP_PASS = { all: () => true, nofront: x => !x.i.front, staged: x => x.i.staged > 0 };
+  // the rail's filters, over the releases not excluded (Excluded: those alone)
+  const grpLowRes = (it, px = 500) => !!it && !it._pdf && it.w > 0 && Math.max(it.w, it.h) < px;
+  const GRP_PASS = { all: () => true, nofront: x => !x.i.front, lowres: x => grpLowRes(x.i.front), staged: x => x.i.staged > 0,
+    notfound: x => { const b = _grp.bf.get(x.r.id); return !!b && (b.st === 'none' || b.st === 'nolink'); }, excluded: () => true };
+  const GRP_RF = [['all', 'All', 'Every release of the set, the excluded ones folded at the bottom'], ['nofront', 'No front', 'Releases with no Front image, staged or on the release'],
+    ['lowres', 'Low-res', 'Releases whose front is under 500 px\nA front counts once its size is read'], ['staged', 'Staged', 'Releases with changes waiting for Enter edit'],
+    ['notfound', 'No front found', 'Releases Best front found nothing for'], ['excluded', 'Excluded', 'Releases left out of Best front, Copy to… and Enter edit']];
+  // the set's releases with what the rail shows of each, and the ones its filter lists
+  function grpRows(staged) {
+    if (!staged) { staged = new Map(); for (const o of grpPlan()) staged.set(o._rid, (staged.get(o._rid) || 0) + 1); }
+    const rels = (GV.d.releases || []).filter(r => _grp.rels.has(r.id)).map(r => ({ r, i: grpInfo(r.id, staged) }));
+    const live = rels.filter(x => !_grp.excl.has(x.r.id)), out = rels.filter(x => _grp.excl.has(x.r.id));
+    const f = GRP_PASS[GV.rf] ? GV.rf : 'all';
+    return { rels, live, out, f, shown: f === 'excluded' ? out : live.filter(GRP_PASS[f]), count: v => v === 'excluded' ? out.length : live.filter(GRP_PASS[v]).length };
+  }
+  // ── exclude: kept per set
+  const grpSetKey = () => GV.d ? (GV.d.setKey || 'rg:' + GV.d.rg) : '';
+  function grpExclLoad() { try { return new Set(JSON.parse(gmLoad('artstation:excl:' + grpSetKey()) || '[]')); } catch (e) { return new Set(); } }
+  function grpExclude(rids, on) {
+    if (!_grp || !rids.length) return;
+    for (const rid of rids) { if (on === undefined ? !_grp.excl.has(rid) : on) _grp.excl.add(rid); else _grp.excl.delete(rid); }
+    const k = 'artstation:excl:' + grpSetKey();
+    gmSave(k, _grp.excl.size ? JSON.stringify([..._grp.excl]) : '');
+    asLog.info(`Release set: ${rids.length} release${rids.length === 1 ? '' : 's'} ${on === false ? 'back in' : on ? 'excluded' : 'excluded / back in'}; ${_grp.excl.size} excluded`);
+    _grp.pick.clear();
+    render();
+  }
+  const GRP_X_SVG = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 12.2 12.2 3.8" stroke="currentColor" stroke-width="1.6"/></svg>';
+  // ── Best front for the set: each release imports from every source it links and keeps the largest as its Front,
+  // 3 releases at a time; each row says what it found
+  const GRP_BF_N = 3;
+  const GRP_BF_SCOPE = [['nofront', 'Releases without a front'], ['lt500', 'Those, and fronts under 500 px'], ['lt1000', 'Those, and fronts under 1000 px'], ['sel', 'The selected releases']];
+  const grpBfMin = s => s === 'lt500' ? 500 : s === 'lt1000' ? 1000 : 0;
+  function grpScope(s) {
+    const { live } = grpRows(), min = grpBfMin(s);
+    if (s === 'sel') return live.filter(x => _grp.pick.has(x.r.id)).map(x => x.r.id);
+    // a front whose size isn't read yet is checked when its turn comes
+    return live.filter(x => !x.i.front || (min && !x.i.front._pdf && (!x.i.front.w || Math.max(x.i.front.w, x.i.front.h) < min))).map(x => x.r.id);
+  }
+  // a release's sources, from the links read with the set (null: not read)
+  function grpSources(rid) {
+    if (!_grp.links.has(rid)) return null;
+    const urls = _grp.links.get(rid) || [], byProv = new Map();
+    for (const u of urls) {
+      const prov = providerOf(u); if (!prov || prov.interactive) continue;
+      const cur = byProv.get(prov.name), isMaster = /\/master\//i.test(u);
+      if (!cur || (/\/master\//i.test(cur.url) && !isMaster)) byProv.set(prov.name, { name: prov.name, url: u, icon: provIconUrl(prov.domain) });
+    }
+    const custom = _customProviders.map(p => ({ p, urls: p.match ? urls.filter(u => { try { return p.match(u); } catch (e) { return false; } }) : [] })).filter(x => x.p.match && x.urls.length);
+    const provs = [...byProv.values()];
+    return { provs, custom, total: provs.length + custom.length };
+  }
+  // an image's size, read from its original
+  function grpDims(it) {
+    if (it.w || it._pdf) return Promise.resolve();
+    return new Promise(res => {
+      const img = new Image(), t = setTimeout(done, 30000);
+      function done() { clearTimeout(t); if (img.naturalWidth && !it.w) { it.w = img.naturalWidth; it.h = img.naturalHeight; } res(); }
+      img.onload = img.onerror = done; img.src = it._new ? it._file : imgUrl(it.id);
+    });
+  }
+  const grpSleep = ms => new Promise(r => setTimeout(r, ms));
+  let _grpRailT = 0;
+  const grpRailSoon = () => { if (!_grpRailT) _grpRailT = setTimeout(() => { _grpRailT = 0; if (_grp) grpRail(); }, 150); };
+  async function grpBestOne(rid, scope) {
+    const g = _grp, set = (st, txt) => { g.bf.set(rid, { st, txt }); grpRailSoon(); };
+    const curFront = () => MODEL.find(x => x._rel === rid && !x._del && !x._new && !x._sourcing && x.types.includes('Front'));
+    set('run', 'searching…');
+    let cur = curFront(), min = grpBfMin(scope);
+    if (cur && (min || SETTINGS.bfLarger !== false)) await grpDims(cur);
+    if (cur && min && cur.w && Math.max(cur.w, cur.h) >= min) { set('ok', `front is ${cur.w}×${cur.h}`); return; }
+    if (g.linksP) await g.linksP;
+    const srcs = grpSources(rid);
+    if (!srcs) { set('nolink', 'links not read'); return; }
+    if (!srcs.total) { set('nolink', 'no linked source'); return; }
+    const before = new Set(MODEL.map(x => x.id)), was = g.cur;
+    g.to = rid; grpUse(rid);   // the sourcing starts bound to this release (its slots and images carry it)
+    try { sourceFromAll(srcs); } finally { g.to = ''; grpUse(was); }
+    const fresh = () => MODEL.filter(x => x._rel === rid && !before.has(x.id) && x._new && !x._sourcing && !x._del && !x._pdf);
+    for (let t0 = Date.now(), idle = 0; _grp === g && Date.now() - t0 < 240000;) {
+      await grpSleep(500);
+      const busy = MODEL.some(x => x._sourcing && x._rel === rid) || !fresh().every(x => x.w > 0);
+      if (busy) { idle = 0; continue; }
+      if (!idle) { idle = Date.now(); continue; }   // one more beat for late arrivals
+      if (Date.now() - idle >= 1000) break;
+    }
+    if (_grp !== g) return;
+    const got = fresh(), cands = frontsOf(got.filter(x => x.w > 0));
+    const gone = xs => { xs.forEach(x => { try { if (x._file) URL.revokeObjectURL(x._file); } catch (e) {} _imgCache.delete(String(x.id)); }); MODEL = MODEL.filter(x => !xs.includes(x)); MODEL.forEach((x, i) => x.order = i); };
+    if (!cands.length) { gone(got); set('none', 'sources had no image'); render(); return; }
+    const best = pickBest(cands);
+    cur = curFront();
+    const rest = got.filter(x => x !== best);
+    if (cur && SETTINGS.bfLarger !== false && cur.w && realArea(best) <= cur.w * cur.h) {
+      gone(got); set('smaller', `found ${best.w}×${best.h}, not larger`); render(); return;
+    }
+    best.types = ['Front']; best._bestOf = cands.length;
+    best._found = cands.map(x => ({ provider: x._provider || '', w: x.w || 0, h: x.h || 0, bytes: x.bytes || 0, url: x._provImageUrl || '' }));
+    if (cur) cur.types = cur.types.filter(t => t !== 'Front');   // the new front replaces it; the image stays
+    if (SETTINGS.bfOthers) rest.forEach(x => { x.types = x.types.filter(t => t !== 'Front'); }); else gone(rest);
+    asLog.info(`Best front: ${grpRel(rid) ? gvRelLabel(grpRel(rid)) : rid}: ${best._provider || best.id} ${best.w}×${best.h} of ${cands.length}${cur ? `, replacing ${cur.w}×${cur.h}` : ''}${SETTINGS.bfOthers && rest.length ? `, ${rest.length} more staged` : ''}`);
+    set('found', `${best.w}×${best.h} · ${best._provider || 'found'}`);
+    render();
+  }
+  async function grpBestRun(scope) {
+    const g = _grp; if (!g || g.run) return;
+    scope = GRP_BF_SCOPE.some(x => x[0] === scope) ? scope : 'nofront';
+    SETTINGS.bfScope = scope; save();
+    g.bfMenu = false;
+    const rids = grpScope(scope);
+    if (!rids.length) { toast('No release to look for', 3500); grpRail(); return; }
+    const run = g.run = { q: rids.slice(), total: rids.length, done: 0, paused: false, stopped: false };
+    rids.forEach(r => g.bf.set(r, { st: 'wait', txt: 'waiting' }));
+    asLog.info(`Best front: ${rids.length} release${rids.length === 1 ? '' : 's'} (${scope}), ${GRP_BF_N} at a time; only a larger front: ${SETTINGS.bfLarger !== false}; other images: ${!!SETTINGS.bfOthers}`);
+    grpRail();
+    const worker = async () => {
+      while (_grp === g && !run.stopped) {
+        if (run.paused) { await grpSleep(300); continue; }
+        const rid = run.q.shift(); if (!rid) return;
+        try { await grpBestOne(rid, scope); } catch (e) { g.bf.set(rid, { st: 'none', txt: 'failed' }); asLog.warn(`Best front: ${rid} failed: ${(e && e.message) || e}`); }
+        run.done++; grpRailSoon();
+      }
+    };
+    await Promise.all(Array.from({ length: GRP_BF_N }, worker));
+    if (_grp !== g) return;
+    run.q.forEach(r => g.bf.delete(r));   // stopped before their turn
+    g.run = null;
+    const n = [...g.bf.values()].filter(b => b.st === 'found').length;
+    asLog.info(`Best front: ${run.stopped ? 'stopped' : 'done'}, ${run.done} of ${run.total} looked at, ${n} found`);
+    toast(`Best front: ${n} found of ${run.done}`, 4000);
+    // every result on one page
+    const R_ = grpRows();
+    GV.rf = R_.count('staged') ? 'staged' : R_.count('notfound') ? 'notfound' : 'all'; GV.sheet = 'fronts'; g.pick.clear();
+    if (GV.view !== 'all') grpView('all'); else { GV.bar = null; gvRender(); render(); }
+  }
+  const grpBfSt = rid => _grp.bf.get(rid);
   // All's filters while editing: booklet pages, PDFs (#1191)
   const grpFlt = () => GV.view === 'all' && GV.sheet !== 'fronts' && (GV.book || GV.pdf) ? it => (GV.book && it.types.includes('Booklet')) || (GV.pdf && !!it._pdf) : null;
   // All's own part of the bar: Sections or Fronts, and on Sections the booklet / PDF filters
@@ -10915,8 +11080,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // replaces in its corner and is dropped with a click; a double-click opens the release in One
   function grpFronts() {
     const staged = new Map(); for (const o of grpPlan()) staged.set(o._rid, (staged.get(o._rid) || 0) + 1);
-    const f = GRP_PASS[GV.rf] ? GV.rf : 'all';
-    const rels = (GV.d.releases || []).filter(r => _grp.rels.has(r.id)).map(r => ({ r, i: grpInfo(r.id, staged) })).filter(GRP_PASS[f]);
+    const rels = grpRows(staged).shown;
     if (!rels.length) return '<div class="as-grp-empty">No release in this list</div>';
     const src = it => it._new ? it._file : it._pending && it._img ? it._img : thumb(it.id, 500);
     const tile = ({ r, i }) => {
@@ -10951,20 +11115,30 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     if (!_grp) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('div'); el.className = 'as-gv-rail'; host.prepend(el); grpRailWire(el); }
     else if (el !== host.firstElementChild) host.prepend(el);
-    const staged = new Map(); for (const o of grpPlan()) staged.set(o._rid, (staged.get(o._rid) || 0) + 1);
-    const rels = (GV.d.releases || []).filter(r => _grp.rels.has(r.id)).map(r => ({ r, i: grpInfo(r.id, staged) }));
-    const pass = GRP_PASS;
-    const f = pass[GV.rf] ? GV.rf : 'all', shown = rels.filter(pass[f]);
+    const R_ = grpRows(), { live, out, f, shown } = R_;
     const th = it => !it ? '<span class="as-rr-no">no front</span>' : `<img alt="" loading="lazy" src="${esc(it._new ? it._file : it._pending && it._img ? it._img : thumb(it.id, 250))}">`;
     const mk = (i, t, l) => `<i class="${i.has(t) ? 'on' : ''}" title="${t}${i.has(t) ? '' : ': none'}">${l}</i>`;
-    const row = ({ r, i }) => `<div class="as-rr${r.id === _grp.cur ? ' on' : ''}${r.id === _grp.spy && GV.view === 'all' ? ' vis' : ''}" data-grprel="${esc(r.id)}">
-      <span class="as-rr-th">${th(i.front)}</span><span class="as-rr-t"><b>${esc(gvRelLabel(r))}</b><span>${esc([r.format, r.label].filter(Boolean).join(' · ') || (r.rel && r.rel !== gvRelLabel(r) ? r.rel : ''))}</span></span>
-      <span class="as-rr-m">${mk(i, 'Front', 'F')}${mk(i, 'Back', 'B')}${mk(i, 'Medium', 'M')}<span class="as-rr-n">${i.n}</span>${i.staged ? `<span class="as-rr-st" title="${i.staged} change${i.staged === 1 ? '' : 's'} staged">${i.staged}</span>` : ''}</span></div>`;
+    const row = ({ r, i }) => {
+      const x = _grp.excl.has(r.id), b = grpBfSt(r.id);
+      const sub = b ? `<span class="as-rr-bf ${b.st}">${b.st === 'found' ? '★ ' : ''}${esc(b.txt)}</span>` : `<span>${esc([r.format, r.label].filter(Boolean).join(' · ') || (r.rel && r.rel !== gvRelLabel(r) ? r.rel : ''))}</span>`;
+      return `<div class="as-rr${r.id === _grp.cur ? ' on' : ''}${r.id === _grp.spy && GV.view === 'all' ? ' vis' : ''}${x ? ' x' : ''}${_grp.pick.has(r.id) ? ' pk' : ''}" data-grprel="${esc(r.id)}">
+      <span class="as-rr-th">${th(i.front)}</span><span class="as-rr-t"><b>${esc(gvRelLabel(r))}</b>${sub}</span>
+      <span class="as-rr-m">${mk(i, 'Front', 'F')}${mk(i, 'Back', 'B')}${mk(i, 'Medium', 'M')}<span class="as-rr-n">${i.n}</span>${i.staged && !x ? `<span class="as-rr-st" title="${i.staged} change${i.staged === 1 ? '' : 's'} staged">${i.staged}</span>` : ''}<button type="button" class="as-rr-x" data-grpx aria-label="${x ? 'Bring back' : 'Exclude'}" title="${x ? 'Bring back' : 'Exclude'} (x)">${GRP_X_SVG}</button></span></div>`;
+    };
     const list = el.querySelector('.as-rr-l'), y = list ? list.scrollTop : 0;
     GV.el.style.setProperty('--as-rail-w', grpRailW() + 'px');
+    // the head: Best front (a menu; a middle-click runs the last scope), or the run's progress
+    const run = _grp.run, sc = SETTINGS.bfScope || 'nofront';
+    const head = run
+      ? `<div class="as-rr-h run"><span class="as-rr-hl">★ Best front · ${run.done} / ${run.total}${run.paused ? ' · paused' : ''}</span><button type="button" class="as-rr-hb" data-grpbf="pause">${run.paused ? 'Resume' : 'Pause'}</button><button type="button" class="as-rr-hb" data-grpbf="stop">Stop</button></div>`
+      : `<div class="as-rr-h"><button type="button" class="as-rr-hb as-rr-bfb${_grp.bfMenu ? ' on' : ''}" data-grpbf="menu" aria-expanded="${!!_grp.bfMenu}" data-tip="Find the best front for many releases at once\nMiddle-click: run it for ${esc(GRP_BF_SCOPE.find(s => s[0] === sc)[1].toLowerCase())}">★ Best front</button>${_grp.pick.size ? `<span class="as-rr-pk"><b>${_grp.pick.size}</b> selected<button type="button" class="as-rr-hb" data-grpx="pick">${GRP_X_SVG}${f === 'excluded' ? 'Bring back' : 'Exclude'}</button><button type="button" class="as-rr-hb" data-grppk="clear" aria-label="Clear the selection">✕</button></span>` : ''}</div>`
+        + (_grp.bfMenu ? `<div class="as-bf-menu">${GRP_BF_SCOPE.map(([v, l]) => { const n = grpScope(v).length; return `<label class="${n ? '' : 'off'}"><input type="radio" name="as-bf-sc" value="${v}"${v === sc ? ' checked' : ''}${n ? '' : ' disabled'}>${l}<b>${n}</b></label>`; }).join('')}
+          <hr><label><input type="checkbox" data-bfopt="bfLarger"${SETTINGS.bfLarger !== false ? ' checked' : ''}>Replace a front only with a larger image</label><label><input type="checkbox" data-bfopt="bfOthers"${SETTINGS.bfOthers ? ' checked' : ''}>Also stage the sources' other images</label>
+          <div class="as-bf-go"><button type="button" class="as-rr-hb" data-grpbf="run">Find ${grpScope(sc).length} front${grpScope(sc).length === 1 ? '' : 's'}</button></div></div>` : '');
+    const rf = GRP_RF.filter(([v]) => v === f || !['notfound', 'excluded'].includes(v) || R_.count(v));
     el.innerHTML = `<div class="as-rr-grip" data-tip="Drag: the rail's width
-Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${rels.filter(pass[v]).length}</b></button>`).join('')}</div>
-      <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}</div>`;
+Double-click: back to the default"></div>${head}<div class="as-rr-f">${rf.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${R_.count(v)}</b></button>`).join('')}</div>
+      <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}${f === 'all' && out.length ? `<button type="button" class="as-rr-xg${GV.xOpen ? ' open' : ''}" data-grpxg>${GRP_X_SVG}Excluded<b>${out.length}</b></button>${GV.xOpen ? out.map(row).join('') : ''}` : ''}</div>`;
     el.querySelector('.as-rr-l').scrollTop = y;
   }
   // the rail's width, dragged on its edge and kept (#1191)
@@ -10980,15 +11154,52 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
       g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
     });
     el.addEventListener('dblclick', e => { if (!e.target.closest('.as-rr-grip')) return; SETTINGS.railW = 380; GV.el.style.setProperty('--as-rail-w', '380px'); save(); });
+    el.addEventListener('change', e => {
+      const t = e.target; if (!_grp) return;
+      if (t.name === 'as-bf-sc') { SETTINGS.bfScope = t.value; save(); grpRail(); return; }
+      if (t.dataset.bfopt) { SETTINGS[t.dataset.bfopt] = t.checked; save(); }
+    });
+    // a middle-click on Best front runs the last scope at once
+    el.addEventListener('auxclick', e => { const b = e.target.closest('[data-grpbf="menu"]'); if (b && e.button === 1 && _grp) { e.preventDefault(); grpBestRun(SETTINGS.bfScope || 'nofront'); } });
+    el.addEventListener('mousedown', e => { if (e.button === 1 && e.target.closest('[data-grpbf="menu"]')) e.preventDefault(); });   // no autoscroll
     el.addEventListener('click', e => {
+      if (!_grp) return;
       const fb = e.target.closest('[data-grprf]');
-      if (fb) { GV.rf = fb.dataset.grprf; asLog.debug(`Release set: rail shows ${GV.rf}`); if (GV.view === 'all' && GV.sheet === 'fronts') render(); else grpRail(); return; }
-      const row = e.target.closest('.as-rr[data-grprel]'); if (!row || !_grp) return;
+      if (fb) { GV.rf = fb.dataset.grprf; _grp.pick.clear(); asLog.debug(`Release set: rail shows ${GV.rf}`); if (GV.view === 'all') render(); else grpRail(); return; }
+      const bf = e.target.closest('[data-grpbf]');
+      if (bf) {
+        const a = bf.dataset.grpbf, run = _grp.run;
+        if (a === 'menu') { _grp.bfMenu = !_grp.bfMenu; grpRail(); }
+        else if (a === 'run') grpBestRun(SETTINGS.bfScope || 'nofront');
+        else if (a === 'pause' && run) { run.paused = !run.paused; asLog.info(`Best front: ${run.paused ? 'paused' : 'resumed'}`); grpRail(); }
+        else if (a === 'stop' && run) { run.stopped = true; run.paused = false; asLog.info('Best front: stopping; what is staged stays'); grpRail(); }
+        return;
+      }
+      if (e.target.closest('[data-grppk]')) { _grp.pick.clear(); grpRail(); return; }
+      if (e.target.closest('[data-grpxg]')) { GV.xOpen = !GV.xOpen; grpRail(); return; }
+      if (e.target.closest('.as-bf-menu')) return;
+      const xb = e.target.closest('[data-grpx]');
+      if (xb) {
+        if (xb.dataset.grpx === 'pick') grpExclude([..._grp.pick], GV.rf !== 'excluded');
+        else { const r = xb.closest('[data-grprel]'); if (r) grpExclude([r.dataset.grprel]); }
+        return;
+      }
+      const row = e.target.closest('.as-rr[data-grprel]'); if (!row) return;
       const rid = row.dataset.grprel;
-      if (GV.view === 'one') { if (rid !== _grp.cur) grpView('one', rid); }
+      // shift-click: a range from the last row clicked; ctrl-click: one more
+      if (e.shiftKey || e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const ids = [...el.querySelectorAll('.as-rr[data-grprel]')].map(x => x.dataset.grprel);
+        if (e.shiftKey) { const a = ids.indexOf(_grp.anchor || _grp.cur), b = ids.indexOf(rid); if (a >= 0 && b >= 0) ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => _grp.pick.add(x)); else _grp.pick.add(rid); }
+        else if (_grp.pick.has(rid)) _grp.pick.delete(rid); else _grp.pick.add(rid);
+        _grp.anchor = rid; grpRail(); return;
+      }
+      _grp.anchor = rid;
+      if (_grp.pick.size) _grp.pick.clear();
+      if (GV.view === 'one') { if (rid !== _grp.cur) grpView('one', rid); else grpRail(); }
       else { grpUse(rid); grpRail(); grpJumpRel(rid); }
     });
-    el.addEventListener('dblclick', e => { const row = e.target.closest('.as-rr[data-grprel]'); if (row && _grp) grpView('one', row.dataset.grprel); });
+    el.addEventListener('dblclick', e => { const row = e.target.closest('.as-rr[data-grprel]'); if (row && _grp && !e.target.closest('button') && !e.shiftKey && !e.ctrlKey && !e.metaKey) grpView('one', row.dataset.grprel); });
   }
   // All: the row of the section at the top of the view is marked
   function grpSpyPaint() { if (GV.el) GV.el.querySelectorAll('.as-rr[data-grprel]').forEach(x => x.classList.toggle('vis', GV.view === 'all' && x.dataset.grprel === (_grp && _grp.spy))); }
@@ -11034,7 +11245,7 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
     if (_embedded && opsCount()) { toast(`The release's gallery has changes staged: submit or drop them first`, 8000); return; }
     if (_lb) closeLightbox();
     const at = grpAnchor(GRP_READ);
-    _grp = { done: { rm: new Map(), ed: new Map(), ord: new Map(), add: new Map() }, rels: new Map(), sig: '', sized: new Set(), cur: '', links: new Map(), linksRead: false,
+    _grp = { done: { rm: new Map(), ed: new Map(), ord: new Map(), add: new Map() }, rels: new Map(), sig: '', sized: new Set(), cur: '', links: new Map(), linksRead: false, excl: new Set(), pick: new Set(), bf: new Map(), run: null, bfMenu: false, anchor: '', to: '',
       was: { MBID, ENT, R, CAA, MODEL, VIEW_ONLY, QUIET, _embedded, _mounted, PAGE_DOC, _dropZone, _loadingArt } };
     VIEW_ONLY = QUIET = _embedded = _dropZone = _loadingArt = false;
     PAGE_DOC = document.implementation.createHTMLDocument('');
@@ -11042,10 +11253,11 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
     document.documentElement.setAttribute('data-as-grp', '');
     document.documentElement.toggleAttribute('data-as-one', GV.view === 'one');
     grpModel();
+    _grp.excl = grpExclLoad();
     grpUse(_grp.cur);
     GV.edit = true; GV.menu = GV.toc = false;
     asLog.info(`Group gallery: editing on, ${MODEL.length} images`);
-    gvRender(); render(); grpRestore(at, GRP_EDIT); grpSizes(); grpLinks();
+    gvRender(); render(); grpRestore(at, GRP_EDIT); grpSizes(); _grp.linksP = grpLinks();
     if (GV.rmRg !== GV.d.rg) gvLoadRm();   // #787, so a removal open for votes isn't entered again (read with the group)
   }
   // false when the person keeps their staged changes
@@ -11054,6 +11266,7 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
     const n = opsCount();
     if (n && !force && !confirm(`Drop ${n} unsubmitted change${n === 1 ? '' : 's'}?`)) return false;
     if (_lb) closeLightbox();
+    if (_grp.run) _grp.run.stopped = true;
     const at = grpAnchor(GRP_EDIT);
     document.querySelectorAll('.as-pop').forEach(p => p.remove());
     for (const it of MODEL) _imgCache.delete(String(it.id));   // the group's image nodes
@@ -11140,9 +11353,9 @@ Double-click: back to the default"></div><div class="as-rr-f">${GRP_RF.map(([v, 
       const now = ex.slice().sort((a, b) => a.order - b.order).map(it => it.id).join(','), orig = ex.slice().sort((a, b) => a._origOrder - b._origOrder).map(it => it.id).join(',');
       if (now !== orig || all.some(it => it._new)) plan.push({ label: `${gvRelLabel(r)}: Reorder ${ITEMS}`, what: `Reorder ${ITEMS}`, rel: gvRelLabel(r), kind: 'reorder', _rid: r.id, build: m => buildReorder(m, r.id) });
     }
-    return plan;
+    return plan.filter(o => !_grp.excl.has(o._rid));
   }
-  if (mbuTestHooks()) (window.__asTest || (window.__asTest = {})).grp = { plan: () => _grp ? grpPlan().map(o => ({ kind: o.kind, rid: o._rid })) : null, cur: () => _grp ? _grp.cur : null, mbid: () => MBID, links: () => _grp ? _grp.links.size : -1 };   // test hook only (#1191)
+  if (mbuTestHooks()) (window.__asTest || (window.__asTest = {})).grp = { plan: () => _grp ? grpPlan().map(o => ({ kind: o.kind, rid: o._rid })) : null, excl: () => _grp ? [..._grp.excl] : [], bf: () => _grp ? Object.fromEntries(_grp.bf) : null, scope: sc => _grp ? grpScope(sc) : [], runs: () => !!(_grp && _grp.run), cur: () => _grp ? _grp.cur : null, mbid: () => MBID, links: () => _grp ? _grp.links.size : -1 };   // test hook only (#1191)
   // after a live run: what went in becomes the gallery's own (kept over the archive until it catches up), and Event
   // Horizon reads those releases again
   function gvAfterRun(plan, meta) {
