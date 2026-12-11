@@ -76,6 +76,7 @@ test('a release group\'s rail lists every release and stages a drop on its relea
   await page.locator('#as-commit .as-cm-cancel').click();
   // All's Fronts: a tile per release the rail lists (Staged: the one), the staged front marked; a click previews it, a right-click drops it
   await gv.locator('[data-gvview="all"]').click();
+  check(await page.locator('#as-root .as-sec[data-grprel]').count() === 1, "All's Sections show the releases the rail lists, Staged's one");
   await gv.locator('[data-gvsheet="fronts"]').click();
   const fr = page.locator('#as-root .as-fronts .as-fr');
   check(await until(() => fr.count(), n => n > 0) === 1, 'Fronts has a tile for each release on the rail');
