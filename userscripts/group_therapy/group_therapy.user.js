@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.12.144751
+// @version      2026.12.12.144959
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -4082,6 +4082,8 @@
       .gt-clone-btn{margin-left:10px;font:600 12px -apple-system,Segoe UI,Arial,sans-serif;color:var(--mbu-info);background:var(--mbu-info-bg);
         border:1px solid var(--mbu-info);border-radius:5px;padding:2px 9px;cursor:pointer;vertical-align:middle}
       .gt-clone-btn:hover{background:var(--mbu-info-bg)}
+      .gt-clone-btn.gt-ed-late{opacity:.75}
+      .gt-ed-warn{width:12px;height:12px;margin:0 4px 0 0;vertical-align:-1px;color:var(--mbu-warn)}
       .gt-cfg-btn{float:right;margin-left:8px;font-size:15px;line-height:1.4;color:var(--mbu-text-weak);background:none;border:none;cursor:pointer;padding:2px 7px;border-radius:5px}
       .gt-cfg-btn:hover{background:var(--mbu-info-bg);color:var(--mbu-text-dim)}
       /* #372 top toolbar (moved off the "Release relationships" heading to the top of the tab) */
@@ -4935,10 +4937,11 @@
   let gtAutoMatched = false;
   function injectCloneButton() {
     const content = document.getElementById('content'); if (!content) return false;
-    if (content.querySelector('.gt-toolbar')) { gtApplyHelp(); gtApplyBatch(); gtApplyUncollapse(); return true; }
-    // wait until the relationship editor has rendered: its release section (#722 by id, as MB
-    // translates the "Release relationships" heading)
-    if (!document.getElementById('release-rels')) return false;
+    if (content.querySelector('.gt-toolbar')) { gtApplyHelp(); if (gtEditorUp()) { gtApplyBatch(); gtApplyUncollapse(); } return true; }
+    // #1193: the toolbar shows as soon as the page's tabs are there, not when MusicBrainz's relationship
+    // editor has rendered: the Text parser, Consolidate RG and the options need no editor, and a slow
+    // editor used to leave no toolbar at all. The tools that do need it wait for it (gtNeedsEditor).
+    if (!content.querySelector(':scope > .tabs') && document.readyState === 'loading') return false;
     const bar = el('div', 'gt-toolbar');
     // the script's icon at the left, like Credit Hoarder's ant, its name and version in the tooltip
     const ic = el('span', 'gt-bar-ic'); ic.innerHTML = '<img src="https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/main/userscripts/group_therapy/icon.svg" alt="">';
@@ -4946,13 +4949,13 @@
     bar.append(ic, el('span', 'gt-bar-sep'));
     const b = el('button', 'gt-clone-btn', '⧉ Copy from release…');
     b.dataset.tip = 'Copy release credits from another release\nArtists and labels, onto this one';
-    b.type = 'button'; b.onclick = () => openCopyFromPopover(b); bar.appendChild(b); cloneBtnRef = b;
+    b.type = 'button'; b.classList.add('gt-needs-ed'); b.onclick = gtNeedsEditor(() => openCopyFromPopover(b)); bar.appendChild(b); cloneBtnRef = b;
     const cons = el('button', 'gt-clone-btn', '▦ Consolidate RG…');
     cons.dataset.tip = 'Spread release credits across every release in this group\nAll of them together, without the format-specific ones';
     cons.type = 'button'; cons.onclick = () => openConsolidate(); bar.appendChild(cons);
     const wm = el('button', 'gt-clone-btn', '◎ Match works…');
     wm.dataset.tip = 'Match each recording to an existing work\nBy ISRC, and by recordings of the same title and artist; stages the recording → work “performance” relationships.';
-    wm.type = 'button'; wm.onclick = () => openWorkMatch(); bar.appendChild(wm);
+    wm.type = 'button'; wm.classList.add('gt-needs-ed'); wm.onclick = gtNeedsEditor(() => openWorkMatch()); bar.appendChild(wm);
     const tp = el('button', 'gt-clone-btn', '✎ Text parser…');
     tp.dataset.tip = 'Read credits from text\nPasted, or the annotation’s, like `Role: Artist`, into release relationships';
     tp.type = 'button'; tp.onclick = () => openTextParser(); bar.appendChild(tp);
@@ -4962,10 +4965,10 @@
     vwrap.appendChild(el('span', 'gt-vert-lbl', 'Vertical'));
     const r2r = el('button', 'gt-clone-btn gt-vert-btn', '↑');
     r2r.dataset.tip = 'Release → recordings\nCopy (or move) the release credits onto its recordings: the ticked ones, or all when none is ticked.';
-    r2r.type = 'button'; r2r.onclick = () => openRelToRec(r2r);
+    r2r.type = 'button'; r2r.classList.add('gt-needs-ed'); r2r.onclick = gtNeedsEditor(() => openRelToRec(r2r));
     const c2r = el('button', 'gt-clone-btn gt-vert-btn', '↓');
     c2r.dataset.tip = 'Recordings → release\nCollect the recordings’ credits onto the release, all of them together, each with the tracks it covers.';
-    c2r.type = 'button'; c2r.onclick = () => openRecToRel(c2r);
+    c2r.type = 'button'; c2r.classList.add('gt-needs-ed'); c2r.onclick = gtNeedsEditor(() => openRecToRel(c2r));
     vwrap.append(r2r, c2r); bar.appendChild(vwrap);
     const rc = el('button', 'gt-clone-btn', 'Right-click ▾');
     rc.dataset.tip = 'What right-click does here\nEvery control with a menu, in one list';
@@ -4977,11 +4980,46 @@
     // under Credit Hoarder's bar when it is there, so the two toolbars stay together, Credit Hoarder's first
     const ch = content.querySelector(':scope > .discogs-bar');
     if (ch) ch.after(bar); else content.insertBefore(bar, tabs ? tabs.nextSibling : content.firstChild);
-    gtApplyHelp(); gtApplyBatch(); gtApplyUncollapse();
+    gtApplyHelp();
+    if (gtEditorUp()) gtEditorReady(); else if (gtEditorLate) gtEditorMark(true);
+    return true;
+  }
+  // MusicBrainz's relationship editor has rendered: its release section (#722 by id, as MB
+  // translates the "Release relationships" heading)
+  const gtEditorUp = () => !!document.getElementById('release-rels');
+  let gtEditorLate = false;
+  // a tool that stages relationships needs the editor; before it is there, a click says why instead
+  function gtNeedsEditor(fn) {
+    return function () {
+      if (gtEditorUp()) return fn.apply(this, arguments);
+      mbuToast("⚠ MusicBrainz's relationship editor hasn't loaded yet; this tool needs it", { kind: 'warn' });
+    };
+  }
+  // the editor is late (on) or here (off): a warning sign on each tool that needs it, its tip saying why
+  function gtEditorMark(on) {
+    document.querySelectorAll('.gt-toolbar .gt-needs-ed').forEach(btn => {
+      if (on && !btn.classList.contains('gt-ed-late')) {
+        btn.dataset.tip0 = btn.dataset.tip || '';
+        btn.dataset.tip = (btn.dataset.tip0 ? btn.dataset.tip0 + '\n' : '') + "Not available yet: MusicBrainz's relationship editor hasn't loaded\nReload the page if it doesn't come";
+        btn.classList.add('gt-ed-late');
+        btn.insertAdjacentHTML('afterbegin', GT_WARN_SVG);
+      } else if (!on && btn.classList.contains('gt-ed-late')) {
+        btn.dataset.tip = btn.dataset.tip0 || ''; delete btn.dataset.tip0;
+        btn.classList.remove('gt-ed-late');
+        const w = btn.querySelector('.gt-ed-warn'); if (w) w.remove();
+      }
+    });
+  }
+  const GT_WARN_SVG = '<svg class="gt-ed-warn" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1.5 15.2 14H.8z"/><path fill="var(--mbu-bg)" d="M7.25 6h1.5v4.2h-1.5zM7.25 11.2h1.5v1.5h-1.5z"/></svg>';
+  let gtEditorDone = false;
+  function gtEditorReady() {
+    gtEditorMark(false);
+    if (gtEditorDone) return;
+    gtEditorDone = true;
+    gtApplyBatch(); gtApplyUncollapse();
     // #372 auto-open + match — but skip it when every recording already has a work (nothing to do)
     // once per page: a toolbar put back after something removed it doesn't open the matcher again
     if (gtAutoMatch && !gtAutoMatched && (gtAutoMatched = true)) setTimeout(() => { try { if (wmRecordings().some(r => !r.hasWorkOnPage)) openWorkMatch(true); } catch (e) {} }, 500);   // "Auto-match on start" opens AND runs, regardless of the per-open toggle
-    return true;
   }
 
   const ltName = id => (W.MB && W.MB.linkedEntities && W.MB.linkedEntities.link_type[id] || {}).name || String(id);
@@ -10919,29 +10957,37 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     }, 800);
   }
 
-  // #1193: the toolbar waits for MusicBrainz's relationship editor (#release-rels), which renders only
-  // after the page's own scripts and its /ws/js/type-info requests. It used to poll 40 times, 500 ms
-  // apart, and then give up without a word: on a slow MusicBrainz the editor came after 20 s and the
-  // toolbar never did. It now waits as long as the editor takes, says so in the log when it's slow,
-  // and puts the toolbar back if a re-render of the page removes it.
+  // #1193: the toolbar used to wait for MusicBrainz's relationship editor (#release-rels), which renders
+  // only after the page's own scripts and its /ws/js/type-info requests, polling 40 times, 500 ms apart,
+  // and then giving up without a word: on a slow MusicBrainz there was no toolbar at all. It now shows
+  // with the page's tabs; the tools that need the editor wait for it, and when it is 20 s late they
+  // carry a warning sign saying so, gone when it comes. A re-render that removes the toolbar puts it back.
   function gtWatchToolbar() {
     const t0 = performance.now(), ms = () => Math.round(performance.now() - t0);
-    let mounted = false, slowTimer = 0, pending = false;
+    let mounted = false, pending = false;
     const check = () => {
       pending = false;
-      if (mounted) {   // shown: only notice it going, the rest of the page's changes cost a lookup
-        if (document.querySelector('#content > .gt-toolbar')) return;
+      if (mounted && !document.querySelector('#content > .gt-toolbar')) {
         mounted = false;
         LOG().info('toolbar: removed by the page, showing it again');
       }
-      let ok = false;
-      try { ok = injectCloneButton(); } catch (e) { LOG().error('toolbar: could not build it — ' + (e && e.message || e)); obs.disconnect(); return; }
-      if (ok) { mounted = true; clearTimeout(slowTimer); LOG().info(`toolbar: shown (+${ms()}ms)`); }
+      if (!mounted) {
+        let ok = false;
+        try { ok = injectCloneButton(); } catch (e) { LOG().error('toolbar: could not build it — ' + (e && e.message || e)); obs.disconnect(); return; }
+        if (ok) { mounted = true; LOG().info(`toolbar: shown (+${ms()}ms)`); }
+      }
+      if (mounted && !gtEditorDone && gtEditorUp()) {
+        clearTimeout(lateTimer);
+        LOG().info(`toolbar: MusicBrainz's relationship editor is ready (+${ms()}ms)`);
+        gtEditorReady();
+      }
     };
     const obs = new MutationObserver(() => { if (!pending) { pending = true; requestAnimationFrame(check); } });
     obs.observe(document.body, { childList: true, subtree: true });
-    slowTimer = setTimeout(() => {
-      if (!mounted) LOG().warn("toolbar: MusicBrainz's relationship editor hasn't rendered after 20 s; still waiting (a slow MusicBrainz, or a page that failed to load)");
+    const lateTimer = setTimeout(() => {
+      if (gtEditorDone) return;
+      gtEditorLate = true; gtEditorMark(true);
+      LOG().warn("toolbar: MusicBrainz's relationship editor hasn't rendered after 20 s; the tools that need it show a warning until it does (a slow MusicBrainz, or a page that failed to load)");
     }, 20000);
     check();
   }
