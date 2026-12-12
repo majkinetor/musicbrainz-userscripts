@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-12 17:51 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-12 17:59 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1169,7 +1169,7 @@ Right-click the corner icon.
 | Right-click | the player's source icon, or a platform in its menu | open the track there |
 | Right-click | a source icon in the queue                          | open the track there |
 | Drag        | a track, release heading or cover in the queue      | move it              |
-| Wheel       | player                                              | wind the track       |
+| Wheel       | player; on the full page, its seek bar              | wind the track       |
 | Click       | the entity icon in the header                       | copy menu            |
 
 ### Notes

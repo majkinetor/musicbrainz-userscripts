@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.12.175151
+// @version      2026.12.12.175933
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16790,12 +16790,17 @@ function plyProg() {
     const i = plyCtl.querySelector('.ply-pr i'); if (i) i.style.width = t.len ? Math.min(100, (t.played || 0) / t.len * 100) + '%' : '0';
     // the chip has no clock: the title's tooltip tells the time
     const n = plyCtl.classList.contains('pb') && plyCtl.querySelector('.ply-t');
-    if (n) n.dataset.tip = (plyNo(t) ? plyNo(t) + '. ' : '') + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : n.dataset.ply === 'list' ? '\nClick: the playlist\nRight-click: full page' : plyFull && !PLY_WINDOW ? '\nRight-click: back to the bar' : '') + (ply.ctl && t.len ? '\nWheel: rewind or fast-forward 5 seconds' : '');
+    if (n) n.dataset.tip = (plyNo(t) ? plyNo(t) + '. ' : '') + t.title + ' — ' + t.artist + (t.relTitle ? '\n' + t.relTitle : '') + '\n' + dur(t.played || 0) + (t.len ? ' / ' + dur(t.len) : '') + (n.dataset.ply === 'full' ? '\nClick: full page' : n.dataset.ply === 'list' ? '\nClick: the playlist\nRight-click: full page' : plyFull && !PLY_WINDOW ? '\nRight-click: back to the bar' : '') + (ply.ctl && t.len && !plyCtl.classList.contains('ply-f') ? '\nWheel: rewind or fast-forward 5 seconds' : '');
 }
 // the wheel over the volume sets it, anywhere else on the player winds the track
+// when the full page last scrolled: any scroll inside it, the playlist's or the page's own
+let plyScrolled = 0;
+document.addEventListener('scroll', () => { plyScrolled = Date.now(); }, { capture: true, passive: true });
 function plyWheel(ev) {
     const up = ev.deltaY < 0, t = ply.q[ply.i];
     if (ev.target.closest('.ply-vg') && plyHasVol()) { ev.preventDefault(); plyVolSet(Math.max(0, Math.min(100, +S.playerVol + (up ? 5 : -5)))); return; }
+    // the full page scrolls: there only the seek bar winds, and never while a scroll carries it under the pointer
+    if (plyCtl.classList.contains('ply-f') && (!ev.target.closest('.ply-sk') || Date.now() - plyScrolled < 600)) return;
     if (ply.ctl && t && t.len && !ev.target.closest('.ply-menu,.ply-vp')) { ev.preventDefault(); plySeek(Math.max(0, Math.min(t.len - 1000, (t.played || 0) + (up ? 5000 : -5000)))); }
 }
 // the time under the pointer, over the chip's bar

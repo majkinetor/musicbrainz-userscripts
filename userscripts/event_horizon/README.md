@@ -274,7 +274,7 @@ Right-click the corner icon.
 | Right-click | the player's source icon, or a platform in its menu | open the track there |
 | Right-click | a source icon in the queue                          | open the track there |
 | Drag        | a track, release heading or cover in the queue      | move it              |
-| Wheel       | player                                              | wind the track       |
+| Wheel       | player; on the full page, its seek bar              | wind the track       |
 | Click       | the entity icon in the header                       | copy menu            |
 
 ## Notes
