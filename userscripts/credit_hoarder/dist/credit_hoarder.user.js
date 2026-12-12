@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Hoarder
 // @namespace    majkinetor
-// @version      2026.12.13.004531
+// @version      2026.12.13.005900
 // @description  Import per-track release credits from streaming/database providers (Discogs, Tidal, Qobuz, Deezer) into MusicBrainz relationships, with a review phase
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K
@@ -13818,6 +13818,16 @@ Its \u{1F517} chip adds the link.`;
       if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
       else fallback();
     }
+    const IFACE_KEY = "ch.interface";
+    const chIface = () => {
+      try {
+        return GM_getValue(IFACE_KEY, "hud") === "dock" ? "dock" : "hud";
+      } catch (e) {
+        return "hud";
+      }
+    };
+    let applyIface = () => {
+    };
     function openSettings() {
       if (document.querySelector(".ch-cfg")) return;
       if (!document.getElementById("ch-cfg-css")) {
@@ -13830,12 +13840,23 @@ Its \u{1F517} chip adds the link.`;
 .ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
 .ch-cfg-none { font-size: 12px; color: var(--mbu-text-weak); }
 .ch-cfg-copy { width: auto; font: 12px var(--mbu-font); color: var(--mbu-accent-text); background: none; border: 1px solid var(--mbu-border); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
-.ch-cfg-copy:hover { background: var(--mbu-bg-hover); }`;
+.ch-cfg-copy:hover { background: var(--mbu-bg-hover); }
+.ch-cfg-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mbu-text); margin: 0 0 14px; }`;
         document.head.appendChild(st);
       }
       const ov = document.createElement("div");
       ov.className = "mbu-ov ch-cfg";
-      ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">' + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: "Credit Hoarder", version: chVersion(), log: true, script: "credit_hoarder" }) + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+      ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">' + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: "Credit Hoarder", version: chVersion(), log: true, script: "credit_hoarder" }) + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Display</div><div class="ch-cfg-row" data-tip="Where Credit Hoarder lives&#10;HUD: its toolbar above the relationship editor&#10;Dock icon: the launcher in the bottom-right corner; its click offers the sources and options, and the toolbar shows only while an import runs and for its result"><span>Interface</span><select class="mbu-select ch-cfg-iface"><option value="hud">HUD</option><option value="dock">Dock icon</option></select></div><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+      const selIf = ov.querySelector(".ch-cfg-iface");
+      selIf.value = chIface();
+      selIf.addEventListener("change", () => {
+        try {
+          GM_setValue(IFACE_KEY, selIf.value === "dock" ? "dock" : "hud");
+        } catch (e) {
+        }
+        log.info("Interface: " + (chIface() === "dock" ? "Dock icon" : "HUD"));
+        applyIface();
+      });
       const list = ov.querySelector(".ch-cfg-data");
       const have = SOURCE_DATA.filter(([, get]) => get());
       if (!have.length) list.innerHTML = `<div class="ch-cfg-none">Each source's raw data shows here after an import, to copy into a bug report</div>`;
@@ -13897,6 +13918,13 @@ Click: copy it`;
         }
         d.status(count == null ? "" : String(count));
         d.card(card);
+        if (!d._chCfg) {
+          d._chCfg = true;
+          d.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            openSettings();
+          });
+        }
         return d;
       };
       if (meta.noSource) {
@@ -13916,7 +13944,8 @@ Click: copy it`;
             aside: "nothing to import",
             body: mbuTipText(`${links}
 It reads ${CH_SOURCES.join(", ")}
-Click: add a link in the release editor`)
+Click: add a link in the release editor
+Right-click: settings`)
           }),
           () => {
             if (mbid) window.open(`/release/${mbid}/edit`, "_blank", "noopener");
@@ -14051,6 +14080,15 @@ Click: add a link in the release editor`)
         .discogs-badge-unresolved:hover { background: var(--mbu-bg-hover); }
         /* Enter edit + \u2699 \u2014 pinned to the right edge (the msgs slot's
            margin-left:auto does the pushing). */
+        /* Interface: Dock icon \u2014 the toolbar shows only for a run and its result */
+        .discogs-bar.ch-dock-mode:not(.is-importing):not(.is-pinned):not(.is-saving):not(.is-reviewing) { display: none !important; }
+        .ch-dock-pop { position: fixed; z-index: 2147483000; min-width: 220px; max-width: min(520px, 92vw); box-sizing: border-box; padding: 10px 12px 12px;
+            background: var(--mbu-bg-raised); color: var(--mbu-text); border: 1px solid var(--mbu-border); border-radius: 10px; font: 13px var(--mbu-font); }
+        .ch-dock-pop-h { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; }
+        .ch-dock-pop-h img { width: 22px; height: 22px; }
+        .ch-dock-pop-h .discogs-cfg-btn { margin-left: auto; }
+        .ch-dock-pop-k { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 6px 0 4px; }
+        .ch-dock-pop-src .discogs-src-icons, .ch-dock-pop-opts .discogs-bar-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
         /* as Group Therapy's .gt-cfg-btn, so the two toolbars' gears match */
         .discogs-cfg-btn { font-size: 15px; line-height: 1.4; color: var(--mbu-text-weak); background: none !important; border: none; cursor: pointer; padding: 2px 7px; border-radius: 5px; }
         .discogs-cfg-btn:hover { background: var(--mbu-info-bg) !important; color: var(--mbu-text-dim); }
@@ -14369,10 +14407,15 @@ Merged, without duplicates, into one review`;
         return mbuTipCard({
           title: "Credit Hoarder",
           aside: names.length ? `${names.length} source${names.length === 1 ? "" : "s"} to import from` : "",
-          body: body + mbuTipText("Click: the toolbar")
+          body: body + mbuTipText((barHidden() ? "Click: import and options" : "Click: the toolbar") + "\nRight-click: settings")
         });
       };
       const dock = chDock(meta.sourceProbeFailed && !importSources.length ? null : importSources.length, dockCard, () => {
+        if (barHidden()) {
+          toggleDockPop();
+          return;
+        }
+        closeDockPop();
         bar.scrollIntoView({ block: "center", behavior: "smooth" });
         bar.animate && bar.animate([{ boxShadow: "0 0 0 3px var(--mbu-accent)" }, { boxShadow: "0 0 0 0 transparent" }], { duration: 1200, easing: "ease-out" });
       });
@@ -14809,6 +14852,60 @@ Back to the sources`;
         anchor.insertBefore(bar, anchor.firstChild);
       }
       insertBar();
+      const barHidden = () => bar.classList.contains("ch-dock-mode") && !bar.matches(".is-importing, .is-pinned, .is-saving, .is-reviewing");
+      let dockPop = null, dockPopOff = null;
+      function closeDockPop() {
+        if (!dockPop) return;
+        row1.insertBefore(srcIcons, progressPct);
+        row1.insertBefore(optsWrap, msgSlot.parentNode === row1 ? msgSlot : rightGroup);
+        dockPop.remove();
+        dockPop = null;
+        if (dockPopOff) {
+          dockPopOff();
+          dockPopOff = null;
+        }
+      }
+      function toggleDockPop() {
+        if (dockPop) {
+          closeDockPop();
+          return;
+        }
+        const pop = dockPop = document.createElement("div");
+        pop.className = "ch-dock-pop mbu-ui";
+        pop.innerHTML = '<div class="ch-dock-pop-h"><img src="' + CH_ANT_SRC + '" alt=""><span>Credit Hoarder</span></div><div class="ch-dock-pop-k">Import from</div><div class="ch-dock-pop-src"></div><div class="ch-dock-pop-k">Options</div><div class="ch-dock-pop-opts"></div>';
+        const cfg = document.createElement("button");
+        cfg.type = "button";
+        cfg.className = "discogs-cfg-btn";
+        cfg.textContent = MBU_CFG_ICON;
+        cfg.setAttribute("aria-label", "Settings");
+        cfg.dataset.tip = "Settings: version, log, help and source data";
+        cfg.addEventListener("click", () => {
+          closeDockPop();
+          openSettings();
+        });
+        pop.querySelector(".ch-dock-pop-h").appendChild(cfg);
+        pop.querySelector(".ch-dock-pop-src").appendChild(srcIcons);
+        pop.querySelector(".ch-dock-pop-opts").appendChild(optsWrap);
+        document.body.appendChild(pop);
+        const r = dock.getBoundingClientRect(), v = mbuVisibleRect();
+        pop.style.right = Math.max(8, Math.round(v.left + v.width - r.right)) + "px";
+        pop.style.bottom = Math.max(8, Math.round(v.top + v.height - r.top + 8)) + "px";
+        dockPopOff = mbuDismissOn(pop, closeDockPop, { ignore: "#ch-dock" });
+        log.info("Dock: import and options opened");
+      }
+      srcIcons.addEventListener("click", () => {
+        if (dockPop) setTimeout(closeDockPop, 0);
+      });
+      applyIface = () => {
+        const on = chIface() === "dock";
+        if (!on) closeDockPop();
+        bar.classList.toggle("ch-dock-mode", on);
+        try {
+          dock.card(dockCard);
+        } catch (e) {
+        }
+      };
+      applyIface();
       (function watchSubmit() {
         const findMsg = () => [...document.querySelectorAll(".loading-message, .submitting")].find((el) => /submit/i.test(el.textContent || ""));
         const set = (on) => {

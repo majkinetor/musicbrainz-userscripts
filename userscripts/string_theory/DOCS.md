@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-13 00:45 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-13 00:59 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -885,7 +885,11 @@ Not imported, but listed as skipped: main and featured artists and the record la
 
 ### Settings and log
 
-**⚙** at the right end of the import bar opens the settings window, with the version, **Help** and **Log**. Under *Source data*, **Copy** puts a fetched source's raw and parsed data on the clipboard, for an issue. There are no settings yet.
+**⚙** at the right end of the import bar, or a right-click on the launcher, opens the settings window, with the version, **Help** and **Log**. Under *Source data*, **Copy** puts a fetched source's raw and parsed data on the clipboard, for an issue.
+
+| Setting   | Default | What it does                                                                                                                                                      |
+| --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Interface | HUD     | the import bar above the relationship editor, or *Dock icon*: the launcher alone, whose click offers the sources and options; the bar shows only for an import and its result |
 
 The log window records every step of an import; the ⚠ and ⛔ counts on the bar open it too. Its **Debug** switch adds each request and each source's full data. The log of a page where something was imported, or where something went wrong, is kept in this browser, so it can still be read after the page reloads: the log window lists the last 10, by date and page. **Clear history** deletes Credit Hoarder's.
 

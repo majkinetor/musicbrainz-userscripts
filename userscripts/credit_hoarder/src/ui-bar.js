@@ -2715,6 +2715,11 @@ function chUiScope() {
         };
         if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     }
+    // Interface: 'hud', the toolbar above the relationship editor (the default), or 'dock', the launcher alone:
+    // its click offers the sources and options, and the toolbar shows only for a run and its result
+    const IFACE_KEY = 'ch.interface';
+    const chIface = () => { try { return GM_getValue(IFACE_KEY, 'hud') === 'dock' ? 'dock' : 'hud'; } catch (e) { return 'hud'; } };
+    let applyIface = () => {};
     function openSettings() {
         if (document.querySelector('.ch-cfg')) return;
         if (!document.getElementById('ch-cfg-css')) {
@@ -2726,14 +2731,25 @@ function chUiScope() {
 .ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
 .ch-cfg-none { font-size: 12px; color: var(--mbu-text-weak); }
 .ch-cfg-copy { width: auto; font: 12px var(--mbu-font); color: var(--mbu-accent-text); background: none; border: 1px solid var(--mbu-border); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
-.ch-cfg-copy:hover { background: var(--mbu-bg-hover); }`;
+.ch-cfg-copy:hover { background: var(--mbu-bg-hover); }
+.ch-cfg-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mbu-text); margin: 0 0 14px; }`;
             document.head.appendChild(st);
         }
         const ov = document.createElement('div');
         ov.className = 'mbu-ov ch-cfg';
         ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">'
             + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: 'Credit Hoarder', version: chVersion(), log: true, script: 'credit_hoarder' })
-            + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+            + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Display</div>'
+            + '<div class="ch-cfg-row" data-tip="Where Credit Hoarder lives&#10;HUD: its toolbar above the relationship editor&#10;Dock icon: the launcher in the bottom-right corner; its click offers the sources and options, and the toolbar shows only while an import runs and for its result">'
+            + '<span>Interface</span><select class="mbu-select ch-cfg-iface"><option value="hud">HUD</option><option value="dock">Dock icon</option></select></div>'
+            + '<div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+        const selIf = ov.querySelector('.ch-cfg-iface');
+        selIf.value = chIface();
+        selIf.addEventListener('change', () => {
+            try { GM_setValue(IFACE_KEY, selIf.value === 'dock' ? 'dock' : 'hud'); } catch (e) { /* no storage */ }
+            log.info('Interface: ' + (chIface() === 'dock' ? 'Dock icon' : 'HUD'));
+            applyIface();
+        });
         const list = ov.querySelector('.ch-cfg-data');
         const have = SOURCE_DATA.filter(([, get]) => get());
         if (!have.length) list.innerHTML = '<div class="ch-cfg-none">Each source\'s raw data shows here after an import, to copy into a bug report</div>';
@@ -2767,6 +2783,8 @@ function chUiScope() {
         if (d.dataset.mbCornerDock) { delete d.dataset.mbCornerDock; mbRestackCorner('br'); }   // a launcher of its own, in String Theory's dock or not
         d.status(count == null ? '' : String(count));
         d.card(card);
+        // right-click: the settings, as every launcher (#1200)
+        if (!d._chCfg) { d._chCfg = true; d.addEventListener('contextmenu', e => { e.preventDefault(); openSettings(); }); }
         return d;
     };
     if (meta.noSource) {
@@ -2780,7 +2798,7 @@ function chUiScope() {
             : 'The release has no links';
         const mbid = (location.pathname.match(/\/release\/([0-9a-f-]{36})/i) || [])[1];
         chDock(0, () => mbuTipCard({ title: 'Credit Hoarder', aside: 'nothing to import',
-            body: mbuTipText(`${links}\nIt reads ${CH_SOURCES.join(', ')}\nClick: add a link in the release editor`) }),
+            body: mbuTipText(`${links}\nIt reads ${CH_SOURCES.join(', ')}\nClick: add a link in the release editor\nRight-click: settings`) }),
             () => { if (mbid) window.open(`/release/${mbid}/edit`, '_blank', 'noopener'); });
         log.info('Dock: no source, the launcher counts 0');
         return null;
@@ -2911,6 +2929,15 @@ function chUiScope() {
         .discogs-badge-unresolved:hover { background: var(--mbu-bg-hover); }
         /* Enter edit + ⚙ — pinned to the right edge (the msgs slot's
            margin-left:auto does the pushing). */
+        /* Interface: Dock icon — the toolbar shows only for a run and its result */
+        .discogs-bar.ch-dock-mode:not(.is-importing):not(.is-pinned):not(.is-saving):not(.is-reviewing) { display: none !important; }
+        .ch-dock-pop { position: fixed; z-index: 2147483000; min-width: 220px; max-width: min(520px, 92vw); box-sizing: border-box; padding: 10px 12px 12px;
+            background: var(--mbu-bg-raised); color: var(--mbu-text); border: 1px solid var(--mbu-border); border-radius: 10px; font: 13px var(--mbu-font); }
+        .ch-dock-pop-h { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; }
+        .ch-dock-pop-h img { width: 22px; height: 22px; }
+        .ch-dock-pop-h .discogs-cfg-btn { margin-left: auto; }
+        .ch-dock-pop-k { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 6px 0 4px; }
+        .ch-dock-pop-src .discogs-src-icons, .ch-dock-pop-opts .discogs-bar-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
         /* as Group Therapy's .gt-cfg-btn, so the two toolbars' gears match */
         .discogs-cfg-btn { font-size: 15px; line-height: 1.4; color: var(--mbu-text-weak); background: none !important; border: none; cursor: pointer; padding: 2px 7px; border-radius: 5px; }
         .discogs-cfg-btn:hover { background: var(--mbu-info-bg) !important; color: var(--mbu-text-dim); }
@@ -3257,9 +3284,11 @@ function chUiScope() {
             ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px">' + names.map(n => `<span style="display:inline-flex;align-items:center;gap:4px">${ORIG_ICON[n] || SRC_ICON[n] || ''}${mbuTipEsc(n)}</span>`).join('') + '</div>'
             : mbuTipText(meta.sourceProbeFailed ? "Couldn't read the release's links from MusicBrainz\nReload to retry" : 'No source');
         return mbuTipCard({ title: 'Credit Hoarder', aside: names.length ? `${names.length} source${names.length === 1 ? '' : 's'} to import from` : '',
-            body: body + mbuTipText('Click: the toolbar') });
+            body: body + mbuTipText((barHidden() ? 'Click: import and options' : 'Click: the toolbar') + '\nRight-click: settings') });
     };
     const dock = chDock(meta.sourceProbeFailed && !importSources.length ? null : importSources.length, dockCard, () => {
+        if (barHidden()) { toggleDockPop(); return; }
+        closeDockPop();
         bar.scrollIntoView({ block: 'center', behavior: 'smooth' });
         bar.animate && bar.animate([{ boxShadow: '0 0 0 3px var(--mbu-accent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1200, easing: 'ease-out' });
     });
@@ -3786,6 +3815,51 @@ function chUiScope() {
         anchor.insertBefore(bar, anchor.firstChild);
     }
     insertBar();
+
+    // ── Interface: Dock icon ────────────────────────────────────────────────
+    // The toolbar hides while idle (CSS: .ch-dock-mode without a run's classes); the launcher's popover
+    // holds the toolbar's own source buttons and options, moved there while it is open, so they act as on
+    // the toolbar. A source starts its run, and the toolbar shows for it and its result.
+    const barHidden = () => bar.classList.contains('ch-dock-mode') && !bar.matches('.is-importing, .is-pinned, .is-saving, .is-reviewing');
+    let dockPop = null, dockPopOff = null;
+    function closeDockPop() {
+        if (!dockPop) return;
+        row1.insertBefore(srcIcons, progressPct);
+        row1.insertBefore(optsWrap, msgSlot.parentNode === row1 ? msgSlot : rightGroup);
+        dockPop.remove(); dockPop = null;
+        if (dockPopOff) { dockPopOff(); dockPopOff = null; }
+    }
+    function toggleDockPop() {
+        if (dockPop) { closeDockPop(); return; }
+        const pop = dockPop = document.createElement('div');
+        pop.className = 'ch-dock-pop mbu-ui';
+        pop.innerHTML = '<div class="ch-dock-pop-h"><img src="' + CH_ANT_SRC + '" alt=""><span>Credit Hoarder</span></div>'
+            + '<div class="ch-dock-pop-k">Import from</div><div class="ch-dock-pop-src"></div>'
+            + '<div class="ch-dock-pop-k">Options</div><div class="ch-dock-pop-opts"></div>';
+        const cfg = document.createElement('button');
+        cfg.type = 'button'; cfg.className = 'discogs-cfg-btn'; cfg.textContent = MBU_CFG_ICON;
+        cfg.setAttribute('aria-label', 'Settings'); cfg.dataset.tip = 'Settings: version, log, help and source data';
+        cfg.addEventListener('click', () => { closeDockPop(); openSettings(); });
+        pop.querySelector('.ch-dock-pop-h').appendChild(cfg);
+        pop.querySelector('.ch-dock-pop-src').appendChild(srcIcons);
+        pop.querySelector('.ch-dock-pop-opts').appendChild(optsWrap);
+        document.body.appendChild(pop);
+        // above the launcher, its right edge on the launcher's
+        const r = dock.getBoundingClientRect(), v = mbuVisibleRect();
+        pop.style.right = Math.max(8, Math.round(v.left + v.width - r.right)) + 'px';
+        pop.style.bottom = Math.max(8, Math.round(v.top + v.height - r.top + 8)) + 'px';
+        dockPopOff = mbuDismissOn(pop, closeDockPop, { ignore: '#ch-dock' });
+        log.info('Dock: import and options opened');
+    }
+    // a source picked in the popover starts the run: the popover goes, the toolbar shows it
+    srcIcons.addEventListener('click', () => { if (dockPop) setTimeout(closeDockPop, 0); });
+    applyIface = () => {
+        const on = chIface() === 'dock';
+        if (!on) closeDockPop();
+        bar.classList.toggle('ch-dock-mode', on);
+        try { dock.card(dockCard); } catch (e) { /* no launcher */ }
+    };
+    applyIface();
 
     // #412: reflect MB's submit on the toolbar. Clicking "Enter edit" applies the whole
     // staged batch — hundreds of edits on a big release — and MB only shows a small
