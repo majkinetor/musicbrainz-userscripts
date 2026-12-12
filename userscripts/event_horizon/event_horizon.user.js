@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.11.223835
+// @version      2026.12.12.131658
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6656,7 +6656,7 @@ function lkArchive(url) {
     if (save !== url) return [['Latest API data snapshot', wb + 'web/' + save], ['All API data snapshots', wb + 'web/*/' + save], ['Save the API data now', wb + 'save/' + save]];
     return [['Open the latest snapshot', wb + 'web/' + url], ['Open the latest screenshot', wb + 'web/http://web.archive.org/screenshot/' + url], ['All snapshots (calendar)', wb + 'web/*/' + url], ['Save it now', wb + 'save/' + url]];
 }
-function lkClose() { const p = document.getElementById('pop-lk'); if (p) p.remove(); document.querySelectorAll('a.qi.lk-on').forEach(a => a.classList.remove('lk-on')); }
+function lkClose() { const p = document.getElementById('pop-lk'); if (p) p.remove(); document.querySelectorAll('a.lk-on').forEach(a => a.classList.remove('lk-on')); }
 function lkMenu(a) {
     const open = document.getElementById('pop-lk'), same = open && open.dataset.for === a.dataset.lk;
     lkClose(); if (same) return;
@@ -6690,7 +6690,8 @@ document.addEventListener('click', ev => {
 }, true);
 function rlEnded(ps, scope) {
     const n = ps.reduce((s, p) => s + p.urls.length, 0);
-    const rows = sortP(ps).flatMap(p => p.urls.map(u => `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener" data-tip="${esc(u.url)}&#10;No longer current">${icon(p, 22)}<span>${esc(p.name)}<br><small>${esc(u.url.replace(/^https?:[/][/](www[.])?/, ''))}</small></span></a>`)).join('');
+    // right-click: the same link menu as an icon's (copy, Internet Archive), where an ended link's old page is most wanted (majkinetor)
+    const rows = sortP(ps).flatMap(p => p.urls.map(u => `<a class="row" href="${esc(u.url)}" target="_blank" rel="noopener" data-lk="${esc(JSON.stringify([[u.url, p.name]]))}" data-lkn="${esc(p.name)}" data-tip="${esc(u.url)}&#10;No longer current&#10;Right-click: copy${lkArch() ? ', Internet Archive' : ''}">${icon(p, 22)}<span>${esc(p.name)}<br><small>${esc(u.url.replace(/^https?:[/][/](www[.])?/, ''))}</small></span></a>`)).join('');
     return `<span class="popwrap rl-end"><button class="chip pn" type="button" data-pop="rlend${scope}" aria-expanded="false" data-tip="Ended links&#10;No longer current on MusicBrainz">+${n} ended</button><div class="pop r" id="pop-rlend${scope}" hidden><div class="h label">Ended</div>${rows}</div></span>`;
 }
 
@@ -20835,7 +20836,7 @@ function build() {
         const km = ev.target.closest('.kmk[data-picard]');
         if (km) { ev.preventDefault(); picardSend(km.dataset.picard); return; }
         // a platform icon with more links: right-click opens its menu, the dot beside it is a small target (majkinetor)
-        const lkA = ehOn && ev.target.closest('.rl-one a.qi[data-lk]');
+        const lkA = ehOn && ev.target.closest('.rl-one a.qi[data-lk], .rl-end a.row[data-lk]');
         if (lkA) { ev.preventDefault(); lkMenu(lkA); return; }
         const q = ehOn && ev.target.closest && ev.target.closest('.qk');
         if (q && q.querySelector('.kn')) { ev.preventDefault(); q.querySelector('.kn').click(); return; }
