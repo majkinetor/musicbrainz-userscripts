@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.12.145720
+// @version      2026.12.12.175151
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15422,6 +15422,11 @@ if (PLY_BUS) {
         const ready = () => {
             const de = document.documentElement;
             document.title = 'Event Horizon player';
+            // Event Horizon's mark, not MusicBrainz's (favicon() can't run yet: the script is still starting)
+            document.querySelectorAll('link[rel~="icon"]').forEach(l => l.remove());
+            const ic = document.createElement('link'); ic.rel = 'icon'; ic.type = 'image/svg+xml';
+            ic.href = 'data:image/svg+xml,' + encodeURIComponent(LOGO.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'));
+            document.head.append(ic);
             de.setAttribute('data-eh-theme', mbuTheme());
             de.classList.add('eh-ply-win');
             const pal = document.createElement('style'); pal.id = 'eh-ply-pal';
@@ -16664,9 +16669,12 @@ const plyDue = t => Math.min(t.len ? t.len / 2 : 240000, 240000);
 function plyDraw() {
     if (!S.player && ply.i >= 0) { plyClose(); return; }
     const t = ply.q[ply.i]; if (!t) return;
-    const full = plyFull && !PLY_WINDOW, root = plyRoot(), bar = PLY_WINDOW || full || plyPlace() !== 'chip';
+    // the window is always the full page: two columns when it is wide, the phone's layout when it is narrow
+    const full = plyFull || PLY_WINDOW, root = plyRoot(), bar = PLY_WINDOW || full || plyPlace() !== 'chip';
     // cb: the bottom bar, in three zones (the track, the controls with the seek bar, the rest)
-    const cb = bar && !full && !PLY_WINDOW;
+    const cb = bar && !full;
+    // the window's title names the track, so it is found among the browser's windows
+    if (PLY_WINDOW) document.title = t.title + ' · ' + t.artist + ' — Event Horizon';
     document.documentElement.classList.toggle('eh-ply-full', full);
     document.documentElement.classList.toggle('eh-ply-c', cb);
     root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '');
@@ -16684,7 +16692,7 @@ function plyDraw() {
         + plyB('shuffle', (sh ? 'Shuffle on' : 'Shuffle off') + '\nClick: ' + (sh ? 'play in order' : 'play at random'), ` aria-pressed="${sh}"`)
         + (cb ? plyB('list', 'Playlist', ' aria-haspopup="menu"') : '');
     const rl = t.relTitle || (!t.rel && t.rg && t.rgRel) || '', ry = t.relTitle ? t.relYear : t.rgYear;
-    const name = `<button type="button" class="ply-t" data-ply="${full ? '' : cb ? 'full' : 'list'}"${cb || full ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}${full ? '\nRight-click: back to the bar' : '\nClick: ' + (cb ? 'full page' : 'the playlist\nRight-click: full page')}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
+    const name = `<button type="button" class="ply-t" data-ply="${full ? '' : cb ? 'full' : 'list'}"${cb || full ? '' : ' aria-haspopup="menu"'} data-tip="${esc(t.title + ' — ' + t.artist + '\n' + rl)}${rl && !t.relTitle ? ' (its first release)' : ''}${PLY_WINDOW ? '' : full ? '\nRight-click: back to the bar' : '\nClick: ' + (cb ? 'full page' : 'the playlist\nRight-click: full page')}">${S.playerNo && plyNo(t) ? `<span class="ply-n">${esc(plyNo(t))}</span>` : ''}<span class="ply-line"><b>${esc(t.title)}</b><span class="ply-ar">· ${esc(t.artist)}</span></span>${rl ? `<span class="ply-rl">${esc(rl)}${ry ? ` · ${esc(ry)}` : ''}</span>` : ''}</button>`;
     // the top bar's cover: the release's front, else the release group's for a recording on none; a click opens it
     const covA = (href, what, tip) => cb
         ? `<button type="button" class="ply-cov" data-ply="full" aria-label="Full page" data-tip="${esc(tip + '\nClick: full page\nRight-click: copy “title - artist”')}" data-plycopy="${esc(t.title + ' - ' + t.artist)}"${what === 'release' ? ' data-relcov' : ''}>`
@@ -16698,7 +16706,7 @@ function plyDraw() {
     const prog = cb || full ? `<span class="ply-sk"><span class="ply-tm" data-tm="at">${dur(t.played || 0)}</span>${prog0}<span class="ply-tm" data-tm="len">${t.len ? dur(t.len) : ''}</span></span>` : prog0;
     const menu = `<button type="button" class="ply-b ply-lb${lb && t.ok != null ? ' sent' : ''}" data-ply="lb" aria-haspopup="menu" aria-label="Playing from ${esc(p.name)}" data-tip="Playing from ${esc(p.name)}${lb && t.ok != null ? '\nListen sent' : ''}\nClick: sources, ListenBrainz, stop${plySrcUrl(p) ? '\nRight-click: open on ' + esc(p.name) : ''}">${icon(p, 18)}</button>`;
     const v = +S.playerVol, vol = plyHasVol() ? `<span class="ply-vg"><button type="button" class="ply-b" data-ply="mute" aria-pressed="${!v}" aria-label="${v ? 'Mute' : 'Unmute'}" data-tip="${esc(plyVolTip(v))}" data-tip-place="left">${plyVolIc(v)}</button><span class="ply-vp"><b class="ply-vn">${v}</b><input type="range" class="ply-vol" min="0" max="100" step="1" value="${v}" style="--p:${v}%" aria-label="Volume"></span></span>` : '';
-    const unfull = full ? plyB('unfull', 'Back to the bar\nEsc') + `<button type="button" class="ply-b ply-down" data-ply="unfull" aria-label="Back to the bar" data-tip="Back to the bar">${SVG(PLY_I.down)}</button>` : '';
+    const unfull = full && !PLY_WINDOW ? plyB('unfull', 'Back to the bar\nEsc') + `<button type="button" class="ply-b ply-down" data-ply="unfull" aria-label="Back to the bar" data-tip="Back to the bar">${SVG(PLY_I.down)}</button>` : '';
     const html = cb
         ? `<span class="ply-z1">${cov}${name}<span class="ply-ra"></span></span><span class="ply-z2"><span class="ply-g">${nav}</span>${prog}</span><span class="ply-z3">${vol}${menu}${plyB('full', 'Full page\nThe player fills the tab')}</span>`
         : `<span class="ply-g">${nav}</span>${cov}${name}${prog}${vol}${full ? '<span class="ply-ra ply-rt"></span>' : ''}${menu}${unfull}`;
@@ -16727,9 +16735,10 @@ function plyWinList(root) {
         root.append(l);
     }
     // the header and the rows are redrawn only when they change, so the cover doesn't reload with every track
-    if (plyFull && !PLY_WINDOW) plyWlHead(l); else l.querySelector(':scope>.ply-top')?.remove();
+    const full = plyFull || PLY_WINDOW;
+    if (full) plyWlHead(l); else l.querySelector(':scope>.ply-top')?.remove();
     let at = l;
-    if (plyFull && !PLY_WINDOW) {
+    if (full) {
         at = root.querySelector('.ply-wh');
         if (!at) { at = document.createElement('div'); at.className = 'ply-wh'; l.before(at); }
     }
@@ -16935,7 +16944,7 @@ function plyQc(t, type) {
     const c = plyCollState(key, type);
     return `<span class="qc${c.on ? ' on' : ''}${c.ins.length ? ' in' : ''}${c.busy ? ' busy' : ''}" role="button" data-qc="${type}" data-qck="${key}" aria-label="Collect ${type === 'rel' ? 'release' : 'recording'}" data-colltip data-tip="${esc(c.tip)}">${SVG(PLY_I['c' + type])}${collBadge(c.ins.length)}</span>`;
 }
-const plyQcOn = () => plyFull && !PLY_WINDOW && !!ME;
+const plyQcOn = () => (plyFull || PLY_WINDOW) && !!ME;
 function plyQcPaint(key) {
     document.querySelectorAll('.qc[data-qck]').forEach(b => { if (b.dataset.qck !== key) return; const c = plyCollState(key, b.dataset.qc), h = SVG(PLY_I['c' + b.dataset.qc]) + collBadge(c.ins.length); b.classList.toggle('on', c.on); b.classList.toggle('in', c.ins.length > 0); b.classList.toggle('busy', c.busy); b.dataset.tip = c.tip; if (b._h !== h) { b._h = h; b.innerHTML = h; } });
 }

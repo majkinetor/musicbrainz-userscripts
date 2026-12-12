@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-12 17:32 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-12 17:51 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -999,7 +999,7 @@ On a phone, a tap on a cover never opens it in a new tab, because that happened 
 
 The source menu also has:
 
-- **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it.
+- **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it. The window is always the full page: the wide layout when it is wide, the phone layout when it is narrow. Its title names the playing track, so it is easy to find among the browser's windows.
 - **Load collection** and **Save playlist as collection**.
 - **Recent playlists…**: the last five queues. Each is named after its first release as "artist - title", or its first recording when it has no release. "+N" counts the other releases and recordings in it.
 

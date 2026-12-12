@@ -121,3 +121,26 @@ test.describe('tab player', () => {
     await expect(popup.locator(PLAYING)).toHaveCount(1);
   });
 });
+
+test('the window is the full page player: two columns when wide, the phone layout when narrow', { tag: '@sandbox' }, async ({ page, context, inject }) => {
+  await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
+  await page.goto('https://test.musicbrainz.org/');
+  await inject('event_horizon', { waitFor: '__ehPlayerTest' });
+  const opened = context.waitForEvent('page');
+  await page.evaluate(() => window.__ehPlayerTest.start(['First', 'Second'].map((title, i) => ({ key: '1-' + (i + 1), n: i + 1, title, rid: 'rec', artist: 'Artist', len: 100000, rel: 'rel', relTitle: 'Album', srcs: [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }] }))));
+  const popup = await opened;
+  await popup.waitForURL('**/?eh-player-window=1');
+  await inject('event_horizon', { target: popup, waitFor: '__ehPlayerTest' });
+  await popup.setViewportSize({ width: 1200, height: 800 });
+  await expect(popup.locator('html.eh-ply-full .ply-ctl.ply-f')).toHaveCount(1);
+  await expect(popup.locator('#eh-ply > .ply-wh')).toHaveCount(1);
+  await expect(popup.locator('[data-ply="unfull"]')).toHaveCount(0);
+  await expect(popup).toHaveTitle('First · Artist — Event Horizon');
+  // wide: the release head's column sits left of the playlist
+  const wide = await popup.evaluate(() => [document.querySelector('#eh-ply > .ply-wh').getBoundingClientRect().right, document.querySelector('#eh-ply > .ply-wl').getBoundingClientRect().left]);
+  expect(wide[0]).toBeLessThanOrEqual(wide[1]);
+  // narrow: one column, the playlist under the head
+  await popup.setViewportSize({ width: 500, height: 700 });
+  await expect.poll(() => popup.evaluate(() => document.querySelector('#eh-ply > .ply-wl').getBoundingClientRect().top >= document.querySelector('#eh-ply > .ply-wh').getBoundingClientRect().bottom)).toBe(true);
+  await popup.close();
+});
