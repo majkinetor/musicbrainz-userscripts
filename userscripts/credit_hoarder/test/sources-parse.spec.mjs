@@ -24,6 +24,19 @@ test("Qobuz, Tidal and remix credits parse into the engine's shape", { tag: '@un
       { name: 'Ralph Amarabem', roles: ['Composer', 'Lyricist'] },
   ]);
 
+  // #1199: Programming / Songwriter are roles, not part of the name; an unknown role
+  // after a known one is kept, so it's reported rather than dropped.
+  assert.deepEqual(parseQobuzCreditLine('SCXRPI, MainArtist, Producer - Jayla Yuko, Programming, Composer - Test, Songwriter - A B, Composer, Kazoo Wrangler'), [
+      { name: 'SCXRPI',     roles: ['MainArtist', 'Producer'] },
+      { name: 'Jayla Yuko', roles: ['Programming', 'Composer'] },
+      { name: 'Test',       roles: ['Songwriter'] },
+      { name: 'A B',        roles: ['Composer', 'Kazoo Wrangler'] },
+  ]);
+  const q1199 = qobuzToEngine([{ index: 1, credits: parseQobuzCreditLine('Jayla Yuko, Programming, Composer - A B, Composer, Kazoo Wrangler') }]);
+  assert.deepEqual(q1199.tracklistRels.map(r => `${r.linkType}:${r.artist.name}`).sort(),
+      ['composer:A B', 'composer:Jayla Yuko', 'programming:Jayla Yuko']);
+  assert.deepEqual(q1199.skipped, ['track 1: Kazoo Wrangler — A B']);
+
   // Entity decoding (track 2: Conjunto Ana N'gola arrives as N&#039;gola)
   assert.equal(decodeEntities('Conjunto Ana N&#039;gola &amp; Co'), "Conjunto Ana N'gola & Co");
 

@@ -54,7 +54,14 @@ export const QOBUZ_ROLE_MAP = {
     'Author':              { target: 'work',      rel: 'lyricist' },
     'ComposerLyricist':    { target: 'work',      rel: 'writer' },
     'Writer':              { target: 'work',      rel: 'writer' },
+    'Songwriter':          { target: 'work',      rel: 'writer' },   // #1199
     'Arranger':            { target: 'work',      rel: 'arranger' },
+    // #1199: an unknown role glued itself onto the name ("Jayla Yuko, Programming").
+    'Programming':         { target: 'recording', rel: 'programming' },
+    'Programmer':          { target: 'recording', rel: 'programming' },
+    'Executive Producer':  { target: 'release',   rel: 'producer', attributes: ['executive'] },   // release level, as #221
+    'ExecutiveProducer':   { target: 'release',   rel: 'producer', attributes: ['executive'] },
+    'Additional Producer': { target: 'recording', rel: 'producer', attributes: ['additional'] },
     'Performance Arranger':{ target: 'recording', rel: 'arranger' },
     'Producer':            { target: 'recording', rel: 'producer' },
     'Co-Producer':         { target: 'recording', rel: 'producer' },
@@ -157,7 +164,9 @@ export function parseQobuzCreditLine(line) {
             continue;
         }
         const name  = tokens.slice(0, firstRole).join(', ');
-        const roles = tokens.slice(firstRole).filter(isQobuzRole);
+        // #1199: an unknown token after a known role is kept, so qobuzToEngine
+        // reports it ("Not imported") rather than it vanishing silently.
+        const roles = tokens.slice(firstRole);
         if (name) out.push({ name, roles });
         else if (out.length) out[out.length - 1].roles.push(...roles); // role-only segment continues previous credit
     }
