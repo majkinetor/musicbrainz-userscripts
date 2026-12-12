@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.11.170424
+// @version      2026.12.12.144751
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -4932,6 +4932,7 @@
     }
     setTimeout(() => { document.addEventListener('mousedown', onPopDown, true); document.addEventListener('keydown', onPopKey, true); }, 0);
   }
+  let gtAutoMatched = false;
   function injectCloneButton() {
     const content = document.getElementById('content'); if (!content) return false;
     if (content.querySelector('.gt-toolbar')) { gtApplyHelp(); gtApplyBatch(); gtApplyUncollapse(); return true; }
@@ -4978,7 +4979,8 @@
     if (ch) ch.after(bar); else content.insertBefore(bar, tabs ? tabs.nextSibling : content.firstChild);
     gtApplyHelp(); gtApplyBatch(); gtApplyUncollapse();
     // #372 auto-open + match — but skip it when every recording already has a work (nothing to do)
-    if (gtAutoMatch) setTimeout(() => { try { if (wmRecordings().some(r => !r.hasWorkOnPage)) openWorkMatch(true); } catch (e) {} }, 500);   // "Auto-match on start" opens AND runs, regardless of the per-open toggle
+    // once per page: a toolbar put back after something removed it doesn't open the matcher again
+    if (gtAutoMatch && !gtAutoMatched && (gtAutoMatched = true)) setTimeout(() => { try { if (wmRecordings().some(r => !r.hasWorkOnPage)) openWorkMatch(true); } catch (e) {} }, 500);   // "Auto-match on start" opens AND runs, regardless of the per-open toggle
     return true;
   }
 
@@ -10917,6 +10919,33 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     }, 800);
   }
 
+  // #1193: the toolbar waits for MusicBrainz's relationship editor (#release-rels), which renders only
+  // after the page's own scripts and its /ws/js/type-info requests. It used to poll 40 times, 500 ms
+  // apart, and then give up without a word: on a slow MusicBrainz the editor came after 20 s and the
+  // toolbar never did. It now waits as long as the editor takes, says so in the log when it's slow,
+  // and puts the toolbar back if a re-render of the page removes it.
+  function gtWatchToolbar() {
+    const t0 = performance.now(), ms = () => Math.round(performance.now() - t0);
+    let mounted = false, slowTimer = 0, pending = false;
+    const check = () => {
+      pending = false;
+      if (mounted) {   // shown: only notice it going, the rest of the page's changes cost a lookup
+        if (document.querySelector('#content > .gt-toolbar')) return;
+        mounted = false;
+        LOG().info('toolbar: removed by the page, showing it again');
+      }
+      let ok = false;
+      try { ok = injectCloneButton(); } catch (e) { LOG().error('toolbar: could not build it — ' + (e && e.message || e)); obs.disconnect(); return; }
+      if (ok) { mounted = true; clearTimeout(slowTimer); LOG().info(`toolbar: shown (+${ms()}ms)`); }
+    };
+    const obs = new MutationObserver(() => { if (!pending) { pending = true; requestAnimationFrame(check); } });
+    obs.observe(document.body, { childList: true, subtree: true });
+    slowTimer = setTimeout(() => {
+      if (!mounted) LOG().warn("toolbar: MusicBrainz's relationship editor hasn't rendered after 20 s; still waiting (a slow MusicBrainz, or a page that failed to load)");
+    }, 20000);
+    check();
+  }
+
   // ── boot ────────────────────────────────────────────────────────────────
   function boot() {
     injectStyle();
@@ -10927,7 +10956,7 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
     document.body.addEventListener('mouseout', onOut);
     document.body.addEventListener('mouseover', hintControls, true);
     mbuTipOn('#content :is(' + GT_RC_ALL + ')', c => { const s = gtRcTip(c); return s ? mbuTipText(s) : null; });
-    let tries = 0; (function tryInject() { if (injectCloneButton() || tries++ > 40) return; setTimeout(tryInject, 500); })();
+    gtWatchToolbar();
     try { W.__groupTherapy = { VERSION, fmtBadges, badgeInk, FMT_FAMILY, collect, removeButtons, highlightPage, recordingRels, recordingEntity, copyCredits, checkedDestinations, openCopyMenu, removeSourceRels, rowForRecording, fetchReleaseRels, injectCloneButton, openCopyFromPopover, workEntity, workCreditRels, openWorkMenu, mediumFormatOf, formatExcludeRolesFor, RE, replacementRoles, replaceRole, replaceRoleMenuItems, allowedAttrChoices, setRelAttrs, setCredit, relEnds, openRolePicker,
       // #522 text parser
       txpTokenize, txpCompile, txpExpand, linkTypesForPair, openTextParser, closeTextParser,
