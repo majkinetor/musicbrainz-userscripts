@@ -282,6 +282,7 @@ export async function getSourceUrlsForRelease(mbid) {
             const urlRels = rels.filter(r => r.target?.href_url);
             log.info(`Sources: MusicBrainz returned ${rels.length} relationship(s) for this release, ${urlRels.length} of them url(s)`);
             _lastLinkCount = urlRels.length;
+            _lastLinkHosts = [...new Set(urlRels.map(r => { try { return new URL(r.target.href_url, 'https://x').hostname.replace(/^www\./, ''); } catch (e) { return ''; } }).filter(Boolean))];
             // MB's rel hrefs are protocol-relative (`//tidal.com/…`) —
             // absolutize so logs / edit notes / tab-opens get a real URL.
             const abs  = u => u && u.startsWith('//') ? 'https:' + u : u;
@@ -308,7 +309,9 @@ export async function getSourceUrlsForRelease(mbid) {
  * with no import sources and a release whose probe failed produced the same
  * (silent) outcome, which is what made the missing toolbar undiagnosable.
  */
-let _lastLinkCount = 0;
+let _lastLinkCount = 0, _lastLinkHosts = [];
+// the release's links, as the probe saw them: what the no-source mark says it found (#1193)
+export const lastLinks = () => ({ count: _lastLinkCount, hosts: _lastLinkHosts.slice() });
 export function logSourceProbe(sources, urlCount) {
     const found = Object.entries(sources || {}).filter(([, v]) => v);
     // ⚠ #531 (majkinetor: "Not sure why it says 6 links"): the caller used to
