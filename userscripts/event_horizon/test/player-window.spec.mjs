@@ -92,8 +92,31 @@ test('separate player survives its opening tab and another tab controls it', { t
   expect(await other.evaluate(() => window.__ehPlayerTest.inWindow())).toBe(false);
 });
 
-test.describe('tab player', () => {
+test.describe('tab player, Keep sound in its tab', () => {
   test.use({ gm: { name: 'Event Horizon', persist: 'tabs', values: { view: { on: true, player: true }, plyWin: false } } });
+  test('a play in a second tab starts in the tab already playing', { tag: '@sandbox' }, async ({ page, context, inject }) => {
+    await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
+    await page.goto('https://test.musicbrainz.org/');
+    await inject('event_horizon', { waitFor: '__ehPlayerTest' });
+    const other = await context.newPage();
+    await other.goto('https://test.musicbrainz.org/');
+    await inject('event_horizon', { target: other, waitFor: '__ehPlayerTest' });
+    const rel = (id, title) => ({ id, title, ac: [{ name: 'Artist' }], media: [{ tracks: [{ n: 1, title, rid: 'rec-' + id, lenMs: 100000, links: [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }] }] }] });
+    await page.evaluate(r => window.__ehPlayerTest.startRelease(r), rel('rel1', 'First'));
+    await expect(page.locator('#eh-ply iframe')).toHaveCount(1);
+    await expect.poll(() => other.evaluate(() => window.__ehPlayerTest.remote())).toBe(true);
+    await other.evaluate(r => window.__ehPlayerTest.startRelease(r), rel('rel2', 'Second'));
+    await expect.poll(() => page.evaluate(() => window.__ehPlayerTest.state().q[0]?.title)).toBe('Second');
+    await expect(page.locator('#eh-ply iframe')).toHaveCount(1);
+    await expect(other.locator('#eh-ply iframe')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__ehPlayerTest.remote())).toBe(false);
+    await expect.poll(() => other.evaluate(() => window.__ehPlayerTest.remote())).toBe(true);
+    await expect.poll(() => other.evaluate(() => window.__ehPlayerTest.state().q[0]?.title)).toBe('Second');
+  });
+});
+
+test.describe('tab player', () => {
+  test.use({ gm: { name: 'Event Horizon', persist: 'tabs', values: { view: { on: true, player: true, playerKeepTab: false }, plyWin: false } } });
   test('starting playback in a second tab stops the first', { tag: '@sandbox' }, async ({ page, context, inject }) => {
     await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
     await page.goto('https://test.musicbrainz.org/');

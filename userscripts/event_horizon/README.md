@@ -102,6 +102,8 @@ On a phone, the full page has a top row with the down arrow on the left, and the
 
 On a phone, a tap on a cover never opens it in a new tab, because that happened by accident too often.
 
+With several MusicBrainz tabs open, one plays and the others control it. A play in another tab starts its queue in the tab that plays, so one tab can stay your player. Turn off **Keep sound in its tab** to have the tab you play in take over instead.
+
 The source menu also has:
 
 - **Open in window**: the player moves to a pop-up, so playback survives reloading or closing a tab. **Back to tab** returns it. The window is always the full page: the wide layout when it is wide, the phone layout when it is narrow. Its title names the playing track, so it is easy to find among the browser's windows.
@@ -251,6 +253,7 @@ Right-click the corner icon.
 | Player → Show cover                   | on                                                          | the playing track's cover, in the top bar                            |
 | Player → Show track number            | off                                                         | the playing track's number on its release                            |
 | Player → Left click                   | Replace queue                                               | replace the queue or add to it                                       |
+| Player → Keep sound in its tab        | on                                                          | a play in another tab starts in the tab that plays                   |
 | Player → Crossfade                    | 5 s                                                         | **Off** for none                                                     |
 | Player → Sources                      | as in [Player sources](#player-sources)                     | which plays first; a click turns one off                             |
 | Player → Collection playlist limit    | 1000                                                        | most tracks taken from a collection                                  |

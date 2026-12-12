@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.12.183154
+// @version      2026.12.12.235344
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -5575,7 +5575,7 @@ S.fxCur = ''; // the effect preset being worked on: Save writes a change into it
 S.colW = {}; // the widths dragged in a table, by section; the title takes what they leave, and none means the table fits itself
 S.colPick = {}; // the tables' column choice, by section: { order, off }; none is the usual table
 S.pending = false; // MusicBrainz's grey mark on what has edits open; takes one more request per page
-VIEW.push('player', 'playerPlace', 'playerCover', 'playerNo', 'playerClick', 'playerRepeat', 'playerShuffle', 'playerLb', 'playerScrobble', 'playerLoved', 'playerHated', 'playerVideo', 'playerVol', 'playerMax', 'playerFade', 'playerSrc', 'playerSrcOff');
+VIEW.push('player', 'playerPlace', 'playerCover', 'playerNo', 'playerClick', 'playerRepeat', 'playerShuffle', 'playerLb', 'playerScrobble', 'playerLoved', 'playerHated', 'playerVideo', 'playerVol', 'playerMax', 'playerFade', 'playerSrc', 'playerSrcOff', 'playerKeepTab');
 S.player = true; // the play buttons on a release's tracks, and the player they start
 S.playerPlace = 'bar'; // where the player shows: 'bar' at the bottom, 'chip' at the top right
 S.playerCover = true; // the top bar's player shows the playing track's cover before its title
@@ -5592,6 +5592,7 @@ S.playerFade = 5; // seconds of crossfade from one track into the next; 0 is off
 S.playerSrc = ['bandcamp', 'ytmusic', 'spotify', 'youtube', 'apple', 'tidal', 'deezer', 'amazonmusic', 'soundcloud', 'archive']; // which source a track plays from first, when it has several (majkinetor)
 S.playerSrcOff = []; // the sources the player never uses
 S.playerVideo = false; // YouTube's video stays hidden until the menu's Show the video turns it on
+S.playerKeepTab = true; // a tab already playing keeps the sound: a play in another tab starts there, and that tab stays its remote
 S.playerScrobble = false; // what the player plays goes to ListenBrainz as listens, under the token kept apart in 'lbToken'
 // collection markers (#1182): on, the lighter marker for other releases of a group, and the collections left out
 VIEW.push('collOff', 'collMarks', 'collRg', 'collEvery'); S.collOff = []; S.collMarks = true; S.collRg = true; S.collEvery = 7;
@@ -15322,11 +15323,25 @@ function plyWindowStart(q, i, want, made, rnd) {
     if (!plyRemote && ply.i >= 0) plyClose();
     plyHostId = ''; plyGone = 0;
     plySend({ type: 'claim', id: PLY_ID, place: 'window', replace: fresh });
+    plyStartSend('', q, i, want, made, rnd, 'The player window did not start');
+}
+// a start for the window (to: '') or for the tab playing (to: its id), sent again until it answers
+function plyStartSend(to, q, i, want, made, rnd, fail) {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2);
-    plyPending = { type: 'start', id, q, i, rnd: !!rnd, want: want || '', pref: want || ply.pref, made: made || Date.now() };
+    plyPending = { type: 'start', id, to, q, i, rnd: !!rnd, want: want || '', pref: want || ply.pref, made: made || Date.now() };
     plySend(plyPending);
     let n = 0;
-    const iv = setInterval(() => { if (!plyPending || plyPending.id !== id) { clearInterval(iv); return; } if (++n > 30) { clearInterval(iv); plyPending = null; toast('The player window did not start'); return; } plySend(plyPending); }, 500);
+    const iv = setInterval(() => { if (!plyPending || plyPending.id !== id) { clearInterval(iv); return; } if (++n > 30) { clearInterval(iv); plyPending = null; toast(fail); return; } plySend(plyPending); }, 500);
+}
+// Keep sound in its tab: read from what is saved, as shuffle is, since it may have changed in another tab since this page loaded
+const plyKeepOn = () => { try { const v = GM_getValue('view', null); if (v && 'playerKeepTab' in v) return !!v.playerKeepTab; } catch (e) {} return !!S.playerKeepTab; };
+// a play in a tab that mirrors another tab's player starts there, when Keep sound in its tab is on; this tab stays its remote
+function plyKeepTab(q, i, want, made, rnd) {
+    if (PLY_WINDOW || !plyRemote || plyHostWin || !plyHostId || plyGone || !plyKeepOn()) return false;
+    PLOG.info('starts in the tab that plays', q.length + ' tracks');
+    plyCollStop();
+    plyStartSend(plyHostId, q, i, want, made, rnd, 'The playing tab did not start the playlist');
+    return true;
 }
 const plyControl = (action, value) => plySend({ type: 'control', action, value });
 // once the player moves to its window, every play starts there until Back to tab brings it back
@@ -15370,8 +15385,12 @@ if (PLY_BUS) {
         }
         if (PLY_WINDOW || plyHost()) {
             if (m.type === 'hello') { plyPublish(); if (!PLY_WINDOW) plySend({ type: 'tab-active', id: PLY_ID }); return; }
-            if (PLY_WINDOW && m.type === 'start' && Array.isArray(m.q) && Number.isInteger(m.i)) {
-                if (!seen.has(m.id)) { seen.add(m.id); if (seen.size > 100) seen.delete(seen.values().next().value); plyMade = m.made || Date.now(); ply.q = m.q; ply.pref = m.pref || ''; plyGo(m.rnd ? plyFirst(m.q.length) : m.i, m.want); }
+            if (m.type === 'start' && (PLY_WINDOW ? !m.to : m.to === PLY_ID) && Array.isArray(m.q) && Number.isInteger(m.i)) {
+                if (!seen.has(m.id)) {
+                    seen.add(m.id); if (seen.size > 100) seen.delete(seen.values().next().value);
+                    if (!PLY_WINDOW) { PLOG.info('another tab starts a playlist here', m.q.length + ' tracks'); plyCollStop(); }
+                    plyMade = m.made || Date.now(); ply.q = m.q; ply.pref = m.pref || ''; plyGo(m.rnd ? plyFirst(m.q.length) : m.i, m.want);
+                }
                 plySend({ type: 'started', id: m.id }); plyPublish(); return;
             }
             if (m.type === 'control') {
@@ -15628,6 +15647,7 @@ function plyStart(r, key, want) {
     if (!key && !ok(q[start])) { const ks = q.map((t, k) => k).filter(k => ok(q[k])); if (ks.length) start = plyShufOn() ? ks[Math.floor(Math.random() * ks.length)] : ks[0]; }
     plyArchive();
     if (plyInWin() && !PLY_WINDOW) { plyWindowStart(q, start, want, 0, !key); return; }
+    if (plyKeepTab(q, start, want, 0, false)) return;
     plyCollStop();
     if (plyRemote) { plyControl('close'); plyRemote = false; }
     if (!PLY_WINDOW) plySend({ type: 'claim', id: PLY_ID, place: 'tab' });
@@ -15864,6 +15884,7 @@ async function plyCollection(id, ent, only, append, list) {
             if (!append) plyArchive();
             if (append) plyAppend(part);
             else if (plyInWin() && !PLY_WINDOW) plyWindowStart(part, plyFirst(part.length), '', 0, true);
+            else if (plyKeepTab(part, 0, '', 0, true)) { /* the tab that plays starts it */ }
             else { if (plyRemote) { plyControl('close'); plyRemote = false; } if (!PLY_WINDOW) plySend({ type: 'claim', id: PLY_ID, place: 'tab' }); plyMade = Date.now(); ply.q = part; plyGo(plyFirst(part.length)); }
             my = plyCollGen; plyCollectionBusy = true;   // its own start replaced the playlist, which stops nothing of its own
         } else if (plyRemote && !PLY_WINDOW) plyControl('append', part);
@@ -16022,6 +16043,7 @@ function plyRestore(n) {
     plyArchive();
     PLOG.info('playlist restored', plyStamp(v.made), v.q.length);
     if ((plyInWin() || (plyRemote && plyHostWin)) && !PLY_WINDOW) { plyWindowStart(v.q, i, v.src, v.made); return; }
+    if (plyKeepTab(v.q, i, v.src, v.made, false)) return;
     plyCollStop();
     if (plyRemote) { plyControl('close'); plyRemote = false; }
     if (!PLY_WINDOW) plySend({ type: 'claim', id: PLY_ID, place: 'tab' });
@@ -17404,6 +17426,7 @@ function plyRec(g, eds, append = false) {
     if (append) { plyAppend(q); return; }
     plyArchive();
     if (plyInWin() && !PLY_WINDOW) { plyWindowStart(q, 0); return; }
+    if (plyKeepTab(q, 0, '', 0, false)) return;
     plyCollStop();
     if (plyRemote) { plyControl('close'); plyRemote = false; }
     if (!PLY_WINDOW) plySend({ type: 'claim', id: PLY_ID, place: 'tab' });
@@ -18167,6 +18190,7 @@ async function plyLovedPlay() {
     PLOG.info('plays the loved tracks', q.length, 'without links yet', q.filter(t => t.lazy).length);
     plyArchive();
     if (plyInWin() && !PLY_WINDOW) { plyWindowStart(q, plyFirst(q.length), '', 0, true); return; }
+    if (plyKeepTab(q, 0, '', 0, true)) { toast('Loved tracks: ' + q.length); return; }
     plyCollStop();
     if (plyRemote) { plyControl('close'); plyRemote = false; }
     if (!PLY_WINDOW) plySend({ type: 'claim', id: PLY_ID, place: 'tab' });
@@ -21453,6 +21477,7 @@ function cfgBody() {
             + ckRow('playerCover', 'Show cover', 'The playing track\'s cover before its title, when the player is in the top bar\nClick it: open the release')
             + ckRow('playerNo', 'Show track number', 'The playing track\'s number on its release, before its title. A recording without a release has none')
             + row('Left click', [['replace', 'Replace queue'], ['append', 'Add to queue']].map(([v, l]) => chip('playerClick', v, S.playerClick === v, l)).join(''), 'Right-click does the other action')
+            + ckRow('playerKeepTab', 'Keep sound in its tab', 'A tab already playing keeps the sound\nPlay in another tab starts the new playlist there, and that tab stays its remote\nOff: the tab you play in takes the sound')
             + row('Crossfade', [[0, 'Off'], [1, '1 s'], [2, '2 s'], [3, '3 s'], [5, '5 s'], [8, '8 s']].map(([n, l]) => chip('playerFade', n, S.playerFade === n, l)).join(''), 'Fades one track into the next\nFrom one SoundCloud track into another, the next starts without a fade')
             + row('Sources', plyOrder().map(k => { const off = S.playerSrcOff.includes(k), i = plyOrder().filter(x => !S.playerSrcOff.includes(x)).indexOf(k); return `<button type="button" class="chip p" data-g="plySrc" data-k="${k}" aria-pressed="${!off}" data-tip="${off ? 'Not used' : i ? 'Tried ' + (i + 1) + (i === 1 ? 'nd' : i === 2 ? 'rd' : 'th') : 'Played first'}\nClick to ${off ? 'use' : 'turn off'}, drag to reorder">${icon({ key: k, name: PLY_NAME[k] }, 16)}${esc(PLY_NAME[k])}${off ? '' : `<span class="ord">${i + 1}</span>`}</button>`; }).join(''), 'Which source a track plays from, when it has several')
             + row('Collection playlist limit', [100, 500, 1000, 5000].map(n => chip('playerMax', n, S.playerMax === n, String(n))).join(''), 'Maximum tracks loaded into the playlist from a collection')
@@ -21733,7 +21758,7 @@ function cfgWire(panel, b, body) {
             else if (g === 'factOff') { const [kd, fk] = k.split(':'); S.factOff = { ...S.factOff, [kd]: toggle(S.factOff[kd] || [], fk) }; }
             else if (g === 'extra') S.extras = toggle(S.extras, k);
             else if (g === 'prov') { S.prov = toggle(S.prov, k); plFollow(); }
-            else if (g === 'plNames' || g === 'plHover' || g === 'trackStripe' || g === 'discPl' || g === 'arAuto' || g === 'menuTitles' || g === 'keysOn' || g === 'cfgFade' || g === 'player' || g === 'playerLb' || g === 'playerCover' || g === 'playerNo' || g === 'playerScrobble') S[g] = !S[g];
+            else if (g === 'plNames' || g === 'plHover' || g === 'trackStripe' || g === 'discPl' || g === 'arAuto' || g === 'menuTitles' || g === 'keysOn' || g === 'cfgFade' || g === 'player' || g === 'playerLb' || g === 'playerCover' || g === 'playerNo' || g === 'playerScrobble' || g === 'playerKeepTab') S[g] = !S[g];
             else if (g === 'playerPlace') S.playerPlace = k;
             else if (g === 'playerClick') S.playerClick = k;
             else if (g === 'playerMax') S.playerMax = +k;
