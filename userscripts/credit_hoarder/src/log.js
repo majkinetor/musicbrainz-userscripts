@@ -102,7 +102,7 @@ function _emit(sev, msg, cat, pre) {
     } else _write(sev, text, cat, pre);
     // the bar's status line shows the latest line while an import runs (#118)
     if (sev === 'debug' || pre) return;
-    const bar = document.querySelector('.discogs-bar');
+    const bar = typeof document !== 'undefined' ? document.querySelector('.discogs-bar') : null;
     if (bar?._setProgress) bar._setProgress(null, text.substring(0, 120));
 }
 

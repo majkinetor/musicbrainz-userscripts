@@ -66,7 +66,7 @@ test('"+ alias" appears after a manual pick, opens the form, and turns to "✓ a
   await page.waitForSelector('.discogs-bar', { timeout: 30000 });
 
   await page.click('.discogs-src-ico[data-src="Discogs"]').catch(() => page.click('.discogs-src-ico'));
-  await page.waitForFunction(() => /Preflight done/.test(document.body.textContent), null, { timeout: 180000 });   // the log's line, open or closed (its state is saved)
+  await page.waitForFunction(() => Object.values(window.__mbuLogs || {}).some(l => /Preflight done/.test(l.markdown())), null, { timeout: 180000 });   // the shared log's line (#1200)
   await page.waitForFunction(() => [...document.querySelectorAll('tbody tr')].some(x => [...x.querySelectorAll('a,span')].some(a => a.textContent.trim() === 'George & Ira Gershwin')), null, { timeout: 30000 });
   // a manual pick cached by an earlier run shows no "+ alias" (its aliases are unknown)
   const cached = await page.evaluate(() => {
