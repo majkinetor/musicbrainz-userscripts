@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.12.131658
+// @version      2026.12.12.145720
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15020,7 +15020,10 @@ function secRail(app) {
 let pinIo = null, pinRo = null, pinAlign = null, pinSync = null;
 function pinMake(bar) {
     if (bar) return bar;
-    bar = document.createElement('div'); bar.id = 'eh-pin'; bar.innerHTML = '<div class="kicker label"></div>'; document.body.appendChild(bar);
+    bar = document.createElement('div'); bar.id = 'eh-pin'; bar.innerHTML = '<div class="kicker label"></div>';
+    // in the viewer's own body: a page that finished drawing after the switch to MusicBrainz's page put the bar
+    // in MusicBrainz's, where it showed as a bare picture under the footer (a label's logo)
+    (ehBody || document.body).appendChild(bar);
     // too narrow for every button (a phone), the release group's link and count go first, so Event Horizon's own stays on screen
     const k = bar.firstChild, fit = () => { bar.classList.remove('rg-off'); if (k.scrollWidth > k.clientWidth + 1) bar.classList.add('rg-off'); };
     new ResizeObserver(fit).observe(k); new MutationObserver(fit).observe(k, { childList: true, subtree: true });
