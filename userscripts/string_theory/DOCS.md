@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-12 18:32 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-12 20:05 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1972,6 +1972,7 @@ Fusion opens empty. **Ctrl+click** or **middle-click** its corner icon for the a
 | Release          | the release, its recordings, its release group, its artists             |
 | Release group    | the release group, its recordings, its releases, its artists            |
 | Recording        | the recording, its artists                                              |
+| Work             | the work, its recordings                                                |
 | Artist, any tab  | the artist, its recordings, its works, its releases, its release groups |
 | Any other entity | that entity                                                             |
 
@@ -1982,6 +1983,7 @@ Recordings come into the pool as follows:
 | Release         | its recordings; *Load recordings from RG edition* adds another edition |
 | Release group   | the recordings of every release in the group                           |
 | Recording       | that recording                                                         |
+| Work            | every recording of the work (up to 2000)                               |
 | Artist, any tab | the artist's entire catalogue, not just the visible page (up to 2000)  |
 
 **+** in the pool's header opens a field across it: paste a recording, release or release-group MBID or URL there to add it.

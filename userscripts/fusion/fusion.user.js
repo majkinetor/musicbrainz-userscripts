@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fusion
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.11.170424
+// @version      2026.12.12.200552
 // @description  Merge-recordings assistant for MusicBrainz: gather a pool of candidate recordings from a release / release group / recording page (or paste any MBID/URL), auto-match them into merge groups by ISRC / AcoustID / length / title+artist, review and adjust the groups, then submit the merges directly in the background — no MB merge page involved.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPkZ1c2lvbjwvdGl0bGU+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTE4NGY4IiBzdHJva2Utd2lkdGg9IjUuNSI+CiAgICA8ZWxsaXBzZSBjeD0iNjQiIGN5PSI2NCIgcng9IjUyIiByeT0iMjIiLz4KICAgIDxlbGxpcHNlIGN4PSI2NCIgY3k9IjY0IiByeD0iNTIiIHJ5PSIyMiIgdHJhbnNmb3JtPSJyb3RhdGUoNjAgNjQgNjQpIi8+CiAgICA8ZWxsaXBzZSBjeD0iNjQiIGN5PSI2NCIgcng9IjUyIiByeT0iMjIiIHRyYW5zZm9ybT0icm90YXRlKDEyMCA2NCA2NCkiLz4KICA8L2c+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMTEiIGZpbGw9IiM3YzRkZmYiLz4KPC9zdmc+Cg==
@@ -38,6 +38,7 @@ function detectScope() {
     let m = p.match(/^\/release\/([0-9a-fA-F-]{36})\/?$/); if (m) return { type: 'release', mbid: m[1].toLowerCase() };
     m = p.match(/^\/release-group\/([0-9a-fA-F-]{36})\/?$/); if (m) return { type: 'release-group', mbid: m[1].toLowerCase() };
     m = p.match(/^\/recording\/([0-9a-fA-F-]{36})\/?$/); if (m) return { type: 'recording', mbid: m[1].toLowerCase() };
+    m = p.match(/^\/work\/([0-9a-fA-F-]{36})\/?$/); if (m) return { type: 'work', mbid: m[1].toLowerCase() };   // #1198: the work's recordings
     m = p.match(/^\/artist\/([0-9a-fA-F-]{36})(?:\/(?:recordings|works|releases|release-groups|events|relationships|aliases|details|tags|ratings))?\/?$/); if (m) return { type: 'artist-recordings', mbid: m[1].toLowerCase() };   // #908: any of the artist's tabs
     return null;
 }
@@ -1532,6 +1533,17 @@ async function fetchArtistRecordings(artistMbid, onPage) {
     await enrichReleasesFromSearch('arid:' + artistMbid, recordings);
     backfillMissingReleases(recordings).catch(e => Log.warn('Release backfill failed: ' + e.message));
     return { artist, recordings, total };
+}
+// #1198: a work's recordings, browsed from the database (the work page lists them too, but paged); the
+// search index has no work field, so their release lists come from it by recording id, 40 per query,
+// and what it misses is filled in per recording in the background, as for an artist
+async function fetchWorkRecordings(workMbid, onPage) {
+    const meta = await wsGet('/ws/2/work/' + workMbid + '?fmt=json');
+    const work = meta ? { gid: meta.id, title: meta.title } : null;
+    const { recordings, total } = await fetchRecordingsByBrowse('work=' + workMbid, 'Work seed', onPage);
+    for (let i = 0; i < recordings.length; i += 40) await enrichReleasesFromSearch('rid:(' + recordings.slice(i, i + 40).map(r => r.gid).join(' OR ') + ')', recordings.slice(i, i + 40));
+    backfillMissingReleases(recordings).catch(e => Log.warn('Release backfill failed: ' + e.message));
+    return { work, recordings, total };
 }
 // MB's own merge checkboxes on an artist-recordings page carry the internal
 // numeric id Fusion would otherwise fetch one /ws/js/entity call at a time.
@@ -7152,6 +7164,12 @@ async function seedFromScope() {
         if (rec) addToPool(rec);
         setScopeLabel(rec ? ('Recording: "' + rec.title + '"') : 'Recording');
         if (rec) enrichPoolInBackground([rec]);
+    } else if (SCOPE.type === 'work') {
+        const { work, recordings, total } = await fetchWorkRecordings(SCOPE.mbid, seedPageProgress);
+        recordings.forEach(r => addToPool(r));
+        setScopeLabel('Work: ' + (work ? '"' + work.title + '"' : SCOPE.mbid)
+            + ' — ' + recordings.length + (Number.isFinite(total) && total > recordings.length ? ' of ' + total : '') + ' recording(s)');
+        enrichPoolInBackground(recordings);
     } else if (SCOPE.type === 'artist-recordings') {
         harvestInternalIdsFromPage();   // free ids from the visible page, independent of seeding
         const { artist, recordings, total } = await fetchArtistRecordings(SCOPE.mbid, seedPageProgress);
@@ -7587,6 +7605,7 @@ function addMenuOptions() {
     if (sc && sc.type === 'release') return { gid: sc.mbid, o: [['release', 'This release', 1], ['recording', 'Its recordings', 0], ['release-group', 'Its release group', 0], ['artist', 'Its album artists', 0]] };
     if (sc && sc.type === 'release-group') return { gid: sc.mbid, o: [['release-group', 'This release group', 1], ['recording', 'Recordings of its releases', 0], ['release', 'Its releases', 0], ['artist', 'Its artists', 0]] };
     if (sc && sc.type === 'recording') return { gid: sc.mbid, o: [['recording', 'This recording', 1], ['artist', 'Its artists', 0]] };
+    if (sc && sc.type === 'work') return { gid: sc.mbid, o: [['work', 'This work', 1], ['recording', 'Its recordings', 0]] };
     if (sc && sc.type === 'artist-recordings') return { gid: sc.mbid, o: [['artist', 'This artist', 1], ['recording', 'Its recordings', 0], ['work', 'Its works', 0], ['release', 'Its releases', 0], ['release-group', 'Its release groups', 0]] };
     if (m) { const t = m[1].toLowerCase(); return { gid: m[2].toLowerCase(), o: [[t, 'This ' + emOne(t), 1]] }; }
     return { gid: null, o: [] };
@@ -8025,7 +8044,7 @@ function openEntities(type) {
 function fsPaletteCommands() {
     const out = [], sc = detectScope();
     for (const [k, l] of EM_ALL) {
-        if (k === 'recording' && !sc) continue;   // the recording board belongs to a release, release group, recording or artist page
+        if (k === 'recording' && !sc) continue;   // the recording board belongs to a release, release group, recording, work or artist page
         const n = poolCount(k);
         out.push({ id: 'open:' + k, label: 'Open ' + l.toLowerCase(), hint: n ? n + ' to merge' : '', run: () => openPool(k) });
     }
@@ -8052,7 +8071,7 @@ function fsPaletteCommands() {
 }
 try { (window.__mbuPalette = window.__mbuPalette || {}).Fusion = fsPaletteCommands; } catch (e) { /* no palette */ }
 function boot() {
-    Log.info('Fusion v' + VERSION + ' — startup on ' + location.pathname);
+    Log.info('Startup on ' + location.href);
     ensureLauncher();
     // reopen the log window if it was left open (same as apollo_editor #283)
     setTimeout(() => { try { Log.reopen(); } catch (e) {} }, 800);   // #283 reopen the log if it was left open
