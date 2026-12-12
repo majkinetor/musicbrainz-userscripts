@@ -62,17 +62,25 @@ function stNewsUnread(v) {
 // Each answer is kept with its ETag and asked for again conditionally: a 304 costs nothing.
 var ST_NEWS_ETAG = 'stNewsEtag', stNewsWhy = '';
 function stNewsHead(head, name) { var m = new RegExp('^' + name + ':\\s*(.+)$', 'im').exec(head || ''); return m ? m[1].trim() : ''; }
-// why a request failed, in words: a spent rate limit says when it resets
-function stNewsFail(status, head) {
+// why a request failed, in words: a spent rate limit says when it resets. A call the userscript manager
+// refused (#1193: Tampermonkey's "URL is not permitted", a domain once answered "forbid") never left the
+// browser, so it says so and names the host, rather than calling the site, or GitHub, unreachable.
+function stNewsFail(status, head, url, err) {
+  var host = ''; try { host = new URL(url).hostname; } catch (e) { /* no url */ }
+  var who = host === 'api.github.com' ? 'GitHub' : host || 'GitHub';
+  if (!status && /refused|not permitted|forbidden|blacklist|blocked/i.test(err || '')) {
+    var mgr = ''; try { mgr = GM_info.scriptHandler || ''; } catch (e) { /* no GM_info */ }
+    return (mgr || 'The userscript manager') + ' blocked ' + (host || 'the request') + ' (its settings for this script)';
+  }
   var reset = +stNewsHead(head, 'x-ratelimit-reset');
   if ((status === 403 || status === 429) && (stNewsHead(head, 'x-ratelimit-remaining') === '0' || reset)) {
     return reset ? 'GitHub limit reached, try after ' + new Date(reset * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'GitHub limit reached';
   }
-  return status ? 'GitHub answered ' + status : 'GitHub is unreachable';
+  return status ? who + ' answered ' + status : who + ' is unreachable';
 }
 function stNewsGet(url, accept, cb) {
   var h = { Accept: accept };
-  var fail = function (status, head) { stNewsWhy = stNewsFail(status, head); try { console.debug('[String Theory] news: ' + url + ': ' + stNewsWhy); } catch (x) {} cb(null, ''); };
+  var fail = function (status, head, err) { stNewsWhy = stNewsFail(status, head, url, err); try { console.debug('[String Theory] news: ' + url + ': ' + stNewsWhy); } catch (x) {} cb(null, ''); };
   try {
     if (typeof GM_xmlhttpRequest === 'function') {
       var tags = {}; try { tags = GM_getValue(ST_NEWS_ETAG, {}) || {}; } catch (e) { /* no storage */ }
@@ -92,7 +100,7 @@ function stNewsGet(url, accept, cb) {
           }
           cb(r.responseText, head);
         },
-        onerror: function () { fail(0, ''); }, ontimeout: function () { fail(0, ''); } });
+        onerror: function (r) { fail(0, '', r && (r.error || r.statusText)); }, ontimeout: function () { fail(0, ''); } });
     } else {
       fetch(url, { headers: h }).then(function (r) {
         if (r.ok) return r.text().then(function (t) { cb(t, 'link: ' + (r.headers.get('link') || '')); });

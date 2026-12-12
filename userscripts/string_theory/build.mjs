@@ -118,7 +118,9 @@ for (const p of parts) for (const [k, v] of p.meta) {
 for (const g of ['GM_getValue', 'GM_setValue', 'GM_deleteValue', 'GM_listValues', 'GM_xmlhttpRequest', 'GM_openInTab', 'GM_addValueChangeListener', 'GM_setClipboard']) {
   if (!seen.has(`grant\t${g}`)) { seen.add(`grant\t${g}`); out.push(['grant', g]); }
 }
-for (const host of ['api.dropbox.com', 'api.dropboxapi.com', 'content.dropboxapi.com', 'www.googleapis.com', 'oauth2.googleapis.com']) {
+// news (milic.info's news.json, GitHub's API as its fallback) and the pinned-link lookup: listed, so a
+// manager lets them through without asking, as it does every other host (#1193)
+for (const host of ['milic.info', 'api.github.com', 'api.dropbox.com', 'api.dropboxapi.com', 'content.dropboxapi.com', 'www.googleapis.com', 'oauth2.googleapis.com']) {
   if (!seen.has(`connect\t${host}`)) { seen.add(`connect\t${host}`); out.push(['connect', host]); }
 }
 const metaBlock = ['// ==UserScript==', ...out.map(([k, v]) => `// @${k.padEnd(12)} ${v}`.trimEnd()), '// ==/UserScript=='].join('\n');
