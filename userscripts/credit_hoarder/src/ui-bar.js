@@ -2719,7 +2719,8 @@ function chUiScope() {
         if (document.querySelector('.ch-cfg')) return;
         if (!document.getElementById('ch-cfg-css')) {
             const st = document.createElement('style'); st.id = 'ch-cfg-css';
-            st.textContent = `.ch-cfg .mbu-ov-panel { width: min(480px, 94vw); box-sizing: border-box; padding: 12px 16px 14px; }
+            st.textContent = `.mbu-ov.ch-cfg { background: transparent; }   /* the page stays undimmed (maintainer) */
+.ch-cfg .mbu-ov-panel { width: min(480px, 94vw); box-sizing: border-box; padding: 12px 16px 14px; }
 .ch-cfg .mbu-ov-body { padding: 0; }
 .ch-cfg-sec { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 2px 0 6px; }
 .ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
