@@ -119,31 +119,10 @@ const CH_ANT_SRC = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My
 const CH_SOURCES = ['Discogs', 'Tidal', 'Qobuz', 'Deezer', 'mora', 'Melon', 'AllMusic', 'Apple Music', 'Metal Archives', 'VGMdb', 'YouTube Music'];
 
 // #1193 (majkinetor: "CH can get better visual feedback by showing counter of recognized sources or
-// nothing, so you know it did something on the page"): a release with nothing to import used to get no
-// toolbar at all, which read the same as Credit Hoarder not running, or not loading. It now gets the
-// ant, dimmed, with a 0, where the toolbar would be; its tip says what the release links to and what
-// Credit Hoarder reads.
-export function insertNoSourceMark({ count = 0, hosts = [] } = {}) {
-    if (document.querySelector('#content > .ch-none, .discogs-bar')) return;
-    const mark = document.createElement('div');
-    mark.className = 'ch-none mbu-ui';
-    mark.innerHTML = `<img src="${CH_ANT_SRC}" alt=""><span class="ch-none-n">0</span>`;
-    const links = count
-        ? `Its ${count} link${count === 1 ? '' : 's'} (${hosts.slice(0, 4).join(', ')}${hosts.length > 4 ? ', …' : ''}) ${count === 1 ? 'is not one' : 'are not ones'} it reads`
-        : 'The release has no links';
-    mark.dataset.tip = `Credit Hoarder: no source to import credits from\n${links}\nIt reads ${CH_SOURCES.join(', ')}\nAdd a link to one of them and reload`;
-    Object.assign(mark.style, { display: 'inline-flex', alignItems: 'center', gap: '3px', margin: '6px 0 2px 4px', opacity: '.55', cursor: 'default' });
-    mark.addEventListener('mouseenter', () => { mark.style.opacity = '1'; });
-    mark.addEventListener('mouseleave', () => { mark.style.opacity = '.55'; });
-    Object.assign(mark.querySelector('img').style, { width: '22px', height: '22px', display: 'block' });
-    Object.assign(mark.querySelector('.ch-none-n').style, { font: '600 11px/16px var(--mbu-font, sans-serif)', minWidth: '16px', textAlign: 'center',
-        padding: '0 4px', borderRadius: '8px', color: 'var(--mbu-text-weak)', border: '1px solid var(--mbu-border)', boxSizing: 'border-box' });
-    // where the toolbar goes: under the tabs, above Group Therapy's toolbar
-    const tabs = document.querySelector('#content > .tabs');
-    const gt = document.querySelector('#content > .gt-toolbar');
-    if (gt) gt.before(mark); else if (tabs) tabs.after(mark); else return;
-}
-
+// nothing, so you know it did something on the page"): Credit Hoarder's launcher in the corner dock, with the
+// number of sources it can import from, 0 included, and a card naming them. A release with nothing to import
+// used to show nothing at all, which read the same as Credit Hoarder not running. That release gets the
+// launcher alone (meta.noSource), its card saying what the release links to and what Credit Hoarder reads.
 export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
     // Inject styles
     // The shared design tokens (#562). Values live in dev/tokens/design-tokens.mjs and
@@ -2682,6 +2661,32 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
     mbuTipStart();
     // </ST-UI>
     pinOverlay = mbuPinOverlay;   // for review-table.js: the ST-UI block lives in this function's scope
+    // the dock launcher (#1193): click runs click, the card is card()
+    const chDock = (count, card, click) => {
+        const d = mbuDockItem({ id: 'ch-dock', label: 'Credit Hoarder', icon: CH_ANT_SRC, order: 50,
+            paths: '^/release/[0-9a-fA-F-]{36}/edit-relationships', click });
+        if (d.dataset.mbCornerDock) { delete d.dataset.mbCornerDock; mbRestackCorner('br'); }   // a launcher of its own, in String Theory's dock or not
+        d.status(count == null ? '' : String(count));
+        d.card(card);
+        return d;
+    };
+    if (meta.noSource) {
+        if (!document.getElementById('ch-base-css')) {
+            const st = document.createElement('style'); st.id = 'ch-base-css'; st.textContent = MBU_TOKENS + MBU_UI_CSS;
+            document.head.appendChild(st);
+        }
+        const { count = 0, hosts = [] } = meta.noSource;
+        const links = count
+            ? `Its ${count} link${count === 1 ? '' : 's'} (${hosts.slice(0, 4).join(', ')}${hosts.length > 4 ? ', …' : ''}) ${count === 1 ? 'is not one' : 'are not ones'} it reads`
+            : 'The release has no links';
+        const mbid = (location.pathname.match(/\/release\/([0-9a-f-]{36})/i) || [])[1];
+        chDock(0, () => mbuTipCard({ title: 'Credit Hoarder', aside: 'nothing to import',
+            body: mbuTipText(`${links}\nIt reads ${CH_SOURCES.join(', ')}`),
+            foot: 'Click: add a link, in the release editor' }),
+            () => { if (mbid) window.open(`/release/${mbid}/edit`, '_blank', 'noopener'); });
+        log.info('Dock: no source, the launcher counts 0');
+        return null;
+    }
     log.info(mbuStartupInfo('Credit Hoarder'));   // script, manager and browser, at the head of the log
     const style = document.createElement('style');
     style.innerText = MBU_TOKENS + MBU_UI_CSS + `
@@ -3183,6 +3188,19 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
         srcIcons.appendChild(allBtn);
     };
     makeAllButton();
+    // the dock launcher (#1193): the sources counted, the card names them, a click brings the toolbar into view
+    const dockCard = () => {
+        const names = importSources.map(x => x.name);
+        const body = names.length
+            ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px">' + names.map(n => `<span style="display:inline-flex;align-items:center;gap:4px">${ORIG_ICON[n] || SRC_ICON[n] || ''}${mbuTipEsc(n)}</span>`).join('') + '</div>'
+            : mbuTipText(meta.sourceProbeFailed ? "Couldn't read the release's links from MusicBrainz\nReload to retry" : 'No source');
+        return mbuTipCard({ title: 'Credit Hoarder', aside: names.length ? `${names.length} source${names.length === 1 ? '' : 's'} to import from` : '',
+            body, foot: 'Click: go to the toolbar' });
+    };
+    const dock = chDock(meta.sourceProbeFailed && !importSources.length ? null : importSources.length, dockCard, () => {
+        bar.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        bar.animate && bar.animate([{ boxShadow: '0 0 0 3px var(--mbu-accent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1200, easing: 'ease-out' });
+    });
     // #531 (majkinetor's console export: "title-remix probe done (+12347ms)" …
     // "It looks like title-remix probe done is the culprit"): the bar used to
     // wait for that probe before mounting, so a slow MusicBrainz WS2 — the
@@ -3201,6 +3219,7 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
         importSources.push(src);
         makeSrcButton(src);
         makeAllButton();   // a second source may have just appeared
+        dock.status(String(importSources.length));
         return 'added';
     };
     bar._addTitlesSource = addTitlesSource;

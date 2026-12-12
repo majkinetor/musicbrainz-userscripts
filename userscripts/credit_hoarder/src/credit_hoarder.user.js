@@ -15,7 +15,7 @@
 
 import { getSourceUrlsForRelease, logSourceProbe, lastLinks } from './api-mb.js';
 import { log, setReviewContainer } from './log.js';
-import { insertDiscogsBar, insertNoSourceMark, probeTitleRemixes } from './ui-bar.js';
+import { insertDiscogsBar, probeTitleRemixes } from './ui-bar.js';
 import { MB, DISCOGS_CHANNEL }       from './constants.js';
 import { mbnFetch, mbnReasons }      from '../../../dev/net/mb-gate.mjs';
 // the Reason column of String Theory's network log: what each request is for
@@ -270,8 +270,8 @@ function bootstrapBar(probe, remix, releaseMbid) {
         const remixCount  = remix?.count || 0;
         if (!probe.failed) logSourceProbe(sources);
         log.info(`Toolbar: ${probe.failed ? 'source probe FAILED' : hasProvider ? 'linked source(s) found' : 'no linked sources'}`
-            + `, ${remixCount} title-derived remixer(s) — ${(probe.failed || hasProvider || remixCount) ? 'mounting' : 'showing the no-source mark (nothing to import)'}`);
-        if (!probe.failed && !hasProvider && remixCount === 0) { insertNoSourceMark(lastLinks()); return; }   // MB says there is nothing to import
+            + `, ${remixCount} title-derived remixer(s) — ${(probe.failed || hasProvider || remixCount) ? 'mounting' : 'not mounting (nothing to import), the dock launcher counts 0'}`);
+        if (!probe.failed && !hasProvider && remixCount === 0) { insertDiscogsBar(null, {}, { noSource: lastLinks() }); return; }   // MB says there is nothing to import
         insertDiscogsBar(sources.discogs, sources, { titlesRemixCount: remixCount, sourceProbeFailed: probe.failed });
         log.info(`Boot: toolbar mounted (+${since()}ms from script start)`);
         pressRequestedSource();
