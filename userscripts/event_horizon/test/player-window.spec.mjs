@@ -136,11 +136,16 @@ test('the window is the full page player: two columns when wide, the phone layou
   await expect(popup.locator('#eh-ply > .ply-wh')).toHaveCount(1);
   await expect(popup.locator('[data-ply="unfull"]')).toHaveCount(0);
   await expect(popup).toHaveTitle('First · Artist — Event Horizon');
+  // signed in, the window has the collect buttons, as the tab's full page does
+  await expect(popup.locator('.ply-wh [data-pa="rel"]')).toHaveCount(1);
+  await expect(popup.locator('.ply-wl .qc[data-qc="rec"]').first()).toBeAttached();
   // wide: the release head's column sits left of the playlist
   const wide = await popup.evaluate(() => [document.querySelector('#eh-ply > .ply-wh').getBoundingClientRect().right, document.querySelector('#eh-ply > .ply-wl').getBoundingClientRect().left]);
   expect(wide[0]).toBeLessThanOrEqual(wide[1]);
   // narrow: one column, the playlist under the head
   await popup.setViewportSize({ width: 500, height: 700 });
   await expect.poll(() => popup.evaluate(() => document.querySelector('#eh-ply > .ply-wl').getBoundingClientRect().top >= document.querySelector('#eh-ply > .ply-wh').getBoundingClientRect().bottom)).toBe(true);
+  // the seek bar stays at the top with the controls while the playlist scrolls
+  expect(await popup.evaluate(() => getComputedStyle(document.querySelector('.ply-f>.ply-sk')).position)).toBe('sticky');
   await popup.close();
 });

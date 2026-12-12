@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.12.175933
+// @version      2026.12.12.180734
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15432,6 +15432,9 @@ if (PLY_BUS) {
             const pal = document.createElement('style'); pal.id = 'eh-ply-pal';
             pal.textContent = (CSS.match(/:root\{\s*--bg:[\s\S]*?\}\n:root\[data-eh-theme=dark\]\{[\s\S]*?\}/) || [''])[0];
             de.append(pal);
+            // the signed-in editor, read before the page goes: the collect buttons and the collection markers need it
+            const ua = document.body.querySelector('.header a[href*="/user/"], header a[href*="/user/"]');
+            if (ua && !ME) ME = decodeURIComponent(ua.getAttribute('href').split('/user/')[1].split('/')[0]);
             document.body.replaceChildren(); document.body.style.cssText = 'margin:0;background:var(--surface,#fff);color:var(--text,#222);';
             plyPublish();
         };
@@ -17874,8 +17877,8 @@ html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply:not(.ply-novid) .ply
 html.eh-ply-full .ply-wh{grid-column:1/-1;grid-row:3;padding:12px 12px 0}
 html.eh-ply-full .ply-f>.ply-t{grid-row:4;max-width:none;margin:10px 12px 0}
 html.eh-ply-full .ply-f>.ply-t b{font-size:18px}
-html.eh-ply-full .ply-f>.ply-sk{grid-row:5;width:auto;margin:4px 12px 0}
-html.eh-ply-full .ply-f>.ply-g{grid-row:6;position:sticky;top:0;z-index:1;justify-content:space-between;min-width:0;padding:6px clamp(4px,4vw,20px) 10px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)}
+html.eh-ply-full .ply-f>.ply-sk{grid-row:5;position:sticky;top:0;z-index:2;box-sizing:border-box;width:auto;height:28px;margin:0;padding:4px 12px 0;background:var(--surface,#fff)}
+html.eh-ply-full .ply-f>.ply-g{grid-row:6;position:sticky;top:28px;z-index:1;justify-content:space-between;min-width:0;padding:6px clamp(4px,4vw,20px) 10px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)}
 html.eh-ply-full .ply-f>.ply-g .ply-b,html.eh-ply-full .ply-f>.ply-g .ply-b.big:hover{width:44px;height:44px}
 html.eh-ply-full .ply-f>.ply-g .ply-b.big{width:52px;height:52px}
 html.eh-ply-full .ply-f>.ply-g .ply-b.big svg{width:20px;height:20px}
