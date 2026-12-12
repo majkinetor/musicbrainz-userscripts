@@ -12,7 +12,7 @@ import { SPECIAL_PURPOSE_ARTISTS }         from './data/special-purpose.js';
 import { guessSortName }                   from './mappers.js';
 import { buildCreateNote }                 from './edit-note.js';
 import { wantsAliasButton, openAddAliasForm, submitAliasBackground, aliasNowHeld } from './alias-add.js';
-import { getLogContainer, getReviewContainer } from './log.js';
+import { getReviewContainer } from './log.js';
 import { noPasswordManagers, hashKey }      from './util.js';
 import { _hideBar }                        from './progress-bar.js';
 import { MB, DISCOGS_CHANNEL, pageWindow, MATCH_LEVELS } from './constants.js';
@@ -2175,10 +2175,8 @@ Right-click: submit it in the background, with no alias type`;
         // wrap it in an `<li>` ready to append to the log. Used in two places:
         //   1. importBtn click — replaces the interactive panel with this
         //      static snapshot before dispatch.
-        //   2. mid-review "Copy log" (#87 nitpick #2) — the interactive panel
-        //      doesn't translate to clean markdown, so `buildCopyText` calls
-        //      this builder via the `_buildStaticTableLi` closure stashed on
-        //      `panelLi` and substitutes its output in the copy.
+        //   2. the closure stashed on `panelLi` (`_buildStaticTableLi`), for
+        //      anything that needs the review as a plain table mid-review.
         // Captures `allResults`/`rowState`/`rolesMap`/`companiesRolesMap`/
         // `viaCfg` from the enclosing `showReviewTable` scope, so the table
         // always reflects the user's current picks (selecting a different MB
@@ -2251,16 +2249,13 @@ Right-click: submit it in the background, with no alias type`;
             });
 
             // ── Log summary table ──────────────────────────────────────
-            getLogContainer().appendChild(buildStaticTableLi());
+            log.table(buildStaticTableLi());   // #1200: the summary table, as Markdown in the shared log
             // ─────────────────────────────────────────────────────────
 
             // Add unresolved count line after the table
             const unresolvedCount = allResults.filter(r => { const _k = r.entity?.resource_url || r.entity?._syntheticKey || `_nourl_${r.entity?.name || r.displayName}`; return !rowState.get(_k)?.confirmed; }).length;
             if (unresolvedCount > 0) {
-                const unresolvedLi = document.createElement('li');
-                unresolvedLi.style.cssText = 'list-style:none;margin:0.2rem 0;font-size:0.82rem;color:var(--mbu-warn);';
-                unresolvedLi.textContent = `⚠ ${unresolvedCount} entity/entities unresolved — will be skipped`;
-                getLogContainer().appendChild(unresolvedLi);
+                log.skip(`${unresolvedCount} entity/entities unresolved — will be skipped`);
             }
 
             // Stash the unresolved + total counts on `confirmedMap` for the
@@ -2301,11 +2296,8 @@ Right-click: submit it in the background, with no alias type`;
 
         const panelLi = document.createElement('li');
         panelLi.style.cssText = 'list-style:none;margin:0;padding:0;';
-        // Marker class so `buildCopyText` in ui-bar.js can find the
-        // interactive review panel in the log and swap in the static-table
-        // form via `_buildStaticTableLi` (nitpick #2). Without the swap,
-        // copying the log mid-review produces unintelligible button/select
-        // text instead of a clean markdown table.
+        // Marker class for the interactive review panel; `_buildStaticTableLi`
+        // gives its static-table form (#87 nitpick #2).
         panelLi.classList.add('discogs-review-panel-li');
         panelLi._buildStaticTableLi = buildStaticTableLi;
         panelLi.appendChild(panel);

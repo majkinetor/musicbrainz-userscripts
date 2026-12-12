@@ -1,29 +1,32 @@
-// Userscript-side logger. Renders one `<li>` per call into the `<ul>` the
-// UI bar creates, and pipes a plain-text summary into the progress ticker.
+// Userscript-side logger. Every line goes to the suite's shared log window
+// (ST-UI's mbuLog, #1200): levels, categories, the debug switch, the session
+// history and Copy are the shared viewer's. The import bar's status line still
+// shows the latest line while an import runs.
 //
 // Public API:
 //
 //   log.info(msg)   plain line
-//   log.warn(msg)   orange "WARN <msg>"
-//   log.error(msg)  red "ERR <msg>"
+//   log.warn(msg)   a warning (counted on the bar's ⚠ pill)
+//   log.error(msg)  an error (counted on the bar's ⛔ pill)
+//   log.skip(msg)   an entity left out of the import (category "Skipped", not counted as a warning)
+//   log.ok(msg)     a success line
+//   log.table(el)   an HTML table, written as a Markdown table block
+//   log.data(label, obj)  a source's raw data: the label as info, the JSON as a debug line
+//   logDebug(line)  a debug line (recorded only while the log window's Debug switch is on)
 //
-// Callers pass plain text; the logger handles colouring and severity
-// prefixing. Severity is at the call site, not encoded into the message
-// string — `log.warn('Attribute "co" not found')` instead of
-// `addLogLine('<span style="color:orange">WARN Attribute "co" not found</span>')`.
+// Callers may pass inline HTML (<strong>, <a>): it becomes plain text, a link as
+// "text (url)", since the shared viewer shows text and makes URLs clickable.
 //
-// Module init order: the log container (a `<ul>`) is created inside the
-// UI bar's mount routine, so calls made before `setLogContainer(el)` is
-// invoked silently no-op (pre-UI-bar callers would otherwise crash here).
+// The shared log is made inside the UI bar's mount routine (the ST-UI block
+// lives in its scope), so lines logged before `setSharedLog(L)` are buffered,
+// mirrored to the console at once (#531: they explain a toolbar that mounts
+// late), and replayed into the log when it arrives.
 
-let _logs = null;
+let _L = null;
 
 // ── WARN / ERR tallies (issue #118) ─────────────────────────────────────────
-// Per-import counts of warn/error log lines, surfaced as a badge in the bar
-// header so it's obvious how many problems the import hit even with the log
-// collapsed. Counts are session-scoped: `resetLogCounts()` is called at the
-// start of each import run (when the log container is recreated). A single
-// listener (the bar's badge renderer) is notified on every change.
+// Per-import counts of warn/error lines, surfaced as pills in the bar header.
+// `resetLogCounts()` is called at the start of each import run.
 let _warn = 0, _err = 0;
 let _countListener = null;
 
@@ -37,158 +40,99 @@ export function getLogCounts() { return { warn: _warn, error: _err }; }
 export function resetLogCounts() { _warn = 0; _err = 0; _notifyCounts(); }
 
 function _notifyCounts() {
-    if (_countListener) { try { _countListener(_warn, _err); } catch (e) {} }
+    if (_countListener) { try { _countListener(_warn, _err); } catch (e) { /* never let logging break a run */ } }
 }
 
-/** Wire the logger to its <ul> container. Called by ui-bar.js at insertion time. */
-export function setLogContainer(el) {
-    _logs = el;
-    // #531 (majkinetor: "Add adequate logs here too, so I can inspect if it
-    // fails again"): anything logged BEFORE the bar mounts used to be dropped on
-    // the floor — which is exactly the window that matters when the complaint is
-    // "the toolbar didn't appear". Replay whatever was buffered.
-    const pending = _pending.splice(0, _pending.length);
-    pending.forEach(a => _emit(...a));
-}
-
-/** Current log container — read-only access for callers that need it (rare). */
-export function getLogContainer() {
-    return _logs;
-}
-
-// The review-table panel mounts here instead of inside the (collapsible) log,
-// so collapsing the log never hides the review UI (#142). Falls back to the log
-// container when unset.
+// The review-table panel mounts here (#142).
 let _review = null;
 export function setReviewContainer(el) { _review = el; }
-export function getReviewContainer() { return _review || _logs; }
+export function getReviewContainer() { return _review; }
 
 const _pending = [];
-const PENDING_MAX = 200;   // a stuck page must not grow this without bound
-// #531 follow-up (majkinetor): "How can I check log in that case (maybe we
-// should print it in console)". The bar's log only exists once the bar mounts,
-// and the whole problem being chased is a bar that mounts LATE — so the lines
-// that would explain the wait are the ones with nowhere to go. They are
-// buffered for the bar (below) and mirrored to the console immediately, where
-// they survive regardless of whether the bar ever appears.
-function _console(plainText, sev) {
+const PENDING_MAX = 500;   // a stuck page must not grow this without bound
+
+/** Hand the logger the shared log (mbuLog). Called by ui-bar.js; replays what was buffered. */
+export function setSharedLog(L) {
+    _L = L;
+    _pending.splice(0, _pending.length).forEach(a => _write(...a));
+}
+
+/** The shared log, or null before the bar has mounted. */
+export function sharedLog() { return _L; }
+
+// inline HTML → plain text: a link keeps its address, tags go, entities decode
+function _plain(msg) {
+    return String(msg == null ? '' : msg)
+        .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (m, href, text) => {
+            const t = text.replace(/<[^>]*>/g, '');
+            return t && t !== href ? `${t} (${href})` : href;
+        })
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+        .trim();
+}
+
+function _console(text, sev) {
     try {
-        const line = '[credit_hoarder] ' + String(plainText).replace(/<[^>]*>/g, '').trim();
+        const line = '[credit_hoarder] ' + text;
         if (sev === 'error') console.error(line);
         else if (sev === 'warn') console.warn(line);
         else console.log(line);
     } catch (e) { /* never let logging break a run */ }
 }
-function _emit(html, plainText, sev) {
-    _console(plainText, sev);
-    if (!_logs) { if (_pending.length < PENDING_MAX) _pending.push([html, plainText, sev]); return; }
-    const li = document.createElement('li');
-    if (sev) li.dataset.sev = sev;   // 'warn' / 'error' — lets the log toolbar filter by severity (#142)
-    // Tally for the header badge (#118).
+
+function _write(sev, text, cat, pre) {
+    try {
+        const L = cat ? _L.cat(cat) : _L;
+        if (pre) L.pre(text);
+        else if (sev === 'debug') L.debug(text);
+        else L.add(sev, text);
+    } catch (e) { /* never let logging break a run */ }
+}
+
+function _emit(sev, msg, cat, pre) {
+    const text = pre ? String(msg) : _plain(msg);
     if (sev === 'warn')  { _warn++; _notifyCounts(); }
     else if (sev === 'error') { _err++; _notifyCounts(); }
-    // HH:MM:SS prefix so per-step timings are visible. Styled muted/monospace so
-    // it doesn't fight with the actual content for attention.
-    const d = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const stamp = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    // Real space character after the timestamp span — `margin-right` on the span
-    // renders fine in the browser but disappears when log content is copied as
-    // text (CSS spacing isn't part of textContent).
-    li.innerHTML = `<span style="color:var(--mbu-text-weak);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.82em;">${stamp}</span> ${html}`;
-    _logs.insertAdjacentElement('beforeend', li);
-    // Feed progress ticker (strip HTML tags for plain-text display)
+    if (!_L) {
+        if (sev !== 'debug') _console(text, sev);
+        if (_pending.length < PENDING_MAX) _pending.push([sev, text, cat, pre]);
+    } else _write(sev, text, cat, pre);
+    // the bar's status line shows the latest line while an import runs (#118)
+    if (sev === 'debug' || pre) return;
     const bar = document.querySelector('.discogs-bar');
-    if (bar?._setProgress) {
-        bar._setProgress(null, plainText.replace(/<[^>]*>/g, '').trim().substring(0, 120));
-    }
+    if (bar?._setProgress) bar._setProgress(null, text.substring(0, 120));
 }
 
-/**
- * Severity-aware logger. Each method appends one styled `<li>` to the
- * shared log container plus pipes a plain-text summary into the
- * progress ticker.
- *
- *   - `log.info(msg)`   plain (no prefix, no colour).
- *   - `log.warn(msg)`   orange `WARN ${msg}`.
- *   - `log.error(msg)`  red `ERR ${msg}`.
- *
- * `msg` may contain inline HTML (callers sometimes embed `<a>` links or
- * `<strong>`) — only the severity prefix and colour wrapper are added
- * by the logger.
- */
+// an HTML table → a Markdown table
+function _tableMd(el) {
+    const rows = [...(el?.querySelectorAll?.('tr') || [])];
+    if (!rows.length) return '';
+    const cells = rows.map(r => [...r.querySelectorAll('th,td')].map(c => (c.innerText || c.textContent || '').trim().replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|')));
+    const widths = cells[0].map((_, i) => Math.max(...cells.map(r => (r[i] || '').length), 3));
+    const pad = (s, w) => s + ' '.repeat(Math.max(0, w - s.length));
+    const md = cells.map(row => '| ' + row.map((c, i) => pad(c || '', widths[i])).join(' | ') + ' |');
+    if (md.length > 1) md.splice(1, 0, '| ' + widths.map(w => '-'.repeat(w)).join(' | ') + ' |');
+    return md.join('\n');
+}
+
 export const log = {
-    info:  msg => _emit(msg, msg),
-    warn:  msg => _emit(`<span style="color:orange">WARN ${msg}</span>`, `WARN ${msg}`, 'warn'),
-    error: msg => _emit(`<span style="color:red">ERR ${msg}</span>`,     `ERR ${msg}`,  'error'),
-    // Entity skipped because it wasn't matched on MB in the review (#118). Kept
-    // OUT of the WARN tally — these are surfaced by the separate "N unresolved"
-    // badge, and the maintainer asked not to lump them with real warnings. Still
-    // rendered (muted amber) so the log shows exactly which roles were dropped.
-    skip:  msg => _emit(`<span style="color:var(--mbu-warn)">SKIP ${msg}</span>`, `SKIP ${msg}`, 'skip'),
+    info:  msg => _emit('info', msg),
+    ok:    msg => _emit('ok', msg),
+    warn:  msg => _emit('warn', msg),
+    error: msg => _emit('error', msg),
+    // Entity skipped because it wasn't matched on MB in the review (#118): kept OUT
+    // of the WARN tally, since the separate "N unresolved" pill counts these.
+    skip:  msg => _emit('info', msg, 'Skipped'),
+    table: el => { const md = _tableMd(el); if (md) _emit('info', md, null, true); },
+    // a source's raw data: the label always, the JSON only while debug is on (it is large)
+    data:  (label, obj) => {
+        _emit('info', label);
+        if (!_L || _L.debugOn()) { let j = ''; try { j = JSON.stringify(obj); } catch (e) { j = String(obj); } _emit('debug', `${_plain(label)}: ${j}`); }
+    },
 };
 
-// ── Debug log (issue #87) ───────────────────────────────────────────────────
-// Diagnostic per-worker / per-request log used by `mbThrottle` and
-// `preflight` to surface "why is this slow?" data WITHOUT hijacking
-// the main log. Rendered into a lazy-created `<details>` block titled
-// "Preflight diagnostics" appended to the same `<ul>` container the
-// main log uses, but inside a single `<li>` so it stays out of the
-// way unless the user expands it.
-//
-// Output shape: one `<div>` per line, monospace, muted color,
-// timestamped relative to the first `logDebug` call this session so
-// you can read "this worker waited 230ms before its first request"
-// at a glance.
-
-let _debugUl     = null;
-let _debugStartT = null;
-
-function _ensureDebugUl() {
-    if (_debugUl) return _debugUl;
-    if (!_logs) return null;
-    const details = document.createElement('details');
-    details.style.cssText = 'margin:0.3rem 0;';
-    const summary = document.createElement('summary');
-    summary.textContent = 'Preflight diagnostics';
-    summary.style.cssText = 'cursor:pointer;font-size:0.8rem;color:var(--mbu-text-weak);user-select:none;';
-    details.appendChild(summary);
-    const ul = document.createElement('ul');
-    ul.style.cssText = 'list-style:none;margin:0.3rem 0;padding:0.4rem 0.6rem;'
-                     + 'background:var(--mbu-bg-raised);border-radius:0.25rem;'
-                     + 'font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.72rem;'
-                     + 'color:var(--mbu-text);max-height:24rem;overflow-y:auto;';
-    details.appendChild(ul);
-    const li = document.createElement('li');
-    li.style.listStyle = 'none';
-    li.appendChild(details);
-    _logs.appendChild(li);
-    _debugUl     = ul;
-    _debugStartT = performance.now();
-    return _debugUl;
-}
-
-/**
- * Append one diagnostic line to the collapsed "Preflight diagnostics"
- * section. Safe to call before the log container exists — silent no-op.
- *
- * Lines are timestamped relative to the first `logDebug` call:
- *
- *   [+0ms]    worker#0 starting
- *   [+1ms]    req#1 GET https://musicbrainz.org/ws/2/artist?query=…
- *   [+312ms]  req#1 ← 200 OK in 311ms
- *   [+312ms]  worker#0 resolved "Jamie Saft" via name in 312ms
- *
- * Use for high-volume / noisy info — the user has to opt in by
- * expanding the `<details>`, so we can be verbose without drowning
- * the main log.
- */
-export function logDebug(line) {
-    const ul = _ensureDebugUl();
-    if (!ul) return;
-    const t = Math.round(performance.now() - _debugStartT);
-    const row = document.createElement('div');
-    row.textContent = `[+${t}ms] ${line}`;
-    ul.appendChild(row);
-}
-
+/** A debug line: recorded only while the log window's Debug switch is on. */
+export function logDebug(line) { _emit('debug', line); }

@@ -13,6 +13,7 @@
 //
 // test.musicbrainz.org, read-only.
 import { test, check, requireLogin, SANDBOX, until, idle } from '../../../dev/test/harness.mjs';
+import { readImportLog } from './lib/browser.js';
 
 const GM_INFO = "window.GM_info = window.GM_info || { script: { name: 'CH (test)', version: 'test' }, scriptHandler: 'Playwright', version: 'test' };\n";
 const NIGHT_ILLUSION = `${SANDBOX}/release/fdb4fbd8-fcc9-4469-b3a4-a91c1975dde5/edit-relationships`;   // one Discogs link, no remixes
@@ -37,7 +38,7 @@ test('boot is logged phase by phase, to the console too, with the real link coun
 
   check(consoleLines.some(l => /Boot: script running/.test(l)), `the log is mirrored to the console from the first line, before the bar exists (${consoleLines.length} lines)`);
   // until the boot has logged its last line: the sources found on the release
-  const logText = await until(async () => (await page.locator('.discogs-output').textContent().catch(() => '')) || '', t => /import source\(s\) from \d+ link\(s\)/.test(t) && /MusicBrainz returned/.test(t));
+  const logText = await until(async () => (await readImportLog(page).catch(() => '')) || '', t => /import source\(s\) from \d+ link\(s\)/.test(t) && /MusicBrainz returned/.test(t));
   for (const p of ['Boot: script running', 'Boot: DOM ready', 'Boot: source probe done', 'Boot: toolbar mounted']) {
     check(logText.includes(p) || consoleLines.some(l => l.includes(p)), `phase logged: "${p}"`);
   }

@@ -17,7 +17,7 @@ pnpm run verify       # lint + build + syntax check, before calling a change don
 src/
   meta.txt                 the ==UserScript== block (its @version is stamped by the build)
   credit_hoarder.user.js   the entry module
-  ui-bar.js                the import bar, the source picker, the log
+  ui-bar.js                the import bar, the source picker, the settings window and the shared log
   preflight.js             resolving credited entities to MusicBrainz
   review-table.js          the review table
   dispatch.js              Instant Fill: writing relationships through MB's editor state

@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-12 23:54 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-13 00:03 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -764,7 +764,7 @@ It appears on a release's **Edit relationships** page when there's something to 
 - **[Review table](#review-table)**: confirm each credited name's MusicBrainz match, with automatic matching, a [confidence cutoff](#match-cutoff), search and entity creation.
 - **[Consolidated import](#consolidated-import)** of every source at once, de-duplicated.
 - **[Instant Fill](#instant-fill)** writes the confirmed relationships into the editor in one pass.
-- **[Diagnostics](#diagnostics)**: a log of every step, to copy into an issue.
+- **[Settings and log](#settings-and-log)**: the version, help, the log of every step, and each source's data to copy into an issue.
 
 Credit Hoarder lists every credited artist, label and place, with clear matches selected. You resolve the rest or leave them out; Instant Fill adds the relationships, and you submit as usual.
 
@@ -883,9 +883,11 @@ A source with an artist ID resolves to the exact MusicBrainz artist; a name-only
 
 Not imported, but listed as skipped: main and featured artists and the record label (set elsewhere), mastering engineer (belongs on the release), sound editor, studio personnel.
 
-### Diagnostics
+### Settings and log
 
-The log records every step. Its menu copies it, with or without each source's raw and parsed data, for an issue. *Preflight diagnostics* trace every request.
+**⚙** at the right end of the import bar opens the settings window, with the version, **Help** and **Log**. Under *Source data*, **Copy** puts a fetched source's raw and parsed data on the clipboard, for an issue. There are no settings yet.
+
+The log window records every step of an import; the ⚠ and ⛔ counts on the bar open it too. Its **Debug** switch adds each request and each source's full data. The log of a page where something was imported, or where something went wrong, is kept in this browser, so it can still be read after the page reloads: the log window lists the last 10, by date and page. **Clear history** deletes Credit Hoarder's.
 
 ### Notes
 

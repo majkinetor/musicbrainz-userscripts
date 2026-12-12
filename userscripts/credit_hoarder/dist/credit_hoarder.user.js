@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Hoarder
 // @namespace    majkinetor
-// @version      2026.12.12.212906
+// @version      2026.12.13.000320
 // @description  Import per-track release credits from streaming/database providers (Discogs, Tidal, Qobuz, Deezer) into MusicBrainz relationships, with a review phase
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K
@@ -145,7 +145,7 @@ if (!mbuClaim('credit_hoarder', 'Credit Hoarder')) return;
   ];
 
   // src/log.js
-  var _logs = null;
+  var _L = null;
   var _warn = 0;
   var _err = 0;
   var _countListener = null;
@@ -165,40 +165,45 @@ if (!mbuClaim('credit_hoarder', 'Credit Hoarder')) return;
       }
     }
   }
-  function setLogContainer(el) {
-    _logs = el;
-    const pending = _pending.splice(0, _pending.length);
-    pending.forEach((a) => _emit(...a));
-  }
-  function getLogContainer() {
-    return _logs;
-  }
   var _review = null;
   function setReviewContainer(el) {
     _review = el;
   }
   function getReviewContainer() {
-    return _review || _logs;
+    return _review;
   }
   var _pending = [];
-  var PENDING_MAX = 200;
-  function _console(plainText, sev) {
+  var PENDING_MAX = 500;
+  function setSharedLog(L) {
+    _L = L;
+    _pending.splice(0, _pending.length).forEach((a) => _write(...a));
+  }
+  function _plain(msg) {
+    return String(msg == null ? "" : msg).replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (m, href, text) => {
+      const t = text.replace(/<[^>]*>/g, "");
+      return t && t !== href ? `${t} (${href})` : href;
+    }).replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").trim();
+  }
+  function _console(text, sev) {
     try {
-      const line = "[credit_hoarder] " + String(plainText).replace(/<[^>]*>/g, "").trim();
+      const line = "[credit_hoarder] " + text;
       if (sev === "error") console.error(line);
       else if (sev === "warn") console.warn(line);
       else console.log(line);
     } catch (e) {
     }
   }
-  function _emit(html, plainText, sev) {
-    _console(plainText, sev);
-    if (!_logs) {
-      if (_pending.length < PENDING_MAX) _pending.push([html, plainText, sev]);
-      return;
+  function _write(sev, text, cat, pre) {
+    try {
+      const L = cat ? _L.cat(cat) : _L;
+      if (pre) L.pre(text);
+      else if (sev === "debug") L.debug(text);
+      else L.add(sev, text);
+    } catch (e) {
     }
-    const li = document.createElement("li");
-    if (sev) li.dataset.sev = sev;
+  }
+  function _emit(sev, msg, cat, pre) {
+    const text = pre ? String(msg) : _plain(msg);
     if (sev === "warn") {
       _warn++;
       _notifyCounts();
@@ -206,55 +211,52 @@ if (!mbuClaim('credit_hoarder', 'Credit Hoarder')) return;
       _err++;
       _notifyCounts();
     }
-    const d = /* @__PURE__ */ new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    const stamp = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    li.innerHTML = `<span style="color:var(--mbu-text-weak);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.82em;">${stamp}</span> ${html}`;
-    _logs.insertAdjacentElement("beforeend", li);
+    if (!_L) {
+      if (sev !== "debug") _console(text, sev);
+      if (_pending.length < PENDING_MAX) _pending.push([sev, text, cat, pre]);
+    } else _write(sev, text, cat, pre);
+    if (sev === "debug" || pre) return;
     const bar = document.querySelector(".discogs-bar");
-    if (bar?._setProgress) {
-      bar._setProgress(null, plainText.replace(/<[^>]*>/g, "").trim().substring(0, 120));
-    }
+    if (bar?._setProgress) bar._setProgress(null, text.substring(0, 120));
+  }
+  function _tableMd(el) {
+    const rows = [...el?.querySelectorAll?.("tr") || []];
+    if (!rows.length) return "";
+    const cells = rows.map((r) => [...r.querySelectorAll("th,td")].map((c) => (c.innerText || c.textContent || "").trim().replace(/\s*\n\s*/g, " ").replace(/\|/g, "\\|")));
+    const widths = cells[0].map((_, i) => Math.max(...cells.map((r) => (r[i] || "").length), 3));
+    const pad = (s, w) => s + " ".repeat(Math.max(0, w - s.length));
+    const md = cells.map((row) => "| " + row.map((c, i) => pad(c || "", widths[i])).join(" | ") + " |");
+    if (md.length > 1) md.splice(1, 0, "| " + widths.map((w) => "-".repeat(w)).join(" | ") + " |");
+    return md.join("\n");
   }
   var log = {
-    info: (msg) => _emit(msg, msg),
-    warn: (msg) => _emit(`<span style="color:orange">WARN ${msg}</span>`, `WARN ${msg}`, "warn"),
-    error: (msg) => _emit(`<span style="color:red">ERR ${msg}</span>`, `ERR ${msg}`, "error"),
-    // Entity skipped because it wasn't matched on MB in the review (#118). Kept
-    // OUT of the WARN tally — these are surfaced by the separate "N unresolved"
-    // badge, and the maintainer asked not to lump them with real warnings. Still
-    // rendered (muted amber) so the log shows exactly which roles were dropped.
-    skip: (msg) => _emit(`<span style="color:var(--mbu-warn)">SKIP ${msg}</span>`, `SKIP ${msg}`, "skip")
+    info: (msg) => _emit("info", msg),
+    ok: (msg) => _emit("ok", msg),
+    warn: (msg) => _emit("warn", msg),
+    error: (msg) => _emit("error", msg),
+    // Entity skipped because it wasn't matched on MB in the review (#118): kept OUT
+    // of the WARN tally, since the separate "N unresolved" pill counts these.
+    skip: (msg) => _emit("info", msg, "Skipped"),
+    table: (el) => {
+      const md = _tableMd(el);
+      if (md) _emit("info", md, null, true);
+    },
+    // a source's raw data: the label always, the JSON only while debug is on (it is large)
+    data: (label, obj) => {
+      _emit("info", label);
+      if (!_L || _L.debugOn()) {
+        let j = "";
+        try {
+          j = JSON.stringify(obj);
+        } catch (e) {
+          j = String(obj);
+        }
+        _emit("debug", `${_plain(label)}: ${j}`);
+      }
+    }
   };
-  var _debugUl = null;
-  var _debugStartT = null;
-  function _ensureDebugUl() {
-    if (_debugUl) return _debugUl;
-    if (!_logs) return null;
-    const details = document.createElement("details");
-    details.style.cssText = "margin:0.3rem 0;";
-    const summary = document.createElement("summary");
-    summary.textContent = "Preflight diagnostics";
-    summary.style.cssText = "cursor:pointer;font-size:0.8rem;color:var(--mbu-text-weak);user-select:none;";
-    details.appendChild(summary);
-    const ul = document.createElement("ul");
-    ul.style.cssText = "list-style:none;margin:0.3rem 0;padding:0.4rem 0.6rem;background:var(--mbu-bg-raised);border-radius:0.25rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.72rem;color:var(--mbu-text);max-height:24rem;overflow-y:auto;";
-    details.appendChild(ul);
-    const li = document.createElement("li");
-    li.style.listStyle = "none";
-    li.appendChild(details);
-    _logs.appendChild(li);
-    _debugUl = ul;
-    _debugStartT = performance.now();
-    return _debugUl;
-  }
   function logDebug(line) {
-    const ul = _ensureDebugUl();
-    if (!ul) return;
-    const t = Math.round(performance.now() - _debugStartT);
-    const row = document.createElement("div");
-    row.textContent = `[+${t}ms] ${line}`;
-    ul.appendChild(row);
+    _emit("debug", line);
   }
 
   // ../../dev/net/mb-gate.mjs
@@ -8843,16 +8845,13 @@ Its \u{1F517} chip adds the link.`;
         rowState.forEach((s, key) => {
           if (s.mbUrl) confirmedMap.set(key, s.mbUrl);
         });
-        getLogContainer().appendChild(buildStaticTableLi());
+        log.table(buildStaticTableLi());
         const unresolvedCount = allResults.filter((r) => {
           const _k = r.entity?.resource_url || r.entity?._syntheticKey || `_nourl_${r.entity?.name || r.displayName}`;
           return !rowState.get(_k)?.confirmed;
         }).length;
         if (unresolvedCount > 0) {
-          const unresolvedLi = document.createElement("li");
-          unresolvedLi.style.cssText = "list-style:none;margin:0.2rem 0;font-size:0.82rem;color:var(--mbu-warn);";
-          unresolvedLi.textContent = `\u26A0 ${unresolvedCount} entity/entities unresolved \u2014 will be skipped`;
-          getLogContainer().appendChild(unresolvedLi);
+          log.skip(`${unresolvedCount} entity/entities unresolved \u2014 will be skipped`);
         }
         confirmedMap.unresolvedCount = unresolvedCount;
         confirmedMap.totalEntities = allResults.length;
@@ -10699,8 +10698,8 @@ Its \u{1F517} chip adds the link.`;
   }
 
   // src/ui-bar.js
-  var _logs2;
-  var _summary;
+  var _sharedLog = null;
+  var _discogsLogged = false;
   var _discogsJson = null;
   var _tidalJson = null;
   var _maJson = null;
@@ -13730,6 +13729,15 @@ Its \u{1F517} chip adds the link.`;
     }
     mbuTipStart();
     pinOverlay = mbuPinOverlay;
+    const chVersion = () => typeof GM_info !== "undefined" && GM_info && GM_info.script && GM_info.script.version || "?";
+    const LOG = _sharedLog || (_sharedLog = mbuLog({
+      name: "Credit Hoarder",
+      version: chVersion,
+      key: "ch.logwin",
+      subtitle: () => pageWindow?.MB?.relationshipEditor?.state?.entity?.name || "",
+      history: { prefix: "ch:session:", auto: true }
+    }));
+    setSharedLog(LOG);
     const chDock = (count, card, click) => {
       const d = mbuDockItem({
         id: "ch-dock",
@@ -13812,30 +13820,6 @@ Click: add a link in the release editor`)
         /* inline options strip in the single bar (#139) */
         .discogs-bar-opts { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-left: 0.9rem; }
         .discogs-bar-opts .discogs-opts-label { font-size: 0.75rem; color: var(--mbu-text-weak); text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
-        /* "Options \u25BE" popover (Dedup toggles) */
-        /* "Log" header toggle \u2014 a split button (#142, #217): "Log" toggles, the
-           \u25BE half (its own clickable target) opens the copy menu. */
-        .discogs-log-split { display: inline-flex; align-items: stretch; }
-        .discogs-logtoggle-btn { font-size: 0.78rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0.25rem 0 0 0.25rem; border-right: none; padding: 0.15rem 0.55rem; cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; }
-        .discogs-log-caret-btn { font-size: 0.78rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0 0.25rem 0.25rem 0; padding: 0.15rem 0.45rem; cursor: pointer; display: inline-flex; align-items: center; }
-        .discogs-logtoggle-btn:hover, .discogs-log-caret-btn:hover { border-color: var(--mbu-border); }
-        .discogs-log-caret-btn:hover { background: var(--mbu-bg-raised); }
-        .discogs-log-split.active .discogs-logtoggle-btn, .discogs-log-split.active .discogs-log-caret-btn { background: var(--mbu-bg-hover); border-color: var(--mbu-accent); color: var(--mbu-accent-deep-text); }
-        /* "Log \u25BE" dropdown menu (#118): show/hide + the three copy actions. */
-        .discogs-log-menu { position: fixed; z-index: 100002; display: none; flex-direction: column; min-width: 11rem; background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0.4rem; box-shadow: 0 6px 22px rgba(40,20,80,0.18); padding: 0.3rem; font-family: inherit; }
-        .discogs-log-menu.open { display: flex; }
-        .discogs-log-menu button { text-align: left; font-size: 0.82rem; color: var(--mbu-text); background: none; border: none; border-radius: 0.25rem; padding: 0.3rem 0.5rem; cursor: pointer; white-space: nowrap; }
-        .discogs-log-menu button:hover { background: var(--mbu-bg-hover); color: var(--mbu-text); }
-        /* log panel toolbar: severity filter + copy buttons */
-        .discogs-log-toolbar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding: 0.3rem 0 0.45rem; }
-        .discogs-log-filter { display: inline-flex; border: 1px solid var(--mbu-border); border-radius: 0.3rem; overflow: hidden; }
-        .discogs-log-filterbtn { font-size: 0.75rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: none; border-right: 1px solid var(--mbu-divider); padding: 0.15rem 0.55rem; cursor: pointer; }
-        .discogs-log-filterbtn:last-child { border-right: none; }
-        .discogs-log-filterbtn:hover { background: var(--mbu-bg-raised); }
-        .discogs-log-filterbtn.active { background: var(--mbu-accent-soft); color: var(--mbu-accent-text); }
-        .discogs-log-copyslot { display: inline-flex; gap: 0.4rem; margin-left: auto; }
-        .discogs-log-copybtn { font-size: 0.78rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0.25rem; padding: 0.15rem 0.5rem; cursor: pointer; white-space: nowrap; }
-        .discogs-log-copybtn:hover { border-color: var(--mbu-border); }
         .discogs-bar img.discogs-logo {
             height: 20px;
             width: auto;
@@ -13922,8 +13906,17 @@ Click: add a link in the release editor`)
         .discogs-badge-err:hover { background: var(--mbu-error-bg); }
         .discogs-badge-unresolved{ color: var(--mbu-accent-deep-text); background: var(--mbu-bg-hover); }
         .discogs-badge-unresolved:hover { background: var(--mbu-bg-hover); }
-        /* Discogs logo + Help + Log \u2014 pinned to the right edge (the msgs slot's
+        /* Enter edit + \u2699 \u2014 pinned to the right edge (the msgs slot's
            margin-left:auto does the pushing). */
+        .discogs-cfg-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none !important; color: var(--mbu-text-weak); font-size: 17px; line-height: 1; cursor: pointer; }
+        .discogs-cfg-btn:hover { color: var(--mbu-accent-text); background: var(--mbu-bg-hover) !important; }
+        .ch-cfg .mbu-ov-panel { width: min(480px, 94vw); box-sizing: border-box; padding: 12px 16px 14px; }
+        .ch-cfg .mbu-ov-body { padding: 0; }
+        .ch-cfg-sec { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 2px 0 6px; }
+        .ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ch-cfg-none { font-size: 12px; color: var(--mbu-text-weak); }
+        .ch-cfg-copy { width: auto; font: 12px var(--mbu-font); color: var(--mbu-accent-text); background: none; border: 1px solid var(--mbu-border); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+        .ch-cfg-copy:hover { background: var(--mbu-bg-hover); }
         .discogs-bar-right {
             flex-shrink: 0;
             display: flex;
@@ -14001,7 +13994,6 @@ Click: add a link in the release editor`)
         .discogs-src-all:hover { background: #e8771d; color: var(--mbu-text-on-accent); border-color: var(--mbu-warn); }
         .discogs-src-all .discogs-all-glyph { font-size: 1rem; line-height: 1; }
         .discogs-bar-badge, .discogs-src-badge svg { width: 15px; height: 15px; }
-        .discogs-log-menu button svg { vertical-align: -2px; margin-right: 4px; }
         .discogs-bar-row2 {
             display: flex;
             align-items: center;
@@ -14058,22 +14050,9 @@ Click: add a link in the release editor`)
             background: #e8771d;
         }
         .discogs-output { padding: 0.5rem 0.75rem 0.25rem; }
-        .discogs-output.empty { display: none; }
-        /* closed log and no review: its padding alone left a strip under the bar's row */
-        .discogs-output:not(.log-open):has(> .discogs-review-slot:empty) { display: none; }   /* no log yet \u2192 hide the whole section (#142) */
-        .discogs-output .summary { margin: 0 0 0.25rem; font-size: 0.88rem; color: var(--mbu-text-dim); }
-        .discogs-output .logs { margin: 0; padding-left: 1.2rem; font-size: 0.83rem; }
-        /* log panel hides behind the header "Log \u25BE" button (#142); the review
-           panel sits in .discogs-review-slot OUTSIDE the panel, always visible. */
-        .discogs-log-panel { display: none; }
-        .discogs-output.log-open .discogs-log-panel { display: block; }
+        /* no review: its padding alone left a strip under the bar's row */
+        .discogs-output:has(> .discogs-review-slot:empty) { display: none; }
         .discogs-review-slot:not(:empty) { margin: 0.2rem 0; }
-        /* severity filter: Warnings shows only warn lines, Errors only error
-           lines \u2014 each view matches its header badge count. "skip" lines
-           (unresolved-entity skips, #118) and info lines show only under
-           "All"; errors are NOT lumped into the Warnings view. */
-        .discogs-output[data-logfilter="warn"] .discogs-log-body .logs > li:not([data-sev="warn"]) { display: none; }
-        .discogs-output[data-logfilter="error"] .discogs-log-body .logs > li:not([data-sev="error"]) { display: none; }
         /* \u2500\u2500 Progress / sticky bar \u2500\u2500 */
         /* Pinned during import (is-importing) AND kept pinned afterwards
            (is-pinned, #118) so the WARN/ERR badge stays visible on top while the
@@ -14316,23 +14295,12 @@ Merged, without duplicates, into one review`;
     row1.appendChild(msgSlot);
     const rightGroup = document.createElement("div");
     rightGroup.className = "discogs-bar-right";
-    const logSplit = document.createElement("span");
-    logSplit.className = "discogs-log-split";
-    logSplit.style.display = "none";
-    const logToggleBtn = document.createElement("button");
-    logToggleBtn.type = "button";
-    logToggleBtn.className = "discogs-logtoggle-btn";
-    logToggleBtn.textContent = "Log";
-    logToggleBtn.dataset.tip = "Show or hide the import log";
-    const logCaretBtn = document.createElement("button");
-    logCaretBtn.type = "button";
-    logCaretBtn.className = "discogs-log-caret-btn";
-    logCaretBtn.textContent = "\u25BE";
-    logCaretBtn.dataset.tip = "More for the log: copy it";
-    logSplit.append(logToggleBtn, logCaretBtn);
-    const docsHref = typeof GM_info !== "undefined" && (GM_info?.script?.homepageURL || GM_info?.script?.homepage) || "https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/credit_hoarder/README.md";
-    const docsLink = mbuHelpEl("credit_hoarder");
-    docsLink.href = docsHref;
+    const cfgBtn = document.createElement("button");
+    cfgBtn.type = "button";
+    cfgBtn.className = "discogs-cfg-btn";
+    cfgBtn.textContent = MBU_CFG_ICON;
+    cfgBtn.setAttribute("aria-label", "Settings");
+    cfgBtn.dataset.tip = "Settings: version, log, help and source data";
     const enterEditBtn = document.createElement("button");
     enterEditBtn.type = "button";
     enterEditBtn.className = "discogs-enter-edit";
@@ -14355,7 +14323,7 @@ Merged, without duplicates, into one review`;
     bar._hideEnterEdit = () => {
       enterEditBtn.style.display = "none";
     };
-    rightGroup.append(enterEditBtn, logSplit, docsLink);
+    rightGroup.append(enterEditBtn, cfgBtn);
     row1.appendChild(rightGroup);
     bar.appendChild(row1);
     const stickySpacer = document.createElement("div");
@@ -14543,122 +14511,94 @@ Merged, without duplicates, into one review`;
     [tracklistCb, useWorksCb].forEach((cb) => cb.closest("label").addEventListener("click", () => setTimeout(saveOpts, 0)));
     createWorksMode.addEventListener("change", saveOpts);
     const outputDiv = document.createElement("div");
-    outputDiv.className = "discogs-output empty";
-    const LOG_OPEN_KEY = "discogs-importer-log-open";
+    outputDiv.className = "discogs-output";
     const reviewSlot = document.createElement("div");
     reviewSlot.className = "discogs-review-slot";
     setReviewContainer(reviewSlot);
-    const logPanel = document.createElement("div");
-    logPanel.className = "discogs-log-panel";
-    const logToolbar = document.createElement("div");
-    logToolbar.className = "discogs-log-toolbar";
-    const logFilter = document.createElement("div");
-    logFilter.className = "discogs-log-filter";
-    [["all", "All"], ["warn", "\u26A0 Warnings"], ["error", "\u26D4 Errors"]].forEach(([f, label]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "discogs-log-filterbtn" + (f === "all" ? " active" : "");
-      b.dataset.f = f;
-      b.textContent = label;
-      b.addEventListener("click", () => {
-        outputDiv.dataset.logfilter = f;
-        logFilter.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x.dataset.f === f));
+    outputDiv.append(reviewSlot);
+    const SOURCE_DATA = [
+      ["Discogs", () => _discogsJson],
+      ["Tidal", () => _tidalJson],
+      ["Qobuz", () => _qobuzJson],
+      ["Deezer", () => _deezerJson],
+      ["mora", () => _moraJson],
+      ["Melon", () => _melonJson],
+      ["AllMusic", () => _allmusicJson],
+      ["Apple", () => _appleJson],
+      ["YouTube Music", () => _ytmJson],
+      ["Metal Archives", () => _maJson],
+      ["VGMdb", () => _vgmJson],
+      ["Import all", () => _consolidatedJson]
+    ];
+    function copyText(text, btn) {
+      const done = () => {
+        const t = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => {
+          btn.textContent = t;
+        }, 1200);
+      };
+      const fallback = () => {
+        const ta = Object.assign(document.createElement("textarea"), { value: text });
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        done();
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    }
+    function openSettings() {
+      if (document.querySelector(".ch-cfg")) return;
+      const ov = document.createElement("div");
+      ov.className = "mbu-ov ch-cfg";
+      ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">' + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: "Credit Hoarder", version: chVersion(), log: true, script: "credit_hoarder" }) + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+      const list = ov.querySelector(".ch-cfg-data");
+      const have = SOURCE_DATA.filter(([, get]) => get());
+      if (!have.length) list.innerHTML = `<div class="ch-cfg-none">Each source's raw data shows here after an import, to copy into a bug report</div>`;
+      have.forEach(([name, get]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ch-cfg-copy";
+        b.textContent = name;
+        b.dataset.tip = `The raw data ${name} gave for this release, as JSON
+Click: copy it`;
+        b.addEventListener("click", () => {
+          let t = "";
+          try {
+            t = JSON.stringify(get(), null, 2);
+          } catch (e) {
+            t = String(get());
+          }
+          copyText(t, b);
+        });
+        list.appendChild(b);
       });
-      logFilter.appendChild(b);
-    });
-    logToolbar.append(logFilter);
-    const logBody = document.createElement("div");
-    logBody.className = "discogs-log-body";
-    logPanel.append(logToolbar, logBody);
-    outputDiv.append(reviewSlot, logPanel);
-    outputDiv.dataset.logfilter = "all";
-    if (!_logs2) {
-      _logs2 = document.createElement("ul");
-      _logs2.className = "logs";
-      logBody.appendChild(_logs2);
-      setLogContainer(_logs2);
-      if (_logs2.children.length) outputDiv.classList.remove("empty");
-    }
-    const applyLogOpen = () => {
-      const open = gmLoad(LOG_OPEN_KEY) === "1";
-      outputDiv.classList.toggle("log-open", open);
-      logSplit.classList.toggle("active", open);
-    };
-    try {
-      applyLogOpen();
-    } catch (e) {
-    }
-    const setLogOpen = (open) => {
-      outputDiv.classList.toggle("log-open", open);
-      logSplit.classList.toggle("active", open);
-      try {
-        gmSave(LOG_OPEN_KEY, open ? "1" : "0");
-      } catch (e) {
-      }
-    };
-    const logMenu = document.createElement("div");
-    logMenu.className = "discogs-log-menu mbu-ui";
-    const mkMenuItem = (label, title, fn) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      b.dataset.tip = title;
-      b.addEventListener("click", () => fn(b, label));
-      return b;
-    };
-    const copyLogItem = mkMenuItem("Copy log", "Copy the full import log (incl. the raw source data)", (b, l) => bar._copy?.log(b, l));
-    const copyNoJsonItem = mkMenuItem("Copy without JSON", "Copy the log without the raw source-data block \u2014 fits in a GitHub issue", (b, l) => bar._copy?.noJson(b, l));
-    logMenu.append(copyLogItem, copyNoJsonItem);
-    if (discogsUrl) logMenu.appendChild(mkMenuItem("Copy Discogs", "Copy the raw Discogs JSON for this release", (b, l) => bar._copy?.discogs(b, l)));
-    if (sources.tidal) logMenu.appendChild(mkMenuItem("Copy Tidal", "Copy the raw Tidal credits harvest for this release", (b, l) => bar._copy?.tidal(b, l)));
-    if (sources.qobuz) logMenu.appendChild(mkMenuItem("Copy Qobuz", "Copy the parsed Qobuz credits for this release", (b, l) => bar._copy?.qobuz(b, l)));
-    if (sources.deezer) logMenu.appendChild(mkMenuItem("Copy Deezer", "Copy the parsed Deezer credits for this release", (b, l) => bar._copy?.deezer(b, l)));
-    if (sources.mora) logMenu.appendChild(mkMenuItem("Copy mora", "Copy the parsed mora credits for this release", (b, l) => bar._copy?.mora(b, l)));
-    if (sources.melon) logMenu.appendChild(mkMenuItem("Copy Melon", "Copy the parsed Melon credits for this release", (b, l) => bar._copy?.melon(b, l)));
-    if (sources.allmusic) logMenu.appendChild(mkMenuItem("Copy AllMusic", "Copy the parsed AllMusic credits for this release", (b, l) => bar._copy?.allmusic(b, l)));
-    if (sources.apple) logMenu.appendChild(mkMenuItem("Copy Apple", "Copy the parsed Apple credits for this release", (b, l) => bar._copy?.apple(b, l)));
-    if (sources.ytmusic) logMenu.appendChild(mkMenuItem("Copy YouTube Music", "Copy the fetched YouTube Music credits for this release", (b, l) => bar._copy?.ytmusic(b, l)));
-    if (importSources.length > 1) logMenu.appendChild(mkMenuItem("Copy all", 'Copy the combined JSON of an "Import all" run \u2014 every source plus the merged, de-duplicated result (#408)', (b, l) => bar._copy?.all(b, l)));
-    document.body.appendChild(logMenu);
-    function openLogMenu() {
-      const open = logMenu.classList.toggle("open");
-      if (!open) return;
-      const r = logSplit.getBoundingClientRect();
-      logMenu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - logMenu.offsetWidth - 8)) + "px";
-      logMenu.style.top = r.bottom + 4 + "px";
-      const off = (ev) => {
-        if (!logMenu.contains(ev.target) && !logSplit.contains(ev.target)) {
-          logMenu.classList.remove("open");
-          document.removeEventListener("mousedown", off);
+      document.body.appendChild(ov);
+      mbuCfgDrag(ov.querySelector(".mbu-ov-panel"));
+      const close = () => {
+        ov.remove();
+        document.removeEventListener("keydown", onKey, true);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          close();
         }
       };
-      setTimeout(() => document.addEventListener("mousedown", off), 0);
-    }
-    logToggleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      logMenu.classList.remove("open");
-      setLogOpen(!outputDiv.classList.contains("log-open"));
-    });
-    logCaretBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openLogMenu();
-    });
-    function openLog(filter, scrollSel) {
-      const f = filter || "all";
-      outputDiv.classList.add("log-open");
-      logSplit.classList.add("active");
-      outputDiv.dataset.logfilter = f;
-      logFilter.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x.dataset.f === f));
-      requestAnimationFrame(() => {
-        const target = scrollSel && logBody.querySelector(scrollSel) || logPanel;
-        const headerH = bar.classList.contains("is-pinned") ? row1.getBoundingClientRect().bottom + 6 : 0;
-        const top = target.getBoundingClientRect().top + window.scrollY - headerH - 10;
-        window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      document.addEventListener("keydown", onKey, true);
+      ov.addEventListener("mousedown", (e) => {
+        if (e.target === ov) close();
       });
+      ov.querySelector(".mbu-cfg-x").onclick = close;
+      ov.querySelector(".mbu-cfg-log").onclick = () => LOG.open();
+      log.info("Settings: opened");
     }
-    warnPill.addEventListener("click", () => openLog("warn", 'li[data-sev="warn"]'));
-    errPill.addEventListener("click", () => openLog("error", 'li[data-sev="error"]'));
-    unresolvedPill.addEventListener("click", () => openLog("all", 'li[data-sev="skip"]'));
+    cfgBtn.addEventListener("click", openSettings);
+    warnPill.addEventListener("click", () => LOG.open());
+    errPill.addEventListener("click", () => LOG.open());
+    unresolvedPill.addEventListener("click", () => LOG.open());
     onLogCounts((w, e) => {
       warnPill.textContent = `\u26A0 ${w}`;
       warnPill.style.display = w > 0 ? "" : "none";
@@ -14735,142 +14675,12 @@ Back to the sources`;
       resetLogCounts();
       bar._setUnresolved(0);
       bar._setStopMessage("");
-      _logs2 = document.createElement("ul");
-      _logs2.className = "logs";
-      setLogContainer(_logs2);
-      _summary = document.createElement("p");
-      _summary.className = "summary";
-      logBody.innerHTML = "";
-      logBody.appendChild(_summary);
-      logBody.appendChild(_logs2);
-      outputDiv.classList.remove("empty");
-      logSplit.style.display = "";
       try {
-        applyLogOpen();
+        LOG.keep();
+        LOG.name(pageWindow?.MB?.relationshipEditor?.state?.entity?.name || document.title.replace(/ - MusicBrainz.*/, "").trim());
       } catch (e) {
       }
-      function buildCopyText({ skipDiscogsJson }) {
-        function htmlToMd(el) {
-          function nodeToMd(node) {
-            if (node.nodeType === Node.TEXT_NODE) return node.textContent;
-            const tag = node.tagName?.toLowerCase();
-            const inner = [...node.childNodes].map(nodeToMd).join("");
-            if (tag === "strong" || tag === "b") return `**${inner}**`;
-            if (tag === "em" || tag === "i") return `_${inner}_`;
-            if (tag === "a") return `[${inner}](${node.href})`;
-            if (tag === "br") return "\n";
-            if (tag === "pre") {
-              return "\n```json\n" + node.textContent + "\n```\n";
-            }
-            if (tag === "details") {
-              const sum = node.querySelector("summary");
-              const sumText = sum ? [...sum.childNodes].map((n) => {
-                if (n.nodeType === Node.TEXT_NODE) return n.textContent;
-                const t = n.tagName?.toLowerCase();
-                if (t === "button" || t === "input") return "";
-                return n.textContent;
-              }).join("").trim() : "";
-              if (skipDiscogsJson && /raw Discogs JSON/i.test(sumText)) {
-                return "";
-              }
-              const body = [...node.childNodes].filter((n) => n !== sum).map(nodeToMd).join("");
-              return "\n\n<details><summary>" + sumText + "</summary>\n\n" + body + "\n</details>\n\n";
-            }
-            if (tag === "summary") return "";
-            if (tag === "span") return inner;
-            if (tag === "div") return inner + "\n";
-            if (tag === "ul") return inner;
-            if (tag === "li" && el !== node) return "- " + inner + "\n";
-            if (tag === "table") {
-              const rows = [...node.querySelectorAll("tr")];
-              if (!rows.length) return "";
-              const cells = rows.map((r) => [...r.querySelectorAll("th,td")].map((c) => c.innerText.trim().replace(/\|/g, "\\|")));
-              const widths = cells[0]?.map((_, i) => Math.max(...cells.map((r) => (r[i] || "").length), 3));
-              const pad = (s, w) => s + " ".repeat(Math.max(0, w - s.length));
-              const mdRows = cells.map((row) => "| " + row.map((c, i) => pad(c, widths[i])).join(" | ") + " |");
-              if (mdRows.length > 1) mdRows.splice(1, 0, "| " + widths.map((w) => "-".repeat(w)).join(" | ") + " |");
-              return "\n\n" + mdRows.join("\n") + "\n\n";
-            }
-            return inner;
-          }
-          const _md = nodeToMd(el);
-          return _md.startsWith("\n\n") || _md.endsWith("\n\n") ? _md : _md.replace(/^\n/, "").replace(/\n$/, "");
-        }
-        const _panel = document.querySelector(".discogs-review-slot .discogs-review-panel-li");
-        const lines = [..._panel ? [_panel] : [], ..._logs2.querySelectorAll("li")].map((li) => {
-          if (li.classList?.contains("discogs-review-panel-li") && typeof li._buildStaticTableLi === "function") {
-            return htmlToMd(li._buildStaticTableLi());
-          }
-          const md = htmlToMd(li);
-          if (!md) return "";
-          if (md.startsWith("\n\n|") || md.startsWith("<details>")) return md;
-          return md + "  ";
-        }).filter(Boolean).join("\n");
-        const releaseName = pageWindow?.MB?.relationshipEditor?.state?.entity?.name || document.title.replace(/ - MusicBrainz.*/, "").trim() || "Import log";
-        return `<details><summary>${releaseName}</summary>
-
-${lines}
-
-</details>`;
-      }
-      function copyToClipboard(text, btn, restoreText) {
-        const restore = () => {
-          btn.textContent = "Copied!";
-          setTimeout(() => {
-            btn.textContent = restoreText;
-          }, 1500);
-        };
-        const fallback = () => {
-          const ta = Object.assign(document.createElement("textarea"), { value: text });
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
-          restore();
-        };
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(text).then(restore, fallback);
-        } else {
-          fallback();
-        }
-      }
-      bar._copy = {
-        log: (item, label) => copyToClipboard(buildCopyText({ skipDiscogsJson: false }), item, label),
-        noJson: (item, label) => copyToClipboard(buildCopyText({ skipDiscogsJson: true }), item, label),
-        discogs: (item, label) => {
-          if (_discogsJson) copyToClipboard(JSON.stringify(_discogsJson, null, 2), item, label);
-        },
-        tidal: (item, label) => {
-          if (_tidalJson) copyToClipboard(JSON.stringify(_tidalJson, null, 2), item, label);
-        },
-        qobuz: (item, label) => {
-          if (_qobuzJson) copyToClipboard(JSON.stringify(_qobuzJson, null, 2), item, label);
-        },
-        deezer: (item, label) => {
-          if (_deezerJson) copyToClipboard(JSON.stringify(_deezerJson, null, 2), item, label);
-        },
-        mora: (item, label) => {
-          if (_moraJson) copyToClipboard(JSON.stringify(_moraJson, null, 2), item, label);
-        },
-        melon: (item, label) => {
-          if (_melonJson) copyToClipboard(JSON.stringify(_melonJson, null, 2), item, label);
-        },
-        allmusic: (item, label) => {
-          if (_allmusicJson) copyToClipboard(JSON.stringify(_allmusicJson, null, 2), item, label);
-        },
-        apple: (item, label) => {
-          if (_appleJson) copyToClipboard(JSON.stringify(_appleJson, null, 2), item, label);
-        },
-        // #435
-        ytmusic: (item, label) => {
-          if (_ytmJson) copyToClipboard(JSON.stringify(_ytmJson, null, 2), item, label);
-        },
-        // #648
-        all: (item, label) => {
-          if (_consolidatedJson) copyToClipboard(JSON.stringify(_consolidatedJson, null, 2), item, label);
-        }
-        // #408
-      };
+      log.info(`Import from ${sourceLabel || srcBtn.dataset.src || "source"}`);
       bar._setProgress = (pct, text) => {
         if (pct !== null && pct >= 100) _hideBar();
         if (text && bar.classList.contains("is-importing") && !bar._stopActive) {
@@ -14990,17 +14800,11 @@ ${lines}
     return getDiscogsReleaseData(discogsUrl).then((json) => {
       _discogsJson = json;
       let artistRoles = rolesFromDiscogsArtists(json.extraartists?.filter((artist) => !artist.tracks));
-      if (!_logs2._releaseInfoAdded) {
-        _logs2._releaseInfoAdded = true;
+      if (!_discogsLogged) {
+        _discogsLogged = true;
         const trackCount = flattenTracklist(json.tracklist).filter((t) => t.type_ === "track").length;
         const summary = `${json.title || ""}${json.year ? " \xB7 " + json.year : ""} \xB7 ${trackCount} tracks`;
-        const li = document.createElement("li");
-        const pre = document.createElement("pre");
-        pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-        pre.textContent = JSON.stringify(json, null, 2);
-        li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${summary} \u2014 raw Discogs JSON</strong></summary></details>`;
-        li.querySelector("details").appendChild(pre);
-        _logs2.appendChild(li);
+        log.data(`${summary} \u2014 raw Discogs JSON`, json);
       }
       log.info(`Found ${json.companies.length + artistRoles.length} release relationships`);
       artistRoles = artistRoles.concat(convertPotentialDJMixers(json));
@@ -15048,13 +14852,7 @@ ${lines}
     return harvestTidalAlbum(tidalUrl).then((harvest) => {
       _tidalJson = harvest;
       if (!harvest.ok) throw new Error(`Tidal harvest failed: ${harvest.error || "unknown error"}`);
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(harvest, null, 2);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${harvest.tracks.length} tracks \u2014 raw Tidal harvest</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${harvest.tracks.length} tracks \u2014 raw Tidal harvest`, harvest);
       const processTracklist = !!getOpts().processTracklist;
       const { tracklistRels: ptRels, tracklist, skipped, multiVolume } = tidalToEngine(harvest.tracks);
       const tracklistRels = processTracklist ? ptRels : [];
@@ -15092,14 +14890,8 @@ ${lines}
     return harvestMetalArchivesAlbum(maUrl).then((harvest) => {
       _maJson = harvest;
       if (!harvest.ok) throw new Error(`Metal Archives harvest failed: ${harvest.error || "unknown error"}`);
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(harvest, null, 2);
       const nCredited = (harvest.band?.length || 0) + (harvest.guest?.length || 0) + (harvest.misc?.length || 0);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${(harvest.tracks || []).length} tracks, ${nCredited} credited \u2014 raw Metal Archives harvest</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${(harvest.tracks || []).length} tracks, ${nCredited} credited \u2014 raw Metal Archives harvest`, harvest);
       const processTracklist = !!getOpts().processTracklist;
       const { tracklistRels: ptRels, tracklist, skipped, multiVolume } = metalArchivesToEngine(harvest);
       const tracklistRels = processTracklist ? ptRels : [];
@@ -15138,13 +14930,7 @@ ${lines}
     return harvestVgmdbAlbum(vgmUrl).then((harvest) => {
       _vgmJson = harvest;
       if (!harvest.ok) throw new Error(`VGMdb harvest failed: ${harvest.error || "unknown error"}`);
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;";
-      pre.textContent = JSON.stringify(harvest, null, 2);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${(harvest.tracks || []).length} tracks, ${(harvest.credits || []).length} credit roles \u2014 raw VGMdb harvest</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${(harvest.tracks || []).length} tracks, ${(harvest.credits || []).length} credit roles \u2014 raw VGMdb harvest`, harvest);
       const processTracklist = !!getOpts().processTracklist;
       const { tracklistRels: ptRels, tracklist, skipped, multiVolume } = vgmdbToEngine(harvest);
       const tracklistRels = processTracklist ? ptRels : [];
@@ -15181,13 +14967,7 @@ ${lines}
     }
     const finish = (via, albumInfo, tracks) => {
       _qobuzJson = { via, source: via === "API" ? `album/get (${parsed.id})` : parsed.pageUrl, album: albumInfo, tracks };
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_qobuzJson, null, 2);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${albumInfo || "Qobuz album"} \xB7 ${tracks.length} tracks \u2014 parsed Qobuz credits (${via === "API" ? "API" : "page"})</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${albumInfo || "Qobuz album"} \xB7 ${tracks.length} tracks \u2014 parsed Qobuz credits (${via === "API" ? "API" : "page"})`, _qobuzJson);
       if (!tracks.length) {
         log.warn("No Qobuz credits found \u2014 nothing to import.");
         stopMsg(collect, "No importable credits found");
@@ -15232,13 +15012,7 @@ ${lines}
       const albumInfo = extractDeezerAlbumInfo(html);
       const tracks = extractDeezerCredits(html);
       _deezerJson = { source: parsed.pageUrl, album: albumInfo, tracks };
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_deezerJson, null, 2);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${albumInfo || "Deezer album"} \xB7 ${tracks.length} tracks \u2014 parsed Deezer credits (page)</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${albumInfo || "Deezer album"} \xB7 ${tracks.length} tracks \u2014 parsed Deezer credits (page)`, _deezerJson);
       if (!tracks.length) {
         log.warn("No Deezer credits found \u2014 nothing to import.");
         stopMsg(collect, "No importable credits found");
@@ -15271,14 +15045,7 @@ ${lines}
       const albumInfo = moraAlbumInfo(json);
       const tracks = extractMoraCredits(json);
       _moraJson = { source: metaUrl, album: albumInfo, tracks };
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_moraJson, null, 2);
-      li.innerHTML = '<details><summary style="cursor:pointer;user-select:none;"><strong></strong></summary></details>';
-      li.querySelector("strong").textContent = `${albumInfo || "mora package"} \xB7 ${tracks.length} tracks \u2014 parsed mora credits`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${albumInfo || "mora package"} \xB7 ${tracks.length} tracks \u2014 parsed mora credits`, _moraJson);
       const { tracklistRels, tracklist, skipped, multiVolume } = moraToEngine(tracks);
       log.info(`mora credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
       skipped.forEach((s) => log.info(`Not imported (v1 scope): ${s}`));
@@ -15305,14 +15072,7 @@ ${lines}
       tracks.filter((t) => t.error).forEach((t) => log.warn(`Melon song ${t.songId} (${t.disc}.${t.index} "${t.title}"): ${t.error}`));
       tracks.forEach((t) => logDebug(`Melon ${t.disc}.${t.index} "${t.title}": ${t.credits.map((c) => c.name + " (" + c.roles.join(", ") + ")").join("; ") || "no credits"}`));
       _melonJson = { source: parsed.pageUrl, album, tracks };
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_melonJson, null, 2);
-      li.innerHTML = '<details><summary style="cursor:pointer;user-select:none;"><strong></strong></summary></details>';
-      li.querySelector("strong").textContent = `${album || "Melon album"} \xB7 ${tracks.length} tracks \u2014 parsed Melon credits`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${album || "Melon album"} \xB7 ${tracks.length} tracks \u2014 parsed Melon credits`, _melonJson);
       const { tracklistRels, tracklist, skipped, multiVolume } = melonToEngine(tracks);
       log.info(`Melon credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
       skipped.forEach((s) => log.info(`Not imported (v1 scope): ${s}`));
@@ -15344,14 +15104,7 @@ ${lines}
       const { title, tracks } = res;
       tracks.forEach((t) => logDebug(`AllMusic ${t.disc}.${t.index} "${t.title}": ${t.credits.map((c) => c.name + " (" + c.role + ")").join("; ") || "no credits"}`));
       _allmusicJson = { source: parsed.pageUrl, title, tracks };
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_allmusicJson, null, 2);
-      li.innerHTML = '<details><summary style="cursor:pointer;user-select:none;"><strong></strong></summary></details>';
-      li.querySelector("strong").textContent = `${title || "AllMusic release"} \xB7 ${tracks.length} tracks \u2014 parsed AllMusic credits`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${title || "AllMusic release"} \xB7 ${tracks.length} tracks \u2014 parsed AllMusic credits`, _allmusicJson);
       const { tracklistRels, tracklist, skipped, multiVolume } = allMusicToEngine(tracks);
       log.info(`AllMusic credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
       skipped.forEach((s) => log.info(`Not imported (v1 scope): ${s}`));
@@ -15376,13 +15129,7 @@ ${lines}
     log.info(`Fetching Apple Music credits (anonymous): album ${parsed.id} (${parsed.storefront})`);
     return fetchAppleCredits(parsed.storefront, parsed.id, (d, n) => document.querySelector(".discogs-bar")?._setProgress?.(null, `Apple ${d}/${n}`)).then(({ album, tracks }) => {
       _appleJson = { source: appleUrl, album, tracks };
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_appleJson, null, 2);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${album || "Apple album"} \xB7 ${tracks.length} tracks \u2014 parsed Apple credits (API)</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${album || "Apple album"} \xB7 ${tracks.length} tracks \u2014 parsed Apple credits (API)`, _appleJson);
       if (!tracks.length) {
         log.warn("No Apple credits found (Apple has no credit data for this album, or none of its tracks list credits) \u2014 nothing to import.");
         stopMsg(collect, "No importable credits found");
@@ -15426,13 +15173,7 @@ ${lines}
     return fetchYtmCredits(ytmUrl, (d, n) => document.querySelector(".discogs-bar")?._setProgress?.(null, `YouTube Music ${d}/${n}`)).then(({ album, list, songs }) => {
       _ytmJson = { source: ytmUrl, album, list, songs };
       const credited = songs.filter((s) => Object.keys(s.sections || {}).length).length;
-      const li = document.createElement("li");
-      const pre = document.createElement("pre");
-      pre.style.cssText = "max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;";
-      pre.textContent = JSON.stringify(_ytmJson, null, 2);
-      li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${album || "YouTube Music album"} \xB7 ${songs.length} songs, ${credited} with credits \u2014 YouTube Music credits (API)</strong></summary></details>`;
-      li.querySelector("details").appendChild(pre);
-      _logs2.appendChild(li);
+      log.data(`${album || "YouTube Music album"} \xB7 ${songs.length} songs, ${credited} with credits \u2014 YouTube Music credits (API)`, _ytmJson);
       if (!credited) {
         log.warn("No YouTube Music credits found (the label sent none for this album) \u2014 nothing to import.");
         stopMsg(collect, "No importable credits found");
@@ -15621,11 +15362,7 @@ ${lines}
     function runPreflight(bypassIdb = false) {
       log.info(`Starting preflight: ${uniqueArtists.length} artist(s), ${uniqueCompanies.length} label(s)/place(s).`);
       const artistProgressLi = document.createElement("li");
-      artistProgressLi.textContent = `Checking ${uniqueArtists.length} artist(s) against MusicBrainz\u2026`;
-      _logs2.appendChild(artistProgressLi);
       const companyProgressLi = document.createElement("li");
-      companyProgressLi.textContent = `Checking ${uniqueCompanies.length} label(s)/place(s) against MusicBrainz\u2026`;
-      _logs2.appendChild(companyProgressLi);
       const t0 = performance.now();
       return (async () => {
         let context = null;
@@ -15641,12 +15378,14 @@ ${lines}
           bypassIdb,
           context
         });
+        if (artistProgressLi.textContent) log.info(artistProgressLi.textContent);
         const companyResults = await resolveAll(uniqueCompanies, {
           progressLi: companyProgressLi,
           progressLabel: "Checking labels/places against MusicBrainz",
           kindOf: COMPANY_KIND,
           bypassIdb
         });
+        if (companyProgressLi.textContent) log.info(companyProgressLi.textContent);
         const elapsed = (performance.now() - t0) / 1e3;
         log.info(`Preflight done in ${elapsed.toFixed(1)}s.`);
         return [...artistResults.allResults, ...companyResults.allResults].filter(Boolean);

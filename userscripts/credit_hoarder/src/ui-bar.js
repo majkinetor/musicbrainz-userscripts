@@ -4,12 +4,8 @@
 // self-contained), the option toggles, the "Import" button, and the
 // orchestration that runs after click (`runImport`).
 //
-// Two pieces of module-private state are reused across re-runs of the
-// bar's onclick handler:
-//   _logs   — the <ul> the script appends per-line log messages to.
-//   _summary — the <p> shown above the log with the import summary.
-// They're set when insertDiscogsBar mounts the bar; runImport
-// reads them when populating the run output.
+// The log is the suite's shared log window (ST-UI's mbuLog, #1200), made at
+// mount and handed to log.js; the ⚙ button opens the settings window.
 //
 // One IIFE prunes Credit Hoarder's localStorage once a day (#623).
 
@@ -18,7 +14,7 @@ import { writeIdbRecord }                 from './storage.js';
 import {
     log,
     logDebug,
-    setLogContainer,
+    setSharedLog,
     setReviewContainer,
     onLogCounts,
     resetLogCounts,
@@ -58,10 +54,10 @@ import { parseMelonAlbumUrl, fetchMelonCredits, melonToEngine } from './sources/
 import { parseAllMusicReleaseUrl, fetchAllMusicCredits, allMusicToEngine } from './sources/allmusic.js';
 import { mergeHarvests, mergeResolvedResults } from './consolidate.js';
 
-let _logs;
-let _summary;
-// Raw Discogs JSON of the current run, stashed by `runImport` so the "Copy
-// Discogs" item in the Log ▾ menu can copy it (#118). Updated each import.
+let _sharedLog = null;   // the shared log (#1200), made once per page
+let _discogsLogged = false;   // the Discogs release line, once per page
+// Raw Discogs JSON of the current run, stashed by `runImport` so the settings
+// window's Source data can copy it (#118, #1200). Updated each import.
 let _discogsJson = null;
 // Raw Tidal harvest of the current run — same contract for "Copy Tidal".
 let _tidalJson = null;
@@ -2661,6 +2657,13 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
     mbuTipStart();
     // </ST-UI>
     pinOverlay = mbuPinOverlay;   // for review-table.js: the ST-UI block lives in this function's scope
+    // #1200: the shared log window (levels, categories, Debug, history, Copy); a session is kept
+    // once an import starts, or at its first warning or error
+    const chVersion = () => (typeof GM_info !== 'undefined' && GM_info && GM_info.script && GM_info.script.version) || '?';
+    const LOG = _sharedLog || (_sharedLog = mbuLog({ name: 'Credit Hoarder', version: chVersion, key: 'ch.logwin',
+        subtitle: () => pageWindow?.MB?.relationshipEditor?.state?.entity?.name || '',
+        history: { prefix: 'ch:session:', auto: true } }));
+    setSharedLog(LOG);
     // the dock launcher (#1193): click runs click, the card is card()
     const chDock = (count, card, click) => {
         const d = mbuDockItem({ id: 'ch-dock', label: 'Credit Hoarder', icon: CH_ANT_SRC, order: 50,
@@ -2725,30 +2728,6 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
         /* inline options strip in the single bar (#139) */
         .discogs-bar-opts { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-left: 0.9rem; }
         .discogs-bar-opts .discogs-opts-label { font-size: 0.75rem; color: var(--mbu-text-weak); text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
-        /* "Options ▾" popover (Dedup toggles) */
-        /* "Log" header toggle — a split button (#142, #217): "Log" toggles, the
-           ▾ half (its own clickable target) opens the copy menu. */
-        .discogs-log-split { display: inline-flex; align-items: stretch; }
-        .discogs-logtoggle-btn { font-size: 0.78rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0.25rem 0 0 0.25rem; border-right: none; padding: 0.15rem 0.55rem; cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; }
-        .discogs-log-caret-btn { font-size: 0.78rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0 0.25rem 0.25rem 0; padding: 0.15rem 0.45rem; cursor: pointer; display: inline-flex; align-items: center; }
-        .discogs-logtoggle-btn:hover, .discogs-log-caret-btn:hover { border-color: var(--mbu-border); }
-        .discogs-log-caret-btn:hover { background: var(--mbu-bg-raised); }
-        .discogs-log-split.active .discogs-logtoggle-btn, .discogs-log-split.active .discogs-log-caret-btn { background: var(--mbu-bg-hover); border-color: var(--mbu-accent); color: var(--mbu-accent-deep-text); }
-        /* "Log ▾" dropdown menu (#118): show/hide + the three copy actions. */
-        .discogs-log-menu { position: fixed; z-index: 100002; display: none; flex-direction: column; min-width: 11rem; background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0.4rem; box-shadow: 0 6px 22px rgba(40,20,80,0.18); padding: 0.3rem; font-family: inherit; }
-        .discogs-log-menu.open { display: flex; }
-        .discogs-log-menu button { text-align: left; font-size: 0.82rem; color: var(--mbu-text); background: none; border: none; border-radius: 0.25rem; padding: 0.3rem 0.5rem; cursor: pointer; white-space: nowrap; }
-        .discogs-log-menu button:hover { background: var(--mbu-bg-hover); color: var(--mbu-text); }
-        /* log panel toolbar: severity filter + copy buttons */
-        .discogs-log-toolbar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding: 0.3rem 0 0.45rem; }
-        .discogs-log-filter { display: inline-flex; border: 1px solid var(--mbu-border); border-radius: 0.3rem; overflow: hidden; }
-        .discogs-log-filterbtn { font-size: 0.75rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: none; border-right: 1px solid var(--mbu-divider); padding: 0.15rem 0.55rem; cursor: pointer; }
-        .discogs-log-filterbtn:last-child { border-right: none; }
-        .discogs-log-filterbtn:hover { background: var(--mbu-bg-raised); }
-        .discogs-log-filterbtn.active { background: var(--mbu-accent-soft); color: var(--mbu-accent-text); }
-        .discogs-log-copyslot { display: inline-flex; gap: 0.4rem; margin-left: auto; }
-        .discogs-log-copybtn { font-size: 0.78rem; color: var(--mbu-text-dim); background: var(--mbu-bg); border: 1px solid var(--mbu-border); border-radius: 0.25rem; padding: 0.15rem 0.5rem; cursor: pointer; white-space: nowrap; }
-        .discogs-log-copybtn:hover { border-color: var(--mbu-border); }
         .discogs-bar img.discogs-logo {
             height: 20px;
             width: auto;
@@ -2835,8 +2814,17 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
         .discogs-badge-err:hover { background: var(--mbu-error-bg); }
         .discogs-badge-unresolved{ color: var(--mbu-accent-deep-text); background: var(--mbu-bg-hover); }
         .discogs-badge-unresolved:hover { background: var(--mbu-bg-hover); }
-        /* Discogs logo + Help + Log — pinned to the right edge (the msgs slot's
+        /* Enter edit + ⚙ — pinned to the right edge (the msgs slot's
            margin-left:auto does the pushing). */
+        .discogs-cfg-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none !important; color: var(--mbu-text-weak); font-size: 17px; line-height: 1; cursor: pointer; }
+        .discogs-cfg-btn:hover { color: var(--mbu-accent-text); background: var(--mbu-bg-hover) !important; }
+        .ch-cfg .mbu-ov-panel { width: min(480px, 94vw); box-sizing: border-box; padding: 12px 16px 14px; }
+        .ch-cfg .mbu-ov-body { padding: 0; }
+        .ch-cfg-sec { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 2px 0 6px; }
+        .ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ch-cfg-none { font-size: 12px; color: var(--mbu-text-weak); }
+        .ch-cfg-copy { width: auto; font: 12px var(--mbu-font); color: var(--mbu-accent-text); background: none; border: 1px solid var(--mbu-border); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+        .ch-cfg-copy:hover { background: var(--mbu-bg-hover); }
         .discogs-bar-right {
             flex-shrink: 0;
             display: flex;
@@ -2914,7 +2902,6 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
         .discogs-src-all:hover { background: #e8771d; color: var(--mbu-text-on-accent); border-color: var(--mbu-warn); }
         .discogs-src-all .discogs-all-glyph { font-size: 1rem; line-height: 1; }
         .discogs-bar-badge, .discogs-src-badge svg { width: 15px; height: 15px; }
-        .discogs-log-menu button svg { vertical-align: -2px; margin-right: 4px; }
         .discogs-bar-row2 {
             display: flex;
             align-items: center;
@@ -2971,22 +2958,9 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
             background: #e8771d;
         }
         .discogs-output { padding: 0.5rem 0.75rem 0.25rem; }
-        .discogs-output.empty { display: none; }
-        /* closed log and no review: its padding alone left a strip under the bar's row */
-        .discogs-output:not(.log-open):has(> .discogs-review-slot:empty) { display: none; }   /* no log yet → hide the whole section (#142) */
-        .discogs-output .summary { margin: 0 0 0.25rem; font-size: 0.88rem; color: var(--mbu-text-dim); }
-        .discogs-output .logs { margin: 0; padding-left: 1.2rem; font-size: 0.83rem; }
-        /* log panel hides behind the header "Log ▾" button (#142); the review
-           panel sits in .discogs-review-slot OUTSIDE the panel, always visible. */
-        .discogs-log-panel { display: none; }
-        .discogs-output.log-open .discogs-log-panel { display: block; }
+        /* no review: its padding alone left a strip under the bar's row */
+        .discogs-output:has(> .discogs-review-slot:empty) { display: none; }
         .discogs-review-slot:not(:empty) { margin: 0.2rem 0; }
-        /* severity filter: Warnings shows only warn lines, Errors only error
-           lines — each view matches its header badge count. "skip" lines
-           (unresolved-entity skips, #118) and info lines show only under
-           "All"; errors are NOT lumped into the Warnings view. */
-        .discogs-output[data-logfilter="warn"] .discogs-log-body .logs > li:not([data-sev="warn"]) { display: none; }
-        .discogs-output[data-logfilter="error"] .discogs-log-body .logs > li:not([data-sev="error"]) { display: none; }
         /* ── Progress / sticky bar ── */
         /* Pinned during import (is-importing) AND kept pinned afterwards
            (is-pinned, #118) so the WARN/ERR badge stays visible on top while the
@@ -3291,31 +3265,13 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
     const rightGroup = document.createElement('div');
     rightGroup.className = 'discogs-bar-right';
 
-    // "Log ▾" toggle. Shows/hides the log panel below the bar (copy buttons +
-    // severity filter, #142). Hidden until the first import (no log to show yet).
-    const logSplit = document.createElement('span');
-    logSplit.className = 'discogs-log-split';
-    logSplit.style.display = 'none';   // hidden until the first import
-    const logToggleBtn = document.createElement('button');
-    logToggleBtn.type = 'button';
-    logToggleBtn.className = 'discogs-logtoggle-btn';
-    logToggleBtn.textContent = 'Log';
-    logToggleBtn.dataset.tip = 'Show or hide the import log';
-    const logCaretBtn = document.createElement('button');
-    logCaretBtn.type = 'button';
-    logCaretBtn.className = 'discogs-log-caret-btn';
-    logCaretBtn.textContent = '▾';
-    logCaretBtn.dataset.tip = 'More for the log: copy it';
-    logSplit.append(logToggleBtn, logCaretBtn);
-
-    // Documentation link (#90). URL falls back the same way `buildEditNote`
-    // resolves it: the manager-injected `@homepageURL`, then `@homepage`, then a
-    // hard-coded README.md link so it works even if the manager strips metadata.
-    const docsHref = (typeof GM_info !== 'undefined' && (
-        GM_info?.script?.homepageURL || GM_info?.script?.homepage
-    )) || 'https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/credit_hoarder/README.md';
-    const docsLink = mbuHelpEl('credit_hoarder');   // the shared help icon
-    docsLink.href = docsHref;
+    // #1200: the settings window (name, version, Log, Help) behind ⚙, as in every script
+    const cfgBtn = document.createElement('button');
+    cfgBtn.type = 'button';
+    cfgBtn.className = 'discogs-cfg-btn';
+    cfgBtn.textContent = MBU_CFG_ICON;
+    cfgBtn.setAttribute('aria-label', 'Settings');
+    cfgBtn.dataset.tip = 'Settings: version, log, help and source data';
 
     // #412: a toolbar "Enter edit" so the user can submit right after an import without
     // scrolling to MB's button at the bottom (mirrors Apollo's top Edit). It clicks the
@@ -3340,7 +3296,7 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
 
     // #272: source icons moved to the left ("Import credits: …") — the right
     // cluster keeps just the Log toggle and Help.
-    rightGroup.append(enterEditBtn, logSplit, docsLink);
+    rightGroup.append(enterEditBtn, cfgBtn);
 
     row1.appendChild(rightGroup);
 
@@ -3531,138 +3487,64 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
     // removed — their writes hit dummy objects that never made it into the
     // DOM, so the lines were dead.
 
-    // Output area
+    // Output area: the review table (#142). The log is the shared log window (#1200).
     const outputDiv = document.createElement('div');
-    outputDiv.className = 'discogs-output empty';   // hidden until the first import writes a log
-    // Log lives behind the header "Log ▾" button (#142). The review-table panel
-    // sits in its own slot — ALWAYS visible, outside the toggled log panel — so
-    // hiding the log never hides the review UI.
-    const LOG_OPEN_KEY = 'discogs-importer-log-open';
+    outputDiv.className = 'discogs-output';
     const reviewSlot = document.createElement('div');
     reviewSlot.className = 'discogs-review-slot';
     setReviewContainer(reviewSlot);
+    outputDiv.append(reviewSlot);
 
-    const logPanel = document.createElement('div');
-    logPanel.className = 'discogs-log-panel';
-    // toolbar: severity filter (left) + copy buttons (right, populated on first import)
-    const logToolbar = document.createElement('div');
-    logToolbar.className = 'discogs-log-toolbar';
-    const logFilter = document.createElement('div');
-    logFilter.className = 'discogs-log-filter';
-    [['all', 'All'], ['warn', '⚠ Warnings'], ['error', '⛔ Errors']].forEach(([f, label]) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'discogs-log-filterbtn' + (f === 'all' ? ' active' : ''); b.dataset.f = f; b.textContent = label;
-        b.addEventListener('click', () => { outputDiv.dataset.logfilter = f; logFilter.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.f === f)); });
-        logFilter.appendChild(b);
-    });
-    // Copy buttons moved into the Log ▾ dropdown menu (#118); the toolbar keeps
-    // just the severity filter.
-    logToolbar.append(logFilter);
-    const logBody = document.createElement('div');
-    logBody.className = 'discogs-log-body';
-    logPanel.append(logToolbar, logBody);
-    outputDiv.append(reviewSlot, logPanel);
-    outputDiv.dataset.logfilter = 'all';
-
-    // #531: give the logger a home AT MOUNT, not only when an import run starts.
-    // Startup diagnostics (the source probe, its retries, why the toolbar mounted)
-    // are emitted before any run and were previously buffered with nowhere to go
-    // — which is precisely what you need to read when the complaint is that the
-    // toolbar came up empty. setLogContainer replays whatever was buffered.
-    if (!_logs) {
-        _logs = document.createElement('ul');
-        _logs.className = 'logs';
-        logBody.appendChild(_logs);
-        setLogContainer(_logs);
-        if (_logs.children.length) outputDiv.classList.remove('empty');
+    // ── Settings window (#1200) ─────────────────────────────────────────────
+    // No settings yet: the standard title bar (icon, name, version, Log, Help) and
+    // each source's raw data from this page's imports, to copy into a bug report.
+    const SOURCE_DATA = [
+        ['Discogs', () => _discogsJson], ['Tidal', () => _tidalJson], ['Qobuz', () => _qobuzJson],
+        ['Deezer', () => _deezerJson], ['mora', () => _moraJson], ['Melon', () => _melonJson],
+        ['AllMusic', () => _allmusicJson], ['Apple', () => _appleJson], ['YouTube Music', () => _ytmJson],
+        ['Metal Archives', () => _maJson], ['VGMdb', () => _vgmJson], ['Import all', () => _consolidatedJson],
+    ];
+    function copyText(text, btn) {
+        const done = () => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = t; }, 1200); };
+        const fallback = () => {
+            const ta = Object.assign(document.createElement('textarea'), { value: text });
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+        };
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
     }
-
-    const applyLogOpen = () => { const open = gmLoad(LOG_OPEN_KEY) === '1'; outputDiv.classList.toggle('log-open', open); logSplit.classList.toggle('active', open); };
-    try { applyLogOpen(); } catch (e) {}
-    const setLogOpen = (open) => {
-        outputDiv.classList.toggle('log-open', open);
-        logSplit.classList.toggle('active', open);
-        try { gmSave(LOG_OPEN_KEY, open ? '1' : '0'); } catch (e) {}
-    };
-
-    // ── "Log ▾" dropdown menu (#118, #217) ──────────────────────────────────
-    // The button's main click toggles the in-page log (#217); the caret (▾)
-    // opens this small menu of extra actions — the copy variants (full log /
-    // log without JSON / per-source raw data).
-    const logMenu = document.createElement('div');
-    // #564: `mbu-ui` is the shared opt-in hook for a container that isn't named
-    // in the theme stylesheet's own list. It matters here beyond colours: that
-    // list is what sets `--invert-value: none`, and kellnerd's dark userstyle
-    // filters every `button` through `invert(0.9) hue-rotate(180deg)`. Without
-    // it this menu's items were being inverted back to dark-on-dark and read as
-    // empty (majkinetor's screenshot on #564). The menu is appended to <body>,
-    // so it is outside .discogs-bar and inherits nothing from it.
-    logMenu.className = 'discogs-log-menu mbu-ui';
-    const mkMenuItem = (label, title, fn) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.textContent = label; b.dataset.tip = title;
-        b.addEventListener('click', () => fn(b, label));
-        return b;
-    };
-    const copyLogItem     = mkMenuItem('Copy log',          'Copy the full import log (incl. the raw source data)',               (b, l) => bar._copy?.log(b, l));
-    const copyNoJsonItem  = mkMenuItem('Copy without JSON', 'Copy the log without the raw source-data block — fits in a GitHub issue', (b, l) => bar._copy?.noJson(b, l));
-    // #217: the Toggle moved to the button's main click; the menu (▾) is now just
-    // the extra actions (copy variants).
-    logMenu.append(copyLogItem, copyNoJsonItem);
-    // Per-source raw-data copy items — only the sources actually linked on this
-    // release, so a Tidal/Qobuz-only release doesn't offer "Copy Discogs" etc. (#193)
-    if (discogsUrl)    logMenu.appendChild(mkMenuItem('Copy Discogs', 'Copy the raw Discogs JSON for this release',           (b, l) => bar._copy?.discogs(b, l)));
-    if (sources.tidal) logMenu.appendChild(mkMenuItem('Copy Tidal',   'Copy the raw Tidal credits harvest for this release',  (b, l) => bar._copy?.tidal(b, l)));
-    if (sources.qobuz) logMenu.appendChild(mkMenuItem('Copy Qobuz',   'Copy the parsed Qobuz credits for this release',       (b, l) => bar._copy?.qobuz(b, l)));
-    if (sources.deezer) logMenu.appendChild(mkMenuItem('Copy Deezer', 'Copy the parsed Deezer credits for this release',      (b, l) => bar._copy?.deezer(b, l)));
-    if (sources.mora) logMenu.appendChild(mkMenuItem('Copy mora', 'Copy the parsed mora credits for this release', (b, l) => bar._copy?.mora(b, l)));
-    if (sources.melon) logMenu.appendChild(mkMenuItem('Copy Melon', 'Copy the parsed Melon credits for this release', (b, l) => bar._copy?.melon(b, l)));
-    if (sources.allmusic) logMenu.appendChild(mkMenuItem('Copy AllMusic', 'Copy the parsed AllMusic credits for this release', (b, l) => bar._copy?.allmusic(b, l)));
-    if (sources.apple)  logMenu.appendChild(mkMenuItem('Copy Apple',  'Copy the parsed Apple credits for this release',       (b, l) => bar._copy?.apple(b, l)));
-    if (sources.ytmusic) logMenu.appendChild(mkMenuItem('Copy YouTube Music', 'Copy the fetched YouTube Music credits for this release', (b, l) => bar._copy?.ytmusic(b, l)));   // #648
-    if (importSources.length > 1) logMenu.appendChild(mkMenuItem('Copy all', 'Copy the combined JSON of an "Import all" run — every source plus the merged, de-duplicated result (#408)', (b, l) => bar._copy?.all(b, l)));   // #408
-    document.body.appendChild(logMenu);
-
-    // Open the extra-actions menu (positioned under the split button).
-    function openLogMenu() {
-        const open = logMenu.classList.toggle('open');
-        if (!open) return;
-        const r = logSplit.getBoundingClientRect();
-        logMenu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - logMenu.offsetWidth - 8)) + 'px';
-        logMenu.style.top = (r.bottom + 4) + 'px';
-        const off = ev => { if (!logMenu.contains(ev.target) && !logSplit.contains(ev.target)) { logMenu.classList.remove('open'); document.removeEventListener('mousedown', off); } };
-        setTimeout(() => document.addEventListener('mousedown', off), 0);
-    }
-    // #217: the "Log" half toggles the log; the ▾ half opens the copy menu.
-    logToggleBtn.addEventListener('click', (e) => { e.stopPropagation(); logMenu.classList.remove('open'); setLogOpen(!outputDiv.classList.contains('log-open')); });
-    logCaretBtn.addEventListener('click', (e) => { e.stopPropagation(); openLogMenu(); });
-
-    // ── Header badge wiring (#118) ──────────────────────────────────────────
-    // A badge click opens the log if it's collapsed, switches to the matching
-    // severity filter, and scrolls to the first line of that severity. The
-    // scroll offsets for the pinned (position:fixed) toolbar so the target line
-    // lands just below it instead of hidden behind it — `block:'nearest'` used
-    // to leave it under the fixed header, which read as "nothing happened".
-    function openLog(filter, scrollSel) {
-        const f = filter || 'all';
-        // #217: a badge opens the log for THIS run only — it does NOT persist the
-        // open state, so the next import/session respects the saved preference.
-        outputDiv.classList.add('log-open');          // switch the log open if it wasn't
-        logSplit.classList.add('active');
-        outputDiv.dataset.logfilter = f;              // select the right filter…
-        logFilter.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.f === f));
-        // …then position the view on the first matching line (rAF so the now-
-        // visible panel has laid out before we measure).
-        requestAnimationFrame(() => {
-            const target = (scrollSel && logBody.querySelector(scrollSel)) || logPanel;
-            const headerH = bar.classList.contains('is-pinned') ? row1.getBoundingClientRect().bottom + 6 : 0;
-            const top = target.getBoundingClientRect().top + window.scrollY - headerH - 10;
-            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    function openSettings() {
+        if (document.querySelector('.ch-cfg')) return;
+        const ov = document.createElement('div');
+        ov.className = 'mbu-ov ch-cfg';
+        ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">'
+            + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: 'Credit Hoarder', version: chVersion(), log: true, script: 'credit_hoarder' })
+            + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+        const list = ov.querySelector('.ch-cfg-data');
+        const have = SOURCE_DATA.filter(([, get]) => get());
+        if (!have.length) list.innerHTML = '<div class="ch-cfg-none">Each source\'s raw data shows here after an import, to copy into a bug report</div>';
+        have.forEach(([name, get]) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'ch-cfg-copy'; b.textContent = name;
+            b.dataset.tip = `The raw data ${name} gave for this release, as JSON\nClick: copy it`;
+            b.addEventListener('click', () => { let t = ''; try { t = JSON.stringify(get(), null, 2); } catch (e) { t = String(get()); } copyText(t, b); });
+            list.appendChild(b);
         });
+        document.body.appendChild(ov);
+        mbuCfgDrag(ov.querySelector('.mbu-ov-panel'));
+        const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+        const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+        document.addEventListener('keydown', onKey, true);
+        ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+        ov.querySelector('.mbu-cfg-x').onclick = close;
+        ov.querySelector('.mbu-cfg-log').onclick = () => LOG.open();
+        log.info('Settings: opened');
     }
-    warnPill.addEventListener('click', () => openLog('warn',  'li[data-sev="warn"]'));
-    errPill.addEventListener('click', () => openLog('error', 'li[data-sev="error"]'));
-    unresolvedPill.addEventListener('click', () => openLog('all', 'li[data-sev="skip"]'));
+    cfgBtn.addEventListener('click', openSettings);
+
+    // A badge click opens the shared log window (#1200)
+    warnPill.addEventListener('click', () => LOG.open());
+    errPill.addEventListener('click', () => LOG.open());
+    unresolvedPill.addEventListener('click', () => LOG.open());
 
     // Live WARN/ERR tallies from the logger (#118). Pills hide at zero.
     onLogCounts((w, e) => {
@@ -3761,155 +3643,12 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
         bar._setUnresolved(0);
         bar._setStopMessage('');   // #216: clear any prior end-of-run message
 
-        // Fresh log/summary elements each run
-        _logs = document.createElement('ul');
-        _logs.className = 'logs';
-        setLogContainer(_logs);
-        _summary = document.createElement('p');
-        _summary.className = 'summary';
-        logBody.innerHTML = '';
-        logBody.appendChild(_summary);
-        logBody.appendChild(_logs);
-        outputDiv.classList.remove('empty');   // there's a log now → reveal the section + the header Log button
-        logSplit.style.display = '';
-        try { applyLogOpen(); } catch (e) {}   // #217: reset to the saved open/closed preference (clears a prior badge-only open)
-
-        // Two "Copy log" variants:
-        //   - "Copy log"           — full output, includes the raw Discogs JSON block
-        //   - "Copy log (no JSON)" — skips the JSON block so the paste fits in a
-        //                            GitHub issue (the JSON alone is often >50 kB)
-        //
-        // Both wrap the output in `<details><summary>{releaseName}</summary>…
-        // </details>` so a forum / issue paste collapses by default and shows
-        // just the release name as the click-to-expand summary. (Issue #46.)
-        function buildCopyText({ skipDiscogsJson }) {
-            function htmlToMd(el) {
-                function nodeToMd(node) {
-                    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
-                    const tag = node.tagName?.toLowerCase();
-                    const inner = [...node.childNodes].map(nodeToMd).join('');
-                    if (tag === 'strong' || tag === 'b') return `**${inner}**`;
-                    if (tag === 'em' || tag === 'i') return `_${inner}_`;
-                    if (tag === 'a') return `[${inner}](${node.href})`;
-                    if (tag === 'br') return '\n';
-                    if (tag === 'pre') {
-                        // Raw JSON block — wrap in fenced code
-                        return '\n```json\n' + node.textContent + '\n```\n';
-                    }
-                    if (tag === 'details') {
-                        const sum = node.querySelector('summary');
-                        // Plain-text summary only. Markdown inside `<details><summary>`
-                        // is not rendered by GitHub, and interactive elements like
-                        // `<button>` (e.g. "Copy JSON") don't belong in the copy. So
-                        // skip `<button>`/`<input>` entirely and strip markdown
-                        // wrappers like `<strong>` to their text content. (Nitpick
-                        // #1 from majkinetor on #87: previously the summary read
-                        // `**...** Copy JSON`.)
-                        const sumText = sum ? [...sum.childNodes].map(n => {
-                            if (n.nodeType === Node.TEXT_NODE) return n.textContent;
-                            const t = n.tagName?.toLowerCase();
-                            if (t === 'button' || t === 'input') return '';
-                            return n.textContent;
-                        }).join('').trim() : '';
-                        // The raw-Discogs-JSON block is itself a `<details>`
-                        // whose summary contains "raw Discogs JSON" — skip the
-                        // whole thing (including the summary) when the user
-                        // chose the no-JSON variant.
-                        if (skipDiscogsJson && /raw Discogs JSON/i.test(sumText)) {
-                            return '';
-                        }
-                        // Get non-summary children
-                        const body = [...node.childNodes].filter(n => n !== sum).map(nodeToMd).join('');
-                        // Surround the block with blank lines so GitHub treats it
-                        // as its own paragraph. Without them, neighbouring log
-                        // lines collapse into the HTML block and lose their
-                        // markdown line breaks (nitpick #3).
-                        return '\n\n<details><summary>' + sumText + '</summary>\n\n' + body + '\n</details>\n\n';
-                    }
-                    if (tag === 'summary') return ''; // handled by details
-                    if (tag === 'span') return inner;
-                    if (tag === 'div') return inner + '\n';
-                    if (tag === 'ul') return inner;
-                    if (tag === 'li' && el !== node) return '- ' + inner + '\n';
-                    if (tag === 'table') {
-                        const rows = [...node.querySelectorAll('tr')];
-                        if (!rows.length) return '';
-                        const cells = rows.map(r => [...r.querySelectorAll('th,td')].map(c => c.innerText.trim().replace(/\|/g,'\\|')));
-                        const widths = cells[0]?.map((_, i) => Math.max(...cells.map(r => (r[i]||'').length), 3));
-                        const pad = (s, w) => s + ' '.repeat(Math.max(0, w - s.length));
-                        const mdRows = cells.map(row => '| ' + row.map((c,i) => pad(c, widths[i])).join(' | ') + ' |');
-                        if (mdRows.length > 1) mdRows.splice(1, 0, '| ' + widths.map(w => '-'.repeat(w)).join(' | ') + ' |');
-                        return '\n\n' + mdRows.join('\n') + '\n\n';
-                    }
-                    return inner;
-                }
-                const _md = nodeToMd(el); return _md.startsWith('\n\n') || _md.endsWith('\n\n') ? _md : _md.replace(/^\n/, '').replace(/\n$/, '');
-            }
-            // The review panel now lives outside the log (#142); include it so a
-            // mid-review copy still substitutes its static table (nitpick #2 on #87).
-            const _panel = document.querySelector('.discogs-review-slot .discogs-review-panel-li');
-            const lines = [...(_panel ? [_panel] : []), ..._logs.querySelectorAll('li')].map(li => {
-                // Swap the interactive review-panel `<li>` for the static
-                // markdown-table form when copying mid-review (nitpick #2 on
-                // #87). `review-table.js` stashes a `_buildStaticTableLi`
-                // closure on the panel `<li>`; calling it returns a fresh
-                // `<li>` containing the table with the user's current picks,
-                // which we feed through `htmlToMd` instead of the panel.
-                // Post-import the panel is gone and the static table lives
-                // in the log on its own, so this branch never fires then.
-                if (li.classList?.contains('discogs-review-panel-li') && typeof li._buildStaticTableLi === 'function') {
-                    return htmlToMd(li._buildStaticTableLi());
-                }
-                const md = htmlToMd(li);
-                if (!md) return ''; // skipped details emit empty — drop the line
-                // Add trailing two-spaces for markdown line breaks, except tables/details
-                if (md.startsWith('\n\n|') || md.startsWith('<details>')) return md;
-                return md + '  ';
-            }).filter(Boolean).join('\n');
-            // Release-name summary — MB's editor state is the canonical source;
-            // fall back to the document title if the editor state isn't mounted
-            // (shouldn't happen on a release-edit page, but defensive).
-            const releaseName = pageWindow?.MB?.relationshipEditor?.state?.entity?.name
-                             || document.title.replace(/ - MusicBrainz.*/, '').trim()
-                             || 'Import log';
-            return `<details><summary>${releaseName}</summary>\n\n${lines}\n\n</details>`;
-        }
-
-        function copyToClipboard(text, btn, restoreText) {
-            const restore = () => {
-                btn.textContent = 'Copied!';
-                setTimeout(() => { btn.textContent = restoreText; }, 1500);
-            };
-            const fallback = () => {
-                const ta = Object.assign(document.createElement('textarea'), { value: text });
-                document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-                restore();
-            };
-            if (navigator.clipboard?.writeText) {
-                navigator.clipboard.writeText(text).then(restore, fallback);
-            } else {
-                fallback();
-            }
-        }
-
-        // Expose the copy actions for the Log ▾ dropdown menu (#118). The menu is
-        // built at mount but only reachable after the first import (the Log button
-        // is hidden until then), so wiring the closures here is enough. `_discogsJson`
-        // is a module var set by `runImport`, read at click time.
-        bar._copy = {
-            log:     (item, label) => copyToClipboard(buildCopyText({ skipDiscogsJson: false }), item, label),
-            noJson:  (item, label) => copyToClipboard(buildCopyText({ skipDiscogsJson: true  }), item, label),
-            discogs: (item, label) => { if (_discogsJson) copyToClipboard(JSON.stringify(_discogsJson, null, 2), item, label); },
-            tidal:   (item, label) => { if (_tidalJson)   copyToClipboard(JSON.stringify(_tidalJson,   null, 2), item, label); },
-            qobuz:   (item, label) => { if (_qobuzJson)   copyToClipboard(JSON.stringify(_qobuzJson,   null, 2), item, label); },
-            deezer:  (item, label) => { if (_deezerJson)  copyToClipboard(JSON.stringify(_deezerJson,  null, 2), item, label); },
-            mora:    (item, label) => { if (_moraJson)    copyToClipboard(JSON.stringify(_moraJson,    null, 2), item, label); },
-            melon:   (item, label) => { if (_melonJson)   copyToClipboard(JSON.stringify(_melonJson,   null, 2), item, label); },
-            allmusic: (item, label) => { if (_allmusicJson) copyToClipboard(JSON.stringify(_allmusicJson, null, 2), item, label); },
-            apple:   (item, label) => { if (_appleJson)   copyToClipboard(JSON.stringify(_appleJson,   null, 2), item, label); },   // #435
-            ytmusic: (item, label) => { if (_ytmJson)     copyToClipboard(JSON.stringify(_ytmJson,     null, 2), item, label); },   // #648
-            all:     (item, label) => { if (_consolidatedJson) copyToClipboard(JSON.stringify(_consolidatedJson, null, 2), item, label); },   // #408
-        };
+        // #1200: a run is worth keeping in the log's history, named after the release
+        try {
+            LOG.keep();
+            LOG.name(pageWindow?.MB?.relationshipEditor?.state?.entity?.name || document.title.replace(/ - MusicBrainz.*/, '').trim());
+        } catch (e) { /* no history */ }
+        log.info(`Import from ${sourceLabel || srcBtn.dataset.src || 'source'}`);
 
         // Expose progress update hook. `dispatchAllRelationships` pushes the
         // percentage; the logger (`log.js`) pushes the latest plain-text line,
@@ -4062,23 +3801,15 @@ function runImport(discogsUrl, getOpts, cancelled, collect) {
         .then(json => {
             _discogsJson = json;   // #118: stash for the Log ▾ "Copy Discogs" item
             let artistRoles = rolesFromDiscogsArtists(json.extraartists?.filter(artist => !artist.tracks));
-            // ── Raw Discogs JSON (collapsible, once per log session) ─────────────────
-            if (!_logs._releaseInfoAdded) {
-                _logs._releaseInfoAdded = true;
+            // ── Raw Discogs JSON (once per page) ─────────────────
+            if (!_discogsLogged) {
+                _discogsLogged = true;
                 // Flatten so index-style tracklists (classical / multi-movement
                 // releases that nest tracks under `sub_tracks`) count their
                 // real tracks instead of reporting 0 (#112 follow-up).
                 const trackCount = flattenTracklist(json.tracklist).filter(t => t.type_ === 'track').length;
                 const summary = `${json.title || ''}${json.year ? ' \u00b7 ' + json.year : ''} \u00b7 ${trackCount} tracks`;
-                const li = document.createElement('li');
-                const pre = document.createElement('pre');
-                pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-                pre.textContent = JSON.stringify(json, null, 2);
-                // "Copy JSON" button removed — copying the raw Discogs JSON moved
-                // to the Log ▾ menu's "Copy Discogs" item (#118).
-                li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${summary} — raw Discogs JSON</strong></summary></details>`;
-                li.querySelector('details').appendChild(pre);
-                _logs.appendChild(li);
+                log.data(`${summary} — raw Discogs JSON`, json);
             }
             log.info(`Found ${json.companies.length + artistRoles.length} release relationships`);
             // handle potential dj mixes - if the tracks are the full medium then assign it to the release/medium else leave it as individual tracks
@@ -4142,13 +3873,7 @@ function runTidalImport(tidalUrl, getOpts, cancelled, collect) {
             _tidalJson = harvest;   // Log ▾ → "Copy Tidal"
             if (!harvest.ok) throw new Error(`Tidal harvest failed: ${harvest.error || 'unknown error'}`);
             // Raw harvest (collapsible) — mirrors the Discogs raw-JSON block.
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(harvest, null, 2);
-            li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${harvest.tracks.length} tracks — raw Tidal harvest</strong></summary></details>`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${harvest.tracks.length} tracks — raw Tidal harvest`, harvest);
             // #325: obey the "Per-track credits" option like Discogs — off ⇒ import
             // release-level only (move-to-tracks still applies them via dispatch).
             const processTracklist = !!getOpts().processTracklist;
@@ -4189,14 +3914,8 @@ function runMetalArchivesImport(maUrl, getOpts, cancelled, collect) {
         .then(harvest => {
             _maJson = harvest;   // Log ▾ → "Copy Metal Archives"
             if (!harvest.ok) throw new Error(`Metal Archives harvest failed: ${harvest.error || 'unknown error'}`);
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(harvest, null, 2);
             const nCredited = (harvest.band?.length || 0) + (harvest.guest?.length || 0) + (harvest.misc?.length || 0);
-            li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${(harvest.tracks || []).length} tracks, ${nCredited} credited — raw Metal Archives harvest</strong></summary></details>`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${(harvest.tracks || []).length} tracks, ${nCredited} credited — raw Metal Archives harvest`, harvest);
             const processTracklist = !!getOpts().processTracklist;
             const { tracklistRels: ptRels, tracklist, skipped, multiVolume } = metalArchivesToEngine(harvest);
             const tracklistRels = processTracklist ? ptRels : [];
@@ -4231,13 +3950,7 @@ function runVgmdbImport(vgmUrl, getOpts, cancelled, collect) {
         .then(harvest => {
             _vgmJson = harvest;
             if (!harvest.ok) throw new Error(`VGMdb harvest failed: ${harvest.error || 'unknown error'}`);
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;';
-            pre.textContent = JSON.stringify(harvest, null, 2);
-            li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${(harvest.tracks || []).length} tracks, ${(harvest.credits || []).length} credit roles — raw VGMdb harvest</strong></summary></details>`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${(harvest.tracks || []).length} tracks, ${(harvest.credits || []).length} credit roles — raw VGMdb harvest`, harvest);
             const processTracklist = !!getOpts().processTracklist;
             const { tracklistRels: ptRels, tracklist, skipped, multiVolume } = vgmdbToEngine(harvest);
             const tracklistRels = processTracklist ? ptRels : [];
@@ -4272,13 +3985,7 @@ function runQobuzImport(qobuzUrl, getOpts, cancelled, collect) {
     // scrape, so downstream is identical — and fall back to the store-page scrape.
     const finish = (via, albumInfo, tracks) => {
         _qobuzJson = { via, source: via === 'API' ? `album/get (${parsed.id})` : parsed.pageUrl, album: albumInfo, tracks };   // Log ▾ → "Copy Qobuz"
-        const li = document.createElement('li');
-        const pre = document.createElement('pre');
-        pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-        pre.textContent = JSON.stringify(_qobuzJson, null, 2);
-        li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${albumInfo || 'Qobuz album'} · ${tracks.length} tracks — parsed Qobuz credits (${via === 'API' ? 'API' : 'page'})</strong></summary></details>`;
-        li.querySelector('details').appendChild(pre);
-        _logs.appendChild(li);
+        log.data(`${albumInfo || 'Qobuz album'} · ${tracks.length} tracks — parsed Qobuz credits (${via === 'API' ? 'API' : 'page'})`, _qobuzJson);
         if (!tracks.length) { log.warn('No Qobuz credits found — nothing to import.'); stopMsg(collect, 'No importable credits found'); return; }
         const { tracklistRels, artistRoles, tracklist, skipped, multiVolume } = qobuzToEngine(tracks);
         log.info(`Qobuz credits: ${tracklistRels.length} per-track relationship(s)${artistRoles.length ? ` + ${artistRoles.length} release-level relationship(s)` : ''} across ${tracklist.length} track(s)`);
@@ -4322,13 +4029,7 @@ function runDeezerImport(deezerUrl, getOpts, cancelled, collect) {
             const albumInfo = extractDeezerAlbumInfo(html);
             const tracks = extractDeezerCredits(html);
             _deezerJson = { source: parsed.pageUrl, album: albumInfo, tracks };   // Log ▾ → "Copy Deezer"
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(_deezerJson, null, 2);
-            li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${albumInfo || 'Deezer album'} · ${tracks.length} tracks — parsed Deezer credits (page)</strong></summary></details>`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${albumInfo || 'Deezer album'} · ${tracks.length} tracks — parsed Deezer credits (page)`, _deezerJson);
             if (!tracks.length) { log.warn('No Deezer credits found — nothing to import.'); stopMsg(collect, 'No importable credits found'); return; }
             const { tracklistRels, tracklist, skipped, multiVolume } = deezerToEngine(tracks);
             log.info(`Deezer credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
@@ -4356,14 +4057,7 @@ function runMoraImport(moraUrl, getOpts, cancelled, collect) {
             const albumInfo = moraAlbumInfo(json);
             const tracks = extractMoraCredits(json);
             _moraJson = { source: metaUrl, album: albumInfo, tracks };   // Log ▾ → "Copy mora"
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(_moraJson, null, 2);
-            li.innerHTML = '<details><summary style="cursor:pointer;user-select:none;"><strong></strong></summary></details>';
-            li.querySelector('strong').textContent = `${albumInfo || 'mora package'} · ${tracks.length} tracks — parsed mora credits`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${albumInfo || 'mora package'} · ${tracks.length} tracks — parsed mora credits`, _moraJson);
             const { tracklistRels, tracklist, skipped, multiVolume } = moraToEngine(tracks);
             log.info(`mora credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
             skipped.forEach(s => log.info(`Not imported (v1 scope): ${s}`));
@@ -4387,14 +4081,7 @@ function runMelonImport(melonUrl, getOpts, cancelled, collect) {
             tracks.filter(t => t.error).forEach(t => log.warn(`Melon song ${t.songId} (${t.disc}.${t.index} "${t.title}"): ${t.error}`));
             tracks.forEach(t => logDebug(`Melon ${t.disc}.${t.index} "${t.title}": ${t.credits.map(c => c.name + ' (' + c.roles.join(', ') + ')').join('; ') || 'no credits'}`));
             _melonJson = { source: parsed.pageUrl, album, tracks };   // Log ▾ → "Copy Melon"
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(_melonJson, null, 2);
-            li.innerHTML = '<details><summary style="cursor:pointer;user-select:none;"><strong></strong></summary></details>';
-            li.querySelector('strong').textContent = `${album || 'Melon album'} · ${tracks.length} tracks — parsed Melon credits`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${album || 'Melon album'} · ${tracks.length} tracks — parsed Melon credits`, _melonJson);
             const { tracklistRels, tracklist, skipped, multiVolume } = melonToEngine(tracks);
             log.info(`Melon credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
             skipped.forEach(s => log.info(`Not imported (v1 scope): ${s}`));
@@ -4419,14 +4106,7 @@ function runAllMusicImport(amUrl, getOpts, cancelled, collect) {
             const { title, tracks } = res;
             tracks.forEach(t => logDebug(`AllMusic ${t.disc}.${t.index} "${t.title}": ${t.credits.map(c => c.name + ' (' + c.role + ')').join('; ') || 'no credits'}`));
             _allmusicJson = { source: parsed.pageUrl, title, tracks };   // Log ▾ → "Copy AllMusic"
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(_allmusicJson, null, 2);
-            li.innerHTML = '<details><summary style="cursor:pointer;user-select:none;"><strong></strong></summary></details>';
-            li.querySelector('strong').textContent = `${title || 'AllMusic release'} · ${tracks.length} tracks — parsed AllMusic credits`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${title || 'AllMusic release'} · ${tracks.length} tracks — parsed AllMusic credits`, _allmusicJson);
             const { tracklistRels, tracklist, skipped, multiVolume } = allMusicToEngine(tracks);
             log.info(`AllMusic credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
             skipped.forEach(s => log.info(`Not imported (v1 scope): ${s}`));
@@ -4448,13 +4128,7 @@ function runAppleImport(appleUrl, getOpts, cancelled, collect) {
     return fetchAppleCredits(parsed.storefront, parsed.id, (d, n) => document.querySelector('.discogs-bar')?._setProgress?.(null, `Apple ${d}/${n}`))
         .then(({ album, tracks }) => {
             _appleJson = { source: appleUrl, album, tracks };   // Log ▾ → "Copy Apple"
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(_appleJson, null, 2);
-            li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${album || 'Apple album'} · ${tracks.length} tracks — parsed Apple credits (API)</strong></summary></details>`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${album || 'Apple album'} · ${tracks.length} tracks — parsed Apple credits (API)`, _appleJson);
             if (!tracks.length) { log.warn('No Apple credits found (Apple has no credit data for this album, or none of its tracks list credits) — nothing to import.'); stopMsg(collect, 'No importable credits found'); return; }
             const { tracklistRels, tracklist, skipped, multiVolume } = appleToEngine(tracks);
             log.info(`Apple credits: ${tracklistRels.length} per-track relationship(s) across ${tracklist.length} track(s)`);
@@ -4495,13 +4169,7 @@ function runYtmImport(ytmUrl, getOpts, cancelled, collect) {
         .then(({ album, list, songs }) => {
             _ytmJson = { source: ytmUrl, album, list, songs };   // Log ▾ → "Copy YouTube Music"
             const credited = songs.filter(s => Object.keys(s.sections || {}).length).length;
-            const li = document.createElement('li');
-            const pre = document.createElement('pre');
-            pre.style.cssText = 'max-height:400px;overflow:auto;font-size:0.72rem;background:var(--mbu-bg-raised);padding:0.5rem;border:1px solid var(--mbu-border);border-radius:3px;margin:0.3rem 0 0 0;white-space:pre-wrap;word-break:break-all;';
-            pre.textContent = JSON.stringify(_ytmJson, null, 2);
-            li.innerHTML = `<details><summary style="cursor:pointer;user-select:none;"><strong>${album || 'YouTube Music album'} · ${songs.length} songs, ${credited} with credits — YouTube Music credits (API)</strong></summary></details>`;
-            li.querySelector('details').appendChild(pre);
-            _logs.appendChild(li);
+            log.data(`${album || 'YouTube Music album'} · ${songs.length} songs, ${credited} with credits — YouTube Music credits (API)`, _ytmJson);
             if (!credited) { log.warn('No YouTube Music credits found (the label sent none for this album) — nothing to import.'); stopMsg(collect, 'No importable credits found'); return; }
             const sizes = editorMediumSizes();
             const { tracklistRels, tracklist, skipped, multiMedium, mismatch } = ytmToEngine(songs, sizes);
@@ -4731,13 +4399,9 @@ function runSourcePipeline({ companies, artistRoles, tracklistRels, tracklist, s
             function runPreflight(bypassIdb = false) {
                 log.info(`Starting preflight: ${uniqueArtists.length} artist(s), ${uniqueCompanies.length} label(s)/place(s).`);
 
+                // resolveAll rewrites these in place (the bar's status line shows them); the log gets each one's last state
                 const artistProgressLi = document.createElement('li');
-                artistProgressLi.textContent = `Checking ${uniqueArtists.length} artist(s) against MusicBrainz…`;
-                _logs.appendChild(artistProgressLi);
-
                 const companyProgressLi = document.createElement('li');
-                companyProgressLi.textContent = `Checking ${uniqueCompanies.length} label(s)/place(s) against MusicBrainz…`;
-                _logs.appendChild(companyProgressLi);
 
                 // Sequential, not parallel. Both `resolveAll` calls share
                 // the same `mbThrottle` (one chokepoint, one MB server), so
@@ -4762,12 +4426,14 @@ function runSourcePipeline({ companies, artistRoles, tracklistRels, tracklist, s
                         bypassIdb,
                         context,
                     });
+                    if (artistProgressLi.textContent) log.info(artistProgressLi.textContent);
                     const companyResults = await resolveAll(uniqueCompanies, {
                         progressLi:    companyProgressLi,
                         progressLabel: 'Checking labels/places against MusicBrainz',
                         kindOf:        COMPANY_KIND,
                         bypassIdb,
                     });
+                    if (companyProgressLi.textContent) log.info(companyProgressLi.textContent);
                     const elapsed = (performance.now() - t0) / 1000;
                     log.info(`Preflight done in ${elapsed.toFixed(1)}s.`);
                     return [...artistResults.allResults, ...companyResults.allResults].filter(Boolean);
