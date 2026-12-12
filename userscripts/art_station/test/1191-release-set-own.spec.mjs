@@ -87,6 +87,20 @@ test('the palette opens a release set anywhere, filled with + Releases', { tag: 
   await attachShot(testInfo, page.locator('#as-set'), 'own');
 });
 
+// Art Station switched off on a cover-art page (saved) leaves a set's gallery on: it hid the whole of it
+test.describe('switched off on the cover-art pages', () => {
+  test.use({ gm: { name: 'Art Station', values: { 'artstation:settings': JSON.stringify({ showOrig: true }) } } });
+  test('a set shows its gallery with Art Station switched off on the cover-art pages', { tag: '@sandbox' }, async ({ page, inject }) => {
+  test.setTimeout(300000);
+  await inject('art_station', { atStart: true, transform: whenHtml });
+  await page.goto(`https://test.musicbrainz.org/artist/${ARTIST}`, { waitUntil: 'domcontentloaded' });
+  await idle(page);
+  await page.locator('#content h1 .as-set-btn').click();
+  await until(() => page.locator('#as-set .as-gv-rail .as-rr').count(), n => n > 50, { timeout: 120000 });
+  check(await until(() => page.locator('#as-root .as-add').isVisible(), v => v, { timeout: 60000 }), 'the gallery shows, its toolbar too');
+  });
+});
+
 // MusicBrainz's own release group page, no Event Horizon: Artwork by the name opens the group's releases
 test('a release group\'s own page has Artwork, opening its releases', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
   test.setTimeout(300000);
@@ -117,6 +131,16 @@ test.describe('with Event Horizon', () => {
     check(await page.locator('.as-set-btn').count() === 0, 'no button by the name');
     await item.click();
     check(await until(() => page.locator('#as-set').count(), n => n === 1) === 1, 'the item opens the set');
+  });
+  // a load with #as-artwork: the set opens in Event Horizon's page, not in MusicBrainz's hidden one
+  test('a load with #as-artwork opens the set in Event Horizon\'s page', { tag: '@sandbox' }, async ({ page, inject }) => {
+    test.setTimeout(300000);
+    await inject('string_theory', { atStart: true, transform: whenHtml });
+    await page.goto('https://test.musicbrainz.org/label/14221f01-8939-4ea0-b8f1-b5a21beae80a#as-artwork', { waitUntil: 'domcontentloaded' });
+    await idle(page);
+    check(await until(() => page.evaluate(() => { const s = document.getElementById('as-set'); return !!(s && s.offsetParent && document.body.contains(s) && document.querySelector('body #app')); }), v => v, { timeout: 60000 }), 'the set is on screen, in Event Horizon\'s page');
+    check(await page.locator('#as-set').count() === 1, 'one set');
+    check(await until(() => page.locator('#as-root .as-add').isVisible(), v => v, { timeout: 120000 }), 'its gallery shows');
   });
   // Event Horizon switched off: MusicBrainz's own pages get the icon by the name, an artist's and a release group's
   test('switched off, MusicBrainz\'s own pages have the Artwork icon', { tag: '@sandbox' }, async ({ page, inject }, testInfo) => {
