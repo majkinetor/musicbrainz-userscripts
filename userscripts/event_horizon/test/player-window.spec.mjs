@@ -139,6 +139,9 @@ test('the window is the full page player: two columns when wide, the phone layou
   // signed in, the window has the collect buttons, as the tab's full page does
   await expect(popup.locator('.ply-wh [data-pa="rel"]')).toHaveCount(1);
   await expect(popup.locator('.ply-wl .qc[data-qc="rec"]').first()).toBeAttached();
+  // the suite's colours for its tooltips and cards, and no page-wide collection marker inside the player
+  expect(await popup.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--mbu-bg').trim())).not.toBe('');
+  await expect(popup.locator('#eh-ply .eh-cmw')).toHaveCount(0);
   // wide: the release head's column sits left of the playlist
   const wide = await popup.evaluate(() => [document.querySelector('#eh-ply > .ply-wh').getBoundingClientRect().right, document.querySelector('#eh-ply > .ply-wl').getBoundingClientRect().left]);
   expect(wide[0]).toBeLessThanOrEqual(wide[1]);
