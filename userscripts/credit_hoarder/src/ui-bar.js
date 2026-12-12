@@ -2681,8 +2681,7 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
             : 'The release has no links';
         const mbid = (location.pathname.match(/\/release\/([0-9a-f-]{36})/i) || [])[1];
         chDock(0, () => mbuTipCard({ title: 'Credit Hoarder', aside: 'nothing to import',
-            body: mbuTipText(`${links}\nIt reads ${CH_SOURCES.join(', ')}`),
-            foot: 'Click: add a link, in the release editor' }),
+            body: mbuTipText(`${links}\nIt reads ${CH_SOURCES.join(', ')}\nClick: add a link in the release editor`) }),
             () => { if (mbid) window.open(`/release/${mbid}/edit`, '_blank', 'noopener'); });
         log.info('Dock: no source, the launcher counts 0');
         return null;
@@ -3195,7 +3194,7 @@ export function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
             ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px">' + names.map(n => `<span style="display:inline-flex;align-items:center;gap:4px">${ORIG_ICON[n] || SRC_ICON[n] || ''}${mbuTipEsc(n)}</span>`).join('') + '</div>'
             : mbuTipText(meta.sourceProbeFailed ? "Couldn't read the release's links from MusicBrainz\nReload to retry" : 'No source');
         return mbuTipCard({ title: 'Credit Hoarder', aside: names.length ? `${names.length} source${names.length === 1 ? '' : 's'} to import from` : '',
-            body, foot: 'Click: go to the toolbar' });
+            body: body + mbuTipText('Click: the toolbar') });
     };
     const dock = chDock(meta.sourceProbeFailed && !importSources.length ? null : importSources.length, dockCard, () => {
         bar.scrollIntoView({ block: 'center', behavior: 'smooth' });

@@ -37,6 +37,7 @@ test('a release with nothing to import: the launcher counts 0 and its card says 
   check(await page.locator('.discogs-bar').count() === 0, 'no toolbar');
   const t = await card(page);
   check(/nothing to import/.test(t) && /The release has no links/.test(t) && /Discogs/.test(t), `the card says why (${JSON.stringify(t)})`);
+  check(await page.locator('#mbu-tip .mbu-tip-mouse').count() >= 1, 'the click is a mouse row, not text');
   await page.locator('#ch-dock').screenshot({ path: test.info().outputPath('dock-0.png') }).catch(() => {});
 });
 
@@ -47,6 +48,7 @@ test('a release with a source: the launcher counts it, a click brings the toolba
   const icons = await page.locator('.discogs-src-icons .discogs-src-ico:not(.discogs-src-all)').count();
   check(d && +d.status === icons, `the count is the toolbar's sources (${d && d.status} = ${icons})`);
   const t = await card(page);
+  check(await page.locator('#mbu-tip .mbu-tip-mouse').count() >= 1, 'the click is a mouse row, not text');
   check(/Discogs/.test(t) && /to import from/.test(t), `the card names them (${JSON.stringify(t)})`);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.locator('#ch-dock').click();
