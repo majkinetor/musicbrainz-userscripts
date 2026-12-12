@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Hoarder
 // @namespace    majkinetor
-// @version      2026.12.13.000320
+// @version      2026.12.13.003614
 // @description  Import per-track release credits from streaming/database providers (Discogs, Tidal, Qobuz, Deezer) into MusicBrainz relationships, with a review phase
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K
@@ -10745,9 +10745,21 @@ Its \u{1F517} chip adds the link.`;
   };
   var CH_ANT_SRC = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K";
   var CH_SOURCES = ["Discogs", "Tidal", "Qobuz", "Deezer", "mora", "Melon", "AllMusic", "Apple Music", "Metal Archives", "VGMdb", "YouTube Music"];
+  var _build = null;
+  var _openSettings = null;
+  function chUi() {
+    return _build || (_build = chUiScope());
+  }
+  function openChSettings() {
+    chUi();
+    if (_openSettings) _openSettings();
+  }
   function insertDiscogsBar(discogsUrl, sources = {}, meta = {}) {
+    return chUi()(discogsUrl, sources, meta);
+  }
+  function chUiScope() {
     const MBU_TOKENS = ':root{--mbu-bg:var(--background, #fff);--mbu-bg-raised:#faf9fe;--mbu-bg-raised:color-mix(in srgb, var(--mbu-bg) 96%, var(--mbu-accent));--mbu-bg-sunken:#f4f2f9;--mbu-bg-sunken:color-mix(in srgb, var(--mbu-bg) 94%, var(--mbu-text));--mbu-bg-hover:#f3eefe;--mbu-bg-hover:color-mix(in srgb, var(--mbu-bg) 91%, var(--mbu-accent));--mbu-text:var(--text, #222);--mbu-text-dim:#555;--mbu-text-dim:color-mix(in srgb, var(--mbu-text) 78%, var(--mbu-bg));--mbu-text-weak:#999;--mbu-text-weak:color-mix(in srgb, var(--mbu-text) 52%, var(--mbu-bg));--mbu-text-on-accent:#fff;--mbu-border:var(--border, #cfc6e6);--mbu-border-soft:#e2dcef;--mbu-border-soft:color-mix(in srgb, var(--mbu-border) 60%, var(--mbu-bg));--mbu-border-strong:#9a8ccb;--mbu-border-strong:color-mix(in srgb, var(--mbu-border) 70%, var(--mbu-text));--mbu-divider:#eee;--mbu-divider:color-mix(in srgb, var(--mbu-bg) 92%, var(--mbu-text));--mbu-accent:#5f3ec0;--mbu-accent-hover:#4e329f;--mbu-accent-deep:#3b2c70;--mbu-accent-soft:#ece4ff;--mbu-accent-soft:color-mix(in srgb, var(--mbu-bg) 86%, var(--mbu-accent));--mbu-row-mark:#ece4ff;--mbu-row-mark:var(--row-mark, color-mix(in srgb, var(--mbu-bg) 86%, var(--mbu-accent)));--mbu-accent-fg:#fff;--mbu-accent-text:#5f3ec0;--mbu-accent-deep-text:#3b2c70;--mbu-ok:#1f9d6b;--mbu-ok:color-mix(in srgb, #1f9d6b 78%, var(--mbu-text));--mbu-ok-bg:#eef7f1;--mbu-ok-bg:color-mix(in srgb, var(--mbu-bg) 88%, var(--mbu-ok));--mbu-ok-border:#9bd3b6;--mbu-warn:#a05a00;--mbu-warn:color-mix(in srgb, #b4791f 78%, var(--mbu-text));--mbu-warn-bg:#fff7e6;--mbu-warn-bg:color-mix(in srgb, var(--mbu-bg) 88%, var(--mbu-warn));--mbu-warn-border:#f0c877;--mbu-error:#c0392b;--mbu-error:color-mix(in srgb, #d0473a 78%, var(--mbu-text));--mbu-error-bg:#fdecec;--mbu-error-bg:color-mix(in srgb, var(--mbu-bg) 90%, var(--mbu-error));--mbu-error-border:#e2a1a1;--mbu-info:#2f7fbf;--mbu-info:color-mix(in srgb, #3f8fd0 78%, var(--mbu-text));--mbu-info-bg:#eef4fb;--mbu-info-bg:color-mix(in srgb, var(--mbu-bg) 90%, var(--mbu-info));--mbu-info-border:#a9c8e6;--mbu-font:-apple-system,Segoe UI,Roboto,Arial,sans-serif;--mbu-font-mono:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;--mbu-fs:14px;--mbu-fs-sm:12px;--mbu-fs-xs:11px;--mbu-radius:6px;--mbu-radius-lg:10px;--mbu-shadow:0 1px 5px rgba(60,40,110,.07);--mbu-shadow-lg:0 8px 30px rgba(40,20,80,.3);--mbu-z-panel:30;--mbu-z-pop:99998;--mbu-z-modal:2147483000;--mbu-z-modal-panel:2147483001;--mbu-z-tip:2147483647}:root[data-mbu-theme="dark"]{--mbu-bg:#1e1b24;--mbu-text:#e9e5f2;--mbu-border:#3b3548;--mbu-accent-text:#b9a7f0;--mbu-accent-deep-text:#a493e0}:root[data-mbu-theme="dark"][data-mbu-seed="theme"]{--mbu-bg:var(--background, #1e1b24);--mbu-text:var(--text, #e9e5f2);--mbu-border:var(--border, #3b3548)}';
-    const MBU_UI_CSS = '.mbu-help{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;color:var(--mbu-text-weak);text-decoration:none;line-height:1}.mbu-help svg{width:18px;height:18px;display:block}.mbu-help:hover{color:var(--mbu-accent-text,var(--mbu-accent));background:none;text-decoration:none}h4>.mbu-help,.mbu-cfg-h>.mbu-help{margin-left:8px;flex:0 0 auto;font-weight:normal}#mbu-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:var(--mbu-z-tip);background:var(--mbu-accent-deep);color:var(--mbu-text-on-accent);padding:10px 16px;border-radius:9px;font:13px/1.35 var(--mbu-font);box-shadow:var(--mbu-shadow-lg);opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;text-align:center;white-space:pre-wrap}#mbu-toast.mbu-toast-on{opacity:1;pointer-events:auto;cursor:pointer;animation:mbu-toast-life var(--mbu-toast-ms,3s) linear forwards}@keyframes mbu-toast-life{0%,94%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}#mbu-toast .mbu-toast-btn{width:auto;margin-left:10px;padding:2px 9px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer}#mbu-toast .mbu-toast-btn:hover{background:rgba(255,255,255,.18)}#mbu-toast.mbu-toast-ok{background:var(--mbu-ok)}#mbu-toast.mbu-toast-warn{background:var(--mbu-warn)}#mbu-toast.mbu-toast-error{background:var(--mbu-error)}.mbu-cfg-drag .mbu-cfg-h{cursor:move;user-select:none}.mbu-cfg-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--mbu-border-soft);font:600 15px/1.3 var(--mbu-font);color:var(--mbu-text)}.mbu-cfg-ic{flex:0 0 auto;display:inline-flex;align-items:center;width:22px;height:22px}.mbu-cfg-ic img,.mbu-cfg-ic svg{width:22px;height:22px;object-fit:contain;display:block}.mbu-cfg-name{flex:0 0 auto;font-weight:700;color:var(--mbu-accent-text)}.mbu-cfg-ver{flex:0 0 auto;font:400 11px var(--mbu-font);color:var(--mbu-text-weak);white-space:nowrap}.mbu-cfg-sp{flex:1 1 auto;min-width:8px}.mbu-cfg-h>.mbu-cfg-x{margin-left:2px;padding:0}.mbu-cfg-x svg{width:18px;height:18px;display:block}.mbu-cfg-log{flex:0 0 auto;width:auto;font:400 12px var(--mbu-font);color:var(--mbu-accent-text);cursor:pointer;background:none;border:1px solid transparent;border-radius:var(--mbu-radius);padding:1px 8px;line-height:1.6}.mbu-cfg-log:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-border)}#mbu-logpop{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:var(--mbu-z-modal);display:flex;flex-direction:column;width:min(860px,94vw);max-height:72vh;background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:11px;box-shadow:var(--mbu-shadow-lg);font:13px var(--mbu-font);color:var(--mbu-text);overflow:hidden}.mbu-logpop-h{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--mbu-border-soft);color:var(--mbu-accent-text);cursor:move;user-select:none}.mbu-logpop-sp{margin-left:auto}.mbu-logpop-hclear,.mbu-logpop-clear,.mbu-logpop-copy,.mbu-logpop-x,.mbu-logpop-min,.mbu-logpop-full{width:auto;font-size:12px;color:var(--mbu-accent-text);background:var(--mbu-bg-hover);border:1px solid var(--mbu-border);border-radius:5px;padding:2px 9px;cursor:pointer;font-family:inherit}.mbu-logpop-hclear:hover,.mbu-logpop-clear:hover,.mbu-logpop-copy:hover,.mbu-logpop-x:hover,.mbu-logpop-min:hover,.mbu-logpop-full:hover{background:var(--mbu-accent-soft)}#mbu-logpop.min .mbu-log-list,#mbu-logpop.min .mbu-log-f,#mbu-logpop.min .mbu-logpop-clear,#mbu-logpop.min .mbu-logpop-copy,#mbu-logpop.min .mbu-logpop-x,#mbu-logpop.min .mbu-logpop-full{display:none}#mbu-logpop.min{max-height:none;width:auto!important;height:auto!important}#mbu-logpop.sized{max-height:none}.mbu-logpop-grip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;opacity:.6;background:linear-gradient(135deg,transparent 55%,var(--mbu-border-strong) 55%,var(--mbu-border-strong) 62%,transparent 62%,transparent 75%,var(--mbu-border-strong) 75%,var(--mbu-border-strong) 82%,transparent 82%)}.mbu-logpop-grip:hover{opacity:1}#mbu-logpop.min .mbu-logpop-grip,#mbu-logpop.full .mbu-logpop-grip{display:none}#mbu-logpop.full{top:0!important;left:0!important;right:0!important;bottom:0!important;border-radius:0;border:0;width:auto!important;height:auto!important;max-height:none;transform:none!important}#mbu-logpop.full .mbu-logpop-h{cursor:default}#mbu-logpop.min .mbu-logpop-sp{display:none}.mbu-log-badge{color:var(--mbu-border-strong);font-size:11px}.mbu-logemb{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--mbu-bg);font:13px var(--mbu-font);color:var(--mbu-text)}.mbu-logemb .mbu-logpop-h{cursor:default;padding:7px 10px}.mbu-logemb .mbu-logpop-h>.mbu-log-q{flex-basis:160px;margin-left:0}.mbu-logemb .mbu-logpop-h>.mbu-log-ses{flex-basis:240px}.mbu-logpop-h{flex-wrap:nowrap}.mbu-logpop-h>*{flex-shrink:0;white-space:nowrap}.mbu-logpop-h>.mbu-log-q{flex-shrink:1;min-width:60px}.mbu-logpop-h>.mbu-log-ses{flex-shrink:1;min-width:90px}.mbu-logpop-h>.mbu-logpop-sp{flex:1 1 0;min-width:0}.mbu-logpop .mbu-log-ses{flex:0 1 260px;min-width:120px;max-width:100%}.mbu-logpop-hclear:disabled{opacity:.5;cursor:default}.mbu-log-dbg{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mbu-text);cursor:pointer;white-space:nowrap}.mbu-log-dbg input{margin:0}#mbu-logpop.min .mbu-log-dbg{display:none}.mbu-log-past .mbu-logpop-clear{display:none}#mbu-logpop.min .mbu-log-ses,#mbu-logpop.min .mbu-logpop-hclear{display:none}@media (max-width:600px){#mbu-logpop,#mbu-logpop.full{top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none;transform:none!important;border-radius:0;border:0}#mbu-logpop .mbu-logpop-full,#mbu-logpop .mbu-logpop-min,#mbu-logpop .mbu-logpop-grip,.mbu-logpop-h>.mbu-logpop-sp{display:none}.mbu-logpop-h{flex-wrap:wrap;gap:8px;cursor:default}#mbu-logpop .mbu-logpop-h{position:relative;padding-right:52px}.mbu-logpop-h>.mbu-log-q,.mbu-logpop-h>.mbu-log-ses{order:5;flex:1 1 120px;margin-left:0;min-height:30px;box-sizing:border-box}.mbu-logpop-h>button{min-height:30px}#mbu-logpop .mbu-logpop-x{position:absolute;top:8px;right:10px;min-width:34px;min-height:30px;font-size:15px}}.mbu-logpop .mbu-log-q{flex:0 1 200px;min-width:80px;margin-left:6px;font:12px var(--mbu-font);padding:2px 8px;border:1px solid var(--mbu-border);border-radius:5px;cursor:text}#mbu-logpop.min .mbu-log-q{display:none}.mbu-logpop .mbu-log-li.mbu-log-nq{display:none}.mbu-log-list{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:9px 13px;display:flex;flex-direction:column;gap:3px}.mbu-log-li{display:flex;gap:9px;white-space:pre-wrap;word-break:break-word}.mbu-log-pre .mbu-log-m{white-space:pre;font:12px/1.35 ui-monospace,Consolas,monospace;word-break:normal}.mbu-log-t{color:var(--mbu-text-weak);flex:0 0 auto;font-variant-numeric:tabular-nums}.mbu-log-c{color:var(--mbu-text-weak);flex:0 0 auto}.mbu-log-list:not(.mbu-log-cats) .mbu-log-c{display:none}.mbu-log-list.mbu-log-cats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:3px 9px;align-content:start}.mbu-log-cats .mbu-log-li{display:contents}.mbu-log-cats .mbu-log-empty{grid-column:1/-1}.mbu-log-f{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;padding:5px 13px;border-bottom:1px solid var(--mbu-border-soft);font-size:11px}.mbu-log-f[hidden]{display:none}.mbu-log-fg{display:contents}.mbu-log-fs{width:1px;height:12px;background:var(--mbu-border);margin:0 6px}@media (max-width:600px){.mbu-log-f{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.mbu-log-f .mbu-log-fb,.mbu-log-fs{flex-shrink:0;white-space:nowrap}.mbu-log-list.mbu-log-cats{grid-template-columns:auto minmax(0,1fr);row-gap:0}.mbu-log-cats .mbu-log-m{grid-column:1/-1;margin-bottom:5px}.mbu-log-list:not(.mbu-log-cats) .mbu-log-li{flex-wrap:wrap;gap:0 9px}.mbu-log-list:not(.mbu-log-cats) .mbu-log-m{flex-basis:100%}}.mbu-logpop .mbu-log-fb{width:auto;font:inherit;color:var(--mbu-text-weak);background:none;border:1px solid transparent;border-radius:5px;padding:0 6px;line-height:1.6;cursor:pointer}.mbu-logpop .mbu-log-fb:hover{color:var(--mbu-text);border-color:var(--mbu-border)}.mbu-logpop .mbu-log-fb.on{color:var(--mbu-accent-text);background:var(--mbu-accent-soft);border-color:var(--mbu-border)}.mbu-logpop .mbu-log-fb[data-sev=error]{color:var(--mbu-error)}.mbu-logpop .mbu-log-fb[data-sev=warn]{color:var(--mbu-warn)}.mbu-logpop .mbu-log-fb[data-sev=info]{color:var(--mbu-text-dim)}.mbu-logpop .mbu-log-fb[data-sev].on{background:var(--mbu-bg-hover);border-color:currentColor;font-weight:600}.mbu-logpop .mbu-log-fb[data-cat]{border-color:var(--mbu-border-soft);background:var(--mbu-bg-raised);border-radius:999px;padding:0 8px}.mbu-logpop .mbu-log-fb[data-cat].on{color:var(--mbu-accent-text);background:var(--mbu-accent-soft);border-color:var(--mbu-accent)}.mbu-log-m{flex:1 1 auto;color:var(--mbu-text-dim)}.mbu-logpop .mbu-log-m a{color:var(--mbu-accent-text)}.mbu-log-ok .mbu-log-m{color:var(--mbu-ok)}.mbu-log-warn .mbu-log-m{color:var(--mbu-warn)}.mbu-log-error .mbu-log-m{color:var(--mbu-error)}.mbu-log-debug>*{opacity:.85}.mbu-log-debug .mbu-log-m{color:var(--mbu-text-weak)}.mbu-log-empty{color:var(--mbu-text-weak)}.mbu-ov{position:fixed;inset:0;z-index:var(--mbu-z-modal);background:rgba(15,12,28,.45);display:flex;align-items:center;justify-content:center;padding:24px}.mbu-ov-panel{background:var(--mbu-bg);color:var(--mbu-text);border-radius:var(--mbu-radius-lg);box-shadow:var(--mbu-shadow-lg);max-width:94vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}.mbu-ov-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--mbu-border-soft);font-weight:700}.mbu-ov-h .mbu-ov-title{flex:1 1 auto;min-width:0}.mbu-ov-x{flex:0 0 auto;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer;color:var(--mbu-text-dim);background:none;border:none;border-radius:var(--mbu-radius)}.mbu-ov-x:hover{background:var(--mbu-bg-hover);color:var(--mbu-text)}.mbu-ov-body{flex:1 1 auto;overflow:auto;scrollbar-gutter:stable;padding:14px 16px}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu),:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) :where(*){scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) ::placeholder{color:var(--mbu-text-weak);opacity:1;font-style:italic}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu){color:var(--mbu-text)}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) :is(table,td,th,div,span,label)[style*=background]{color:var(--mbu-text)}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) input:not(:where([type=checkbox],[type=radio],[type=range],[type=color],[type=file])),:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) textarea,:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) select{background:var(--mbu-bg-sunken);color:var(--mbu-text);border-color:var(--mbu-border)}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) input:focus-visible,:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) textarea:focus-visible,:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) select:focus-visible{outline:2px solid var(--mbu-accent);outline-offset:1px}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) :where(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--mbu-accent)}:root[data-mbu-theme=dark] :where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu){color-scheme:dark;--invert-value:none;--invert:none}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) button{background-color:var(--mbu-bg-raised);color:var(--mbu-text);border-color:var(--mbu-border)}.mbu-compact .mbu-bt{display:none}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input){-webkit-appearance:none;-moz-appearance:none;appearance:none;width:18px;height:18px;margin:0;border:none;border-radius:3px;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27%23888%27%3E%3Crect%20x=%271%27%20y=%273.5%27%20width=%2710%27%20height=%279%27%20rx=%271.5%27/%3E%3Cpath%20d=%27M11.5%207L15%204.8v6.4L11.5%209z%27/%3E%3C/svg%3E") center/13px no-repeat;opacity:.45;box-shadow:none;flex:0 0 auto;vertical-align:middle}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):hover{opacity:1}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):checked{opacity:1;background-color:var(--mbu-accent);background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27%23fff%27%3E%3Crect%20x=%271%27%20y=%273.5%27%20width=%2710%27%20height=%279%27%20rx=%271.5%27/%3E%3Cpath%20d=%27M11.5%207L15%204.8v6.4L11.5%209z%27/%3E%3C/svg%3E")}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):focus-visible{outline:1px solid var(--mbu-accent);outline-offset:1px}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):disabled{cursor:default;opacity:.3}select.mbu-select:not(#mbu-0):not(#mbu-1){filter:none!important;-webkit-appearance:none;-moz-appearance:none;appearance:none;box-sizing:border-box;height:22px;max-width:100%;margin:0 2px;padding:0 26px 0 12px;border:1px solid var(--mbu-border);border-radius:20px;outline-offset:1px;background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,var(--mbu-text-weak) 50%),linear-gradient(135deg,var(--mbu-text-weak) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px;background-repeat:no-repeat;color:var(--mbu-text);font:600 12px var(--mbu-font);line-height:20px;cursor:pointer;vertical-align:middle}select.mbu-select:not(#mbu-0):not(#mbu-1):hover{border-color:var(--mbu-accent)}select.mbu-select:not(#mbu-0):not(#mbu-1):disabled{opacity:.45;cursor:default;border-color:var(--mbu-border)}select.mbu-select:not(#mbu-0):not(#mbu-1) option{background:var(--mbu-bg);color:var(--mbu-text);font-weight:400}.mbu-step:not(#mbu-0):not(#mbu-1){display:inline-flex;align-items:center;box-sizing:border-box;height:22px;margin:0 2px;padding:0;border:1px solid var(--mbu-border);border-radius:20px;background:transparent;vertical-align:middle;white-space:nowrap;flex:0 0 auto}.mbu-step:not(#mbu-0):not(#mbu-1):hover,.mbu-step:not(#mbu-0):not(#mbu-1):focus-within{border-color:var(--mbu-accent)}.mbu-step:not(#mbu-0):not(#mbu-1)>button{all:unset;box-sizing:border-box;width:20px;height:20px;text-align:center;font:600 13px/20px var(--mbu-font);color:var(--mbu-text-weak);cursor:pointer;user-select:none}.mbu-step:not(#mbu-0):not(#mbu-1)>button:hover{color:var(--mbu-accent)}.mbu-step:not(#mbu-0):not(#mbu-1)>input{all:unset;box-sizing:content-box;min-width:2ch;height:20px;padding:0 1px;font:600 12px/20px var(--mbu-font);color:var(--mbu-text);text-align:center;-moz-appearance:textfield;appearance:textfield;cursor:text}.mbu-step:not(#mbu-0):not(#mbu-1)>input::-webkit-inner-spin-button,.mbu-step:not(#mbu-0):not(#mbu-1)>input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.mbu-step:not(#mbu-0):not(#mbu-1):has(>input:disabled){opacity:.45;border-color:var(--mbu-border)}.mbu-step:not(#mbu-0):not(#mbu-1):has(>input:disabled)>button{cursor:default;color:var(--mbu-text-weak)}';
+    const MBU_UI_CSS = '.mbu-help{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;color:var(--mbu-text-weak);text-decoration:none;line-height:1}.mbu-help svg{width:18px;height:18px;display:block}.mbu-help:hover{color:var(--mbu-accent-text,var(--mbu-accent));background:none;text-decoration:none}h4>.mbu-help,.mbu-cfg-h>.mbu-help{margin-left:8px;flex:0 0 auto;font-weight:normal}#mbu-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:var(--mbu-z-tip);background:var(--mbu-accent-deep);color:var(--mbu-text-on-accent);padding:10px 16px;border-radius:9px;font:13px/1.35 var(--mbu-font);box-shadow:var(--mbu-shadow-lg);opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw;text-align:center;white-space:pre-wrap}#mbu-toast.mbu-toast-on{opacity:1;pointer-events:auto;cursor:pointer;animation:mbu-toast-life var(--mbu-toast-ms,3s) linear forwards}@keyframes mbu-toast-life{0%,94%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}#mbu-toast .mbu-toast-btn{width:auto;margin-left:10px;padding:2px 9px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer}#mbu-toast .mbu-toast-btn:hover{background:rgba(255,255,255,.18)}#mbu-toast.mbu-toast-ok{background:var(--mbu-ok)}#mbu-toast.mbu-toast-warn{background:var(--mbu-warn)}#mbu-toast.mbu-toast-error{background:var(--mbu-error)}.mbu-cfg-drag .mbu-cfg-h{cursor:move;user-select:none}.mbu-cfg-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--mbu-border-soft);font:600 15px/1.3 var(--mbu-font);color:var(--mbu-text)}.mbu-cfg-ic{flex:0 0 auto;display:inline-flex;align-items:center;width:22px;height:22px}.mbu-cfg-ic img,.mbu-cfg-ic svg{width:22px;height:22px;object-fit:contain;display:block}.mbu-cfg-name{flex:0 0 auto;font-weight:700;color:var(--mbu-accent-text)}.mbu-cfg-ver{flex:0 0 auto;font:400 11px var(--mbu-font);color:var(--mbu-text-weak);white-space:nowrap}.mbu-cfg-sp{flex:1 1 auto;min-width:8px}.mbu-cfg-h>.mbu-cfg-x{margin-left:2px;padding:0}.mbu-cfg-x svg{width:18px;height:18px;display:block}.mbu-cfg-log{flex:0 0 auto;width:auto;font:400 12px var(--mbu-font);color:var(--mbu-accent-text);cursor:pointer;background:none;border:1px solid transparent;border-radius:var(--mbu-radius);padding:1px 8px;line-height:1.6}.mbu-cfg-log:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-border)}#mbu-logpop{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:var(--mbu-z-modal);display:flex;flex-direction:column;width:min(860px,94vw);max-height:72vh;background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:11px;box-shadow:var(--mbu-shadow-lg);font:13px var(--mbu-font);color:var(--mbu-text);overflow:hidden}.mbu-logpop-h{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--mbu-border-soft);color:var(--mbu-accent-text);cursor:move;user-select:none}.mbu-logpop-sp{margin-left:auto}.mbu-logpop-hclear,.mbu-logpop-clear,.mbu-logpop-copy,.mbu-logpop-x,.mbu-logpop-min,.mbu-logpop-full{width:auto;font-size:12px;color:var(--mbu-accent-text);background:var(--mbu-bg-hover);border:1px solid var(--mbu-border);border-radius:5px;padding:2px 9px;cursor:pointer;font-family:inherit}.mbu-logpop-hclear:hover,.mbu-logpop-clear:hover,.mbu-logpop-copy:hover,.mbu-logpop-x:hover,.mbu-logpop-min:hover,.mbu-logpop-full:hover{background:var(--mbu-accent-soft)}#mbu-logpop.min .mbu-log-list,#mbu-logpop.min .mbu-log-f,#mbu-logpop.min .mbu-logpop-clear,#mbu-logpop.min .mbu-logpop-copy,#mbu-logpop.min .mbu-logpop-x,#mbu-logpop.min .mbu-logpop-full{display:none}#mbu-logpop.min{max-height:none;width:auto!important;height:auto!important}#mbu-logpop.sized{max-height:none}.mbu-logpop-grip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;opacity:.6;background:linear-gradient(135deg,transparent 55%,var(--mbu-border-strong) 55%,var(--mbu-border-strong) 62%,transparent 62%,transparent 75%,var(--mbu-border-strong) 75%,var(--mbu-border-strong) 82%,transparent 82%)}.mbu-logpop-grip:hover{opacity:1}#mbu-logpop.min .mbu-logpop-grip,#mbu-logpop.full .mbu-logpop-grip{display:none}#mbu-logpop.full{top:var(--mbu-full-t,0)!important;left:var(--mbu-full-l,0)!important;right:var(--mbu-full-r,0)!important;bottom:var(--mbu-full-b,0)!important;border-radius:0;border:0;width:auto!important;height:auto!important;max-height:none;transform:none!important}#mbu-logpop.full .mbu-logpop-h{cursor:default}#mbu-logpop.min .mbu-logpop-sp{display:none}.mbu-log-badge{color:var(--mbu-border-strong);font-size:11px}.mbu-logemb{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--mbu-bg);font:13px var(--mbu-font);color:var(--mbu-text)}.mbu-logemb .mbu-logpop-h{cursor:default;padding:7px 10px}.mbu-logemb .mbu-logpop-h>.mbu-log-q{flex-basis:160px;margin-left:0}.mbu-logemb .mbu-logpop-h>.mbu-log-ses{flex-basis:240px}.mbu-logpop-h{flex-wrap:nowrap}.mbu-logpop-h>*{flex-shrink:0;white-space:nowrap}.mbu-logpop-h>.mbu-log-q{flex-shrink:1;min-width:60px}.mbu-logpop-h>.mbu-log-ses{flex-shrink:1;min-width:90px}.mbu-logpop-h>.mbu-logpop-sp{flex:1 1 0;min-width:0}.mbu-logpop .mbu-log-ses{flex:0 1 260px;min-width:120px;max-width:100%}.mbu-logpop-hclear:disabled{opacity:.5;cursor:default}.mbu-log-dbg{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mbu-text);cursor:pointer;white-space:nowrap}.mbu-log-dbg input{margin:0}#mbu-logpop.min .mbu-log-dbg{display:none}.mbu-log-past .mbu-logpop-clear{display:none}#mbu-logpop.min .mbu-log-ses,#mbu-logpop.min .mbu-logpop-hclear{display:none}@media (max-width:600px){#mbu-logpop,#mbu-logpop.full{top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none;transform:none!important;border-radius:0;border:0}#mbu-logpop .mbu-logpop-full,#mbu-logpop .mbu-logpop-min,#mbu-logpop .mbu-logpop-grip,.mbu-logpop-h>.mbu-logpop-sp{display:none}.mbu-logpop-h{flex-wrap:wrap;gap:8px;cursor:default}#mbu-logpop .mbu-logpop-h{position:relative;padding-right:52px}.mbu-logpop-h>.mbu-log-q,.mbu-logpop-h>.mbu-log-ses{order:5;flex:1 1 120px;margin-left:0;min-height:30px;box-sizing:border-box}.mbu-logpop-h>button{min-height:30px}#mbu-logpop .mbu-logpop-x{position:absolute;top:8px;right:10px;min-width:34px;min-height:30px;font-size:15px}}.mbu-logpop .mbu-log-q{flex:0 1 200px;min-width:80px;margin-left:6px;font:12px var(--mbu-font);padding:2px 8px;border:1px solid var(--mbu-border);border-radius:5px;cursor:text}#mbu-logpop.min .mbu-log-q{display:none}.mbu-logpop .mbu-log-li.mbu-log-nq{display:none}.mbu-log-list{flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:9px 13px;display:flex;flex-direction:column;gap:3px}.mbu-log-li{display:flex;gap:9px;white-space:pre-wrap;word-break:break-word}.mbu-log-pre .mbu-log-m{white-space:pre;font:12px/1.35 ui-monospace,Consolas,monospace;word-break:normal}.mbu-log-t{color:var(--mbu-text-weak);flex:0 0 auto;font-variant-numeric:tabular-nums}.mbu-log-c{color:var(--mbu-text-weak);flex:0 0 auto}.mbu-log-list:not(.mbu-log-cats) .mbu-log-c{display:none}.mbu-log-list.mbu-log-cats{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:3px 9px;align-content:start}.mbu-log-cats .mbu-log-li{display:contents}.mbu-log-cats .mbu-log-empty{grid-column:1/-1}.mbu-log-f{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;padding:5px 13px;border-bottom:1px solid var(--mbu-border-soft);font-size:11px}.mbu-log-f[hidden]{display:none}.mbu-log-fg{display:contents}.mbu-log-fs{width:1px;height:12px;background:var(--mbu-border);margin:0 6px}@media (max-width:600px){.mbu-log-f{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.mbu-log-f .mbu-log-fb,.mbu-log-fs{flex-shrink:0;white-space:nowrap}.mbu-log-list.mbu-log-cats{grid-template-columns:auto minmax(0,1fr);row-gap:0}.mbu-log-cats .mbu-log-m{grid-column:1/-1;margin-bottom:5px}.mbu-log-list:not(.mbu-log-cats) .mbu-log-li{flex-wrap:wrap;gap:0 9px}.mbu-log-list:not(.mbu-log-cats) .mbu-log-m{flex-basis:100%}}.mbu-logpop .mbu-log-fb{width:auto;font:inherit;color:var(--mbu-text-weak);background:none;border:1px solid transparent;border-radius:5px;padding:0 6px;line-height:1.6;cursor:pointer}.mbu-logpop .mbu-log-fb:hover{color:var(--mbu-text);border-color:var(--mbu-border)}.mbu-logpop .mbu-log-fb.on{color:var(--mbu-accent-text);background:var(--mbu-accent-soft);border-color:var(--mbu-border)}.mbu-logpop .mbu-log-fb[data-sev=error]{color:var(--mbu-error)}.mbu-logpop .mbu-log-fb[data-sev=warn]{color:var(--mbu-warn)}.mbu-logpop .mbu-log-fb[data-sev=info]{color:var(--mbu-text-dim)}.mbu-logpop .mbu-log-fb[data-sev].on{background:var(--mbu-bg-hover);border-color:currentColor;font-weight:600}.mbu-logpop .mbu-log-fb[data-cat]{border-color:var(--mbu-border-soft);background:var(--mbu-bg-raised);border-radius:999px;padding:0 8px}.mbu-logpop .mbu-log-fb[data-cat].on{color:var(--mbu-accent-text);background:var(--mbu-accent-soft);border-color:var(--mbu-accent)}.mbu-log-m{flex:1 1 auto;color:var(--mbu-text-dim)}.mbu-logpop .mbu-log-m a{color:var(--mbu-accent-text)}.mbu-log-ok .mbu-log-m{color:var(--mbu-ok)}.mbu-log-warn .mbu-log-m{color:var(--mbu-warn)}.mbu-log-error .mbu-log-m{color:var(--mbu-error)}.mbu-log-debug>*{opacity:.85}.mbu-log-debug .mbu-log-m{color:var(--mbu-text-weak)}.mbu-log-empty{color:var(--mbu-text-weak)}.mbu-ov{position:fixed;inset:0;z-index:var(--mbu-z-modal);background:rgba(15,12,28,.45);display:flex;align-items:center;justify-content:center;padding:24px}.mbu-ov-panel{background:var(--mbu-bg);color:var(--mbu-text);border-radius:var(--mbu-radius-lg);box-shadow:var(--mbu-shadow-lg);max-width:94vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}.mbu-ov-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--mbu-border-soft);font-weight:700}.mbu-ov-h .mbu-ov-title{flex:1 1 auto;min-width:0}.mbu-ov-x{flex:0 0 auto;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1;cursor:pointer;color:var(--mbu-text-dim);background:none;border:none;border-radius:var(--mbu-radius)}.mbu-ov-x:hover{background:var(--mbu-bg-hover);color:var(--mbu-text)}.mbu-ov-body{flex:1 1 auto;overflow:auto;scrollbar-gutter:stable;padding:14px 16px}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu),:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) :where(*){scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) ::placeholder{color:var(--mbu-text-weak);opacity:1;font-style:italic}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu){color:var(--mbu-text)}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) :is(table,td,th,div,span,label)[style*=background]{color:var(--mbu-text)}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) input:not(:where([type=checkbox],[type=radio],[type=range],[type=color],[type=file])),:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) textarea,:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) select{background:var(--mbu-bg-sunken);color:var(--mbu-text);border-color:var(--mbu-border)}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) input:focus-visible,:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) textarea:focus-visible,:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) select:focus-visible{outline:2px solid var(--mbu-accent);outline-offset:1px}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) :where(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--mbu-accent)}:root[data-mbu-theme=dark] :where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu){color-scheme:dark;--invert-value:none;--invert:none}:where(.mbu-ov,.mbu-ui,#mbu-logpop,.mbu-logemb,.discogs-bar,.discogs-review-panel-li,#as-root,#as-setup,.as-pop,#as-switch-wrap,#ii-btn,.fs-launch,#tc-bar,#tc-nav-bar,#tc-settings,#tc-anno-wrap,.tc-panel,.tc-toolcfg,.tc-acpop,.tc-recpop,.tc-lppop,.tc-tpppop,.tc-tpp-mpop,.tc-anno-help-pop,.tc-mirror,.tc-addrow,.tc-medopts,.tc-tools,#tc-recwrap,#tc-ri-toolbar,.tc-fmt-flat,.gt-toolbar,.gt-cons,.gt-menu,.gt-pop,.gt-cfg-pop,.gt-wm-pop,#ii-modal,#ii-sxpanel,#mb-pc-panel,#mb-provider-modal-card,.fs-cons,#fs-settings,.fs-overlay,.mmth-pop,.mmth-cfg,.mmth-side,.mmth-pinbar,.mmthf-pop,.mmthf-bar,#falcon-panel,#falcon-launcher,#falcon-item-popup,#falcon-add-page,.falcon-bar,.falcon-addmenu) button{background-color:var(--mbu-bg-raised);color:var(--mbu-text);border-color:var(--mbu-border)}.mbu-compact .mbu-bt{display:none}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input){-webkit-appearance:none;-moz-appearance:none;appearance:none;width:18px;height:18px;margin:0;border:none;border-radius:3px;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27%23888%27%3E%3Crect%20x=%271%27%20y=%273.5%27%20width=%2710%27%20height=%279%27%20rx=%271.5%27/%3E%3Cpath%20d=%27M11.5%207L15%204.8v6.4L11.5%209z%27/%3E%3C/svg%3E") center/13px no-repeat;opacity:.45;box-shadow:none;flex:0 0 auto;vertical-align:middle}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):hover{opacity:1}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):checked{opacity:1;background-color:var(--mbu-accent);background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27%23fff%27%3E%3Crect%20x=%271%27%20y=%273.5%27%20width=%2710%27%20height=%279%27%20rx=%271.5%27/%3E%3Cpath%20d=%27M11.5%207L15%204.8v6.4L11.5%209z%27/%3E%3C/svg%3E")}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):focus-visible{outline:1px solid var(--mbu-accent);outline-offset:1px}:is(.mbu-video,body.tc-ri-on #external-links-editor tr.relationship-item .attribute-container input):disabled{cursor:default;opacity:.3}select.mbu-select:not(#mbu-0):not(#mbu-1){filter:none!important;-webkit-appearance:none;-moz-appearance:none;appearance:none;box-sizing:border-box;height:22px;max-width:100%;margin:0 2px;padding:0 26px 0 12px;border:1px solid var(--mbu-border);border-radius:20px;outline-offset:1px;background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,var(--mbu-text-weak) 50%),linear-gradient(135deg,var(--mbu-text-weak) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:5px 5px;background-repeat:no-repeat;color:var(--mbu-text);font:600 12px var(--mbu-font);line-height:20px;cursor:pointer;vertical-align:middle}select.mbu-select:not(#mbu-0):not(#mbu-1):hover{border-color:var(--mbu-accent)}select.mbu-select:not(#mbu-0):not(#mbu-1):disabled{opacity:.45;cursor:default;border-color:var(--mbu-border)}select.mbu-select:not(#mbu-0):not(#mbu-1) option{background:var(--mbu-bg);color:var(--mbu-text);font-weight:400}.mbu-step:not(#mbu-0):not(#mbu-1){display:inline-flex;align-items:center;box-sizing:border-box;height:22px;margin:0 2px;padding:0;border:1px solid var(--mbu-border);border-radius:20px;background:transparent;vertical-align:middle;white-space:nowrap;flex:0 0 auto}.mbu-step:not(#mbu-0):not(#mbu-1):hover,.mbu-step:not(#mbu-0):not(#mbu-1):focus-within{border-color:var(--mbu-accent)}.mbu-step:not(#mbu-0):not(#mbu-1)>button{all:unset;box-sizing:border-box;width:20px;height:20px;text-align:center;font:600 13px/20px var(--mbu-font);color:var(--mbu-text-weak);cursor:pointer;user-select:none}.mbu-step:not(#mbu-0):not(#mbu-1)>button:hover{color:var(--mbu-accent)}.mbu-step:not(#mbu-0):not(#mbu-1)>input{all:unset;box-sizing:content-box;min-width:2ch;height:20px;padding:0 1px;font:600 12px/20px var(--mbu-font);color:var(--mbu-text);text-align:center;-moz-appearance:textfield;appearance:textfield;cursor:text}.mbu-step:not(#mbu-0):not(#mbu-1)>input::-webkit-inner-spin-button,.mbu-step:not(#mbu-0):not(#mbu-1)>input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.mbu-step:not(#mbu-0):not(#mbu-1):has(>input:disabled){opacity:.45;border-color:var(--mbu-border)}.mbu-step:not(#mbu-0):not(#mbu-1):has(>input:disabled)>button{cursor:default;color:var(--mbu-text-weak)}';
     function mbuHelpHref(name) {
       return "https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/" + name + "/README.md";
     }
@@ -11397,10 +11409,10 @@ Its \u{1F517} chip adds the link.`;
       else if (cnt.textContent !== String(n)) cnt.textContent = n;
     }
     function mbuDockCount(root) {
-      var style2 = mbuShared("dockCount");
-      style2 = style2 === "seg" || style2 === "bare" ? style2 : null;
-      if (!style2) root.removeAttribute("data-mbu-count");
-      else if (root.getAttribute("data-mbu-count") !== style2) root.setAttribute("data-mbu-count", style2);
+      var style = mbuShared("dockCount");
+      style = style === "seg" || style === "bare" ? style : null;
+      if (!style) root.removeAttribute("data-mbu-count");
+      else if (root.getAttribute("data-mbu-count") !== style) root.setAttribute("data-mbu-count", style);
       root.toggleAttribute("data-mbu-count-side", mbuShared("dockCountPos") === "side");
       if (!document.getElementById("mbu-dock-count-css")) {
         var S = ":is([data-mbu-docked=show],[data-mbu-docked=peek],.mbu-dock-item:not([data-mbu-docked]))";
@@ -11415,7 +11427,7 @@ Its \u{1F517} chip adds the link.`;
         css.textContent = ".mbu-dock-n{display:none}.mbu-dock-n s{text-decoration:none}:root[data-mbu-count] " + S + "[data-mbu-count-cells]::after{content:none}:root[data-mbu-count] " + S + "[data-mbu-count-cells]>.mbu-dock-n{display:flex;position:absolute;top:-4px;right:-4px;font:700 11px/1 system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:none;-webkit-font-smoothing:antialiased;pointer-events:none;opacity:1}:root[data-mbu-count] " + S + "[data-mbu-busy]>.mbu-dock-n,:root[data-mbu-count] #mbu-dock[data-mbu-busy]>b{animation:mbu-dock-fade 1.2s ease-in-out infinite}:root[data-mbu-count=seg] .mbu-dock-n{height:18px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1.5px var(--mbu-count-halo,var(--mbu-bg,#fff))}:root[data-mbu-count=seg] .mbu-dock-n s{min-width:18px;padding:0 5px;box-sizing:border-box;display:grid;place-items:center}:root[data-mbu-count=seg] .mbu-dock-n s+s{box-shadow:inset 1px 0 0 rgba(255,255,255,.55)}:root[data-mbu-count=seg] .mbu-dock-n-t{background:#e05aa5;color:#fff}:root[data-mbu-count=seg] .mbu-dock-n-h{background:#e6e3ea;color:#6d6777}:root[data-mbu-count=seg] .mbu-dock-n-a{background:#6f42c1;color:#fff}:root[data-mbu-count=seg] #mbu-dock>b{border:0;padding:0 5px;background:#e05aa5;color:#fff;line-height:18px;box-shadow:0 0 0 1.5px var(--mbu-count-halo,var(--mbu-bg,#fff))}:root[data-mbu-count=bare] .mbu-dock-n{top:-7px;right:-8px;align-items:baseline;gap:0}:root[data-mbu-count=bare] :is(.mbu-dock-n,#mbu-dock>b){font-size:14px;paint-order:stroke;-webkit-text-stroke:4px var(--mbu-count-halo,var(--mbu-bg,#fff))}:root[data-mbu-count=bare] .mbu-dock-n-t{color:#e05aa5}:root[data-mbu-count=bare] .mbu-dock-n-h{color:#8a8494}:root[data-mbu-count=bare] .mbu-dock-n-a{color:#6f42c1}:root[data-mbu-count=bare][data-mbu-count-dark] .mbu-dock-n-h{color:#9a94a3}:root[data-mbu-count=bare][data-mbu-count-dark] .mbu-dock-n-a{color:#9d7ae0}:root[data-mbu-count=bare] #mbu-dock>b{top:-7px;right:-6px;min-width:0;height:auto;padding:0;border:0;background:none;color:#e05aa5;font-weight:700;line-height:1}" + at(col + ":not([data-mbu-side=left])") + "{top:50%;right:calc(100% + 3px);left:auto;bottom:auto;transform:translateY(-50%)}" + at(col + "[data-mbu-side=left]") + "{top:50%;left:calc(100% + 3px);right:auto;bottom:auto;transform:translateY(-50%)}" + at(row) + "{top:auto;bottom:calc(100% + 3px);right:50%;left:auto;transform:translateX(50%)}";
         root.appendChild(css);
       }
-      if (style2) mbuDockHalo(root);
+      if (style) mbuDockHalo(root);
       Array.prototype.forEach.call(document.querySelectorAll("[data-mb-corner-status],[data-mbu-count-cells]"), mbuDockCells);
       if (!root.hasAttribute("data-mbu-count-obs") && window.MutationObserver) {
         root.setAttribute("data-mbu-count-obs", "");
@@ -12573,8 +12585,39 @@ Its \u{1F517} chip adds the link.`;
           } else Object.assign(pop.style, restore);
         };
         var fullBtn = pop.querySelector(".mbu-logpop-full");
+        var fitFull = function() {
+          if (!pop.isConnected || !pop.classList.contains("full")) return;
+          var vr = mbuVisibleRect();
+          pop.style.setProperty("--mbu-full-t", vr.top + "px");
+          pop.style.setProperty("--mbu-full-l", vr.left + "px");
+          pop.style.setProperty("--mbu-full-b", Math.max(0, window.innerHeight - vr.top - vr.height) + "px");
+          pop.style.setProperty("--mbu-full-r", Math.max(0, document.documentElement.clientWidth - vr.left - vr.width) + "px");
+        };
+        var fitOn = false;
         var setFull = function(f) {
           pop.classList.toggle("full", f);
+          var inFrame = false;
+          try {
+            inFrame = !!window.frameElement;
+          } catch (e) {
+          }
+          if (f && inFrame) {
+            fitFull();
+            if (!fitOn) {
+              fitOn = true;
+              var pw = null;
+              try {
+                pw = window.frameElement.ownerDocument.defaultView;
+              } catch (e) {
+              }
+              [window, pw].forEach(function(w) {
+                if (w) {
+                  w.addEventListener("scroll", fitFull, { capture: true, passive: true });
+                  w.addEventListener("resize", fitFull, { passive: true });
+                }
+              });
+            }
+          }
           fullBtn.textContent = f ? "\u2750" : "\u26F6";
           fullBtn.dataset.tip = (f ? "Restore the size" : "Full screen") + "\nDouble-click: the title bar does the same";
         };
@@ -12932,6 +12975,37 @@ Its \u{1F517} chip adds the link.`;
         return (b.date || 0) - (a.date || 0);
       });
     }
+    function mbuVisibleRect() {
+      var w = document.documentElement.clientWidth, h = window.innerHeight, vt = 0, vl = 0;
+      try {
+        var fe = window.frameElement;
+        if (fe) {
+          var fr = fe.getBoundingClientRect(), fw = fe.ownerDocument.defaultView, pd = fe.ownerDocument;
+          vt = Math.max(0, -fr.top);
+          vl = Math.max(0, -fr.left);
+          h = Math.max(100, Math.min(h - vt, fw.innerHeight - Math.max(0, fr.top)));
+          w = Math.max(100, Math.min(w - vl, fw.innerWidth - Math.max(0, fr.left)));
+          var x = Math.round((Math.max(0, fr.left) + Math.min(fw.innerWidth, fr.right)) / 2), y0 = Math.max(0, fr.top);
+          var cut = 0, hit;
+          while (cut < 240 && cut < h - 100) {
+            hit = pd.elementFromPoint(x, y0 + cut);
+            if (!hit || hit === fe) break;
+            cut += 4;
+          }
+          vt += cut;
+          h -= cut;
+          var cutB = 0;
+          while (cutB < 240 && cutB < h - 100) {
+            hit = pd.elementFromPoint(x, y0 + cut + h - 1 - cutB);
+            if (!hit || hit === fe) break;
+            cutB += 4;
+          }
+          h -= cutB;
+        }
+      } catch (e) {
+      }
+      return { top: vt, left: vl, width: w, height: h };
+    }
     function mbuPinOverlay(ov) {
       if (!ov || ov._mbuPin) return;
       var pw = null;
@@ -12958,34 +13032,7 @@ Its \u{1F517} chip adds the link.`;
         }
         try {
           var r = ov.getBoundingClientRect();
-          var w = document.documentElement.clientWidth, h = window.innerHeight, vt = 0, vl = 0;
-          try {
-            var fe = window.frameElement;
-            if (fe) {
-              var fr = fe.getBoundingClientRect(), fw = fe.ownerDocument.defaultView, pd = fe.ownerDocument;
-              vt = Math.max(0, -fr.top);
-              vl = Math.max(0, -fr.left);
-              h = Math.max(100, Math.min(h - vt, fw.innerHeight - Math.max(0, fr.top)));
-              w = Math.max(100, Math.min(w - vl, fw.innerWidth - Math.max(0, fr.left)));
-              var x = Math.round((Math.max(0, fr.left) + Math.min(fw.innerWidth, fr.right)) / 2), y0 = Math.max(0, fr.top);
-              var cut = 0, hit;
-              while (cut < 240 && cut < h - 100) {
-                hit = pd.elementFromPoint(x, y0 + cut);
-                if (!hit || hit === fe) break;
-                cut += 4;
-              }
-              vt += cut;
-              h -= cut;
-              var cutB = 0;
-              while (cutB < 240 && cutB < h - 100) {
-                hit = pd.elementFromPoint(x, y0 + cut + h - 1 - cutB);
-                if (!hit || hit === fe) break;
-                cutB += 4;
-              }
-              h -= cutB;
-            }
-          } catch (e) {
-          }
+          var vr = mbuVisibleRect(), vt = vr.top, vl = vr.left, w = vr.width, h = vr.height;
           if (Math.abs(r.top - vt) <= 1 && Math.abs(r.left - vl) <= 1 && Math.abs(r.height - h) <= 1 && Math.abs(r.width - w) <= 1) return;
           var t0 = parseFloat(ov.style.top) || 0, l0 = parseFloat(ov.style.left) || 0;
           ov.style.inset = "auto";
@@ -13050,21 +13097,21 @@ Its \u{1F517} chip adds the link.`;
       document.addEventListener("keydown", onKey, true);
       return finish;
     }
-    function mbuFitToolbar(bar2, opts) {
-      if (!bar2) return false;
+    function mbuFitToolbar(bar, opts) {
+      if (!bar) return false;
       opts = opts || {};
       var gap = opts.gap == null ? 11 : opts.gap;
       var pad = opts.pad == null ? 24 : opts.pad;
       var spacer = opts.spacer || ".mbu-sp";
-      bar2.classList.remove("mbu-compact");
-      var kids = [].slice.call(bar2.children);
+      bar.classList.remove("mbu-compact");
+      var kids = [].slice.call(bar.children);
       var need = gap * Math.max(0, kids.length - 1);
       for (var i = 0; i < kids.length; i++) {
         if (kids[i].matches && kids[i].matches(spacer)) continue;
         need += kids[i].offsetWidth;
       }
-      var compact = need > bar2.clientWidth - pad;
-      bar2.classList.toggle("mbu-compact", compact);
+      var compact = need > bar.clientWidth - pad;
+      bar.classList.toggle("mbu-compact", compact);
       return compact;
     }
     function mbuThemeOf(bg) {
@@ -13738,52 +13785,147 @@ Its \u{1F517} chip adds the link.`;
       history: { prefix: "ch:session:", auto: true }
     }));
     setSharedLog(LOG);
-    const chDock = (count, card, click) => {
-      const d = mbuDockItem({
-        id: "ch-dock",
-        label: "Credit Hoarder",
-        icon: CH_ANT_SRC,
-        order: 50,
-        paths: "^/release/[0-9a-fA-F-]{36}/edit-relationships",
-        click
-      });
-      if (d.dataset.mbCornerDock) {
-        delete d.dataset.mbCornerDock;
-        mbRestackCorner("br");
-      }
-      d.status(count == null ? "" : String(count));
-      d.card(card);
-      return d;
-    };
-    if (meta.noSource) {
-      if (!document.getElementById("ch-base-css")) {
+    const SOURCE_DATA = [
+      ["Discogs", () => _discogsJson],
+      ["Tidal", () => _tidalJson],
+      ["Qobuz", () => _qobuzJson],
+      ["Deezer", () => _deezerJson],
+      ["mora", () => _moraJson],
+      ["Melon", () => _melonJson],
+      ["AllMusic", () => _allmusicJson],
+      ["Apple", () => _appleJson],
+      ["YouTube Music", () => _ytmJson],
+      ["Metal Archives", () => _maJson],
+      ["VGMdb", () => _vgmJson],
+      ["Import all", () => _consolidatedJson]
+    ];
+    function copyText(text, btn) {
+      const done = () => {
+        const t = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => {
+          btn.textContent = t;
+        }, 1200);
+      };
+      const fallback = () => {
+        const ta = Object.assign(document.createElement("textarea"), { value: text });
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        done();
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    }
+    function openSettings() {
+      if (document.querySelector(".ch-cfg")) return;
+      if (!document.getElementById("ch-cfg-css")) {
         const st = document.createElement("style");
-        st.id = "ch-base-css";
-        st.textContent = MBU_TOKENS + MBU_UI_CSS;
+        st.id = "ch-cfg-css";
+        st.textContent = `.ch-cfg .mbu-ov-panel { width: min(480px, 94vw); box-sizing: border-box; padding: 12px 16px 14px; }
+.ch-cfg .mbu-ov-body { padding: 0; }
+.ch-cfg-sec { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 2px 0 6px; }
+.ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch-cfg-none { font-size: 12px; color: var(--mbu-text-weak); }
+.ch-cfg-copy { width: auto; font: 12px var(--mbu-font); color: var(--mbu-accent-text); background: none; border: 1px solid var(--mbu-border); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+.ch-cfg-copy:hover { background: var(--mbu-bg-hover); }`;
         document.head.appendChild(st);
       }
-      const { count = 0, hosts = [] } = meta.noSource;
-      const links = count ? `Its ${count} link${count === 1 ? "" : "s"} (${hosts.slice(0, 4).join(", ")}${hosts.length > 4 ? ", \u2026" : ""}) ${count === 1 ? "is not one" : "are not ones"} it reads` : "The release has no links";
-      const mbid = (location.pathname.match(/\/release\/([0-9a-f-]{36})/i) || [])[1];
-      chDock(
-        0,
-        () => mbuTipCard({
-          title: "Credit Hoarder",
-          aside: "nothing to import",
-          body: mbuTipText(`${links}
+      const ov = document.createElement("div");
+      ov.className = "mbu-ov ch-cfg";
+      ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">' + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: "Credit Hoarder", version: chVersion(), log: true, script: "credit_hoarder" }) + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
+      const list = ov.querySelector(".ch-cfg-data");
+      const have = SOURCE_DATA.filter(([, get]) => get());
+      if (!have.length) list.innerHTML = `<div class="ch-cfg-none">Each source's raw data shows here after an import, to copy into a bug report</div>`;
+      have.forEach(([name, get]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ch-cfg-copy";
+        b.textContent = name;
+        b.dataset.tip = `The raw data ${name} gave for this release, as JSON
+Click: copy it`;
+        b.addEventListener("click", () => {
+          let t = "";
+          try {
+            t = JSON.stringify(get(), null, 2);
+          } catch (e) {
+            t = String(get());
+          }
+          copyText(t, b);
+        });
+        list.appendChild(b);
+      });
+      document.body.appendChild(ov);
+      mbuPinOverlay(ov);
+      mbuCfgDrag(ov.querySelector(".mbu-ov-panel"));
+      const close = () => {
+        ov.remove();
+        document.removeEventListener("keydown", onKey, true);
+      };
+      const onKey = (e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          close();
+        }
+      };
+      document.addEventListener("keydown", onKey, true);
+      ov.addEventListener("mousedown", (e) => {
+        if (e.target === ov) close();
+      });
+      ov.querySelector(".mbu-cfg-x").onclick = close;
+      ov.querySelector(".mbu-cfg-log").onclick = () => LOG.open();
+      log.info("Settings: opened");
+    }
+    _openSettings = openSettings;
+    log.info(mbuStartupInfo("Credit Hoarder"));
+    log.info("Page: " + location.href);
+    return function build(discogsUrl, sources = {}, meta = {}) {
+      const chDock = (count, card, click) => {
+        const d = mbuDockItem({
+          id: "ch-dock",
+          label: "Credit Hoarder",
+          icon: CH_ANT_SRC,
+          order: 50,
+          paths: "^/release/[0-9a-fA-F-]{36}/edit-relationships",
+          click
+        });
+        if (d.dataset.mbCornerDock) {
+          delete d.dataset.mbCornerDock;
+          mbRestackCorner("br");
+        }
+        d.status(count == null ? "" : String(count));
+        d.card(card);
+        return d;
+      };
+      if (meta.noSource) {
+        if (!document.getElementById("ch-base-css")) {
+          const st = document.createElement("style");
+          st.id = "ch-base-css";
+          st.textContent = MBU_TOKENS + MBU_UI_CSS;
+          document.head.appendChild(st);
+        }
+        const { count = 0, hosts = [] } = meta.noSource;
+        const links = count ? `Its ${count} link${count === 1 ? "" : "s"} (${hosts.slice(0, 4).join(", ")}${hosts.length > 4 ? ", \u2026" : ""}) ${count === 1 ? "is not one" : "are not ones"} it reads` : "The release has no links";
+        const mbid = (location.pathname.match(/\/release\/([0-9a-f-]{36})/i) || [])[1];
+        chDock(
+          0,
+          () => mbuTipCard({
+            title: "Credit Hoarder",
+            aside: "nothing to import",
+            body: mbuTipText(`${links}
 It reads ${CH_SOURCES.join(", ")}
 Click: add a link in the release editor`)
-        }),
-        () => {
-          if (mbid) window.open(`/release/${mbid}/edit`, "_blank", "noopener");
-        }
-      );
-      log.info("Dock: no source, the launcher counts 0");
-      return null;
-    }
-    log.info(mbuStartupInfo("Credit Hoarder"));
-    const style = document.createElement("style");
-    style.innerText = MBU_TOKENS + MBU_UI_CSS + `
+          }),
+          () => {
+            if (mbid) window.open(`/release/${mbid}/edit`, "_blank", "noopener");
+          }
+        );
+        log.info("Dock: no source, the launcher counts 0");
+        return null;
+      }
+      const style = document.createElement("style");
+      style.innerText = MBU_TOKENS + MBU_UI_CSS + `
         .discogs-bar {
             font-family: inherit;
             background: var(--mbu-bg-raised);
@@ -13908,15 +14050,9 @@ Click: add a link in the release editor`)
         .discogs-badge-unresolved:hover { background: var(--mbu-bg-hover); }
         /* Enter edit + \u2699 \u2014 pinned to the right edge (the msgs slot's
            margin-left:auto does the pushing). */
-        .discogs-cfg-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: none !important; color: var(--mbu-text-weak); font-size: 17px; line-height: 1; cursor: pointer; }
-        .discogs-cfg-btn:hover { color: var(--mbu-accent-text); background: var(--mbu-bg-hover) !important; }
-        .ch-cfg .mbu-ov-panel { width: min(480px, 94vw); box-sizing: border-box; padding: 12px 16px 14px; }
-        .ch-cfg .mbu-ov-body { padding: 0; }
-        .ch-cfg-sec { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 2px 0 6px; }
-        .ch-cfg-data { display: flex; flex-wrap: wrap; gap: 6px; }
-        .ch-cfg-none { font-size: 12px; color: var(--mbu-text-weak); }
-        .ch-cfg-copy { width: auto; font: 12px var(--mbu-font); color: var(--mbu-accent-text); background: none; border: 1px solid var(--mbu-border); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
-        .ch-cfg-copy:hover { background: var(--mbu-bg-hover); }
+        /* as Group Therapy's .gt-cfg-btn, so the two toolbars' gears match */
+        .discogs-cfg-btn { font-size: 15px; line-height: 1.4; color: var(--mbu-text-weak); background: none !important; border: none; cursor: pointer; padding: 2px 7px; border-radius: 5px; }
+        .discogs-cfg-btn:hover { background: var(--mbu-info-bg) !important; color: var(--mbu-text-dim); }
         .discogs-bar-right {
             flex-shrink: 0;
             display: flex;
@@ -14134,581 +14270,417 @@ Click: add a link in the release editor`)
         input.ch-nopw::-webkit-search-results-button,
         input.ch-nopw::-webkit-search-results-decoration { display: none; -webkit-appearance: none; }
     `;
-    document.head.appendChild(style);
-    const bar = document.createElement("div");
-    bar.className = "discogs-bar";
-    bar._runToken = 0;
-    const row1 = document.createElement("div");
-    row1.className = "discogs-bar-row1";
-    const importSources = [];
-    if (discogsUrl) importSources.push({ name: "Discogs", url: discogsUrl, run: (g, c, collect) => runImport(discogsUrl, g, c, collect) });
-    if (sources.tidal) importSources.push({ name: "Tidal", url: sources.tidal, run: (g, c, collect) => runTidalImport(sources.tidal, g, c, collect) });
-    if (sources.qobuz) importSources.push({ name: "Qobuz", url: sources.qobuz, run: (g, c, collect) => runQobuzImport(sources.qobuz, g, c, collect) });
-    if (sources.deezer) importSources.push({ name: "Deezer", url: sources.deezer, run: (g, c, collect) => runDeezerImport(sources.deezer, g, c, collect) });
-    if (sources.mora) importSources.push({ name: "mora", url: sources.mora, run: (g, c, collect) => runMoraImport(sources.mora, g, c, collect) });
-    if (sources.melon) importSources.push({ name: "Melon", url: sources.melon, run: (g, c, collect) => runMelonImport(sources.melon, g, c, collect) });
-    if (sources.allmusic) importSources.push({ name: "AllMusic", url: sources.allmusic, run: (g, c, collect) => runAllMusicImport(sources.allmusic, g, c, collect) });
-    if (sources.apple) importSources.push({ name: "Apple", url: sources.apple, run: (g, c, collect) => runAppleImport(sources.apple, g, c, collect) });
-    if (sources.metalArchives) importSources.push({ name: "Metal Archives", url: sources.metalArchives, run: (g, c, collect) => runMetalArchivesImport(sources.metalArchives, g, c, collect) });
-    if (sources.vgmdb) importSources.push({ name: "VGMdb", url: sources.vgmdb, run: (g, c, collect) => runVgmdbImport(sources.vgmdb, g, c, collect) });
-    if (sources.ytmusic) importSources.push({ name: "YouTube Music", url: sources.ytmusic, run: (g, c, collect) => runYtmImport(sources.ytmusic, g, c, collect) });
-    if ((meta.titlesRemixCount || 0) > 0) {
-      importSources.push({ name: "Titles", url: "", run: (g, c, collect) => runTitlesImport(g, c, collect) });
-    }
-    const importLabel = document.createElement("span");
-    importLabel.className = "discogs-import-label";
-    importLabel.innerHTML = `<img src="${CH_ANT_SRC}" alt="">`;
-    const srcIcons = document.createElement("span");
-    srcIcons.className = "discogs-src-icons";
-    const ORIG_ICON = {
-      Discogs: stIcon("discogs", 16),
-      Tidal: stIcon("tidal", 16),
-      Qobuz: stIcon("qobuz", 16),
-      Deezer: stIcon("deezer", 16),
-      mora: stIcon("mora", 16),
-      Melon: stIcon("melon", 16),
-      AllMusic: stIcon("allmusic", 16),
-      Apple: stIcon("apple", 16),
-      "YouTube Music": stIcon("ytmusic", 16),
-      // #648
-      Titles: SRC_ICON.Titles
-    };
-    const srcButtons = [];
-    let importing = false;
-    const makeSrcButton = (s) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "discogs-src-ico";
-      b._icon = ORIG_ICON[s.name] || SRC_ICON[s.name] || s.name;
-      b.innerHTML = b._icon;
-      b.dataset.src = s.name;
-      b.dataset.tip = s.url ? `Import the credits from ${s.name}
-Right-click: open the ${s.name} page` : "Import remixer credits\nRead from the track titles";
-      b.addEventListener("click", () => {
-        if (importing) {
-          if (s.url) window.open(s.url, "_blank", "noopener,noreferrer");
-          return;
-        }
-        startImport(b, s.url, s.run);
-      });
-      if (s.url) b.addEventListener("contextmenu", (e) => {
-        e.preventDefault();
-        window.open(s.url, "_blank", "noopener,noreferrer");
-      });
-      srcButtons.push(b);
-      srcIcons.appendChild(b);
-      return b;
-    };
-    importSources.forEach(makeSrcButton);
-    if (meta.sourceProbeFailed && !importSources.length) {
-      const warn = document.createElement("span");
-      warn.className = "discogs-src-probe-failed";
-      warn.style.cssText = "font-size:0.8rem;color:var(--mbu-warn);";
-      warn.textContent = "could not read this release\u2019s links from MusicBrainz \u2014 reload to retry";
-      warn.dataset.tip = "\u26A0 The linked import sources are unknown\nMusicBrainz\u2019s /ws/js/release lookup failed: it was busy or unreachable.";
-      srcIcons.appendChild(warn);
-    }
-    const makeAllButton = () => {
-      if (importSources.length <= 1 || srcIcons.querySelector(".discogs-src-all")) return;
-      const allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "discogs-src-ico discogs-src-all";
-      allBtn._icon = '<span class="discogs-all-glyph">\u269B</span><span class="discogs-all-lbl">All</span>';
-      allBtn.innerHTML = allBtn._icon;
-      allBtn.dataset.src = "All";
-      allBtn.dataset.tip = `Import from all ${importSources.length} sources at once
-Merged, without duplicates, into one review`;
-      allBtn.addEventListener("click", () => {
-        if (importing) return;
-        startImport(allBtn, "", (g, c) => runConsolidatedImport(importSources, g, c), `Import all (${importSources.map((s) => s.name).join(", ")})`);
-      });
-      srcButtons.push(allBtn);
-      srcIcons.appendChild(allBtn);
-    };
-    makeAllButton();
-    const dockCard = () => {
-      const names = importSources.map((x) => x.name);
-      const body = names.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px">' + names.map((n) => `<span style="display:inline-flex;align-items:center;gap:4px">${ORIG_ICON[n] || SRC_ICON[n] || ""}${mbuTipEsc(n)}</span>`).join("") + "</div>" : mbuTipText(meta.sourceProbeFailed ? "Couldn't read the release's links from MusicBrainz\nReload to retry" : "No source");
-      return mbuTipCard({
-        title: "Credit Hoarder",
-        aside: names.length ? `${names.length} source${names.length === 1 ? "" : "s"} to import from` : "",
-        body: body + mbuTipText("Click: the toolbar")
-      });
-    };
-    const dock = chDock(meta.sourceProbeFailed && !importSources.length ? null : importSources.length, dockCard, () => {
-      bar.scrollIntoView({ block: "center", behavior: "smooth" });
-      bar.animate && bar.animate([{ boxShadow: "0 0 0 3px var(--mbu-accent)" }, { boxShadow: "0 0 0 0 transparent" }], { duration: 1200, easing: "ease-out" });
-    });
-    const addTitlesSource = (count) => {
-      if (!(count > 0)) return "none";
-      if (importSources.some((x) => x.name === "Titles")) return "already";
-      const src = { name: "Titles", url: "", run: (g, c, collect) => runTitlesImport(g, c, collect) };
-      importSources.push(src);
-      makeSrcButton(src);
-      makeAllButton();
-      dock.status(String(importSources.length));
-      return "added";
-    };
-    bar._addTitlesSource = addTitlesSource;
-    const progressPct = document.createElement("span");
-    progressPct.id = "discogs-progress-pct";
-    progressPct.style.cssText = "display:none; margin-left:0.5rem; font-size:0.85rem; color:var(--mbu-warn); font-weight:bold; min-width:3.5rem;";
-    try {
-      const gs = typeof GM_info !== "undefined" && GM_info && GM_info.script || {}, host = String(gs.name || "").replace(/\*$/, "");
-      importLabel.dataset.tip = (host && host !== "Credit Hoarder" ? "Credit Hoarder (" + host + " v" : "Credit Hoarder v") + (gs.version || "?") + (host && host !== "Credit Hoarder" ? ")" : "") + "\nClick during or after an import: back to the sources (added relationships stay)";
-    } catch (e) {
-    }
-    importLabel.addEventListener("click", () => {
-      if (importing || srcButtons.some((b) => b.style.display === "none") || reviewSlot.childElementCount) cancelRun();
-    });
-    row1.appendChild(importLabel);
-    row1.appendChild(srcIcons);
-    row1.appendChild(progressPct);
-    const actionSlot = document.createElement("div");
-    actionSlot.className = "discogs-bar-action";
-    row1.appendChild(actionSlot);
-    const optsWrap = document.createElement("div");
-    optsWrap.className = "discogs-bar-opts";
-    row1.appendChild(optsWrap);
-    let _optsHost = optsWrap;
-    const msgSlot = document.createElement("div");
-    msgSlot.className = "discogs-bar-msgs";
-    const statusEl = document.createElement("span");
-    statusEl.className = "discogs-bar-status";
-    statusEl.style.display = "none";
-    const warnPill = document.createElement("button");
-    warnPill.type = "button";
-    warnPill.className = "discogs-badge discogs-badge-warn";
-    warnPill.style.display = "none";
-    warnPill.dataset.tip = "Show warnings in the log";
-    const errPill = document.createElement("button");
-    errPill.type = "button";
-    errPill.className = "discogs-badge discogs-badge-err";
-    errPill.style.display = "none";
-    errPill.dataset.tip = "Show errors in the log";
-    const unresolvedPill = document.createElement("button");
-    unresolvedPill.type = "button";
-    unresolvedPill.className = "discogs-badge discogs-badge-unresolved";
-    unresolvedPill.style.display = "none";
-    unresolvedPill.dataset.tip = "Entities not matched on MusicBrainz\nSkipped on import";
-    msgSlot.append(statusEl, warnPill, errPill, unresolvedPill);
-    row1.appendChild(msgSlot);
-    const rightGroup = document.createElement("div");
-    rightGroup.className = "discogs-bar-right";
-    const cfgBtn = document.createElement("button");
-    cfgBtn.type = "button";
-    cfgBtn.className = "discogs-cfg-btn";
-    cfgBtn.textContent = MBU_CFG_ICON;
-    cfgBtn.setAttribute("aria-label", "Settings");
-    cfgBtn.dataset.tip = "Settings: version, log, help and source data";
-    const enterEditBtn = document.createElement("button");
-    enterEditBtn.type = "button";
-    enterEditBtn.className = "discogs-enter-edit";
-    enterEditBtn.textContent = "Enter edit";
-    enterEditBtn.dataset.tip = "Submit the staged edits to MusicBrainz\nThe same as MusicBrainz\u2019s Enter edit button at the bottom of the page";
-    enterEditBtn.style.display = "none";
-    const findNativeSubmit = () => document.querySelector("button.submit.positive") || [...document.querySelectorAll('button[type="submit"], button.submit')].find((b) => /enter edit/i.test(b.textContent || ""));
-    enterEditBtn.addEventListener("click", () => {
-      const submit = findNativeSubmit();
-      if (!submit) {
-        bar._setStopMessage(`Could not find MusicBrainz's "Enter edit" button \u2014 scroll down and submit manually.`);
-        return;
+      document.head.appendChild(style);
+      const bar = document.createElement("div");
+      bar.className = "discogs-bar";
+      bar._runToken = 0;
+      const row1 = document.createElement("div");
+      row1.className = "discogs-bar-row1";
+      const importSources = [];
+      if (discogsUrl) importSources.push({ name: "Discogs", url: discogsUrl, run: (g, c, collect) => runImport(discogsUrl, g, c, collect) });
+      if (sources.tidal) importSources.push({ name: "Tidal", url: sources.tidal, run: (g, c, collect) => runTidalImport(sources.tidal, g, c, collect) });
+      if (sources.qobuz) importSources.push({ name: "Qobuz", url: sources.qobuz, run: (g, c, collect) => runQobuzImport(sources.qobuz, g, c, collect) });
+      if (sources.deezer) importSources.push({ name: "Deezer", url: sources.deezer, run: (g, c, collect) => runDeezerImport(sources.deezer, g, c, collect) });
+      if (sources.mora) importSources.push({ name: "mora", url: sources.mora, run: (g, c, collect) => runMoraImport(sources.mora, g, c, collect) });
+      if (sources.melon) importSources.push({ name: "Melon", url: sources.melon, run: (g, c, collect) => runMelonImport(sources.melon, g, c, collect) });
+      if (sources.allmusic) importSources.push({ name: "AllMusic", url: sources.allmusic, run: (g, c, collect) => runAllMusicImport(sources.allmusic, g, c, collect) });
+      if (sources.apple) importSources.push({ name: "Apple", url: sources.apple, run: (g, c, collect) => runAppleImport(sources.apple, g, c, collect) });
+      if (sources.metalArchives) importSources.push({ name: "Metal Archives", url: sources.metalArchives, run: (g, c, collect) => runMetalArchivesImport(sources.metalArchives, g, c, collect) });
+      if (sources.vgmdb) importSources.push({ name: "VGMdb", url: sources.vgmdb, run: (g, c, collect) => runVgmdbImport(sources.vgmdb, g, c, collect) });
+      if (sources.ytmusic) importSources.push({ name: "YouTube Music", url: sources.ytmusic, run: (g, c, collect) => runYtmImport(sources.ytmusic, g, c, collect) });
+      if ((meta.titlesRemixCount || 0) > 0) {
+        importSources.push({ name: "Titles", url: "", run: (g, c, collect) => runTitlesImport(g, c, collect) });
       }
-      submit.scrollIntoView({ behavior: "smooth", block: "center" });
-      submit.click();
-    });
-    bar._showEnterEdit = () => {
-      if (findNativeSubmit()) enterEditBtn.style.display = "";
-    };
-    bar._hideEnterEdit = () => {
-      enterEditBtn.style.display = "none";
-    };
-    rightGroup.append(enterEditBtn, cfgBtn);
-    row1.appendChild(rightGroup);
-    bar.appendChild(row1);
-    const stickySpacer = document.createElement("div");
-    stickySpacer.className = "discogs-sticky-spacer";
-    bar.appendChild(stickySpacer);
-    bar._pin = () => {
-      const h = row1.getBoundingClientRect().height;
-      if (h) stickySpacer.style.height = h + "px";
-    };
-    window.addEventListener("resize", () => {
-      if (bar.classList.contains("is-pinned")) bar._pin();
-    });
-    const underPin = () => {
-      if (!bar.matches(".is-pinned, .is-importing")) {
-        if (row1.style.top) row1.style.top = "";
-        return;
-      }
-      const p = document.getElementById("eh-pin");
-      let top = 0;
-      if (p && !p.hidden && getComputedStyle(p).display !== "none") {
-        const r = p.getBoundingClientRect();
-        if (r.top <= 1 && r.bottom > 0) top = Math.round(r.bottom);
-      }
-      try {
-        const fe = window.frameElement;
-        if (fe) {
-          const fr = fe.getBoundingClientRect(), pp = fe.ownerDocument.getElementById("eh-pin");
-          let pb = 0;
-          if (pp && !pp.hidden && getComputedStyle(pp).display !== "none") {
-            const r = pp.getBoundingClientRect();
-            if (r.top <= 1 && r.bottom > 0) pb = r.bottom;
-          }
-          top = Math.max(top, Math.round(Math.max(0, pb - fr.top)));
-        }
-      } catch (e) {
-      }
-      if (row1.style.top !== top + "px") row1.style.top = top + "px";
-    };
-    window.addEventListener("scroll", underPin, { passive: true });
-    try {
-      const pw = window.frameElement && window.frameElement.ownerDocument.defaultView;
-      if (pw) {
-        pw.addEventListener("scroll", underPin, { passive: true });
-        pw.addEventListener("resize", underPin);
-      }
-    } catch (e) {
-    }
-    setInterval(underPin, 400);
-    function makeCheckbox(labelText, checkedByDefault, tooltipText) {
-      const lbl = document.createElement("label");
-      lbl.className = "discogs-toggle" + (checkedByDefault ? " active" : "");
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = checkedByDefault;
-      const dot = document.createElement("span");
-      dot.className = "discogs-toggle-dot";
-      lbl.appendChild(cb);
-      lbl.appendChild(dot);
-      lbl.appendChild(document.createTextNode(labelText));
-      if (tooltipText) lbl.dataset.tip = tooltipText;
-      lbl.addEventListener("click", (e) => {
-        e.preventDefault();
-        cb.checked = !cb.checked;
-        lbl.classList.toggle("active", cb.checked);
-      });
-      _optsHost.appendChild(lbl);
-      return cb;
-    }
-    function makeSelect(labelText, initialValue, options, tooltipText) {
-      const wrap = document.createElement("span");
-      wrap.className = "discogs-select-wrap";
-      wrap.style.cssText = "display:inline-flex;align-items:center;gap:0.3rem;font-size:12px;color:var(--mbu-text-dim);padding:0.15rem 0.2rem;border:none;background:transparent;";
-      const lbl = document.createElement("span");
-      lbl.textContent = labelText + ":";
-      wrap.appendChild(lbl);
-      const sel = document.createElement("select");
-      sel.className = "mbu-select";
-      options.forEach((opt) => {
-        const o = document.createElement("option");
-        o.value = opt.value;
-        o.textContent = opt.label;
-        if (opt.value === initialValue) o.selected = true;
-        sel.appendChild(o);
-      });
-      if (tooltipText) wrap.dataset.tip = tooltipText;
-      wrap.appendChild(sel);
-      _optsHost.appendChild(wrap);
-      return sel;
-    }
-    const gmLoad = (key) => {
-      try {
-        return GM_getValue(key, void 0);
-      } catch (e) {
-        return void 0;
-      }
-    };
-    const gmSave = (key, raw) => {
-      try {
-        GM_setValue(key, raw);
-      } catch (e) {
-      }
-    };
-    const OPTS_KEY = "discogs-importer-opts";
-    let savedOpts = {};
-    try {
-      savedOpts = JSON.parse(gmLoad(OPTS_KEY) || "{}");
-    } catch (e) {
-    }
-    if (!savedOpts.createWorksReset421) {
-      savedOpts.createWorksMode = "never";
-      savedOpts.createWorksReset421 = true;
-      delete savedOpts.createWorks;
-      try {
-        gmSave(OPTS_KEY, JSON.stringify(savedOpts));
-      } catch (e) {
-      }
-    }
-    const bv = (k, d) => k in savedOpts ? savedOpts[k] : d;
-    const tracklistCb = makeCheckbox(
-      "Per-track credits",
-      bv("tracklist", true),
-      "Import per-track artist credits."
-    );
-    const useWorksCb = makeCheckbox(
-      "Use",
-      bv("useWorks", true),
-      "Import work-level credits (composer / lyricist / writer \u2026). Off: no work relationship is touched at all \u2014 nothing created, nothing attached to existing works."
-    );
-    const _initialCreateWorksMode = bv("createWorksMode", "never") === "when-needed" ? "when-needed" : "never";
-    const createWorksMode = makeSelect("works", _initialCreateWorksMode, [
-      { value: "never", label: "create none" },
-      { value: "when-needed", label: "create needed" }
-    ], "create none: use only existing works \u2014 work-only credits with no work are logged and skipped. create needed: also create a work when a composer/lyricist/writer credit needs one \u2014 match recordings to EXISTING works first (Group Therapy) or you will create duplicates.");
-    const syncWorksUi = () => {
-      createWorksMode.disabled = !useWorksCb.checked;
-      const w = createWorksMode.closest(".discogs-select-wrap");
-      if (w) w.style.opacity = useWorksCb.checked ? "" : ".45";
-    };
-    syncWorksUi();
-    useWorksCb.closest("label").style.paddingRight = "0";
-    {
-      const w = createWorksMode.closest(".discogs-select-wrap");
-      if (w) {
-        w.style.paddingLeft = "0";
-        w.style.marginLeft = "-0.2rem";
-      }
-    }
-    function showCreateWorksWarning() {
-      const ov = document.createElement("div");
-      ov.className = "discogs-cw-warn-ov mbu-ui";
-      ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(20,10,10,.45);display:flex;align-items:center;justify-content:center;";
-      const box = document.createElement("div");
-      box.style.cssText = "max-width:460px;margin:16px;background:var(--mbu-bg);border-radius:8px;border-top:4px solid var(--mbu-error);padding:16px 20px 14px;box-shadow:0 14px 44px rgba(0,0,0,.4);font-size:13px;line-height:1.55;color:var(--mbu-text);";
-      box.innerHTML = '<div style="font-weight:800;color:var(--mbu-error);font-size:15px;margin-bottom:8px;">\u26A0\uFE0F WARNING: Avoid creating work duplicates!</div><p style="margin:0 0 8px;">Make sure that you <strong>matched works</strong> prior to using this option. You are responsible for matching recordings to existing works.</p><p style="margin:0 0 12px;"><a href="https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/group_therapy/README.md" target="_blank" rel="noopener noreferrer">Group Therapy</a> userscript makes work matching faster and can start it as soon as you enter the relationship editor so you don\u2019t forget.</p><div style="text-align:right;"><button type="button" style="padding:5px 18px;font-size:13px;font-weight:600;color:#fff;background:#c0392b;border:none;border-radius:5px;cursor:pointer;">I understand</button></div>';
-      const close = () => ov.remove();
-      box.querySelector("button").addEventListener("click", close);
-      ov.addEventListener("mousedown", (e) => {
-        if (e.target === ov) close();
-      });
-      ov.appendChild(box);
-      document.body.appendChild(ov);
-      mbuPinOverlay(ov);
-      box.querySelector("button").focus();
-    }
-    createWorksMode.addEventListener("change", () => {
-      if (createWorksMode.value === "when-needed") showCreateWorksWarning();
-    });
-    useWorksCb.closest("label").addEventListener("click", () => setTimeout(() => {
-      syncWorksUi();
-      if (useWorksCb.checked && createWorksMode.value === "when-needed") showCreateWorksWarning();
-    }, 0));
-    const saveOpts = () => {
-      try {
-        gmSave(OPTS_KEY, JSON.stringify({
-          tracklist: tracklistCb.checked,
-          useWorks: useWorksCb.checked,
-          // #424 master toggle
-          createWorksMode: createWorksMode.value,
-          createWorksReset421: true
-          // #421 one-time reset already applied — must survive every save
-        }));
-      } catch (e) {
-      }
-    };
-    [tracklistCb, useWorksCb].forEach((cb) => cb.closest("label").addEventListener("click", () => setTimeout(saveOpts, 0)));
-    createWorksMode.addEventListener("change", saveOpts);
-    const outputDiv = document.createElement("div");
-    outputDiv.className = "discogs-output";
-    const reviewSlot = document.createElement("div");
-    reviewSlot.className = "discogs-review-slot";
-    setReviewContainer(reviewSlot);
-    outputDiv.append(reviewSlot);
-    const SOURCE_DATA = [
-      ["Discogs", () => _discogsJson],
-      ["Tidal", () => _tidalJson],
-      ["Qobuz", () => _qobuzJson],
-      ["Deezer", () => _deezerJson],
-      ["mora", () => _moraJson],
-      ["Melon", () => _melonJson],
-      ["AllMusic", () => _allmusicJson],
-      ["Apple", () => _appleJson],
-      ["YouTube Music", () => _ytmJson],
-      ["Metal Archives", () => _maJson],
-      ["VGMdb", () => _vgmJson],
-      ["Import all", () => _consolidatedJson]
-    ];
-    function copyText(text, btn) {
-      const done = () => {
-        const t = btn.textContent;
-        btn.textContent = "Copied";
-        setTimeout(() => {
-          btn.textContent = t;
-        }, 1200);
+      const importLabel = document.createElement("span");
+      importLabel.className = "discogs-import-label";
+      importLabel.innerHTML = `<img src="${CH_ANT_SRC}" alt="">`;
+      const srcIcons = document.createElement("span");
+      srcIcons.className = "discogs-src-icons";
+      const ORIG_ICON = {
+        Discogs: stIcon("discogs", 16),
+        Tidal: stIcon("tidal", 16),
+        Qobuz: stIcon("qobuz", 16),
+        Deezer: stIcon("deezer", 16),
+        mora: stIcon("mora", 16),
+        Melon: stIcon("melon", 16),
+        AllMusic: stIcon("allmusic", 16),
+        Apple: stIcon("apple", 16),
+        "YouTube Music": stIcon("ytmusic", 16),
+        // #648
+        Titles: SRC_ICON.Titles
       };
-      const fallback = () => {
-        const ta = Object.assign(document.createElement("textarea"), { value: text });
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        done();
-      };
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
-      else fallback();
-    }
-    function openSettings() {
-      if (document.querySelector(".ch-cfg")) return;
-      const ov = document.createElement("div");
-      ov.className = "mbu-ov ch-cfg";
-      ov.innerHTML = '<div class="mbu-ov-panel" role="dialog" aria-label="Credit Hoarder settings">' + mbuCfgHeader({ icon: '<img src="' + CH_ANT_SRC + '" alt="">', name: "Credit Hoarder", version: chVersion(), log: true, script: "credit_hoarder" }) + '<div class="mbu-ov-body"><div class="ch-cfg-sec">Source data</div><div class="ch-cfg-data"></div></div></div>';
-      const list = ov.querySelector(".ch-cfg-data");
-      const have = SOURCE_DATA.filter(([, get]) => get());
-      if (!have.length) list.innerHTML = `<div class="ch-cfg-none">Each source's raw data shows here after an import, to copy into a bug report</div>`;
-      have.forEach(([name, get]) => {
+      const srcButtons = [];
+      let importing = false;
+      const makeSrcButton = (s) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "ch-cfg-copy";
-        b.textContent = name;
-        b.dataset.tip = `The raw data ${name} gave for this release, as JSON
-Click: copy it`;
+        b.className = "discogs-src-ico";
+        b._icon = ORIG_ICON[s.name] || SRC_ICON[s.name] || s.name;
+        b.innerHTML = b._icon;
+        b.dataset.src = s.name;
+        b.dataset.tip = s.url ? `Import the credits from ${s.name}
+Right-click: open the ${s.name} page` : "Import remixer credits\nRead from the track titles";
         b.addEventListener("click", () => {
-          let t = "";
-          try {
-            t = JSON.stringify(get(), null, 2);
-          } catch (e) {
-            t = String(get());
+          if (importing) {
+            if (s.url) window.open(s.url, "_blank", "noopener,noreferrer");
+            return;
           }
-          copyText(t, b);
+          startImport(b, s.url, s.run);
         });
-        list.appendChild(b);
-      });
-      document.body.appendChild(ov);
-      mbuCfgDrag(ov.querySelector(".mbu-ov-panel"));
-      const close = () => {
-        ov.remove();
-        document.removeEventListener("keydown", onKey, true);
+        if (s.url) b.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          window.open(s.url, "_blank", "noopener,noreferrer");
+        });
+        srcButtons.push(b);
+        srcIcons.appendChild(b);
+        return b;
       };
-      const onKey = (e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          close();
-        }
-      };
-      document.addEventListener("keydown", onKey, true);
-      ov.addEventListener("mousedown", (e) => {
-        if (e.target === ov) close();
-      });
-      ov.querySelector(".mbu-cfg-x").onclick = close;
-      ov.querySelector(".mbu-cfg-log").onclick = () => LOG.open();
-      log.info("Settings: opened");
-    }
-    cfgBtn.addEventListener("click", openSettings);
-    warnPill.addEventListener("click", () => LOG.open());
-    errPill.addEventListener("click", () => LOG.open());
-    unresolvedPill.addEventListener("click", () => LOG.open());
-    onLogCounts((w, e) => {
-      warnPill.textContent = `\u26A0 ${w}`;
-      warnPill.style.display = w > 0 ? "" : "none";
-      errPill.textContent = `\u26D4 ${e}`;
-      errPill.style.display = e > 0 ? "" : "none";
-    });
-    bar._setUnresolved = (n) => {
-      unresolvedPill.textContent = `\u2298 ${n} unresolved`;
-      unresolvedPill.style.display = n > 0 ? "" : "none";
-    };
-    bar._setStopMessage = (msg) => {
-      bar._stopActive = !!msg;
-      statusEl.textContent = msg || "";
-      statusEl.style.display = msg ? "" : "none";
-      statusEl.classList.toggle("discogs-bar-status-final", !!msg);
-    };
-    function cancelRun() {
-      bar._runToken++;
-      const wasImporting = importing;
-      importing = false;
-      if (typeof bar._reviewAbort === "function") {
-        const abort = bar._reviewAbort;
-        bar._reviewAbort = null;
-        abort();
+      importSources.forEach(makeSrcButton);
+      if (meta.sourceProbeFailed && !importSources.length) {
+        const warn = document.createElement("span");
+        warn.className = "discogs-src-probe-failed";
+        warn.style.cssText = "font-size:0.8rem;color:var(--mbu-warn);";
+        warn.textContent = "could not read this release\u2019s links from MusicBrainz \u2014 reload to retry";
+        warn.dataset.tip = "\u26A0 The linked import sources are unknown\nMusicBrainz\u2019s /ws/js/release lookup failed: it was busy or unreachable.";
+        srcIcons.appendChild(warn);
       }
-      srcButtons.forEach((b) => {
-        b.classList.remove("importing");
-        b.style.display = "";
-        b.dataset.tip = b._restoreTitle || b.dataset.tip;
-      });
-      importLabel.dataset.tip = importLabel._restoreTitle || importLabel.dataset.tip;
-      importLabel.classList.remove("cancels");
-      progressPct.style.display = "none";
-      progressPct.textContent = "0%";
-      bar.classList.remove("is-importing", "is-reviewing", "is-pinned");
-      _hideBar();
-      reviewSlot.replaceChildren();
-      actionSlot.replaceChildren();
-      setReviewContainer(reviewSlot);
-      bar._hideEnterEdit();
-      bar._setStopMessage(wasImporting ? "Import cancelled \u2014 pick a source to start again." : "");
-      bar._pin();
-      delete bar._setProgress;
-    }
-    function startImport(srcBtn, sourceUrl, runner, sourceLabel) {
-      const myToken = ++bar._runToken;
-      const cancelled = () => bar._runToken !== myToken;
-      importing = true;
-      srcButtons.forEach((b) => {
-        const active = b === srcBtn;
-        b.classList.toggle("importing", active);
-        b.style.display = active ? "" : "none";
-        if (active) {
-          b._restoreTitle = b.dataset.tip;
-          b.dataset.tip = `Importing from ${srcBtn.dataset.src}${sourceUrl ? `
-Click: open the ${srcBtn.dataset.src} page` : ""}`;
-        }
-      });
-      importLabel._restoreTitle = importLabel.dataset.tip;
-      importLabel.dataset.tip = `Cancel this ${srcBtn.dataset.src} import
-Back to the sources`;
-      importLabel.classList.add("cancels");
-      progressPct.style.display = "inline";
-      progressPct.textContent = "0%";
-      bar._hideEnterEdit();
-      bar.classList.add("is-importing", "is-pinned");
-      bar._pin();
-      _showBar();
-      bar.scrollIntoView({ behavior: "smooth", block: "start" });
-      bar._showProgress = () => {
-        _showBar();
+      const makeAllButton = () => {
+        if (importSources.length <= 1 || srcIcons.querySelector(".discogs-src-all")) return;
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "discogs-src-ico discogs-src-all";
+        allBtn._icon = '<span class="discogs-all-glyph">\u269B</span><span class="discogs-all-lbl">All</span>';
+        allBtn.innerHTML = allBtn._icon;
+        allBtn.dataset.src = "All";
+        allBtn.dataset.tip = `Import from all ${importSources.length} sources at once
+Merged, without duplicates, into one review`;
+        allBtn.addEventListener("click", () => {
+          if (importing) return;
+          startImport(allBtn, "", (g, c) => runConsolidatedImport(importSources, g, c), `Import all (${importSources.map((s) => s.name).join(", ")})`);
+        });
+        srcButtons.push(allBtn);
+        srcIcons.appendChild(allBtn);
       };
-      requestAnimationFrame(bar._showProgress);
-      resetLogCounts();
-      bar._setUnresolved(0);
-      bar._setStopMessage("");
+      makeAllButton();
+      const dockCard = () => {
+        const names = importSources.map((x) => x.name);
+        const body = names.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px">' + names.map((n) => `<span style="display:inline-flex;align-items:center;gap:4px">${ORIG_ICON[n] || SRC_ICON[n] || ""}${mbuTipEsc(n)}</span>`).join("") + "</div>" : mbuTipText(meta.sourceProbeFailed ? "Couldn't read the release's links from MusicBrainz\nReload to retry" : "No source");
+        return mbuTipCard({
+          title: "Credit Hoarder",
+          aside: names.length ? `${names.length} source${names.length === 1 ? "" : "s"} to import from` : "",
+          body: body + mbuTipText("Click: the toolbar")
+        });
+      };
+      const dock = chDock(meta.sourceProbeFailed && !importSources.length ? null : importSources.length, dockCard, () => {
+        bar.scrollIntoView({ block: "center", behavior: "smooth" });
+        bar.animate && bar.animate([{ boxShadow: "0 0 0 3px var(--mbu-accent)" }, { boxShadow: "0 0 0 0 transparent" }], { duration: 1200, easing: "ease-out" });
+      });
+      const addTitlesSource = (count) => {
+        if (!(count > 0)) return "none";
+        if (importSources.some((x) => x.name === "Titles")) return "already";
+        const src = { name: "Titles", url: "", run: (g, c, collect) => runTitlesImport(g, c, collect) };
+        importSources.push(src);
+        makeSrcButton(src);
+        makeAllButton();
+        dock.status(String(importSources.length));
+        return "added";
+      };
+      bar._addTitlesSource = addTitlesSource;
+      const progressPct = document.createElement("span");
+      progressPct.id = "discogs-progress-pct";
+      progressPct.style.cssText = "display:none; margin-left:0.5rem; font-size:0.85rem; color:var(--mbu-warn); font-weight:bold; min-width:3.5rem;";
       try {
-        LOG.keep();
-        LOG.name(pageWindow?.MB?.relationshipEditor?.state?.entity?.name || document.title.replace(/ - MusicBrainz.*/, "").trim());
+        const gs = typeof GM_info !== "undefined" && GM_info && GM_info.script || {}, host = String(gs.name || "").replace(/\*$/, "");
+        importLabel.dataset.tip = (host && host !== "Credit Hoarder" ? "Credit Hoarder (" + host + " v" : "Credit Hoarder v") + (gs.version || "?") + (host && host !== "Credit Hoarder" ? ")" : "") + "\nClick during or after an import: back to the sources (added relationships stay)";
       } catch (e) {
       }
-      log.info(`Import from ${sourceLabel || srcBtn.dataset.src || "source"}`);
-      bar._setProgress = (pct, text) => {
-        if (pct !== null && pct >= 100) _hideBar();
-        if (text && bar.classList.contains("is-importing") && !bar._stopActive) {
-          statusEl.textContent = text;
-          statusEl.style.display = "";
-        }
-      };
-      requestAnimationFrame(_showBar);
-      const getOpts = () => ({
-        processTracklist: tracklistCb.checked,
-        applyToTracks: false,
-        // #424: "Use works" off → dispatch sees mode 'off' and touches no work rels
-        createWorksMode: useWorksCb.checked ? createWorksMode.value : "off"
+      importLabel.addEventListener("click", () => {
+        if (importing || srcButtons.some((b) => b.style.display === "none") || reviewSlot.childElementCount) cancelRun();
       });
-      const _click = getOpts();
-      const opts = `per-track:${_click.processTracklist ? "on" : "off"}, create-works:${_click.createWorksMode}`;
-      const editNote = buildEditNote(sourceUrl, opts, void 0, sourceLabel);
-      editNote.split("\n").forEach((line) => {
-        if (!line.trim()) return;
-        const html = line.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer nofollow">$1</a>');
-        log.info(html);
-      });
-      runner(getOpts, cancelled).finally(() => {
-        if (cancelled()) {
-          delete bar._setProgress;
+      row1.appendChild(importLabel);
+      row1.appendChild(srcIcons);
+      row1.appendChild(progressPct);
+      const actionSlot = document.createElement("div");
+      actionSlot.className = "discogs-bar-action";
+      row1.appendChild(actionSlot);
+      const optsWrap = document.createElement("div");
+      optsWrap.className = "discogs-bar-opts";
+      row1.appendChild(optsWrap);
+      let _optsHost = optsWrap;
+      const msgSlot = document.createElement("div");
+      msgSlot.className = "discogs-bar-msgs";
+      const statusEl = document.createElement("span");
+      statusEl.className = "discogs-bar-status";
+      statusEl.style.display = "none";
+      const warnPill = document.createElement("button");
+      warnPill.type = "button";
+      warnPill.className = "discogs-badge discogs-badge-warn";
+      warnPill.style.display = "none";
+      warnPill.dataset.tip = "Show warnings in the log";
+      const errPill = document.createElement("button");
+      errPill.type = "button";
+      errPill.className = "discogs-badge discogs-badge-err";
+      errPill.style.display = "none";
+      errPill.dataset.tip = "Show errors in the log";
+      const unresolvedPill = document.createElement("button");
+      unresolvedPill.type = "button";
+      unresolvedPill.className = "discogs-badge discogs-badge-unresolved";
+      unresolvedPill.style.display = "none";
+      unresolvedPill.dataset.tip = "Entities not matched on MusicBrainz\nSkipped on import";
+      msgSlot.append(statusEl, warnPill, errPill, unresolvedPill);
+      row1.appendChild(msgSlot);
+      const rightGroup = document.createElement("div");
+      rightGroup.className = "discogs-bar-right";
+      const cfgBtn = document.createElement("button");
+      cfgBtn.type = "button";
+      cfgBtn.className = "discogs-cfg-btn";
+      cfgBtn.textContent = MBU_CFG_ICON;
+      cfgBtn.setAttribute("aria-label", "Settings");
+      cfgBtn.dataset.tip = "Settings: version, log, help and source data";
+      const enterEditBtn = document.createElement("button");
+      enterEditBtn.type = "button";
+      enterEditBtn.className = "discogs-enter-edit";
+      enterEditBtn.textContent = "Enter edit";
+      enterEditBtn.dataset.tip = "Submit the staged edits to MusicBrainz\nThe same as MusicBrainz\u2019s Enter edit button at the bottom of the page";
+      enterEditBtn.style.display = "none";
+      const findNativeSubmit = () => document.querySelector("button.submit.positive") || [...document.querySelectorAll('button[type="submit"], button.submit')].find((b) => /enter edit/i.test(b.textContent || ""));
+      enterEditBtn.addEventListener("click", () => {
+        const submit = findNativeSubmit();
+        if (!submit) {
+          bar._setStopMessage(`Could not find MusicBrainz's "Enter edit" button \u2014 scroll down and submit manually.`);
           return;
         }
+        submit.scrollIntoView({ behavior: "smooth", block: "center" });
+        submit.click();
+      });
+      bar._showEnterEdit = () => {
+        if (findNativeSubmit()) enterEditBtn.style.display = "";
+      };
+      bar._hideEnterEdit = () => {
+        enterEditBtn.style.display = "none";
+      };
+      rightGroup.append(enterEditBtn, cfgBtn);
+      row1.appendChild(rightGroup);
+      bar.appendChild(row1);
+      const stickySpacer = document.createElement("div");
+      stickySpacer.className = "discogs-sticky-spacer";
+      bar.appendChild(stickySpacer);
+      bar._pin = () => {
+        const h = row1.getBoundingClientRect().height;
+        if (h) stickySpacer.style.height = h + "px";
+      };
+      window.addEventListener("resize", () => {
+        if (bar.classList.contains("is-pinned")) bar._pin();
+      });
+      const underPin = () => {
+        if (!bar.matches(".is-pinned, .is-importing")) {
+          if (row1.style.top) row1.style.top = "";
+          return;
+        }
+        const p = document.getElementById("eh-pin");
+        let top = 0;
+        if (p && !p.hidden && getComputedStyle(p).display !== "none") {
+          const r = p.getBoundingClientRect();
+          if (r.top <= 1 && r.bottom > 0) top = Math.round(r.bottom);
+        }
+        try {
+          const fe = window.frameElement;
+          if (fe) {
+            const fr = fe.getBoundingClientRect(), pp = fe.ownerDocument.getElementById("eh-pin");
+            let pb = 0;
+            if (pp && !pp.hidden && getComputedStyle(pp).display !== "none") {
+              const r = pp.getBoundingClientRect();
+              if (r.top <= 1 && r.bottom > 0) pb = r.bottom;
+            }
+            top = Math.max(top, Math.round(Math.max(0, pb - fr.top)));
+          }
+        } catch (e) {
+        }
+        if (row1.style.top !== top + "px") row1.style.top = top + "px";
+      };
+      window.addEventListener("scroll", underPin, { passive: true });
+      try {
+        const pw = window.frameElement && window.frameElement.ownerDocument.defaultView;
+        if (pw) {
+          pw.addEventListener("scroll", underPin, { passive: true });
+          pw.addEventListener("resize", underPin);
+        }
+      } catch (e) {
+      }
+      setInterval(underPin, 400);
+      function makeCheckbox(labelText, checkedByDefault, tooltipText) {
+        const lbl = document.createElement("label");
+        lbl.className = "discogs-toggle" + (checkedByDefault ? " active" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = checkedByDefault;
+        const dot = document.createElement("span");
+        dot.className = "discogs-toggle-dot";
+        lbl.appendChild(cb);
+        lbl.appendChild(dot);
+        lbl.appendChild(document.createTextNode(labelText));
+        if (tooltipText) lbl.dataset.tip = tooltipText;
+        lbl.addEventListener("click", (e) => {
+          e.preventDefault();
+          cb.checked = !cb.checked;
+          lbl.classList.toggle("active", cb.checked);
+        });
+        _optsHost.appendChild(lbl);
+        return cb;
+      }
+      function makeSelect(labelText, initialValue, options, tooltipText) {
+        const wrap = document.createElement("span");
+        wrap.className = "discogs-select-wrap";
+        wrap.style.cssText = "display:inline-flex;align-items:center;gap:0.3rem;font-size:12px;color:var(--mbu-text-dim);padding:0.15rem 0.2rem;border:none;background:transparent;";
+        const lbl = document.createElement("span");
+        lbl.textContent = labelText + ":";
+        wrap.appendChild(lbl);
+        const sel = document.createElement("select");
+        sel.className = "mbu-select";
+        options.forEach((opt) => {
+          const o = document.createElement("option");
+          o.value = opt.value;
+          o.textContent = opt.label;
+          if (opt.value === initialValue) o.selected = true;
+          sel.appendChild(o);
+        });
+        if (tooltipText) wrap.dataset.tip = tooltipText;
+        wrap.appendChild(sel);
+        _optsHost.appendChild(wrap);
+        return sel;
+      }
+      const gmLoad = (key) => {
+        try {
+          return GM_getValue(key, void 0);
+        } catch (e) {
+          return void 0;
+        }
+      };
+      const gmSave = (key, raw) => {
+        try {
+          GM_setValue(key, raw);
+        } catch (e) {
+        }
+      };
+      const OPTS_KEY = "discogs-importer-opts";
+      let savedOpts = {};
+      try {
+        savedOpts = JSON.parse(gmLoad(OPTS_KEY) || "{}");
+      } catch (e) {
+      }
+      if (!savedOpts.createWorksReset421) {
+        savedOpts.createWorksMode = "never";
+        savedOpts.createWorksReset421 = true;
+        delete savedOpts.createWorks;
+        try {
+          gmSave(OPTS_KEY, JSON.stringify(savedOpts));
+        } catch (e) {
+        }
+      }
+      const bv = (k, d) => k in savedOpts ? savedOpts[k] : d;
+      const tracklistCb = makeCheckbox(
+        "Per-track credits",
+        bv("tracklist", true),
+        "Import per-track artist credits."
+      );
+      const useWorksCb = makeCheckbox(
+        "Use",
+        bv("useWorks", true),
+        "Import work-level credits (composer / lyricist / writer \u2026). Off: no work relationship is touched at all \u2014 nothing created, nothing attached to existing works."
+      );
+      const _initialCreateWorksMode = bv("createWorksMode", "never") === "when-needed" ? "when-needed" : "never";
+      const createWorksMode = makeSelect("works", _initialCreateWorksMode, [
+        { value: "never", label: "create none" },
+        { value: "when-needed", label: "create needed" }
+      ], "create none: use only existing works \u2014 work-only credits with no work are logged and skipped. create needed: also create a work when a composer/lyricist/writer credit needs one \u2014 match recordings to EXISTING works first (Group Therapy) or you will create duplicates.");
+      const syncWorksUi = () => {
+        createWorksMode.disabled = !useWorksCb.checked;
+        const w = createWorksMode.closest(".discogs-select-wrap");
+        if (w) w.style.opacity = useWorksCb.checked ? "" : ".45";
+      };
+      syncWorksUi();
+      useWorksCb.closest("label").style.paddingRight = "0";
+      {
+        const w = createWorksMode.closest(".discogs-select-wrap");
+        if (w) {
+          w.style.paddingLeft = "0";
+          w.style.marginLeft = "-0.2rem";
+        }
+      }
+      function showCreateWorksWarning() {
+        const ov = document.createElement("div");
+        ov.className = "discogs-cw-warn-ov mbu-ui";
+        ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(20,10,10,.45);display:flex;align-items:center;justify-content:center;";
+        const box = document.createElement("div");
+        box.style.cssText = "max-width:460px;margin:16px;background:var(--mbu-bg);border-radius:8px;border-top:4px solid var(--mbu-error);padding:16px 20px 14px;box-shadow:0 14px 44px rgba(0,0,0,.4);font-size:13px;line-height:1.55;color:var(--mbu-text);";
+        box.innerHTML = '<div style="font-weight:800;color:var(--mbu-error);font-size:15px;margin-bottom:8px;">\u26A0\uFE0F WARNING: Avoid creating work duplicates!</div><p style="margin:0 0 8px;">Make sure that you <strong>matched works</strong> prior to using this option. You are responsible for matching recordings to existing works.</p><p style="margin:0 0 12px;"><a href="https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/group_therapy/README.md" target="_blank" rel="noopener noreferrer">Group Therapy</a> userscript makes work matching faster and can start it as soon as you enter the relationship editor so you don\u2019t forget.</p><div style="text-align:right;"><button type="button" style="padding:5px 18px;font-size:13px;font-weight:600;color:#fff;background:#c0392b;border:none;border-radius:5px;cursor:pointer;">I understand</button></div>';
+        const close = () => ov.remove();
+        box.querySelector("button").addEventListener("click", close);
+        ov.addEventListener("mousedown", (e) => {
+          if (e.target === ov) close();
+        });
+        ov.appendChild(box);
+        document.body.appendChild(ov);
+        mbuPinOverlay(ov);
+        box.querySelector("button").focus();
+      }
+      createWorksMode.addEventListener("change", () => {
+        if (createWorksMode.value === "when-needed") showCreateWorksWarning();
+      });
+      useWorksCb.closest("label").addEventListener("click", () => setTimeout(() => {
+        syncWorksUi();
+        if (useWorksCb.checked && createWorksMode.value === "when-needed") showCreateWorksWarning();
+      }, 0));
+      const saveOpts = () => {
+        try {
+          gmSave(OPTS_KEY, JSON.stringify({
+            tracklist: tracklistCb.checked,
+            useWorks: useWorksCb.checked,
+            // #424 master toggle
+            createWorksMode: createWorksMode.value,
+            createWorksReset421: true
+            // #421 one-time reset already applied — must survive every save
+          }));
+        } catch (e) {
+        }
+      };
+      [tracklistCb, useWorksCb].forEach((cb) => cb.closest("label").addEventListener("click", () => setTimeout(saveOpts, 0)));
+      createWorksMode.addEventListener("change", saveOpts);
+      const outputDiv = document.createElement("div");
+      outputDiv.className = "discogs-output";
+      const reviewSlot = document.createElement("div");
+      reviewSlot.className = "discogs-review-slot";
+      setReviewContainer(reviewSlot);
+      outputDiv.append(reviewSlot);
+      cfgBtn.addEventListener("click", openSettings);
+      warnPill.addEventListener("click", () => LOG.open());
+      errPill.addEventListener("click", () => LOG.open());
+      unresolvedPill.addEventListener("click", () => LOG.open());
+      onLogCounts((w, e) => {
+        warnPill.textContent = `\u26A0 ${w}`;
+        warnPill.style.display = w > 0 ? "" : "none";
+        errPill.textContent = `\u26D4 ${e}`;
+        errPill.style.display = e > 0 ? "" : "none";
+      });
+      bar._setUnresolved = (n) => {
+        unresolvedPill.textContent = `\u2298 ${n} unresolved`;
+        unresolvedPill.style.display = n > 0 ? "" : "none";
+      };
+      bar._setStopMessage = (msg) => {
+        bar._stopActive = !!msg;
+        statusEl.textContent = msg || "";
+        statusEl.style.display = msg ? "" : "none";
+        statusEl.classList.toggle("discogs-bar-status-final", !!msg);
+      };
+      function cancelRun() {
+        bar._runToken++;
+        const wasImporting = importing;
         importing = false;
+        if (typeof bar._reviewAbort === "function") {
+          const abort = bar._reviewAbort;
+          bar._reviewAbort = null;
+          abort();
+        }
         srcButtons.forEach((b) => {
           b.classList.remove("importing");
           b.style.display = "";
@@ -14716,58 +14688,144 @@ Back to the sources`;
         });
         importLabel.dataset.tip = importLabel._restoreTitle || importLabel.dataset.tip;
         importLabel.classList.remove("cancels");
-        progressPct.textContent = "100%";
-        setTimeout(() => {
-          progressPct.style.display = "none";
-        }, 2e3);
-        bar.classList.remove("is-reviewing");
-        setTimeout(() => {
-          bar.classList.remove("is-importing");
-          _hideBar();
-          bar._showEnterEdit();
-          bar._pin();
-        }, 2e3);
+        progressPct.style.display = "none";
+        progressPct.textContent = "0%";
+        bar.classList.remove("is-importing", "is-reviewing", "is-pinned");
+        _hideBar();
+        reviewSlot.replaceChildren();
+        actionSlot.replaceChildren();
+        setReviewContainer(reviewSlot);
+        bar._hideEnterEdit();
+        bar._setStopMessage(wasImporting ? "Import cancelled \u2014 pick a source to start again." : "");
+        bar._pin();
         delete bar._setProgress;
-      });
-    }
-    bar.appendChild(outputDiv);
-    function insertBar() {
-      const tabs = document.querySelector("#content > .tabs");
-      if (tabs && /\/edit-relationships\b/.test(location.pathname)) {
-        const gt = document.querySelector("#content > .gt-toolbar");
-        if (gt) gt.before(bar);
-        else tabs.after(bar);
-        return;
       }
-      const hd = document.querySelector("#content .releaseheader");
-      if (hd) {
-        hd.before(bar);
-        return;
-      }
-      const anchor = document.querySelector(".release-rel-editor") || // MB React wrapper
-      document.querySelector("#content > div") || // generic first content div
-      document.querySelector("#content");
-      if (!anchor) return setTimeout(insertBar, 300);
-      anchor.insertBefore(bar, anchor.firstChild);
-    }
-    insertBar();
-    (function watchSubmit() {
-      const findMsg = () => [...document.querySelectorAll(".loading-message, .submitting")].find((el) => /submit/i.test(el.textContent || ""));
-      const set = (on) => {
-        if (!!bar._saving === on) return;
-        bar._saving = on;
-        bar.classList.toggle("is-saving", on);
-        if (on) {
-          bar.classList.add("is-pinned");
-          bar._pin?.();
+      function startImport(srcBtn, sourceUrl, runner, sourceLabel) {
+        const myToken = ++bar._runToken;
+        const cancelled = () => bar._runToken !== myToken;
+        importing = true;
+        srcButtons.forEach((b) => {
+          const active = b === srcBtn;
+          b.classList.toggle("importing", active);
+          b.style.display = active ? "" : "none";
+          if (active) {
+            b._restoreTitle = b.dataset.tip;
+            b.dataset.tip = `Importing from ${srcBtn.dataset.src}${sourceUrl ? `
+Click: open the ${srcBtn.dataset.src} page` : ""}`;
+          }
+        });
+        importLabel._restoreTitle = importLabel.dataset.tip;
+        importLabel.dataset.tip = `Cancel this ${srcBtn.dataset.src} import
+Back to the sources`;
+        importLabel.classList.add("cancels");
+        progressPct.style.display = "inline";
+        progressPct.textContent = "0%";
+        bar._hideEnterEdit();
+        bar.classList.add("is-importing", "is-pinned");
+        bar._pin();
+        _showBar();
+        bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        bar._showProgress = () => {
           _showBar();
-          bar._setStopMessage("\u23F3 Submitting edits to MusicBrainz\u2026");
-        } else bar._setStopMessage("");
-      };
-      const obs = new MutationObserver(() => set(!!findMsg()));
-      obs.observe(document.body, { childList: true, subtree: true });
-      set(!!findMsg());
-    })();
+        };
+        requestAnimationFrame(bar._showProgress);
+        resetLogCounts();
+        bar._setUnresolved(0);
+        bar._setStopMessage("");
+        try {
+          LOG.keep();
+          LOG.name(pageWindow?.MB?.relationshipEditor?.state?.entity?.name || document.title.replace(/ - MusicBrainz.*/, "").trim());
+        } catch (e) {
+        }
+        log.info(`Import from ${sourceLabel || srcBtn.dataset.src || "source"}`);
+        bar._setProgress = (pct, text) => {
+          if (pct !== null && pct >= 100) _hideBar();
+          if (text && bar.classList.contains("is-importing") && !bar._stopActive) {
+            statusEl.textContent = text;
+            statusEl.style.display = "";
+          }
+        };
+        requestAnimationFrame(_showBar);
+        const getOpts = () => ({
+          processTracklist: tracklistCb.checked,
+          applyToTracks: false,
+          // #424: "Use works" off → dispatch sees mode 'off' and touches no work rels
+          createWorksMode: useWorksCb.checked ? createWorksMode.value : "off"
+        });
+        const _click = getOpts();
+        const opts = `per-track:${_click.processTracklist ? "on" : "off"}, create-works:${_click.createWorksMode}`;
+        const editNote = buildEditNote(sourceUrl, opts, void 0, sourceLabel);
+        editNote.split("\n").forEach((line) => {
+          if (!line.trim()) return;
+          const html = line.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer nofollow">$1</a>');
+          log.info(html);
+        });
+        runner(getOpts, cancelled).finally(() => {
+          if (cancelled()) {
+            delete bar._setProgress;
+            return;
+          }
+          importing = false;
+          srcButtons.forEach((b) => {
+            b.classList.remove("importing");
+            b.style.display = "";
+            b.dataset.tip = b._restoreTitle || b.dataset.tip;
+          });
+          importLabel.dataset.tip = importLabel._restoreTitle || importLabel.dataset.tip;
+          importLabel.classList.remove("cancels");
+          progressPct.textContent = "100%";
+          setTimeout(() => {
+            progressPct.style.display = "none";
+          }, 2e3);
+          bar.classList.remove("is-reviewing");
+          setTimeout(() => {
+            bar.classList.remove("is-importing");
+            _hideBar();
+            bar._showEnterEdit();
+            bar._pin();
+          }, 2e3);
+          delete bar._setProgress;
+        });
+      }
+      bar.appendChild(outputDiv);
+      function insertBar() {
+        const tabs = document.querySelector("#content > .tabs");
+        if (tabs && /\/edit-relationships\b/.test(location.pathname)) {
+          const gt = document.querySelector("#content > .gt-toolbar");
+          if (gt) gt.before(bar);
+          else tabs.after(bar);
+          return;
+        }
+        const hd = document.querySelector("#content .releaseheader");
+        if (hd) {
+          hd.before(bar);
+          return;
+        }
+        const anchor = document.querySelector(".release-rel-editor") || // MB React wrapper
+        document.querySelector("#content > div") || // generic first content div
+        document.querySelector("#content");
+        if (!anchor) return setTimeout(insertBar, 300);
+        anchor.insertBefore(bar, anchor.firstChild);
+      }
+      insertBar();
+      (function watchSubmit() {
+        const findMsg = () => [...document.querySelectorAll(".loading-message, .submitting")].find((el) => /submit/i.test(el.textContent || ""));
+        const set = (on) => {
+          if (!!bar._saving === on) return;
+          bar._saving = on;
+          bar.classList.toggle("is-saving", on);
+          if (on) {
+            bar.classList.add("is-pinned");
+            bar._pin?.();
+            _showBar();
+            bar._setStopMessage("\u23F3 Submitting edits to MusicBrainz\u2026");
+          } else bar._setStopMessage("");
+        };
+        const obs = new MutationObserver(() => set(!!findMsg()));
+        obs.observe(document.body, { childList: true, subtree: true });
+        set(!!findMsg());
+      })();
+    };
   }
   (function pruneLocalStorage() {
     try {
@@ -15817,6 +15875,19 @@ Back to the sources`;
   var T0 = typeof performance !== "undefined" ? performance.now() : Date.now();
   var since = () => Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - T0);
   if (/musicbrainz\.org$/i.test(location.hostname)) startMcAdapter();
+  if (/musicbrainz\.org$/i.test(location.hostname)) {
+    try {
+      chUi();
+    } catch (e) {
+      console.error("[credit_hoarder] UI setup failed", e);
+    }
+    document.addEventListener("mbu-open-settings", (e) => {
+      if (e.detail === "credit_hoarder" && !e.defaultPrevented) {
+        e.preventDefault();
+        openChSettings();
+      }
+    });
+  }
   if (/musicbrainz\.org$/i.test(location.hostname)) (function() {
     const re = /musicbrainz\.org\/release\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/edit-relationships/i;
     const m = window.location.href.match(re);

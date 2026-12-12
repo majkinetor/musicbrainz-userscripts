@@ -1,8 +1,8 @@
 // #531 (majkinetor): the toolbar sometimes appeared only after ~10 s, with nothing to
 // say why, and the log spoke of "6 links" on a release with one.
 //
-// Diagnostics: every boot phase is stamped against script start; the log is mirrored
-// to the console, so it exists even when the bar (which owns the log) hasn't mounted;
+// Diagnostics: every boot phase is stamped against script start; the log exists from script
+// start (#1200: the shared log window, made before the bar), so it explains a bar that hasn't mounted;
 // the link count is the release's real url count, not the six provider slots CH looks
 // for.
 //
@@ -36,9 +36,12 @@ test('boot is logged phase by phase, to the console too, with the real link coun
   await inject('credit_hoarder', { transform: code => GM_INFO + code });
   check(await page.waitForSelector('.discogs-bar', { timeout: 40000 }).then(() => true).catch(() => false), 'the toolbar mounts');
 
-  check(consoleLines.some(l => /Boot: script running/.test(l)), `the log is mirrored to the console from the first line, before the bar exists (${consoleLines.length} lines)`);
   // until the boot has logged its last line: the sources found on the release
   const logText = await until(async () => (await readImportLog(page).catch(() => '')) || '', t => /import source\(s\) from \d+ link\(s\)/.test(t) && /MusicBrainz returned/.test(t));
+  // #1200: the shared log exists from script start on every MusicBrainz page, before the bar mounts, and opens with the
+  // script, manager and browser, then the page
+  const first = logText.split('\n').filter(l => /^\d\d:\d\d:\d\d/.test(l)).slice(0, 3).join('\n');
+  check(/CH \(test\) vtest|Credit Hoarder v/.test(first) && /Page: https?:\/\//.test(first), `the log opens with the version and the page (${JSON.stringify(first.slice(0, 300))})`);
   for (const p of ['Boot: script running', 'Boot: DOM ready', 'Boot: source probe done', 'Boot: toolbar mounted']) {
     check(logText.includes(p) || consoleLines.some(l => l.includes(p)), `phase logged: "${p}"`);
   }

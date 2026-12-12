@@ -15,7 +15,7 @@
 
 import { getSourceUrlsForRelease, logSourceProbe, lastLinks } from './api-mb.js';
 import { log, setReviewContainer } from './log.js';
-import { insertDiscogsBar, probeTitleRemixes } from './ui-bar.js';
+import { insertDiscogsBar, probeTitleRemixes, chUi, openChSettings } from './ui-bar.js';
 import { MB, DISCOGS_CHANNEL }       from './constants.js';
 import { mbnFetch, mbnReasons }      from '../../../dev/net/mb-gate.mjs';
 // the Reason column of String Theory's network log: what each request is for
@@ -192,6 +192,13 @@ const T0 = (typeof performance !== 'undefined' ? performance.now() : Date.now())
 const since = () => Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - T0);
 // the release page itself: only the Mission Control adapter (#680), no UI
 if (/musicbrainz\.org$/i.test(location.hostname)) startMcAdapter();
+
+// #1200: on every MusicBrainz page the shared log and the settings window exist, so String Theory's
+// Log: and Settings: commands (and the right-click in its script list) find Credit Hoarder anywhere
+if (/musicbrainz\.org$/i.test(location.hostname)) {
+    try { chUi(); } catch (e) { console.error('[credit_hoarder] UI setup failed', e); }
+    document.addEventListener('mbu-open-settings', e => { if (e.detail === 'credit_hoarder' && !e.defaultPrevented) { e.preventDefault(); openChSettings(); } });
+}
 
 if (/musicbrainz\.org$/i.test(location.hostname)) (function () {
     const re = /musicbrainz\.org\/release\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/edit-relationships/i;

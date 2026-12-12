@@ -162,7 +162,7 @@ const CSS = [
     '.mbu-logpop-grip:hover{opacity:1}',
     '#mbu-logpop.min .mbu-logpop-grip,#mbu-logpop.full .mbu-logpop-grip{display:none}',
     // full screen: the whole viewport less a margin, whatever the window was
-    '#mbu-logpop.full{top:0!important;left:0!important;right:0!important;bottom:0!important;border-radius:0;border:0;',
+    '#mbu-logpop.full{top:var(--mbu-full-t,0)!important;left:var(--mbu-full-l,0)!important;right:var(--mbu-full-r,0)!important;bottom:var(--mbu-full-b,0)!important;border-radius:0;border:0;',
     'width:auto!important;height:auto!important;max-height:none;transform:none!important}',
     '#mbu-logpop.full .mbu-logpop-h{cursor:default}',
     '#mbu-logpop.min .mbu-logpop-sp{display:none}',
@@ -1948,8 +1948,27 @@ function mbuLog(o) {
             else Object.assign(pop.style, restore);
         };
         var fullBtn = pop.querySelector('.mbu-logpop-full');
+        // in a page-tall frame (Mission Control) the viewport is the whole page, so full screen would
+        // fill the page, its list never overflowing nor scrolling: it fills the on-screen part instead
+        var fitFull = function () {
+            if (!pop.isConnected || !pop.classList.contains('full')) return;
+            var vr = mbuVisibleRect();
+            pop.style.setProperty('--mbu-full-t', vr.top + 'px'); pop.style.setProperty('--mbu-full-l', vr.left + 'px');
+            pop.style.setProperty('--mbu-full-b', Math.max(0, window.innerHeight - vr.top - vr.height) + 'px');
+            pop.style.setProperty('--mbu-full-r', Math.max(0, document.documentElement.clientWidth - vr.left - vr.width) + 'px');
+        };
+        var fitOn = false;
         var setFull = function (f) {
             pop.classList.toggle('full', f);
+            var inFrame = false; try { inFrame = !!window.frameElement; } catch (e) { /* cross-origin parent */ }
+            if (f && inFrame) {
+                fitFull();
+                if (!fitOn) {
+                    fitOn = true;
+                    var pw = null; try { pw = window.frameElement.ownerDocument.defaultView; } catch (e) {}
+                    [window, pw].forEach(function (w) { if (w) { w.addEventListener('scroll', fitFull, { capture: true, passive: true }); w.addEventListener('resize', fitFull, { passive: true }); } });
+                }
+            }
             fullBtn.textContent = f ? '❐' : '⛶'; fullBtn.dataset.tip = (f ? 'Restore the size' : 'Full screen') + '\\nDouble-click: the title bar does the same';
         };
         minBtn.onclick = function () {
@@ -2161,6 +2180,29 @@ function mbuLogHistory() {
 // inset:0 centres the window far from the screen. The pin measures the frame against the parent's screen,
 // skips the parent's fixed bars, and follows scroll and resize in both windows until the overlay is removed.
 // It also fixes a theme that makes fixed elements scroll with the page.
+// mbuVisibleRect(): the part of this window the reader sees, { top, left, width, height } in this window's
+// viewport: all of it at the top level, the on-screen part less the parent's fixed bars in such a frame.
+function mbuVisibleRect() {
+    var w = document.documentElement.clientWidth, h = window.innerHeight, vt = 0, vl = 0;
+    try {
+        var fe = window.frameElement;
+        if (fe) {
+            var fr = fe.getBoundingClientRect(), fw = fe.ownerDocument.defaultView, pd = fe.ownerDocument;
+            vt = Math.max(0, -fr.top); vl = Math.max(0, -fr.left);
+            h = Math.max(100, Math.min(h - vt, fw.innerHeight - Math.max(0, fr.top)));
+            w = Math.max(100, Math.min(w - vl, fw.innerWidth - Math.max(0, fr.left)));
+            var x = Math.round((Math.max(0, fr.left) + Math.min(fw.innerWidth, fr.right)) / 2), y0 = Math.max(0, fr.top);
+            var cut = 0, hit;
+            while (cut < 240 && cut < h - 100) { hit = pd.elementFromPoint(x, y0 + cut); if (!hit || hit === fe) break; cut += 4; }
+            vt += cut; h -= cut;
+            var cutB = 0;
+            while (cutB < 240 && cutB < h - 100) { hit = pd.elementFromPoint(x, y0 + cut + h - 1 - cutB); if (!hit || hit === fe) break; cutB += 4; }
+            h -= cutB;
+        }
+    } catch (e) {}
+    return { top: vt, left: vl, width: w, height: h };
+}
+
 function mbuPinOverlay(ov) {
     if (!ov || ov._mbuPin) return;
     var pw = null;
@@ -2173,23 +2215,7 @@ function mbuPinOverlay(ov) {
         if (!ov.isConnected) { off(); return; }
         try {
             var r = ov.getBoundingClientRect();
-            var w = document.documentElement.clientWidth, h = window.innerHeight, vt = 0, vl = 0;
-            try {
-                var fe = window.frameElement;
-                if (fe) {
-                    var fr = fe.getBoundingClientRect(), fw = fe.ownerDocument.defaultView, pd = fe.ownerDocument;
-                    vt = Math.max(0, -fr.top); vl = Math.max(0, -fr.left);
-                    h = Math.max(100, Math.min(h - vt, fw.innerHeight - Math.max(0, fr.top)));
-                    w = Math.max(100, Math.min(w - vl, fw.innerWidth - Math.max(0, fr.left)));
-                    var x = Math.round((Math.max(0, fr.left) + Math.min(fw.innerWidth, fr.right)) / 2), y0 = Math.max(0, fr.top);
-                    var cut = 0, hit;
-                    while (cut < 240 && cut < h - 100) { hit = pd.elementFromPoint(x, y0 + cut); if (!hit || hit === fe) break; cut += 4; }
-                    vt += cut; h -= cut;
-                    var cutB = 0;
-                    while (cutB < 240 && cutB < h - 100) { hit = pd.elementFromPoint(x, y0 + cut + h - 1 - cutB); if (!hit || hit === fe) break; cutB += 4; }
-                    h -= cutB;
-                }
-            } catch (e) {}
+            var vr = mbuVisibleRect(), vt = vr.top, vl = vr.left, w = vr.width, h = vr.height;
             if (Math.abs(r.top - vt) <= 1 && Math.abs(r.left - vl) <= 1 && Math.abs(r.height - h) <= 1 && Math.abs(r.width - w) <= 1) return;
             var t0 = parseFloat(ov.style.top) || 0, l0 = parseFloat(ov.style.left) || 0;   // read first: inset resets them
             ov.style.inset = 'auto'; ov.style.top = (t0 - r.top + vt) + 'px'; ov.style.left = (l0 - r.left + vl) + 'px';
