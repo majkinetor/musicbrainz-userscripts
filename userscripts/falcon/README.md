@@ -13,7 +13,7 @@ An importer like [Harmony] hands you 20–50 artists, recordings and labels that
 
 ## Features
 
-- **[Queue from anywhere](#filling-the-queue)**: a [Harmony](#from-harmony) import, [the page you're on](#from-the-current-page), [a series](#from-a-series), [a label](#from-a-label), a [JSON file](#json-model) or [another script](#from-another-script).
+- **[Queue from anywhere](#filling-the-queue)**: a [Harmony](#from-harmony) import, [the page you're on](#from-the-current-page), [a series](#from-a-series), [a label](#from-a-label), a [JSON file or pasted JSON](#json-model) or [another script](#from-another-script).
 - **[Editing the queue](#editing-the-queue)** as a list of forms or a spreadsheet-like grid.
 - **[Failures you can inspect](#the-run)**: MusicBrainz's own error on the row, the worker left where it stopped, retry in place.
 - **[Attributes](#attributes)**: links, names, disambiguations, aliases, tags, ISRCs, the video flag, cover art.
@@ -143,7 +143,7 @@ A partial run can be topped up later; what went through isn't repeated. *Reload 
 
 ## JSON model
 
-What **Import** reads, **Export** writes, and Harmony and other scripts produce: a bare array of items, or `{ "items": [...] }` with an optional root `note` (the [batch edit note](#batch-edit-note)) and `name` (the run's name in the log history, for a queue with no release in it to be named after).
+What **Import** reads (or Ctrl+V in Falcon's window, for JSON on the clipboard), **Export** writes, and Harmony and other scripts produce: a bare array of items, or `{ "items": [...] }` with an optional root `note` (the [batch edit note](#batch-edit-note)) and `name` (the run's name in the log history, for a queue with no release in it to be named after).
 
 ```json
 {
@@ -210,6 +210,7 @@ MusicBrainz's own tagger button points at port 8000 too, whether *Automatically 
 | Key              |                                                                              |
 | ---------------- | ---------------------------------------------------------------------------- |
 | Ctrl+Alt+F       | open or close Falcon                                                         |
+| Ctrl+V           | import the queue JSON on the clipboard (outside a text field)                |
 | Esc              | hide Falcon (an item popup over it first); a run goes on                     |
 | Enter / Down     | the same field on the next row                                               |
 | Shift+Enter / Up | the same field on the previous row                                           |
