@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.011947
+// @version      2026.12.13.012434
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -5048,15 +5048,24 @@
   const GT_ICON = 'https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/main/userscripts/group_therapy/icon.svg';
   let gtDock = null, gtDockOff = null;
   const gtBar = () => document.querySelector('#content > .gt-toolbar');
+  // the panel's items read without the toolbar's trailing "…"; the toolbar gets them back when the panel closes
+  function gtDockDots(bar, restore) {
+    bar.querySelectorAll('.gt-clone-btn').forEach(b => b.childNodes.forEach(n => {
+      if (n.nodeType !== 3) return;
+      if (restore) { if (n._gtDots) { n.data += n._gtDots; n._gtDots = ''; } }
+      else { const m = n.data.match(/\s*(…|\.\.\.)\s*$/); if (m) { n._gtDots = m[0]; n.data = n.data.slice(0, -m[0].length); } }
+    }));
+  }
   function gtDockClose() {
     const bar = gtBar();
-    if (bar) { bar.classList.remove('gt-dock-open'); bar.style.right = bar.style.bottom = ''; }
+    if (bar) { bar.classList.remove('gt-dock-open'); bar.style.right = bar.style.bottom = ''; gtDockDots(bar, true); }
     if (gtDockOff) { const off = gtDockOff; gtDockOff = null; off(); }
   }
   function gtDockToggle() {
     const bar = gtBar(); if (!bar) return;
     if (bar.classList.contains('gt-dock-open')) { gtDockClose(); return; }
     bar.classList.add('gt-dock-open');
+    gtDockDots(bar, false);
     // above the launcher, its right edge on the launcher's
     const r = gtDock.getBoundingClientRect(), v = mbuVisibleRect();
     bar.style.right = Math.max(8, Math.round(v.left + v.width - r.right)) + 'px';
