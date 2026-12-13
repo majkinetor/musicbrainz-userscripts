@@ -3,7 +3,8 @@
 // that counts the sources it can import from, 0 included, with a card naming them. A release with
 // nothing to import used to show nothing at all, which looked the same as Credit Hoarder not running.
 //
-// The launcher folds into String Theory's dock, which shows when String Theory marks the page (data-mbu-st); the test marks it as String Theory would.
+// The launcher folds into String Theory's dock, which shows when String Theory marks the page (data-mbu-st). With the HUD
+// (the default) it is in the dock only where Event Horizon hosts it (data-mbu-dock, #1200); the test marks both as they would.
 // test.musicbrainz.org, read-only.
 import { test, check, requireLogin, SANDBOX, idle, until } from '../../../dev/test/harness.mjs';
 
@@ -19,7 +20,7 @@ async function open(page, inject, url) {
   }
   await requireLogin(page);
   await idle(page);
-  await page.evaluate(() => document.documentElement.setAttribute('data-mbu-st', 'test'));
+  await page.evaluate(() => { document.documentElement.setAttribute('data-mbu-st', 'test'); document.documentElement.setAttribute('data-mbu-dock', ''); });
   await inject('credit_hoarder', { transform: code => GM_INFO + code });
 }
 const dock = page => page.evaluate(() => { const d = document.getElementById('ch-dock'); return d && { status: d.dataset.mbCornerStatus || '', label: d.dataset.mbCornerLabel }; });
