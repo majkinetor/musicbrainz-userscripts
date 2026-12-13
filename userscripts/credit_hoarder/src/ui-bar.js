@@ -2776,11 +2776,19 @@ function chUiScope() {
     log.info('Page: ' + location.href);
     // the bar itself: built per call, inside this scope, which holds the ST-UI block
     return function build(discogsUrl, sources = {}, meta = {}) {
+    // where the launcher lives: with the Dock icon a launcher of its own, in String Theory's dock or not;
+    // with the HUD in String Theory's dock only, as Group Therapy's and ISRC Scout's (#1200)
+    const chDockPlace = d => {
+        const want = chIface() === 'dock' ? undefined : 'only';
+        if (d.dataset.mbCornerDock === want) return;
+        if (want) d.dataset.mbCornerDock = want; else delete d.dataset.mbCornerDock;
+        mbRestackCorner('br');
+    };
     // the dock launcher (#1193): click runs click, the card is card()
     const chDock = (count, card, click) => {
         const d = mbuDockItem({ id: 'ch-dock', label: 'Credit Hoarder', icon: CH_ANT_SRC, order: 50,
             paths: '^/release/[0-9a-fA-F-]{36}/edit-relationships', click });
-        if (d.dataset.mbCornerDock) { delete d.dataset.mbCornerDock; mbRestackCorner('br'); }   // a launcher of its own, in String Theory's dock or not
+        chDockPlace(d);
         d.status(count == null ? '' : String(count));
         d.card(card);
         // right-click: the settings, as every launcher (#1200)
@@ -3858,7 +3866,7 @@ function chUiScope() {
         const on = chIface() === 'dock';
         if (!on) closeDockPop();
         bar.classList.toggle('ch-dock-mode', on);
-        try { dock.card(dockCard); } catch (e) { /* no launcher */ }
+        try { dock.card(dockCard); chDockPlace(dock); } catch (e) { /* no launcher */ }
     };
     applyIface();
     // the setting can change in another copy of the script (Mission Control's page and its frame each run one,
