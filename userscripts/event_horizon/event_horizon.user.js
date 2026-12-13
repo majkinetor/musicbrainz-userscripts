@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.110720
+// @version      2026.12.13.111311
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -19612,10 +19612,11 @@ async function rgartLoad(n, d) {
     render();
     if (!d.err) rgaScan(d.rgId, d.editions);
 }
-// what Art Station draws: the releases with their images, the scan's progress and the look-alike hashes
+// what Art Station draws: every release with its images (none read for one without art: [], so its set can add some),
+// the scan's progress and the look-alike hashes
 function rgartSnap(d) {
     const st = rgaOf(d.rgId), withArt = rgaWith(d.editions), hashes = {};
-    const releases = withArt.map(e => { const im = rgaImgs(e); for (const i of im || []) { const h = RGA_HASH.get(String(i.id)); if (h) hashes[i.id] = h; } return { id: e.id, rel: rgaRel(e), date: e.date || '', country: e.where[0] || '', catno: (e.li[0] && e.li[0].catno) || '', label: (e.li[0] && e.li[0].name) || '', format: fmtSummary(e.formats), kind: fmtKind(e.formats[0]), images: im }; });
+    const releases = d.editions.map(e => { const im = e.caa && e.caa.count ? rgaImgs(e) : []; for (const i of im || []) { const h = RGA_HASH.get(String(i.id)); if (h) hashes[i.id] = h; } return { id: e.id, rel: rgaRel(e), date: e.date || '', country: e.where[0] || '', catno: (e.li[0] && e.li[0].catno) || '', label: (e.li[0] && e.li[0].name) || '', format: fmtSummary(e.formats), kind: fmtKind(e.formats[0]), images: im }; });
     return { rg: d.rgId, name: d.name, wait: !!d.wait, err: d.err || null, releases, progress: { read: withArt.filter(e => RGA_REL.has(e.id)).length, total: withArt.length, hn: st.hn || 0, ht: st.ht || 0, busy: !!st.busy, paused: !!st.paused, hashed: !!st.hashed }, hashes };
 }
 function rgartSend(d) {
