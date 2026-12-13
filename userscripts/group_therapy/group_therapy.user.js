@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.003539
+// @version      2026.12.13.011612
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -11,6 +11,7 @@
 // @match        *://*.musicbrainz.org/place/*
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_addValueChangeListener
 // @grant        GM_openInTab
 // @grant        unsafeWindow
 // @grant        GM_xmlhttpRequest
@@ -4112,6 +4113,11 @@
       .gt-ed-warn{width:12px;height:12px;margin:0 4px 0 0;vertical-align:-1px;color:var(--mbu-warn)}
       .gt-cfg-btn{float:right;margin-left:8px;font-size:15px;line-height:1.4;color:var(--mbu-text-weak);background:none;border:none;cursor:pointer;padding:2px 7px;border-radius:5px}
       .gt-cfg-btn:hover{background:var(--mbu-info-bg);color:var(--mbu-text-dim)}
+      /* Interface: Dock icon — the toolbar hides, and the launcher's click shows it as a panel above the launcher */
+      :root[data-gt-dock] #content > .gt-toolbar:not(.gt-dock-open){display:none!important}
+      .gt-toolbar.gt-dock-open{position:fixed!important;z-index:2147483000;margin:0!important;width:max-content;max-width:min(560px,92vw);flex-wrap:wrap!important;overflow:visible!important;padding:8px 12px}
+      .gt-toolbar.gt-dock-open .gt-cfg-btn{margin-left:auto}
+      .gt-cfg-iface{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mbu-text)}
       /* #372 top toolbar (moved off the "Release relationships" heading to the top of the tab) */
       .gt-tip-hd{display:flex;justify-content:space-between;gap:18px;margin-bottom:4px}.gt-tip-hd span{opacity:.8;white-space:nowrap}.gt-tip-ei{width:14px;height:14px;vertical-align:-2px}.gt-tip-roles{border-collapse:collapse;opacity:.85}.gt-tip-roles td{padding:1px 0;vertical-align:top;border:0}.gt-tip-r{text-align:right;padding-right:10px!important;white-space:nowrap}.gt-tip-roles tr.gt-tip-cur{opacity:1}.gt-tip-roles tr.gt-tip-cur .gt-tip-r{color:var(--mbu-accent-text,var(--mbu-accent));font-weight:600}.gt-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-sizing:border-box;min-height:40px;margin:6px 0 14px;padding:4px 12px;background:var(--mbu-bg-raised);border:1px solid var(--mbu-border);border-radius:10px}@media (max-width:700px){.gt-toolbar{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:16px}.gt-toolbar::-webkit-scrollbar{display:none}.gt-toolbar>*{flex:none;white-space:nowrap}#tracklist.tbl{display:block;width:100%!important}#tracklist.tbl>:is(thead,tbody){display:block}#tracklist.tbl>:is(thead,tbody)>tr{display:flex;flex-wrap:wrap;align-items:flex-start}#tracklist.tbl>:is(thead,tbody)>tr>.pos{flex:0 0 40px;box-sizing:border-box}#tracklist.tbl>:is(thead,tbody)>tr>:nth-child(2){flex:1 1 0;min-width:0;box-sizing:border-box}#tracklist.tbl>:is(thead,tbody)>tr>:nth-child(n+3){flex:1 1 100%;box-sizing:border-box;padding-left:40px}#tracklist.tbl>thead>tr>th.works{padding-top:0}.release-relationship-editor{overflow-x:clip}.release-relationship-editor tr:has(>th.link-phrase){display:flex;flex-wrap:wrap}.release-relationship-editor tr>th.link-phrase{flex:1 1 100%;width:auto!important;text-align:left!important}.release-relationship-editor tr:has(>th.link-phrase)>td.relationship-list{flex:1 1 100%;min-width:0;padding-left:12px;box-sizing:border-box}.release-relationship-editor :is(button,.add-item){white-space:nowrap}.release-relationship-editor td{padding-top:2px;padding-bottom:2px}.gt-cons-ov .gt-cons{width:100vw!important;max-width:100vw!important;height:auto!important;max-height:100dvh;border-radius:0;box-sizing:border-box}.gt-cons-body{padding:8px}.gt-wm-tb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -8px 8px;padding:6px 8px;position:sticky;left:0}.gt-wm-tb::-webkit-scrollbar{display:none}.gt-wm-tb>*{flex:none!important;white-space:nowrap}.gt-wm-tbl{min-width:600px}}
       .gt-toolbar>*,.gt-toolbar .gt-vert>*{margin-top:0!important;margin-bottom:0!important}
@@ -4947,6 +4953,18 @@
     body.appendChild(opt('Auto-match on start', 'Open the work matcher and run matching automatically when the page loads', () => gtAutoMatch, v => { gtAutoMatch = v; try { GM_setValue('gt-auto-match', v); } catch (e) {} }));
     body.appendChild(opt('Auto-match on open', 'When you open the work matcher, run matching automatically (on by default). Off: the popup opens with everything unresolved and you click ⚡ Match yourself', () => wmAutoOnOpen, v => { wmAutoOnOpen = v; try { GM_setValue('gt-wm-auto-open', v); } catch (e) {} }));
     body.appendChild(opt('Uncollapse media on start', 'On load, click MusicBrainz’s “Expand all mediums” so every medium’s tracks are reachable during the fill phase (MB collapses mediums past the first few). On by default; expanding a large release takes a moment.', () => gtUncollapse, v => { gtUncollapse = v; try { GM_setValue('gt-uncollapse', v); } catch (e) {} if (v) gtApplyUncollapse(); }));
+    // Interface: the toolbar (HUD), or the launcher alone (Dock icon), as ISRC Scout's
+    const ifRow = el('div', 'gt-cfg-iface');
+    ifRow.dataset.tip = 'Where Group Therapy lives\nHUD: its toolbar above the relationship editor\nDock icon: the launcher in the bottom-right corner; its click shows the toolbar there';
+    ifRow.innerHTML = '<span>Interface</span><select class="mbu-select"><option value="hud">HUD</option><option value="dock">Dock icon</option></select>';
+    const ifSel = ifRow.querySelector('select');
+    ifSel.value = gtIface();
+    ifSel.onchange = () => {
+      try { GM_setValue(GT_IFACE_KEY, ifSel.value === 'dock' ? 'dock' : 'hud'); } catch (e) {}
+      LOG().info('Interface: ' + (gtIface() === 'dock' ? 'Dock icon' : 'HUD'));
+      gtApplyIface();
+    };
+    body.insertBefore(ifRow, body.firstChild);
     popEl.appendChild(body);
     document.body.appendChild(popEl);
     const r = popEl.getBoundingClientRect();
@@ -5008,7 +5026,53 @@
     if (ch) ch.after(bar); else content.insertBefore(bar, tabs ? tabs.nextSibling : content.firstChild);
     gtApplyHelp();
     if (gtEditorUp()) gtEditorReady(); else if (gtEditorLate) gtEditorMark(true);
+    // Interface: Dock icon — a button picked in the toolbar's panel closes the panel (its tool's popover is placed by then)
+    bar.addEventListener('click', e => { if (bar.classList.contains('gt-dock-open') && e.target.closest('button')) setTimeout(gtDockClose, 0); });
+    gtDockMake();
     return true;
+  }
+  // ── Interface: HUD (the toolbar, the default) or Dock icon (the launcher alone) ──
+  // In Dock icon mode the toolbar stays where it is in the page, hidden; the launcher's click shows that same
+  // toolbar as a panel above the launcher, so every tool keeps its anchor, and the page's re-render check still
+  // finds it. In HUD mode the launcher lives in String Theory's dock only, as ISRC Scout's.
+  const GT_IFACE_KEY = 'gt-interface';
+  const gtIface = () => { try { return GM_getValue(GT_IFACE_KEY, 'hud') === 'dock' ? 'dock' : 'hud'; } catch (e) { return 'hud'; } };
+  const GT_ICON = 'https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/main/userscripts/group_therapy/icon.svg';
+  let gtDock = null, gtDockOff = null;
+  const gtBar = () => document.querySelector('#content > .gt-toolbar');
+  function gtDockClose() {
+    const bar = gtBar();
+    if (bar) { bar.classList.remove('gt-dock-open'); bar.style.right = bar.style.bottom = ''; }
+    if (gtDockOff) { const off = gtDockOff; gtDockOff = null; off(); }
+  }
+  function gtDockToggle() {
+    const bar = gtBar(); if (!bar) return;
+    if (bar.classList.contains('gt-dock-open')) { gtDockClose(); return; }
+    bar.classList.add('gt-dock-open');
+    // above the launcher, its right edge on the launcher's
+    const r = gtDock.getBoundingClientRect(), v = mbuVisibleRect();
+    bar.style.right = Math.max(8, Math.round(v.left + v.width - r.right)) + 'px';
+    bar.style.bottom = Math.max(8, Math.round(v.top + v.height - r.top + 8)) + 'px';
+    gtDockOff = mbuDismissOn(bar, gtDockClose, { ignore: '#gt-dock, .gt-pop' });
+    LOG().info('Dock: toolbar opened');
+  }
+  function gtApplyIface() {
+    const on = gtIface() === 'dock';
+    document.documentElement.toggleAttribute('data-gt-dock', on);
+    if (!on) gtDockClose();
+    if (gtDock) { if (on) delete gtDock.dataset.mbCornerDock; else gtDock.dataset.mbCornerDock = 'only'; mbRestackCorner('br'); }
+  }
+  function gtDockMake() {
+    if (gtDock) return;
+    gtDock = mbuDockItem({ id: 'gt-dock', label: 'Group Therapy', icon: GT_ICON, order: 55, paths: '/edit-relationships',
+      click: () => {
+        if (gtIface() === 'dock') { gtDockToggle(); return; }
+        const bar = gtBar(); if (bar) bar.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } });
+    gtDock.addEventListener('contextmenu', e => { e.preventDefault(); gtDockClose(); openAboutPopover(null); });   // right-click: the settings
+    gtDock.card(() => mbuTipCard({ title: 'Group Therapy', body: mbuTipText((gtIface() === 'dock' ? 'Click: the toolbar' : 'Click: show the toolbar') + '\nRight-click: settings') }));
+    gtApplyIface();
+    try { GM_addValueChangeListener(GT_IFACE_KEY, () => gtApplyIface()); } catch (e) { /* no listener: applies on reload */ }
   }
   // MusicBrainz's relationship editor has rendered: its release section (#722 by id, as MB
   // translates the "Release relationships" heading)

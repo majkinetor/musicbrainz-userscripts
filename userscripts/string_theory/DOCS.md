@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-13 01:12 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-13 01:16 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -2304,11 +2304,14 @@ Group Therapy adds its signature and a line per action to the edit note (*Copied
 
 | Setting                   | Default |                                                 |
 | ------------------------- | ------- | ----------------------------------------------- |
+| Interface                 | HUD     | the toolbar, or *Dock icon*: the launcher in the bottom-right corner, whose click shows the toolbar there |
 | Hide help text            | on      | hide MusicBrainz's help above the relationships |
 | Hide native batch tools   | off     | hide MusicBrainz's own batch-tools table        |
 | Auto-match on start       | off     | open the work matcher and match on page load    |
 | Auto-match on open        | on      | match when the work matcher opens               |
 | Uncollapse media on start | on      | expand every medium on load                     |
+
+A right-click on the launcher opens the settings.
 
 ### Shortcuts
 
