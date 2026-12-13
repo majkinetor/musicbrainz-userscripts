@@ -2938,8 +2938,9 @@ function chUiScope() {
         .ch-dock-pop-h .discogs-cfg-btn { margin-left: auto; }
         .ch-dock-pop-k { font: 600 11px var(--mbu-font); text-transform: uppercase; letter-spacing: .05em; color: var(--mbu-text-weak); margin: 6px 0 4px; }
         .ch-dock-pop-src .discogs-src-icons, .ch-dock-pop-opts .discogs-bar-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-        /* as Group Therapy's .gt-cfg-btn, so the two toolbars' gears match */
-        .discogs-cfg-btn { font-size: 15px; line-height: 1.4; color: var(--mbu-text-weak); background: none !important; border: none; cursor: pointer; padding: 2px 7px; border-radius: 5px; }
+        /* as Group Therapy's .gt-cfg-btn, so the two toolbars' gears match; !important over Event Horizon's
+           relationship page, which sets every control in this bar to 13px (#page .discogs-bar :is(…button…)) */
+        .discogs-cfg-btn { font-size: 15px !important; line-height: 1.4 !important; color: var(--mbu-text-weak); background: none !important; border: none; cursor: pointer; padding: 2px 7px; border-radius: 5px; }
         .discogs-cfg-btn:hover { background: var(--mbu-info-bg) !important; color: var(--mbu-text-dim); }
         .discogs-bar-right {
             flex-shrink: 0;
@@ -3860,6 +3861,9 @@ function chUiScope() {
         try { dock.card(dockCard); } catch (e) { /* no launcher */ }
     };
     applyIface();
+    // the setting can change in another copy of the script (Mission Control's page and its frame each run one,
+    // and the settings window opens in either): follow the stored value, not just this copy's own change
+    try { GM_addValueChangeListener(IFACE_KEY, () => applyIface()); } catch (e) { /* no listener: applies on reload */ }
 
     // #412: reflect MB's submit on the toolbar. Clicking "Enter edit" applies the whole
     // staged batch — hundreds of edits on a big release — and MB only shows a small
