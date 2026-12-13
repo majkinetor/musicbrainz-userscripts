@@ -162,22 +162,10 @@ test('a release group\'s Artwork tab gathers the art of all its releases', { tag
   const ro = await until(() => as.locator('.as-card.rmopen').count(), n => n > 0, { timeout: 20000 }).catch(() => 0);
   if (ro) check(await as.locator('.as-card.rmopen .as-rmopen').count() === ro && !(await as.locator('.as-card.rmopen .as-rmone').count()), `${ro} cards say their removal is open, with no trash`);
   else console.log('no removal open for votes in the group: the open-removal check is skipped');
-  // Jump to: a section's heading lands just under the pinned bars
-  await gv.locator('[data-gvtoc]').click();
-  const jumps = gv.locator('.as-gv-tocm [data-gvjump]'), nj = await jumps.count();
-  check(nj > 1, `Jump to lists the sections (${nj})`);
-  const hidden = await gv.locator('.as-gv-tocm').evaluate(m => [...m.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(), y = r.top + r.height / 2; return y > m.getBoundingClientRect().top && y < Math.min(innerHeight, m.getBoundingClientRect().bottom) && !m.contains(document.elementFromPoint(r.left + 20, y)); }).length);
-  check(hidden === 0, `Jump to's menu opens over Art Station's toolbar (${hidden} entries covered)`);
-  if (nj > 1) {
-    const name = await jumps.last().locator('span').first().textContent();
-    await jumps.last().click();
-    const hy = await as.locator('.as-sec, .as-grow').filter({ visible: true }).last().evaluate(e => e.getBoundingClientRect().top);
-    const tb = await as.locator('.as-bar').evaluate(e => e.getBoundingClientRect().bottom);
-    const maxY = await page.evaluate(() => window.scrollY >= document.documentElement.scrollHeight - innerHeight - 2);
-    console.log('jump', name, 'heading', hy, 'toolbar bottom', tb, 'page end', maxY);
-    check(!(await gv.locator('.as-gv-tocm').isVisible()) && (Math.abs(hy - tb - 8) < 4 || (maxY && hy > tb)), `Jump to "${name}" puts its heading under the toolbar (${Math.round(hy)} vs ${Math.round(tb)})`);
-  }
-  check(!(await as.locator('.as-add').isVisible()) && !(await as.locator('.as-src').isVisible()), 'adding and sourcing are left out');
+  // editing, the release rail is the table of contents: Jump to gives way to it (#1191)
+  check(await gv.locator('[data-gvtoc]').count() === 0 && await gv.locator('.as-gv-rail').count() === 1, 'editing, the rail stands in for Jump to');
+  // the set's All has the whole toolbar, working on the release in view (#1191)
+  check(await as.locator('.as-add').isVisible(), 'the whole toolbar, Add included');
   // scrolled down, the group's bar stays at the top and Art Station's toolbar right under it; each card's size line fills in
   await as.locator('.as-card').nth(20).scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 600);

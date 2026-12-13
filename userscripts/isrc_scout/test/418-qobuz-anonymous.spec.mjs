@@ -29,8 +29,12 @@ async function run(page, context, inject, { anon, token = 200, withToken = false
     const status = auth ? token : anon;
     return { status, body: status === 200 ? ALBUM_GET : `{"status":"error","code":${status},"message":"stub"}` };
   });
-  // Platform Check's shared session, or none
-  await page.addInitScript(t => { if (t) localStorage.setItem('mbtools:qobuz', JSON.stringify({ token: t })); else localStorage.removeItem('mbtools:qobuz'); }, withToken ? 'fake-session-token' : '');
+  // Platform Check's shared session, or none. The init script runs in every frame too, and a frame with an opaque
+  // origin throws on localStorage ("Access is denied for this document", seen on CI): the page alone holds it
+  await page.addInitScript(t => {
+    if (window !== window.top) return;
+    try { if (t) localStorage.setItem('mbtools:qobuz', JSON.stringify({ token: t })); else localStorage.removeItem('mbtools:qobuz'); } catch (e) { /* not this document's to read */ }
+  }, withToken ? 'fake-session-token' : '');
   const ws = await openScout(page, inject, { release: 'bb10044f-d50e-4d76-b3cc-ec7edd1a9704', replay: REPLAY });
   await page.click('#ii-qz-all');
   await ended(page, 'Qobuz', 30000);

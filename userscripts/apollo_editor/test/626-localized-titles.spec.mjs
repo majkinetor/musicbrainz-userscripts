@@ -65,7 +65,9 @@ test('a medium that does not line up links nothing by position', { tag: ['@sandb
   const submitted = await openApollo(page, inject, { seed: seed(TRACKS.slice(0, 7)) });   // one track short
   const r = await recordingsPass(page);
   console.log(r.status, JSON.stringify(r.rows));
-  const linked = r.rows.filter(x => x.recGid).length;
-  check(linked === 0, `seven tracks against an eight-track edition: no title can be compared, and nothing links (${linked} linked: ${r.status})`);
+  // the sandbox's search index also lists English-titled recordings of the artist, gone from its database: a title
+  // match to one of those is not a link by position, so what counts is that no track takes the edition's recording
+  const byPos = r.rows.filter((x, i) => x.recGid && x.recGid === TRACKS[i][2]).length;
+  check(byPos === 0, `seven tracks against an eight-track edition: nothing links by position (${byPos} linked to the edition's recording at their place: ${r.status})`);
   check(submitted.length === 0, 'nothing submitted');
 });

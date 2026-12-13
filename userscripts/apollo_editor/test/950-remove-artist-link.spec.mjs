@@ -39,7 +39,8 @@ for (const invalid of [true, false]) test(`${invalid ? 'legacy invalid' : 'valid
   expect([...body].filter(([key]) => key.endsWith('.relationship_id')).map(([, value]) => value)).toEqual([String(relationship)]);
   expect([...body].filter(([key]) => key.endsWith('.removed')).map(([, value]) => value)).toEqual(['1']);
   await expect(page).toHaveURL(`https://test.musicbrainz.org/artist/${mbid}`);
-  await page.goto(`https://test.musicbrainz.org/artist/${mbid}/open_edits`);
+  // the sandbox may apply the removal at once (an auto-edit), so read every edit, not only the open ones
+  await page.goto(`https://test.musicbrainz.org/artist/${mbid}/edits`);
   await expect(page.locator('#content')).toContainText('Remove relationship');
   await expect(page.locator('#content')).toContainText(url);
 });

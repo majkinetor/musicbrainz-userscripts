@@ -16,7 +16,8 @@ test.use({ viewport: { width: 1800, height: 1000 }, deviceScaleFactor: 2, gm: { 
 test('lengths outside tolerance warn in the chip, the badge, the row and the tooltip', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
   // four sandbox recordings (their lengths are set in the page), all audio: other specs flag
   // sandbox recordings as videos, and a video never groups with audio, whatever the lengths
-  const gids = (await mbJson('https://test.musicbrainz.org/ws/2/recording?query=arid:c321a13a-1c52-43c0-b60a-3a454cb7f9a2&limit=25&fmt=json')).recordings.filter(x => !x.video).map(x => x.id).slice(0, 4);
+  // a browse, not a search: the sandbox's search index lags and lists recordings that are gone or too few
+  const gids = (await mbJson('https://test.musicbrainz.org/ws/2/recording?artist=c321a13a-1c52-43c0-b60a-3a454cb7f9a2&limit=25&fmt=json')).recordings.filter(x => !x.video).map(x => x.id).slice(0, 4);
   await page.goto(`https://test.musicbrainz.org/recording/${gids[0]}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await requireLogin(page);
   await inject('fusion', { waitFor: '__fusion' });

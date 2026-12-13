@@ -141,6 +141,22 @@ export async function clearReadCache(ctx) {
   } finally { await cdp.detach().catch(() => {}); }
 }
 
+// Since 2026-12-12 the sandbox's archive (beta.coverartarchive.org) redirects a listing or an image to
+// test.musicbrainz.org/ssssss/mbid-<id>/…, which answers MusicBrainz's browser check, not the file, and
+// without CORS: every read of the sandbox's art fails. Production's archive sends the same path to
+// archive.org/download/, so the test browser is sent there; any other answer passes through untouched.
+// Drop this once the sandbox redirects to archive.org again.
+const BETA_CAA_BAD = /^https:\/\/test\.musicbrainz\.org\/ssssss\/(.+)$/;
+async function mendBetaCaa(ctx) {
+  await ctx.route('https://beta.coverartarchive.org/**', async route => {
+    let r;
+    try { r = await route.fetch({ maxRedirects: 0 }); } catch (e) { return route.continue().catch(() => {}); }
+    const bad = BETA_CAA_BAD.exec(r.headers().location || '');
+    if (!bad) return route.fulfill({ response: r }).catch(() => {});
+    return route.fulfill({ status: r.status(), headers: { location: 'https://archive.org/download/' + bad[1], 'access-control-allow-origin': '*' } }).catch(() => {});
+  });
+}
+
 export const test = base.extend({
   // options — override per file with test.use({ … })
   profile: ['logged-in', { option: true }],   // 'logged-in' → .pw-profile · 'fresh' → a throwaway profile
@@ -204,6 +220,7 @@ export const test = base.extend({
     const watch = p => p.on('pageerror', e => errors.push(e.message));
     ctx.pages().forEach(watch); ctx.on('page', watch);
     ctx.on('response', r => count(r.status(), r.url()));
+    await mendBetaCaa(ctx);
     if (process.env.SANDBOX_WRITES) logSandboxWrites(ctx, testInfo, process.env.SANDBOX_WRITES);
 
     await use(ctx);
