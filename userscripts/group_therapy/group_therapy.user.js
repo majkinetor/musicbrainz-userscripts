@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.011612
+// @version      2026.12.13.011947
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -4115,8 +4115,16 @@
       .gt-cfg-btn:hover{background:var(--mbu-info-bg);color:var(--mbu-text-dim)}
       /* Interface: Dock icon — the toolbar hides, and the launcher's click shows it as a panel above the launcher */
       :root[data-gt-dock] #content > .gt-toolbar:not(.gt-dock-open){display:none!important}
-      .gt-toolbar.gt-dock-open{position:fixed!important;z-index:2147483000;margin:0!important;width:max-content;max-width:min(560px,92vw);flex-wrap:wrap!important;overflow:visible!important;padding:8px 12px}
-      .gt-toolbar.gt-dock-open .gt-cfg-btn{margin-left:auto}
+      /* the open panel is a menu: a header (icon, name, gear), then one tool a row, Vertical's arrows on one */
+      .gt-toolbar.gt-dock-open{position:fixed!important;z-index:2147483000;margin:0!important;width:240px;min-height:0;flex-direction:column;align-items:stretch;flex-wrap:nowrap!important;gap:1px;overflow:visible!important;padding:6px 6px 8px}
+      .gt-toolbar.gt-dock-open .gt-bar-ic{align-items:center;gap:8px;padding:4px 8px 8px;margin:0 -6px 5px;border-bottom:1px solid var(--mbu-border)}
+      .gt-toolbar.gt-dock-open .gt-bar-ic img{width:22px;height:22px}
+      .gt-toolbar.gt-dock-open .gt-bar-ic::after{content:'Group Therapy';font:600 14px var(--mbu-font);color:var(--mbu-text)}
+      .gt-toolbar.gt-dock-open .gt-bar-sep{display:none}
+      .gt-toolbar.gt-dock-open .gt-clone-btn:not(.gt-vert-btn){width:100%;justify-content:flex-start;padding:0 10px;height:32px}
+      .gt-toolbar.gt-dock-open .gt-vert{padding:0 4px 0 10px;height:32px}
+      .gt-toolbar.gt-dock-open .gt-vert-lbl{flex:1;font:600 13px var(--mbu-font);letter-spacing:0;text-transform:none;color:var(--mbu-text-dim)}
+      .gt-toolbar.gt-dock-open .gt-cfg-btn{position:absolute;top:6px;right:8px;margin:0;float:none}
       .gt-cfg-iface{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mbu-text)}
       /* #372 top toolbar (moved off the "Release relationships" heading to the top of the tab) */
       .gt-tip-hd{display:flex;justify-content:space-between;gap:18px;margin-bottom:4px}.gt-tip-hd span{opacity:.8;white-space:nowrap}.gt-tip-ei{width:14px;height:14px;vertical-align:-2px}.gt-tip-roles{border-collapse:collapse;opacity:.85}.gt-tip-roles td{padding:1px 0;vertical-align:top;border:0}.gt-tip-r{text-align:right;padding-right:10px!important;white-space:nowrap}.gt-tip-roles tr.gt-tip-cur{opacity:1}.gt-tip-roles tr.gt-tip-cur .gt-tip-r{color:var(--mbu-accent-text,var(--mbu-accent));font-weight:600}.gt-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;box-sizing:border-box;min-height:40px;margin:6px 0 14px;padding:4px 12px;background:var(--mbu-bg-raised);border:1px solid var(--mbu-border);border-radius:10px}@media (max-width:700px){.gt-toolbar{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:16px}.gt-toolbar::-webkit-scrollbar{display:none}.gt-toolbar>*{flex:none;white-space:nowrap}#tracklist.tbl{display:block;width:100%!important}#tracklist.tbl>:is(thead,tbody){display:block}#tracklist.tbl>:is(thead,tbody)>tr{display:flex;flex-wrap:wrap;align-items:flex-start}#tracklist.tbl>:is(thead,tbody)>tr>.pos{flex:0 0 40px;box-sizing:border-box}#tracklist.tbl>:is(thead,tbody)>tr>:nth-child(2){flex:1 1 0;min-width:0;box-sizing:border-box}#tracklist.tbl>:is(thead,tbody)>tr>:nth-child(n+3){flex:1 1 100%;box-sizing:border-box;padding-left:40px}#tracklist.tbl>thead>tr>th.works{padding-top:0}.release-relationship-editor{overflow-x:clip}.release-relationship-editor tr:has(>th.link-phrase){display:flex;flex-wrap:wrap}.release-relationship-editor tr>th.link-phrase{flex:1 1 100%;width:auto!important;text-align:left!important}.release-relationship-editor tr:has(>th.link-phrase)>td.relationship-list{flex:1 1 100%;min-width:0;padding-left:12px;box-sizing:border-box}.release-relationship-editor :is(button,.add-item){white-space:nowrap}.release-relationship-editor td{padding-top:2px;padding-bottom:2px}.gt-cons-ov .gt-cons{width:100vw!important;max-width:100vw!important;height:auto!important;max-height:100dvh;border-radius:0;box-sizing:border-box}.gt-cons-body{padding:8px}.gt-wm-tb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -8px 8px;padding:6px 8px;position:sticky;left:0}.gt-wm-tb::-webkit-scrollbar{display:none}.gt-wm-tb>*{flex:none!important;white-space:nowrap}.gt-wm-tbl{min-width:600px}}
