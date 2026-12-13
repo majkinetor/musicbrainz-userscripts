@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.13.143611
+// @version      2026.12.13.160549
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -1789,13 +1789,15 @@
   // ── data ───────────────────────────────────────────────────────────────────
   // MB's page (its DB) is the source of truth for the cover list — it includes images
   // that aren't on the Cover Art Archive yet (just added). CAA only enriches comments.
-  function parsePageArt(doc = document) {
+  // anyId: a page read logged out has no edit links, so the id comes from the image's own URL (/<id>.jpg)
+  function parsePageArt(doc = document, anyId = false) {
     if (IS_ADD) return null;   // #248 the add page has no native gallery to parse — use CAA only
     const blocks = [...doc.querySelectorAll('.artwork-cont')];
     if (!blocks.length) return null;
     return blocks.map((b, i) => {
       const ed = b.querySelector(`a[href*="/edit-${ART}/"]`);
-      const m = ed && ed.getAttribute('href').match(new RegExp(`/edit-${ART}/(\\d+)`));
+      const ed0 = ed && ed.getAttribute('href').match(new RegExp(`/edit-${ART}/(\\d+)`));
+      const m = ed0 || (anyId && [...b.querySelectorAll('a')].map(a => (a.getAttribute('href') || '').match(/\/(\d+)\.\w+$/)).find(Boolean));
       if (!m) return null;
       // each piece is its own <p> — parse types from the "Types:" <p> ONLY (the comment
       // is a separate <p>, so reading the whole block grabbed it, e.g. "Types: -test").
@@ -12099,12 +12101,35 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     return out;
   }
   const setParse = t => [...String(t || '').matchAll(/(?:(release-group|release)\/)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi)].map(m => [(m[1] || 'release').toLowerCase(), m[2].toLowerCase()]);
+  // a release whose archive listing is missing (archive.org lost its index.json) while MusicBrainz says it has art:
+  // the list from MusicBrainz's cover-art page, which reads its own database, in the archive's shape
+  async function setPageList(rid) {
+    const r = await mbnFetch(`${location.origin}/release/${rid}/cover-art`, {}, { label: 'release/' + rid + '/cover-art', log: (lv, m) => asLog[lv === 'warn' ? 'warn' : 'debug'](m) });
+    if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : '?'));
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    return (parsePageArt(doc, true) || []).filter(x => x.img).map(x => {
+      const types = englishTypes(x.types, null), th = sz => x.pdf ? x.img : x.img.replace(/(\/\d+)\.\w+$/, `$1-${sz}.jpg`);
+      return { id: x.id, image: x.img, types, comment: x.comment, front: types.includes('Front'), back: types.includes('Back'), approved: !x.pending,
+        thumbnails: { 250: th(250), 500: th(500), 1200: th(1200), small: th(250), large: th(500) } };
+    });
+  }
+  // the archive's listing, else (none there while MusicBrainz counts art) MusicBrainz's page
+  async function setList(r, init) {
+    const j = await mbnLog(`${CAA_ORIGIN}/release/${r.id}`, Object.assign({ headers: { Accept: 'application/json' } }, init), { entity: 'release' }).then(x => x.ok ? x.json() : null).catch(() => null);
+    if (j && j.images && j.images.length) return j.images;
+    const n = r._n || (r.images || []).length;   // read again after a commit: the count is gone, the images read before say it
+    if (!(n > 0)) return (j && j.images) || [];
+    asLog.info(`Release set: the archive has no listing of ${r.id} though MusicBrainz counts ${n} image${n === 1 ? '' : 's'}: reading MusicBrainz's cover-art page`);
+    const ims = await setPageList(r.id);
+    asLog.debug(`Release set: ${ims.length} image${ims.length === 1 ? '' : 's'} of ${r.id} from MusicBrainz's page`);
+    return ims;
+  }
   // each release with art: its listing, 4 at a time
   async function setImages(rels, tick) {
     const want = rels.filter(r => r._n > 0); let i = 0, n = 0;
     const one = async () => {
       for (let r; (await setHold(), r = want[i++]);) {
-        try { const j = await mbnLog(`${CAA_ORIGIN}/release/${r.id}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20000) }, { entity: 'release' }).then(x => x.ok ? x.json() : null); r.images = (j && j.images) || []; }
+        try { r.images = await setList(r, { signal: AbortSignal.timeout(20000) }); }
         catch (e) { asLog.debug(`Release set: the art of ${r.id} not read: ${(e && e.message) || e}`); }
         n++; if (tick) tick(n, want.length);
       }
@@ -12204,7 +12229,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     if (!own && !ex) return;
     const again = async () => {
       const r = own ? SET.d.releases.find(y => y.id === x.release) : ex; if (!r) return;
-      try { const j = await mbnLog(`${CAA_ORIGIN}/release/${r.id}`, { headers: { Accept: 'application/json' }, cache: 'no-store' }, { entity: 'release' }).then(y => y.ok ? y.json() : null); r.images = (j && j.images) || []; }
+      try { r.images = await setList(r, { cache: 'no-store' }); }
       catch (err) { r.images = r.images || []; }
       if (own) setSend(SET.d); else if (GV.d) { setSend(Object.assign({}, GV.d)); }
     };
