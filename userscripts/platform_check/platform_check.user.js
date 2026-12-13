@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.13.003539
+// @version      2026.12.13.013236
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -3356,7 +3356,7 @@ function mbuLog(o) {
 
     // ── history (#705) ──
     var H = o.history || null, hp = H && (H.prefix || ((o.key || 'mbu') + ':session:'));
-    var ID_RE = /^\d{14}-\d+$/, sid = '', kept = false, sname = '', savedName = '', seq = 0, pTimer = 0, lastSaved = '';
+    var ID_RE = /^\d{14}-\d+$/, sid = '', kept = false, sname = '', snameAuto = false, savedName = '', seq = 0, pTimer = 0, lastSaved = '';
     var store = H && (H.store || mbuLogStore(hp));   // #1168: IndexedDB
     var keepN = function () { return 10; };   // #811: the last 10 sessions, not configurable
     var newId = function () { return new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + (++seq); };
@@ -3415,15 +3415,24 @@ function mbuLog(o) {
             if (payload === lastSaved) return;
             lastSaved = payload;
             store.set(hp + sid, payload);
+            if (snameAuto) { var t = pageName(); if (t) sname = t; }
             if (sname && savedName !== sname) { store.set(hp + sid + ':name', sname); savedName = sname; }
         } catch (e) { /* not stored */ }
     }
     var persist = function () { if (H && kept && !pTimer) pTimer = setTimeout(flush, 100); };
+    // the page's name for a session (H.auto): its title, never MusicBrainz's browser check ("Verifying your browser"),
+    // which can be the title while the session starts; a name taken from the page follows the title as it changes
+    function pageName() {
+        try {
+            var t = String(document.title || '').split(' - MusicBrainz')[0].trim();
+            return /verifying your browser|checking your browser|just a moment/i.test(t) ? '' : t;
+        } catch (e) { return ''; }
+    }
     function keepNow() {
         if (!H || !sid || kept) return;
         kept = true;
         // H.auto (#890): a kept session the script didn't name is named after the page
-        if (H.auto && !sname) { try { var t = String(document.title || '').split(' - MusicBrainz')[0].trim(); if (t) sname = t; } catch (e) { /* no title */ } }
+        if (H.auto && !sname) { snameAuto = true; sname = pageName(); }
         store.set(hp + 'current', sid); flush(); prune(); views.forEach(function (v) { v.sessions(); });
     }
     function forget(id) { if (H && id) { store.del(hp + id); store.del(hp + id + ':name'); delete names[id]; } }
@@ -3443,7 +3452,7 @@ function mbuLog(o) {
     };
     function startSession() {
         flush();
-        sid = newId(); kept = false; sname = ''; savedName = ''; lastSaved = '';
+        sid = newId(); kept = false; sname = ''; snameAuto = false; savedName = ''; lastSaved = '';
         reset();
     }
     function resume(id) {
@@ -3451,7 +3460,7 @@ function mbuLog(o) {
         if (!entries) return false;
         flush();
         reset();
-        sid = id; kept = true; sname = savedName = store.get(hp + id + ':name') || '';
+        sid = id; kept = true; snameAuto = false; sname = savedName = store.get(hp + id + ':name') || '';
         lastSaved = store.get(hp + id) || '';
         store.set(hp + 'current', sid);
         entries.forEach(function (e) { push(e); });
@@ -3854,7 +3863,7 @@ function mbuLog(o) {
         session: function () { if (H) startSession(); return sid; },
         resume: function (id) { return H ? resume(id) : false; },
         keep: keepNow,
-        name: function (text) { if (H && text && !sname) { sname = String(text); if (kept) store.set(hp + sid + ':name', sname); } },
+        name: function (text) { if (H && text && (!sname || snameAuto)) { sname = String(text); snameAuto = false; if (kept) store.set(hp + sid + ':name', sname); } },
         sessionId: function () { return sid; },
         last: function () { return H ? store.get(hp + 'current') : null; },
         isKept: function () { return kept; },

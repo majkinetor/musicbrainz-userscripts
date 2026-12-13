@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.13.003539
+// @version      2026.12.13.013234
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -6871,7 +6871,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
 
       // ── history (#705) ──
       var H = o.history || null, hp = H && (H.prefix || ((o.key || 'mbu') + ':session:'));
-      var ID_RE = /^\d{14}-\d+$/, sid = '', kept = false, sname = '', savedName = '', seq = 0, pTimer = 0, lastSaved = '';
+      var ID_RE = /^\d{14}-\d+$/, sid = '', kept = false, sname = '', snameAuto = false, savedName = '', seq = 0, pTimer = 0, lastSaved = '';
       var store = H && (H.store || mbuLogStore(hp));   // #1168: IndexedDB
       var keepN = function () { return 10; };   // #811: the last 10 sessions, not configurable
       var newId = function () { return new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14) + '-' + (++seq); };
@@ -6930,15 +6930,24 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
               if (payload === lastSaved) return;
               lastSaved = payload;
               store.set(hp + sid, payload);
+              if (snameAuto) { var t = pageName(); if (t) sname = t; }
               if (sname && savedName !== sname) { store.set(hp + sid + ':name', sname); savedName = sname; }
           } catch (e) { /* not stored */ }
       }
       var persist = function () { if (H && kept && !pTimer) pTimer = setTimeout(flush, 100); };
+      // the page's name for a session (H.auto): its title, never MusicBrainz's browser check ("Verifying your browser"),
+      // which can be the title while the session starts; a name taken from the page follows the title as it changes
+      function pageName() {
+          try {
+              var t = String(document.title || '').split(' - MusicBrainz')[0].trim();
+              return /verifying your browser|checking your browser|just a moment/i.test(t) ? '' : t;
+          } catch (e) { return ''; }
+      }
       function keepNow() {
           if (!H || !sid || kept) return;
           kept = true;
           // H.auto (#890): a kept session the script didn't name is named after the page
-          if (H.auto && !sname) { try { var t = String(document.title || '').split(' - MusicBrainz')[0].trim(); if (t) sname = t; } catch (e) { /* no title */ } }
+          if (H.auto && !sname) { snameAuto = true; sname = pageName(); }
           store.set(hp + 'current', sid); flush(); prune(); views.forEach(function (v) { v.sessions(); });
       }
       function forget(id) { if (H && id) { store.del(hp + id); store.del(hp + id + ':name'); delete names[id]; } }
@@ -6958,7 +6967,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
       };
       function startSession() {
           flush();
-          sid = newId(); kept = false; sname = ''; savedName = ''; lastSaved = '';
+          sid = newId(); kept = false; sname = ''; snameAuto = false; savedName = ''; lastSaved = '';
           reset();
       }
       function resume(id) {
@@ -6966,7 +6975,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
           if (!entries) return false;
           flush();
           reset();
-          sid = id; kept = true; sname = savedName = store.get(hp + id + ':name') || '';
+          sid = id; kept = true; snameAuto = false; sname = savedName = store.get(hp + id + ':name') || '';
           lastSaved = store.get(hp + id) || '';
           store.set(hp + 'current', sid);
           entries.forEach(function (e) { push(e); });
@@ -7369,7 +7378,7 @@ const colW = (k, d) => (k !== 'act' && SETTINGS.colWidths && SETTINGS.colWidths[
           session: function () { if (H) startSession(); return sid; },
           resume: function (id) { return H ? resume(id) : false; },
           keep: keepNow,
-          name: function (text) { if (H && text && !sname) { sname = String(text); if (kept) store.set(hp + sid + ':name', sname); } },
+          name: function (text) { if (H && text && (!sname || snameAuto)) { sname = String(text); snameAuto = false; if (kept) store.set(hp + sid + ':name', sname); } },
           sessionId: function () { return sid; },
           last: function () { return H ? store.get(hp + 'current') : null; },
           isKept: function () { return kept; },
