@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mammoth
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.13.020936
+// @version      2026.12.13.021749
 // @description  Edit-note memory for MusicBrainz: auto-remembers your last edit notes and lets you save reusable ones, recalling them from a compact panel beside the edit-note field on every edit form. A nicer replacement for Elephant Editor.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGcgZmlsbD0iIzdhNGExZiI+PHBhdGggZD0iTTIxIDE5QzIxIDEyLjUgMTcuNSA4LjUgMTEuNSA4LjVDNyA4LjUgNC4yIDExLjIgNC4yIDE1TDQuMiAxOVoiLz48Y2lyY2xlIGN4PSI3LjYiIGN5PSIxMC42IiByPSI1Ii8+PHJlY3QgeD0iNyIgeT0iMTYuNSIgd2lkdGg9IjIuOCIgaGVpZ2h0PSI1LjIiIHJ4PSIxLjMiLz48cmVjdCB4PSIxNSIgeT0iMTYuNSIgd2lkdGg9IjIuOCIgaGVpZ2h0PSI1LjIiIHJ4PSIxLjMiLz48L2c+PHBhdGggZD0iTTMuMSAxMS4yQzEuNiAxMy42IDIgMTYuNiAzLjcgMTguMUM0LjYgMTguOSA1LjkgMTguNiA2LjEgMTcuNUM2LjMgMTYuNSA1LjcgMTUuOCA1LjMgMTUuMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2E0YTFmIiBzdHJva2Utd2lkdGg9IjIuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTUuMiAxNS4yQzQuMSAxNi42IDQuMyAxOC4yIDUuNiAxOC45IiBmaWxsPSJub25lIiBzdHJva2U9IiNlZmU3ZDIiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4NCg==
@@ -1145,6 +1145,76 @@
           };
       }
   }
+  // A frame shown inside a page with launchers of its own (Event Horizon's relationship editor): the frame's dock
+  // launchers join the page's stack. Each gets a stand-in in the page, which shows its icon and count and passes a click,
+  // a right-click and the pointer's hover to it. The frame's own stays where it is, unseen, so what it opens is placed
+  // beside the stand-in. A launcher the page has itself (Fusion runs in both) is only hidden in the frame.
+  var MBU_STAND_ATTRS = ['data-mb-corner', 'data-mb-corner-order', 'data-mb-corner-label', 'data-mb-corner-status', 'data-mb-corner-paths', 'data-mb-corner-dock', 'data-mbu-busy'];
+  function mbuCornerHandOff(fe) {
+      var pd = fe.ownerDocument, ph = pd.documentElement, pw = pd.defaultView, html = document.documentElement;
+      var tok = html.getAttribute('data-mbu-frame-tok');
+      if (!tok) {
+          tok = Math.random().toString(36).slice(2, 10);
+          html.setAttribute('data-mbu-frame-tok', tok);
+          var css = document.createElement('style');
+          css.textContent = '[data-mbu-framed]{visibility:hidden!important;pointer-events:none!important}';
+          html.appendChild(css);
+          // the frame goes (a submit, another page): its stand-ins go with it
+          window.addEventListener('pagehide', function () {
+              try { Array.prototype.forEach.call(pd.querySelectorAll('[data-mbu-stand="' + tok + '"]'), function (n) { n.remove(); }); mbuStandKick(pw); } catch (e) { /* the page is gone too */ }
+          });
+      }
+      var fr = fe.getBoundingClientRect();
+      var on = fr.width > 0 && fr.height > 0 && (ph.hasAttribute('data-mbu-dock') || !!pd.querySelector('[data-mb-corner="br"]:not([data-mbu-stand])'));
+      var keep = {}, framed = [], changed = false;
+      if (on) Array.prototype.forEach.call(document.querySelectorAll('[data-mb-corner="br"]'), function (el) {
+          if (!el.id || el.id === 'mbu-dock' || el.hidden || el.style.display === 'none') return;
+          var own = pd.getElementById(el.id);
+          if (own && !own.hasAttribute('data-mbu-stand')) { framed.push(el); return; }   // the page shows its own
+          if (!el.classList.contains('mbu-dock-item')) return;   // a script's own launcher: its look is the frame's CSS, so it stays there
+          framed.push(el);
+          var sid = 'mbu-stand-' + el.id;
+          keep[sid] = true;
+          if (!pd.getElementById(sid)) { mbuStandIn(el, pd, sid, tok); changed = true; }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-mbu-framed]'), function (el) { if (framed.indexOf(el) < 0) el.removeAttribute('data-mbu-framed'); });
+      framed.forEach(function (el) { if (!el.hasAttribute('data-mbu-framed')) el.setAttribute('data-mbu-framed', ''); });
+      Array.prototype.forEach.call(pd.querySelectorAll('[data-mbu-stand="' + tok + '"]'), function (n) { if (!keep[n.id]) { n.remove(); changed = true; } });
+      if (changed) mbuStandKick(pw);
+  }
+  // the page's own copy restacks on its window's resize: a stand-in come or gone, or moved in or out of the dock
+  function mbuStandKick(pw) {
+      if (pw.mbuStandKickT) return;
+      pw.mbuStandKickT = pw.requestAnimationFrame(function () { pw.mbuStandKickT = 0; try { pw.dispatchEvent(new pw.Event('resize')); } catch (e) { /* gone */ } });
+  }
+  function mbuStandIn(el, pd, sid, tok) {
+      var s = pd.createElement('button'), pw = pd.defaultView;
+      s.type = 'button'; s.id = sid; s.setAttribute('data-mbu-stand', tok);
+      var sync = function () {
+          if (!el.isConnected) { s.remove(); mbuStandKick(pw); return; }
+          var moved = false;
+          if (s.className !== el.className) s.className = el.className;
+          MBU_STAND_ATTRS.forEach(function (a) {
+              var v = el.getAttribute(a);
+              if (v === s.getAttribute(a)) return;
+              if (v == null) s.removeAttribute(a); else s.setAttribute(a, v);
+              if (a !== 'data-mb-corner-status' && a !== 'data-mbu-busy') moved = true;
+          });
+          ['--mbu-di', '--mbu-di-p'].forEach(function (k) { var v = el.style.getPropertyValue(k); if (s.style.getPropertyValue(k) !== v) s.style.setProperty(k, v); });
+          if (s.innerHTML !== el.innerHTML) s.innerHTML = el.innerHTML;
+          if (moved) mbuStandKick(pw);
+      };
+      sync();
+      new MutationObserver(sync).observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
+      var gone = function () { if (el.isConnected) return false; s.remove(); mbuStandKick(pw); return true; };
+      s.addEventListener('click', function (e) { e.preventDefault(); if (!gone()) el.click(); });
+      s.addEventListener('contextmenu', function (e) { e.preventDefault(); if (!gone()) el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
+      // its card: shown by the frame's tooltip, beside the stand-in
+      s.addEventListener('mouseenter', function () { if (!gone()) el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); });
+      s.addEventListener('mouseleave', function () { if (el.isConnected) el.dispatchEvent(new MouseEvent('mouseout', { bubbles: true })); });
+      pd.documentElement.appendChild(s);   // outside the body, as mbuDockItem's
+      return s;
+  }
   function mbRestackCorner(corner) {
       var html = document.documentElement;
       var q = html.getAttribute('data-mbu-restack');
@@ -1246,6 +1316,7 @@
               var follow = function () { ['br', 'bl', 'tr', 'tl'].forEach(function (c) { if (document.querySelector('[data-mb-corner="' + c + '"]')) mbRestackCorner(c); }); };
               try { var pw = fe.ownerDocument.defaultView; pw.addEventListener('scroll', follow, { passive: true }); pw.addEventListener('resize', follow); } catch (e) { /* no parent window */ }
           }
+          if (corner === 'br') { try { mbuCornerHandOff(fe); } catch (e) { /* the outer page is out of reach */ } }
       }
       // launchers share one centre line across the flow: a 34px one beside the 40px dock button sat
       // flush to the edge instead, off centre by half the difference, times the corner's size
@@ -2707,13 +2778,18 @@
       if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
       t.style.left = '0px'; t.style.top = '0px';
       var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
+      // in a frame as tall as its page (Event Horizon's relationship editor) the window runs past the screen:
+      // the tip keeps to the frame's part on screen. vx/vy: that part's left and top edges, vw/vh its right and bottom
+      var vx = 0, vy = 0, fe = null;
+      try { fe = window.frameElement; } catch (e) { /* cross-origin parent */ }
+      if (fe && typeof mbuVisibleRect === 'function') { var vr = mbuVisibleRect(); vx = vr.left; vy = vr.top; vw = vr.left + vr.width; vh = vr.top + vr.height; }   // eslint-disable-line no-undef -- only the ST-UI block has it
       t.classList.remove('mbu-tip-l', 'mbu-tip-r');
       // beside it, for an element whose own popup opens above or below (a volume slider): the other side when one has no room, else above or below
       if (place === 'left' || place === 'right') {
-          var fitL = r.left - gap - w >= m, fitR = r.right + gap + w <= vw - m;
+          var fitL = r.left - gap - w >= vx + m, fitR = r.right + gap + w <= vw - m;
           var side = place === 'left' ? (fitL ? 'l' : fitR ? 'r' : '') : (fitR ? 'r' : fitL ? 'l' : '');
           if (side) {
-              var cy = r.top + r.height / 2, y = Math.max(m, Math.min(vh - h - m, Math.round(cy - h / 2)));
+              var cy = r.top + r.height / 2, y = Math.max(vy + m, Math.min(vh - h - m, Math.round(cy - h / 2)));
               t.style.left = Math.round(side === 'l' ? r.left - gap - w : r.right + gap) + 'px';
               t.style.top = y + 'px';
               t.style.setProperty('--mbu-tip-ay', Math.max(12, Math.min(h - 12, Math.round(cy - y))) + 'px');
@@ -2723,15 +2799,15 @@
           }
       }
       var below = place !== 'above';
-      if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= m) below = false;
-      else if (!below && r.top - gap - h < m && r.bottom + gap + h <= vh - m) below = true;
+      if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= vy + m) below = false;
+      else if (!below && r.top - gap - h < vy + m && r.bottom + gap + h <= vh - m) below = true;
       var top = below ? r.bottom + gap : r.top - gap - h;
       // a wide element (a row, a long field): the arrow points where the pointer is
       var cx = r.left + r.width / 2;
       if (r.width > 220 && _mbuTip.mx >= r.left && _mbuTip.mx <= r.right) cx = _mbuTip.mx;
-      var left = Math.max(m, Math.min(vw - w - m, Math.round(cx - w / 2)));
+      var left = Math.max(vx + m, Math.min(vw - w - m, Math.round(cx - w / 2)));
       t.style.left = left + 'px';
-      t.style.top = Math.max(m, Math.round(top)) + 'px';
+      t.style.top = Math.max(vy + m, Math.round(top)) + 'px';
       t.style.setProperty('--mbu-tip-ax', Math.max(12, Math.min(w - 12, Math.round(cx - left))) + 'px');
       t.classList.toggle('mbu-tip-up', !below);
   }

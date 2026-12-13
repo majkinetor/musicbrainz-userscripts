@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         First Contact
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.13.020936
+// @version      2026.12.13.021748
 // @description  Import a release into MusicBrainz from the platform's album page with one click: the release editor opens with the title, tracklist, artists, date, label, barcode and link filled in. Each artist's platform link is handed to Apollo Editor for matching. A second button sends the album to Harmony instead. By default the album page is also saved on the Internet Archive (it sends each imported URL to archive.org; off in the settings), and the edit note links the snapshot. Platforms: Deezer, Bandcamp, Discogs, Apple Music, Tidal, Qobuz, Beatport, Spotify, YouTube Music, Volumo, HDtracks, SoundCloud, Amazon Music, Amazon (CDs, vinyl and MP3 albums in its store), Audiomack, 7digital, Ototoy, mora, Melon, Bugs, Internet Archive (audio items), Presto Music, Juno Records (vinyl, CDs and cassettes), RateYourMusic, Album of the Year, VGMdb, Juchify.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GaXJzdCBDb250YWN0PC90aXRsZT4KPGxpbmVhckdyYWRpZW50IGlkPSJmYy1kIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmFlNmZkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzhiZGY4Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9ImZjLWIiIGN4PSIuMzUiIGN5PSIuMyIgcj0iLjgiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjdjYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2Y2YzQzMSIvPjwvcmFkaWFsR3JhZGllbnQ+PHBhdGggZD0iTTUwIDQyIEw3OCA0MiBMMTA0IDExMiBMMjQgMTEyIFoiIGZpbGw9IiNmNmM0MzEiIG9wYWNpdHk9Ii45Ii8+PHBhdGggZD0iTTU2IDQyIEw3MiA0MiBMODggMTEyIEw0MCAxMTIgWiIgZmlsbD0iI2ZkZTY4YSIgb3BhY2l0eT0iLjciLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSIxMTQiIHJ4PSI0MiIgcnk9IjgiIGZpbGw9IiMxZTIzNDYiIHN0cm9rZT0iI2M5Y2RmMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGVsbGlwc2UgY3g9IjY0IiBjeT0iMTEzIiByeD0iMjYiIHJ5PSI0LjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y2YzQzMSIgc3Ryb2tlLXdpZHRoPSIyLjQiLz48cGF0aCBkPSJNNDIgMjggQTIyIDE4IDAgMCAxIDg2IDI4IFoiIGZpbGw9InVybCgjZmMtZCkiIHN0cm9rZT0iI2M5Y2RmMiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTUwLjM2IDE5LjkgQTE1LjM5OTk5OTk5OTk5OTk5OSAxMy41IDAgMCAxIDYxLjggMTEuOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOSIvPjxlbGxpcHNlIGN4PSI2NCIgY3k9IjMyIiByeD0iNTYiIHJ5PSIxMiIgZmlsbD0iIzFlMjM0NiIgc3Ryb2tlPSIjYzljZGYyIiBzdHJva2Utd2lkdGg9IjMiLz48ZWxsaXBzZSBjeD0iNjQiIGN5PSI0MCIgcng9IjIyIiByeT0iNiIgZmlsbD0idXJsKCNmYy1iKSIgc3Ryb2tlPSIjYzljZGYyIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxjaXJjbGUgY3g9IjIyIiBjeT0iMzEiIHI9IjQiIGZpbGw9IiNmNmM0MzEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMxIiByPSI0IiBmaWxsPSIjZjZjNDMxIi8+PGNpcmNsZSBjeD0iODgiIGN5PSIzMSIgcj0iNCIgZmlsbD0iI2Y2YzQzMSIvPjxjaXJjbGUgY3g9IjEwNiIgY3k9IjMxIiByPSI0IiBmaWxsPSIjZjZjNDMxIi8+PHBhdGggZD0iTTY0IDU4IEw4NCA2OS41IEw4NCA5Mi41IEw2NCAxMDQgTDQ0IDkyLjUgTDQ0IDY5LjUgWiIgZmlsbD0iIzdiNGZkNiIvPjxwYXRoIGQ9Ik02NCA1OCBMODQgNjkuNSBMNjQgODEgTDQ0IDY5LjUgWiIgZmlsbD0iIzliNzJlYSIvPjxwYXRoIGQ9Ik02MCA3MiBMNzQgNjkgTDc0IDg5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTYwIDcyIEw2MCA5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMuNCIvPjxlbGxpcHNlIGN4PSI1NiIgY3k9IjkyIiByeD0iNC42IiByeT0iMy42IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iODkiIHJ4PSI0LjYiIHJ5PSIzLjYiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==
@@ -6748,6 +6748,76 @@ function mbuPeekMove(el, dx, dy) {
         };
     }
 }
+// A frame shown inside a page with launchers of its own (Event Horizon's relationship editor): the frame's dock
+// launchers join the page's stack. Each gets a stand-in in the page, which shows its icon and count and passes a click,
+// a right-click and the pointer's hover to it. The frame's own stays where it is, unseen, so what it opens is placed
+// beside the stand-in. A launcher the page has itself (Fusion runs in both) is only hidden in the frame.
+var MBU_STAND_ATTRS = ['data-mb-corner', 'data-mb-corner-order', 'data-mb-corner-label', 'data-mb-corner-status', 'data-mb-corner-paths', 'data-mb-corner-dock', 'data-mbu-busy'];
+function mbuCornerHandOff(fe) {
+    var pd = fe.ownerDocument, ph = pd.documentElement, pw = pd.defaultView, html = document.documentElement;
+    var tok = html.getAttribute('data-mbu-frame-tok');
+    if (!tok) {
+        tok = Math.random().toString(36).slice(2, 10);
+        html.setAttribute('data-mbu-frame-tok', tok);
+        var css = document.createElement('style');
+        css.textContent = '[data-mbu-framed]{visibility:hidden!important;pointer-events:none!important}';
+        html.appendChild(css);
+        // the frame goes (a submit, another page): its stand-ins go with it
+        window.addEventListener('pagehide', function () {
+            try { Array.prototype.forEach.call(pd.querySelectorAll('[data-mbu-stand="' + tok + '"]'), function (n) { n.remove(); }); mbuStandKick(pw); } catch (e) { /* the page is gone too */ }
+        });
+    }
+    var fr = fe.getBoundingClientRect();
+    var on = fr.width > 0 && fr.height > 0 && (ph.hasAttribute('data-mbu-dock') || !!pd.querySelector('[data-mb-corner="br"]:not([data-mbu-stand])'));
+    var keep = {}, framed = [], changed = false;
+    if (on) Array.prototype.forEach.call(document.querySelectorAll('[data-mb-corner="br"]'), function (el) {
+        if (!el.id || el.id === 'mbu-dock' || el.hidden || el.style.display === 'none') return;
+        var own = pd.getElementById(el.id);
+        if (own && !own.hasAttribute('data-mbu-stand')) { framed.push(el); return; }   // the page shows its own
+        if (!el.classList.contains('mbu-dock-item')) return;   // a script's own launcher: its look is the frame's CSS, so it stays there
+        framed.push(el);
+        var sid = 'mbu-stand-' + el.id;
+        keep[sid] = true;
+        if (!pd.getElementById(sid)) { mbuStandIn(el, pd, sid, tok); changed = true; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mbu-framed]'), function (el) { if (framed.indexOf(el) < 0) el.removeAttribute('data-mbu-framed'); });
+    framed.forEach(function (el) { if (!el.hasAttribute('data-mbu-framed')) el.setAttribute('data-mbu-framed', ''); });
+    Array.prototype.forEach.call(pd.querySelectorAll('[data-mbu-stand="' + tok + '"]'), function (n) { if (!keep[n.id]) { n.remove(); changed = true; } });
+    if (changed) mbuStandKick(pw);
+}
+// the page's own copy restacks on its window's resize: a stand-in come or gone, or moved in or out of the dock
+function mbuStandKick(pw) {
+    if (pw.mbuStandKickT) return;
+    pw.mbuStandKickT = pw.requestAnimationFrame(function () { pw.mbuStandKickT = 0; try { pw.dispatchEvent(new pw.Event('resize')); } catch (e) { /* gone */ } });
+}
+function mbuStandIn(el, pd, sid, tok) {
+    var s = pd.createElement('button'), pw = pd.defaultView;
+    s.type = 'button'; s.id = sid; s.setAttribute('data-mbu-stand', tok);
+    var sync = function () {
+        if (!el.isConnected) { s.remove(); mbuStandKick(pw); return; }
+        var moved = false;
+        if (s.className !== el.className) s.className = el.className;
+        MBU_STAND_ATTRS.forEach(function (a) {
+            var v = el.getAttribute(a);
+            if (v === s.getAttribute(a)) return;
+            if (v == null) s.removeAttribute(a); else s.setAttribute(a, v);
+            if (a !== 'data-mb-corner-status' && a !== 'data-mbu-busy') moved = true;
+        });
+        ['--mbu-di', '--mbu-di-p'].forEach(function (k) { var v = el.style.getPropertyValue(k); if (s.style.getPropertyValue(k) !== v) s.style.setProperty(k, v); });
+        if (s.innerHTML !== el.innerHTML) s.innerHTML = el.innerHTML;
+        if (moved) mbuStandKick(pw);
+    };
+    sync();
+    new MutationObserver(sync).observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
+    var gone = function () { if (el.isConnected) return false; s.remove(); mbuStandKick(pw); return true; };
+    s.addEventListener('click', function (e) { e.preventDefault(); if (!gone()) el.click(); });
+    s.addEventListener('contextmenu', function (e) { e.preventDefault(); if (!gone()) el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
+    // its card: shown by the frame's tooltip, beside the stand-in
+    s.addEventListener('mouseenter', function () { if (!gone()) el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); });
+    s.addEventListener('mouseleave', function () { if (el.isConnected) el.dispatchEvent(new MouseEvent('mouseout', { bubbles: true })); });
+    pd.documentElement.appendChild(s);   // outside the body, as mbuDockItem's
+    return s;
+}
 function mbRestackCorner(corner) {
     var html = document.documentElement;
     var q = html.getAttribute('data-mbu-restack');
@@ -6849,6 +6919,7 @@ function mbRestackCornerNow(corner) {
             var follow = function () { ['br', 'bl', 'tr', 'tl'].forEach(function (c) { if (document.querySelector('[data-mb-corner="' + c + '"]')) mbRestackCorner(c); }); };
             try { var pw = fe.ownerDocument.defaultView; pw.addEventListener('scroll', follow, { passive: true }); pw.addEventListener('resize', follow); } catch (e) { /* no parent window */ }
         }
+        if (corner === 'br') { try { mbuCornerHandOff(fe); } catch (e) { /* the outer page is out of reach */ } }
     }
     // launchers share one centre line across the flow: a 34px one beside the 40px dock button sat
     // flush to the edge instead, off centre by half the difference, times the corner's size
@@ -8310,13 +8381,18 @@ function mbuTipPlace(t, a, place) {
     if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
     t.style.left = '0px'; t.style.top = '0px';
     var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
+    // in a frame as tall as its page (Event Horizon's relationship editor) the window runs past the screen:
+    // the tip keeps to the frame's part on screen. vx/vy: that part's left and top edges, vw/vh its right and bottom
+    var vx = 0, vy = 0, fe = null;
+    try { fe = window.frameElement; } catch (e) { /* cross-origin parent */ }
+    if (fe && typeof mbuVisibleRect === 'function') { var vr = mbuVisibleRect(); vx = vr.left; vy = vr.top; vw = vr.left + vr.width; vh = vr.top + vr.height; }   // eslint-disable-line no-undef -- only the ST-UI block has it
     t.classList.remove('mbu-tip-l', 'mbu-tip-r');
     // beside it, for an element whose own popup opens above or below (a volume slider): the other side when one has no room, else above or below
     if (place === 'left' || place === 'right') {
-        var fitL = r.left - gap - w >= m, fitR = r.right + gap + w <= vw - m;
+        var fitL = r.left - gap - w >= vx + m, fitR = r.right + gap + w <= vw - m;
         var side = place === 'left' ? (fitL ? 'l' : fitR ? 'r' : '') : (fitR ? 'r' : fitL ? 'l' : '');
         if (side) {
-            var cy = r.top + r.height / 2, y = Math.max(m, Math.min(vh - h - m, Math.round(cy - h / 2)));
+            var cy = r.top + r.height / 2, y = Math.max(vy + m, Math.min(vh - h - m, Math.round(cy - h / 2)));
             t.style.left = Math.round(side === 'l' ? r.left - gap - w : r.right + gap) + 'px';
             t.style.top = y + 'px';
             t.style.setProperty('--mbu-tip-ay', Math.max(12, Math.min(h - 12, Math.round(cy - y))) + 'px');
@@ -8326,15 +8402,15 @@ function mbuTipPlace(t, a, place) {
         }
     }
     var below = place !== 'above';
-    if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= m) below = false;
-    else if (!below && r.top - gap - h < m && r.bottom + gap + h <= vh - m) below = true;
+    if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= vy + m) below = false;
+    else if (!below && r.top - gap - h < vy + m && r.bottom + gap + h <= vh - m) below = true;
     var top = below ? r.bottom + gap : r.top - gap - h;
     // a wide element (a row, a long field): the arrow points where the pointer is
     var cx = r.left + r.width / 2;
     if (r.width > 220 && _mbuTip.mx >= r.left && _mbuTip.mx <= r.right) cx = _mbuTip.mx;
-    var left = Math.max(m, Math.min(vw - w - m, Math.round(cx - w / 2)));
+    var left = Math.max(vx + m, Math.min(vw - w - m, Math.round(cx - w / 2)));
     t.style.left = left + 'px';
-    t.style.top = Math.max(m, Math.round(top)) + 'px';
+    t.style.top = Math.max(vy + m, Math.round(top)) + 'px';
     t.style.setProperty('--mbu-tip-ax', Math.max(12, Math.min(w - 12, Math.round(cx - left))) + 'px');
     t.classList.toggle('mbu-tip-up', !below);
 }

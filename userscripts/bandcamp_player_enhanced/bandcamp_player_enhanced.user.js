@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bandcamp Player Enhanced
 // @namespace    http://violentmonkey.net/
-// @version      2026.12.01
+// @version      2026.12.13.021819
 // @description  Custom sticky 2-row player. Space=play/pause, Shift+Space=scroll, Up/Down=prev/next, Shift+Up/Down=volume, Left/Right=seek 5s (Shift=30s). P=preview mode.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPkJhbmRjYW1wIFBsYXllciBFbmhhbmNlZDwvdGl0bGU+CiAgPGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFkYTBjMyIgc3Ryb2tlLXdpZHRoPSI3Ii8+CiAgPHBvbHlnb24gcG9pbnRzPSI0OCwzOCA5Niw2NCA0OCw5MCIgZmlsbD0iIzFkYTBjMyIvPgo8L3N2Zz4K
@@ -311,13 +311,18 @@
         if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
         t.style.left = '0px'; t.style.top = '0px';
         var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
+        // in a frame as tall as its page (Event Horizon's relationship editor) the window runs past the screen:
+        // the tip keeps to the frame's part on screen. vx/vy: that part's left and top edges, vw/vh its right and bottom
+        var vx = 0, vy = 0, fe = null;
+        try { fe = window.frameElement; } catch (e) { /* cross-origin parent */ }
+        if (fe && typeof mbuVisibleRect === 'function') { var vr = mbuVisibleRect(); vx = vr.left; vy = vr.top; vw = vr.left + vr.width; vh = vr.top + vr.height; }   // eslint-disable-line no-undef -- only the ST-UI block has it
         t.classList.remove('mbu-tip-l', 'mbu-tip-r');
         // beside it, for an element whose own popup opens above or below (a volume slider): the other side when one has no room, else above or below
         if (place === 'left' || place === 'right') {
-            var fitL = r.left - gap - w >= m, fitR = r.right + gap + w <= vw - m;
+            var fitL = r.left - gap - w >= vx + m, fitR = r.right + gap + w <= vw - m;
             var side = place === 'left' ? (fitL ? 'l' : fitR ? 'r' : '') : (fitR ? 'r' : fitL ? 'l' : '');
             if (side) {
-                var cy = r.top + r.height / 2, y = Math.max(m, Math.min(vh - h - m, Math.round(cy - h / 2)));
+                var cy = r.top + r.height / 2, y = Math.max(vy + m, Math.min(vh - h - m, Math.round(cy - h / 2)));
                 t.style.left = Math.round(side === 'l' ? r.left - gap - w : r.right + gap) + 'px';
                 t.style.top = y + 'px';
                 t.style.setProperty('--mbu-tip-ay', Math.max(12, Math.min(h - 12, Math.round(cy - y))) + 'px');
@@ -327,15 +332,15 @@
             }
         }
         var below = place !== 'above';
-        if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= m) below = false;
-        else if (!below && r.top - gap - h < m && r.bottom + gap + h <= vh - m) below = true;
+        if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= vy + m) below = false;
+        else if (!below && r.top - gap - h < vy + m && r.bottom + gap + h <= vh - m) below = true;
         var top = below ? r.bottom + gap : r.top - gap - h;
         // a wide element (a row, a long field): the arrow points where the pointer is
         var cx = r.left + r.width / 2;
         if (r.width > 220 && _mbuTip.mx >= r.left && _mbuTip.mx <= r.right) cx = _mbuTip.mx;
-        var left = Math.max(m, Math.min(vw - w - m, Math.round(cx - w / 2)));
+        var left = Math.max(vx + m, Math.min(vw - w - m, Math.round(cx - w / 2)));
         t.style.left = left + 'px';
-        t.style.top = Math.max(m, Math.round(top)) + 'px';
+        t.style.top = Math.max(vy + m, Math.round(top)) + 'px';
         t.style.setProperty('--mbu-tip-ax', Math.max(12, Math.min(w - 12, Math.round(cx - left))) + 'px');
         t.classList.toggle('mbu-tip-up', !below);
     }

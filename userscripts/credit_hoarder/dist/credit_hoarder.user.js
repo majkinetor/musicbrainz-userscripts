@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Hoarder
 // @namespace    majkinetor
-// @version      2026.12.13.021027
+// @version      2026.12.13.021901
 // @description  Import per-track release credits from streaming/database providers (Discogs, Tidal, Qobuz, Deezer) into MusicBrainz relationships, with a review phase
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K
@@ -11639,6 +11639,121 @@ Its \u{1F517} chip adds the link.`;
         };
       }
     }
+    var MBU_STAND_ATTRS = ["data-mb-corner", "data-mb-corner-order", "data-mb-corner-label", "data-mb-corner-status", "data-mb-corner-paths", "data-mb-corner-dock", "data-mbu-busy"];
+    function mbuCornerHandOff(fe) {
+      var pd = fe.ownerDocument, ph = pd.documentElement, pw = pd.defaultView, html = document.documentElement;
+      var tok = html.getAttribute("data-mbu-frame-tok");
+      if (!tok) {
+        tok = Math.random().toString(36).slice(2, 10);
+        html.setAttribute("data-mbu-frame-tok", tok);
+        var css = document.createElement("style");
+        css.textContent = "[data-mbu-framed]{visibility:hidden!important;pointer-events:none!important}";
+        html.appendChild(css);
+        window.addEventListener("pagehide", function() {
+          try {
+            Array.prototype.forEach.call(pd.querySelectorAll('[data-mbu-stand="' + tok + '"]'), function(n) {
+              n.remove();
+            });
+            mbuStandKick(pw);
+          } catch (e) {
+          }
+        });
+      }
+      var fr = fe.getBoundingClientRect();
+      var on = fr.width > 0 && fr.height > 0 && (ph.hasAttribute("data-mbu-dock") || !!pd.querySelector('[data-mb-corner="br"]:not([data-mbu-stand])'));
+      var keep = {}, framed = [], changed = false;
+      if (on) Array.prototype.forEach.call(document.querySelectorAll('[data-mb-corner="br"]'), function(el) {
+        if (!el.id || el.id === "mbu-dock" || el.hidden || el.style.display === "none") return;
+        var own = pd.getElementById(el.id);
+        if (own && !own.hasAttribute("data-mbu-stand")) {
+          framed.push(el);
+          return;
+        }
+        if (!el.classList.contains("mbu-dock-item")) return;
+        framed.push(el);
+        var sid = "mbu-stand-" + el.id;
+        keep[sid] = true;
+        if (!pd.getElementById(sid)) {
+          mbuStandIn(el, pd, sid, tok);
+          changed = true;
+        }
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-mbu-framed]"), function(el) {
+        if (framed.indexOf(el) < 0) el.removeAttribute("data-mbu-framed");
+      });
+      framed.forEach(function(el) {
+        if (!el.hasAttribute("data-mbu-framed")) el.setAttribute("data-mbu-framed", "");
+      });
+      Array.prototype.forEach.call(pd.querySelectorAll('[data-mbu-stand="' + tok + '"]'), function(n) {
+        if (!keep[n.id]) {
+          n.remove();
+          changed = true;
+        }
+      });
+      if (changed) mbuStandKick(pw);
+    }
+    function mbuStandKick(pw) {
+      if (pw.mbuStandKickT) return;
+      pw.mbuStandKickT = pw.requestAnimationFrame(function() {
+        pw.mbuStandKickT = 0;
+        try {
+          pw.dispatchEvent(new pw.Event("resize"));
+        } catch (e) {
+        }
+      });
+    }
+    function mbuStandIn(el, pd, sid, tok) {
+      var s = pd.createElement("button"), pw = pd.defaultView;
+      s.type = "button";
+      s.id = sid;
+      s.setAttribute("data-mbu-stand", tok);
+      var sync = function() {
+        if (!el.isConnected) {
+          s.remove();
+          mbuStandKick(pw);
+          return;
+        }
+        var moved = false;
+        if (s.className !== el.className) s.className = el.className;
+        MBU_STAND_ATTRS.forEach(function(a) {
+          var v = el.getAttribute(a);
+          if (v === s.getAttribute(a)) return;
+          if (v == null) s.removeAttribute(a);
+          else s.setAttribute(a, v);
+          if (a !== "data-mb-corner-status" && a !== "data-mbu-busy") moved = true;
+        });
+        ["--mbu-di", "--mbu-di-p"].forEach(function(k) {
+          var v = el.style.getPropertyValue(k);
+          if (s.style.getPropertyValue(k) !== v) s.style.setProperty(k, v);
+        });
+        if (s.innerHTML !== el.innerHTML) s.innerHTML = el.innerHTML;
+        if (moved) mbuStandKick(pw);
+      };
+      sync();
+      new MutationObserver(sync).observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
+      var gone = function() {
+        if (el.isConnected) return false;
+        s.remove();
+        mbuStandKick(pw);
+        return true;
+      };
+      s.addEventListener("click", function(e) {
+        e.preventDefault();
+        if (!gone()) el.click();
+      });
+      s.addEventListener("contextmenu", function(e) {
+        e.preventDefault();
+        if (!gone()) el.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+      });
+      s.addEventListener("mouseenter", function() {
+        if (!gone()) el.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      });
+      s.addEventListener("mouseleave", function() {
+        if (el.isConnected) el.dispatchEvent(new MouseEvent("mouseout", { bubbles: true }));
+      });
+      pd.documentElement.appendChild(s);
+      return s;
+    }
     function mbRestackCorner(corner) {
       var html = document.documentElement;
       var q = html.getAttribute("data-mbu-restack");
@@ -11782,6 +11897,12 @@ Its \u{1F517} chip adds the link.`;
             var pw = fe.ownerDocument.defaultView;
             pw.addEventListener("scroll", follow, { passive: true });
             pw.addEventListener("resize", follow);
+          } catch (e) {
+          }
+        }
+        if (corner === "br") {
+          try {
+            mbuCornerHandOff(fe);
           } catch (e) {
           }
         }
@@ -13623,12 +13744,24 @@ Its \u{1F517} chip adds the link.`;
       t.style.left = "0px";
       t.style.top = "0px";
       var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
+      var vx = 0, vy = 0, fe = null;
+      try {
+        fe = window.frameElement;
+      } catch (e) {
+      }
+      if (fe && typeof mbuVisibleRect === "function") {
+        var vr = mbuVisibleRect();
+        vx = vr.left;
+        vy = vr.top;
+        vw = vr.left + vr.width;
+        vh = vr.top + vr.height;
+      }
       t.classList.remove("mbu-tip-l", "mbu-tip-r");
       if (place === "left" || place === "right") {
-        var fitL = r.left - gap - w >= m, fitR = r.right + gap + w <= vw - m;
+        var fitL = r.left - gap - w >= vx + m, fitR = r.right + gap + w <= vw - m;
         var side = place === "left" ? fitL ? "l" : fitR ? "r" : "" : fitR ? "r" : fitL ? "l" : "";
         if (side) {
-          var cy = r.top + r.height / 2, y = Math.max(m, Math.min(vh - h - m, Math.round(cy - h / 2)));
+          var cy = r.top + r.height / 2, y = Math.max(vy + m, Math.min(vh - h - m, Math.round(cy - h / 2)));
           t.style.left = Math.round(side === "l" ? r.left - gap - w : r.right + gap) + "px";
           t.style.top = y + "px";
           t.style.setProperty("--mbu-tip-ay", Math.max(12, Math.min(h - 12, Math.round(cy - y))) + "px");
@@ -13638,14 +13771,14 @@ Its \u{1F517} chip adds the link.`;
         }
       }
       var below = place !== "above";
-      if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= m) below = false;
-      else if (!below && r.top - gap - h < m && r.bottom + gap + h <= vh - m) below = true;
+      if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= vy + m) below = false;
+      else if (!below && r.top - gap - h < vy + m && r.bottom + gap + h <= vh - m) below = true;
       var top = below ? r.bottom + gap : r.top - gap - h;
       var cx = r.left + r.width / 2;
       if (r.width > 220 && _mbuTip.mx >= r.left && _mbuTip.mx <= r.right) cx = _mbuTip.mx;
-      var left = Math.max(m, Math.min(vw - w - m, Math.round(cx - w / 2)));
+      var left = Math.max(vx + m, Math.min(vw - w - m, Math.round(cx - w / 2)));
       t.style.left = left + "px";
-      t.style.top = Math.max(m, Math.round(top)) + "px";
+      t.style.top = Math.max(vy + m, Math.round(top)) + "px";
       t.style.setProperty("--mbu-tip-ax", Math.max(12, Math.min(w - 12, Math.round(cx - left))) + "px");
       t.classList.toggle("mbu-tip-up", !below);
     }
@@ -14929,8 +15062,9 @@ Back to the sources`;
         pop.querySelector(".ch-dock-pop-opts").appendChild(optsWrap);
         document.body.appendChild(pop);
         const r = dock.getBoundingClientRect(), v = mbuVisibleRect();
-        pop.style.right = Math.max(8, Math.round(v.left + v.width - r.right)) + "px";
-        pop.style.bottom = Math.max(8, Math.round(v.top + v.height - r.top + 8)) + "px";
+        const W = document.documentElement.clientWidth, H = window.innerHeight;
+        pop.style.right = Math.round(Math.max(W - v.left - v.width + 8, W - r.right)) + "px";
+        pop.style.bottom = Math.round(Math.max(H - v.top - v.height + 8, H - r.top + 8)) + "px";
         dockPopOff = mbuDismissOn(pop, closeDockPop, { ignore: "#ch-dock" });
         log.info("Dock: import and options opened");
       }

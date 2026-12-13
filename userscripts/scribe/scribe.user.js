@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Scribe
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.05.142715
+// @version      2026.12.13.021819
 // @description  Edit MusicBrainz in your real editor (VS Code, Vim, Notepad…) via the bundled `scribe` localhost helper. Two ways, chosen by trigger: Ctrl+Alt+E edits the FOCUSED text field; on a release Edit page, the corner button (or Ctrl+Alt+R) edits the WHOLE release as one Markdown document and applies your saves back. Cross-browser via GM_xmlhttpRequest.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBkPSJNNDYgMjQgTDI2IDI0IEwyNiAxMDQgTDQ2IDEwNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMmY2ZjU0IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik04MiAyNCBMMTAyIDI0IEwxMDIgMTA0IEw4MiAxMDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJmNmY1NCIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNNjQgNDAgTDUxIDY2IEw2NCA5NCBMNzcgNjYgWiIgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMmY2ZjU0IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48bGluZSB4MT0iNjQiIHkxPSI3NCIgeDI9IjY0IiB5Mj0iOTIiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==
@@ -1280,13 +1280,18 @@
       if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
       t.style.left = '0px'; t.style.top = '0px';
       var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
+      // in a frame as tall as its page (Event Horizon's relationship editor) the window runs past the screen:
+      // the tip keeps to the frame's part on screen. vx/vy: that part's left and top edges, vw/vh its right and bottom
+      var vx = 0, vy = 0, fe = null;
+      try { fe = window.frameElement; } catch (e) { /* cross-origin parent */ }
+      if (fe && typeof mbuVisibleRect === 'function') { var vr = mbuVisibleRect(); vx = vr.left; vy = vr.top; vw = vr.left + vr.width; vh = vr.top + vr.height; }   // eslint-disable-line no-undef -- only the ST-UI block has it
       t.classList.remove('mbu-tip-l', 'mbu-tip-r');
       // beside it, for an element whose own popup opens above or below (a volume slider): the other side when one has no room, else above or below
       if (place === 'left' || place === 'right') {
-          var fitL = r.left - gap - w >= m, fitR = r.right + gap + w <= vw - m;
+          var fitL = r.left - gap - w >= vx + m, fitR = r.right + gap + w <= vw - m;
           var side = place === 'left' ? (fitL ? 'l' : fitR ? 'r' : '') : (fitR ? 'r' : fitL ? 'l' : '');
           if (side) {
-              var cy = r.top + r.height / 2, y = Math.max(m, Math.min(vh - h - m, Math.round(cy - h / 2)));
+              var cy = r.top + r.height / 2, y = Math.max(vy + m, Math.min(vh - h - m, Math.round(cy - h / 2)));
               t.style.left = Math.round(side === 'l' ? r.left - gap - w : r.right + gap) + 'px';
               t.style.top = y + 'px';
               t.style.setProperty('--mbu-tip-ay', Math.max(12, Math.min(h - 12, Math.round(cy - y))) + 'px');
@@ -1296,15 +1301,15 @@
           }
       }
       var below = place !== 'above';
-      if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= m) below = false;
-      else if (!below && r.top - gap - h < m && r.bottom + gap + h <= vh - m) below = true;
+      if (below && r.bottom + gap + h > vh - m && r.top - gap - h >= vy + m) below = false;
+      else if (!below && r.top - gap - h < vy + m && r.bottom + gap + h <= vh - m) below = true;
       var top = below ? r.bottom + gap : r.top - gap - h;
       // a wide element (a row, a long field): the arrow points where the pointer is
       var cx = r.left + r.width / 2;
       if (r.width > 220 && _mbuTip.mx >= r.left && _mbuTip.mx <= r.right) cx = _mbuTip.mx;
-      var left = Math.max(m, Math.min(vw - w - m, Math.round(cx - w / 2)));
+      var left = Math.max(vx + m, Math.min(vw - w - m, Math.round(cx - w / 2)));
       t.style.left = left + 'px';
-      t.style.top = Math.max(m, Math.round(top)) + 'px';
+      t.style.top = Math.max(vy + m, Math.round(top)) + 'px';
       t.style.setProperty('--mbu-tip-ax', Math.max(12, Math.min(w - 12, Math.round(cx - left))) + 'px');
       t.classList.toggle('mbu-tip-up', !below);
   }
