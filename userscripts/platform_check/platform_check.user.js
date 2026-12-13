@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Platform Check
 // @namespace    http://tampermonkey.net/
-// @version      2026.12.13.021749
+// @version      2026.12.13.110721
 // @description  Find a MusicBrainz release on online platforms like Spotify, Discogs, Bandcamp, HDtracks etc.. Uses existing URL relationships when present, otherwise searches for release online using several methods.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NQiBQbGF0Zm9ybSBDaGVjazwvdGl0bGU+CjxnIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik02NCA2NCBMODggMjIuNCIvPjxwYXRoIGQ9Ik02NCA2NCBMMTEyIDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw4OCAxMDUuNiIvPjxwYXRoIGQ9Ik02NCA2NCBMNDAgMTA1LjYiLz48cGF0aCBkPSJNNjQgNjQgTDE2IDY0Ii8+PHBhdGggZD0iTTY0IDY0IEw0MCAyMi40Ii8+PC9nPjxjaXJjbGUgY3g9Ijg4IiBjeT0iMjIuNCIgcj0iMTIiIGZpbGw9IiNmNDcyYjYiLz48Y2lyY2xlIGN4PSIxMTIiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNmYWNjMTUiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjEwNS42IiByPSIxMiIgZmlsbD0iIzRhZGU4MCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMTA1LjYiIHI9IjEyIiBmaWxsPSIjMzhiZGY4Ii8+PGNpcmNsZSBjeD0iMTYiIGN5PSI2NCIgcj0iMTIiIGZpbGw9IiNhNzhiZmEiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjIyLjQiIHI9IjEyIiBmaWxsPSIjZmI5MjNjIi8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iMjQiIGZpbGw9IiMwZjE3MmEiLz48cGF0aCBkPSJNNTQuMjIyMjIyMjIyMjIyMjIgNjQgTDYxLjMzMzMzMzMzMzMzMzMzNiA3MS4xMTExMTExMTExMTExMSBMNzQuNjY2NjY2NjY2NjY2NjcgNTYuODg4ODg4ODg4ODg4ODg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=
@@ -3103,6 +3103,8 @@ function mbuStandIn(el, pd, sid, tok) {
     sync();
     new MutationObserver(sync).observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
     var gone = function () { if (el.isConnected) return false; s.remove(); mbuStandKick(pw); return true; };
+    // a press: as on the launcher itself (the tooltip hides its card, what it opened knows the press is its own)
+    s.addEventListener('mousedown', function (e) { if (e.button === 0 && el.isConnected) el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
     s.addEventListener('click', function (e) { e.preventDefault(); if (!gone()) el.click(); });
     s.addEventListener('contextmenu', function (e) { e.preventDefault(); if (!gone()) el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
     // its card: shown by the frame's tooltip, beside the stand-in
@@ -4092,13 +4094,21 @@ function mbuDismissOn(el, close, opts) {
     var closed = false;
     var onDown = function (e) {
         if (closed || !el || el.contains(e.target)) return;
-        if (opts.ignore && e.target.closest && e.target.closest(opts.ignore)) return;
+        var t = e.target;
+        // in the outer page (below): a launcher's stand-in counts as the launcher in this frame it stands for
+        var stand = t.closest && t.closest('[data-mbu-stand]');
+        if (stand) t = document.getElementById(stand.id.slice(10)) || t;
+        if (opts.ignore && t.closest && t.closest(opts.ignore)) return;
         finish();
         // swallow the click this mousedown will produce, once
-        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', eat, true); };
-        document.addEventListener('click', eat, true);
-        setTimeout(function () { document.removeEventListener('click', eat, true); }, 400);
+        var d = e.target.ownerDocument || document;
+        var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); d.removeEventListener('click', eat, true); };
+        d.addEventListener('click', eat, true);
+        setTimeout(function () { d.removeEventListener('click', eat, true); }, 400);
     };
+    // in a same-origin frame shown inside a page (Event Horizon's relationship editor), a click or Esc in the page closes too
+    var pd = null;
+    try { pd = window.frameElement ? window.frameElement.ownerDocument : null; } catch (e) { pd = null; }
     var onKey = function (e) {
         if (closed || e.key !== 'Escape') return;
         e.stopPropagation();
@@ -4109,10 +4119,12 @@ function mbuDismissOn(el, close, opts) {
         closed = true;
         document.removeEventListener('mousedown', onDown, true);
         document.removeEventListener('keydown', onKey, true);
+        if (pd) { try { pd.removeEventListener('mousedown', onDown, true); pd.removeEventListener('keydown', onKey, true); } catch (err) { /* the page is gone */ } }
         try { close(); } catch (err) { /* a throwing closer must not leave listeners behind */ }
     }
     document.addEventListener('mousedown', onDown, true);
     document.addEventListener('keydown', onKey, true);
+    if (pd) { try { pd.addEventListener('mousedown', onDown, true); pd.addEventListener('keydown', onKey, true); } catch (err) { pd = null; } }
     return finish;
 }
 

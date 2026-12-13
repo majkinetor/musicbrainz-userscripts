@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.021749
+// @version      2026.12.13.110721
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -2374,6 +2374,8 @@
       sync();
       new MutationObserver(sync).observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
       var gone = function () { if (el.isConnected) return false; s.remove(); mbuStandKick(pw); return true; };
+      // a press: as on the launcher itself (the tooltip hides its card, what it opened knows the press is its own)
+      s.addEventListener('mousedown', function (e) { if (e.button === 0 && el.isConnected) el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true })); });
       s.addEventListener('click', function (e) { e.preventDefault(); if (!gone()) el.click(); });
       s.addEventListener('contextmenu', function (e) { e.preventDefault(); if (!gone()) el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); });
       // its card: shown by the frame's tooltip, beside the stand-in
@@ -3363,13 +3365,21 @@
       var closed = false;
       var onDown = function (e) {
           if (closed || !el || el.contains(e.target)) return;
-          if (opts.ignore && e.target.closest && e.target.closest(opts.ignore)) return;
+          var t = e.target;
+          // in the outer page (below): a launcher's stand-in counts as the launcher in this frame it stands for
+          var stand = t.closest && t.closest('[data-mbu-stand]');
+          if (stand) t = document.getElementById(stand.id.slice(10)) || t;
+          if (opts.ignore && t.closest && t.closest(opts.ignore)) return;
           finish();
           // swallow the click this mousedown will produce, once
-          var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); document.removeEventListener('click', eat, true); };
-          document.addEventListener('click', eat, true);
-          setTimeout(function () { document.removeEventListener('click', eat, true); }, 400);
+          var d = e.target.ownerDocument || document;
+          var eat = function (ev) { ev.stopPropagation(); ev.preventDefault(); d.removeEventListener('click', eat, true); };
+          d.addEventListener('click', eat, true);
+          setTimeout(function () { d.removeEventListener('click', eat, true); }, 400);
       };
+      // in a same-origin frame shown inside a page (Event Horizon's relationship editor), a click or Esc in the page closes too
+      var pd = null;
+      try { pd = window.frameElement ? window.frameElement.ownerDocument : null; } catch (e) { pd = null; }
       var onKey = function (e) {
           if (closed || e.key !== 'Escape') return;
           e.stopPropagation();
@@ -3380,10 +3390,12 @@
           closed = true;
           document.removeEventListener('mousedown', onDown, true);
           document.removeEventListener('keydown', onKey, true);
+          if (pd) { try { pd.removeEventListener('mousedown', onDown, true); pd.removeEventListener('keydown', onKey, true); } catch (err) { /* the page is gone */ } }
           try { close(); } catch (err) { /* a throwing closer must not leave listeners behind */ }
       }
       document.addEventListener('mousedown', onDown, true);
       document.addEventListener('keydown', onKey, true);
+      if (pd) { try { pd.addEventListener('mousedown', onDown, true); pd.addEventListener('keydown', onKey, true); } catch (err) { pd = null; } }
       return finish;
   }
 
@@ -5188,7 +5200,7 @@
         const bar = gtBar(); if (bar) bar.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } });
     gtDock.addEventListener('contextmenu', e => { e.preventDefault(); gtDockClose(); openAboutPopover(null); });   // right-click: the settings
-    gtDock.card(() => mbuTipCard({ title: 'Group Therapy', body: mbuTipText((gtIface() === 'dock' ? 'Click: the toolbar' : 'Click: show the toolbar') + '\nRight-click: settings') }));
+    gtDock.card(() => gtBar()?.classList.contains('gt-dock-open') ? null : mbuTipCard({ title: 'Group Therapy', body: mbuTipText((gtIface() === 'dock' ? 'Click: the toolbar' : 'Click: show the toolbar') + '\nRight-click: settings') }));
     gtApplyIface();
     try { GM_addValueChangeListener(GT_IFACE_KEY, () => gtApplyIface()); } catch (e) { /* no listener: applies on reload */ }
   }
