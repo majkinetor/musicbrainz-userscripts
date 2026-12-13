@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.111311
+// @version      2026.12.13.141037
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -15240,7 +15240,12 @@ function pinBar(app) {
     pinColl();
     // The page width is configurable; follow its real edges instead of centring a separate fixed-width bar.
     // A header narrower than the column (the Tags page's) still gives a bar as wide as the column, so its buttons sit at the right edge.
-    const align = () => { const left = hd.getBoundingClientRect().left, ar = app.getBoundingClientRect().right - (parseFloat(getComputedStyle(app).paddingRight) || 0), right = Math.max(kick.getBoundingClientRect().right, ar); k.style.marginLeft = left + 'px'; k.style.width = Math.max(0, right - left) + 'px'; };
+    // A page hidden under another (Art Station's release set takes #app's place) has no box: the bar follows what stands in its place,
+    // or spans the window, instead of shrinking to nothing and crushing the player's title under its buttons
+    const align = () => {
+        if (!hd.getClientRects().length) { const sub = app.nextElementSibling, r = sub && sub.getClientRects().length ? sub.getBoundingClientRect() : null; k.style.marginLeft = (r && r.width ? r.left : 16) + 'px'; k.style.width = (r && r.width ? r.width : Math.max(0, document.documentElement.clientWidth - 32)) + 'px'; return; }
+        const left = hd.getBoundingClientRect().left, ar = app.getBoundingClientRect().right - (parseFloat(getComputedStyle(app).paddingRight) || 0), right = Math.max(kick.getBoundingClientRect().right, ar); k.style.marginLeft = left + 'px'; k.style.width = Math.max(0, right - left) + 'px';
+    };
     align();
     // A centred, capped header moves on viewport resize even when its own size stays the same.
     pinAlign = align; addEventListener('resize', pinAlign);
