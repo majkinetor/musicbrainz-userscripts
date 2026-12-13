@@ -1376,6 +1376,21 @@ function mbRestackCornerNow(corner) {
             window.addEventListener('resize', again);
         }
     }
+    // In a same-origin frame as tall as its page (Event Horizon's relationship editor, Mission Control), the frame's
+    // own corner is below the screen: the launchers go to the corner of the frame's part on screen, and follow the
+    // outer page as it scrolls and resizes.
+    var fe = null;
+    try { fe = window.frameElement; } catch (e) { /* cross-origin parent */ }
+    if (fe) {
+        var vis = mbuVisibleRect();
+        gapY = Math.max(gapY, bottom ? window.innerHeight - vis.top - vis.height : vis.top);
+        gapX = Math.max(gapX, right ? html.clientWidth - vis.left - vis.width : vis.left);
+        if (!html.hasAttribute('data-mb-corner-pw')) {   // one listener for every script's copy
+            html.setAttribute('data-mb-corner-pw', '');
+            var follow = function () { ['br', 'bl', 'tr', 'tl'].forEach(function (c) { if (document.querySelector('[data-mb-corner="' + c + '"]')) mbRestackCorner(c); }); };
+            try { var pw = fe.ownerDocument.defaultView; pw.addEventListener('scroll', follow, { passive: true }); pw.addEventListener('resize', follow); } catch (e) { /* no parent window */ }
+        }
+    }
     // launchers share one centre line across the flow: a 34px one beside the 40px dock button sat
     // flush to the edge instead, off centre by half the difference, times the corner's size
     // what is drawn across: the corner's size, and a peeking launcher's scale(.8) as well (a dock entry is laid out smaller)
