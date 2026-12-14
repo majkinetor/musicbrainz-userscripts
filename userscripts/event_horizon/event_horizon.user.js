@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.14.135632
+// @version      2026.12.14.131118
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16923,7 +16923,7 @@ function plyWinList(root) {
         if (at !== l && im?.dataset.plyrel && /front-250$/.test(im.getAttribute('src') || '')) { const big = new Image(), u = im.getAttribute('src').replace(/250$/, '500'); big.onload = () => { if (im.isConnected) im.src = u; }; big.src = u; }
     }
     plyHeadPaint(); plyHeadLoad(ply.q[ply.i]);
-    plyPhDraw(root, at !== l);
+    plyPhDraw(root, at !== l); plyGhWatch(root);
     if (l._rows !== rows) {
         l._rows = rows;
         plyKeepCovers(l, () => { l.querySelectorAll('.qi,.ply-group').forEach(b => b.remove()); l.insertAdjacentHTML('beforeend', rows); });
@@ -16953,6 +16953,16 @@ function plyPhPaint(root) {
     const p = root.querySelector(':scope>.ply-ph'); if (!p) return;
     const h = parseFloat(getComputedStyle(root).getPropertyValue('--ply-ph')) || 0;
     p.classList.toggle('on', !!h && p.getBoundingClientRect().top - root.getBoundingClientRect().top <= h + 1);
+}
+// the playlist's head sticks right under the controls (.ply-g), whose height follows the width
+// and the pinned head leaves room for the collection buttons and the source logo, which stick beside it
+function plyGhWatch(root) {
+    const g = root.querySelector('.ply-f>.ply-g'), rt = root.querySelector('.ply-f>.ply-rt'); if (!g || g._ghRo || !window.ResizeObserver) return;
+    g._ghRo = new ResizeObserver(() => {
+        root.style.setProperty('--ply-gh', g.getBoundingClientRect().height + 'px');
+        if (rt && rt.offsetWidth) root.style.setProperty('--ply-ic', Math.round(root.getBoundingClientRect().right - rt.getBoundingClientRect().left + 8) + 'px');
+    });
+    g._ghRo.observe(g); if (rt) g._ghRo.observe(rt);
 }
 // the chip's position bar spans the title only, not the buttons beside it
 function plyFit() {
@@ -18079,10 +18089,12 @@ html.eh-ply-full #eh-ply:has(>.ply-ph){--ply-ph:58px}
 html.eh-ply-full #eh-ply>.ply-ph{display:block;grid-column:1/-1;grid-row:5;align-self:start;position:sticky;top:var(--ply-ph);z-index:3;height:0}
 html.eh-ply-full .ply-ph>.ply-group.cv{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--ply-ph);padding:9px 12px 6px;background:var(--surface,#fff);opacity:0;pointer-events:none;transition:opacity .15s}
 html.eh-ply-full .ply-ph.on>.ply-group.cv{opacity:1;pointer-events:auto}
+html.eh-ply-full .ply-ph>.ply-group.cv{padding-right:var(--ply-ic,12px)}
+html.eh-ply-full #eh-ply:has(>.ply-ph) .ply-f>:is(.ply-rt,.ply-lb){position:sticky;top:calc(var(--ply-ph) / 2 - 15px);z-index:4}
 html.eh-ply-full .ply-ph .ply-group.cv>span{overflow:hidden}
 html.eh-ply-full .ply-ph .ply-group.cv>span,html.eh-ply-full .ply-ph .ply-group.cv small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.eh-ply-full .ply-wl{grid-column:1/-1;grid-row:7;min-width:0;overflow:visible;padding:4px 8px 24px}
-html.eh-ply-full .ply-wl>.ply-top{position:static}
+html.eh-ply-full .ply-wl{grid-column:1/-1;grid-row:7;min-width:0;min-height:auto;overflow:visible;padding:4px 8px 24px}
+html.eh-ply-full .ply-wl>.ply-top{position:sticky;top:calc(var(--ply-ph,0px) + 28px + var(--ply-gh,0px));z-index:1;margin:0 -8px;padding:10px 8px 6px;background:var(--surface,#fff);backdrop-filter:none}
 html.eh-ply-full .ply-wl>.ply-top .hd{flex-wrap:wrap;row-gap:4px}
 html.eh-ply-full .ply-wl>.ply-top .hd .ply-tot{order:10;flex:1 0 100%;margin:0}
 html.eh-ply-full .ply-wl>.ply-top .hd .ply-tot>.ply-sep:first-child{display:none}

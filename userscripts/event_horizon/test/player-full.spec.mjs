@@ -76,18 +76,21 @@ test.describe('a phone', () => {
     await page.goto('https://test.musicbrainz.org/');
     await inject('event_horizon', { waitFor: '__ehPlayerTest' });
     const src = [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }];
-    await page.evaluate(s => window.__ehPlayerTest.startRelease({ id: 'one', title: 'Long One', date: '2013', ac: [{ name: 'Artist' }], media: [{ tracks: Array.from({ length: 30 }, (_, n) => ({ n: n + 1, title: 'T' + (n + 1), rid: 'r' + n, lenMs: 100000, links: s })) }] }), src);
+    await page.evaluate(s => window.__ehPlayerTest.startRelease({ id: 'one', title: 'Long One', date: '2013', ac: [{ name: 'Artist' }], media: [{ tracks: Array.from({ length: 60 }, (_, n) => ({ n: n + 1, title: 'T' + (n + 1), rid: 'r' + n, lenMs: 100000, links: s })) }] }), src);
     await page.locator('.ply-c .ply-t').click();
-    await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(30);
+    await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(60);
     const head = page.locator('#eh-ply>.ply-ph');
     await expect(head).not.toHaveClass(/\bon\b/);
-    await expect(head).toContainText('30 tracks');
+    await expect(head).toContainText('60 tracks');
     await page.evaluate(() => { document.querySelector('#eh-ply').scrollTop = 600; });
     await expect(head).toHaveClass(/\bon\b/);
-    // the playlist's own head scrolls away under the controls instead of sticking over them
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ply-wl>.ply-top')).position)).toBe('static');
+    // the playlist's own head sticks right under the controls, never over them
     const top = await page.evaluate(() => { const g = document.querySelector('.ply-f>.ply-g').getBoundingClientRect(); return document.elementFromPoint(g.left + g.width / 2, g.top + 4)?.closest('.ply-g, .ply-top')?.className; });
     expect(top).toContain('ply-g');
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('.ply-wl>.ply-top').getBoundingClientRect().top - document.querySelector('.ply-f>.ply-g').getBoundingClientRect().bottom))).toBe(0);
+    // the collection buttons and the source logo stay beside the pinned head
+    const ic = await page.evaluate(() => { const h = document.querySelector('#eh-ply>.ply-ph>a').getBoundingClientRect(); return ['.ply-rt', '.ply-lb'].map(s => { const r = document.querySelector('.ply-f>' + s).getBoundingClientRect(); return r.top >= h.top && r.bottom <= h.bottom && r.left >= h.right - parseFloat(getComputedStyle(document.querySelector('#eh-ply>.ply-ph>a')).paddingRight) - 1; }); });
+    expect(ic).toEqual([true, true]);
   });
 });
 
