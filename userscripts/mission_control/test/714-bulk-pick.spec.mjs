@@ -49,9 +49,9 @@ test('#714: Ctrl/Alt-click and drag pick in bulk', { tag: ['@sandbox'] }, async 
   await cell('isrc', 1).click({ modifiers: ['Alt'] });
   check(JSON.stringify(await count()) === JSON.stringify(all), 'and takes them all in again');
 
-  // Alt+right-click a Spotify link: Spotify on every track, Deezer untouched
-  await link('spotify', 0).click({ button: 'right', modifiers: ['Alt'] });
-  check(JSON.stringify(await count()) === JSON.stringify({ ...all, s: 0 }), `Alt+right-click leaves out Spotify on every track only (${JSON.stringify(await count())})`);
+  // Alt-click a Spotify link: Spotify on every track, Deezer untouched
+  await link('spotify', 0).click({ modifiers: ['Alt'] });
+  check(JSON.stringify(await count()) === JSON.stringify({ ...all, s: 0 }), `Alt-click leaves out Spotify on every track only (${JSON.stringify(await count())})`);
   check(await page.evaluate(() => window.__mcTest.picked().is.length) === 2 * n, 'the page stayed (no link opened)');
 
   // Ctrl-click a merge: the whole track

@@ -40,6 +40,16 @@ test('artist links grouped by artist, folded like a barcode lane', { tag: ['@san
   await card.locator('.mc-egrp[data-ent="a1"] [data-act="ent-all"]').click();
   await page.waitForFunction(() => document.querySelectorAll('#mc-root [data-card="pc"] .mc-ti.on').length === 4);
 
+  // an icon: a click takes it in or leaves it out, a right-click opens its link in a new tab
+  const ti = card.locator('.mc-egrp[data-ent="a1"] .mc-ti').first();
+  const url = await ti.getAttribute('data-url');
+  check(!!url && /Right-click: open in a new tab/.test(await ti.getAttribute('data-tip')), `an icon carries its link and says right-click opens it (${url})`);
+  const [pop] = await Promise.all([page.waitForEvent('popup'), ti.click({ button: 'right' })]);
+  await pop.waitForLoadState('commit').catch(() => {});
+  check(pop.url() === url || pop.url().startsWith(url.split('?')[0]), `right-click opens it (${pop.url()})`);
+  await pop.close();
+  check(await card.locator('.mc-ti.on').count() === 4, 'and leaves the picks as they were');
+
   await card.locator('.mc-egrp[data-ent="a1"] .mc-tri').click();
   await page.waitForSelector('#mc-root [data-card="pc"] .mc-line[data-key="ent:artist:a1:deezer"]');
   const t = await card.locator('.mc-line[data-key="ent:artist:a1:deezer"] .t').textContent();

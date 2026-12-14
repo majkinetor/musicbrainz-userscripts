@@ -48,17 +48,20 @@ test('#680: a selected Bandcamp album gives ISRC Scout its track links', { tag: 
   check(bc === tracks, `every track gets its Bandcamp link (${bc} of ${tracks})`);
   check(!(await page.evaluate(() => window.__isTest680 && window.__isTest680.release && window.__isTest680.release().bandcampUrl)), "IS's own release load keeps no Bandcamp link it doesn't have");
 
-  // a found link opens on click and is taken in or left out on right-click
+  // a found link is taken in or left out on click, as a PC icon is, and opens on right-click
   const lnk = page.locator('#mc-root .mc-tbl td[data-col="links"] .mc-lnk[data-tip*="bandcamp.com/track/"]').first();
   const was = await lnk.evaluate(el => el.classList.contains('on'));
-  const [popup] = await Promise.all([page.waitForEvent('popup'), lnk.click()]);
-  check(/bandcamp\.com\/track\//.test(popup.url()), `left-click opens the track link (${popup.url()})`);
+  check(!(await lnk.textContent()).includes('+'), 'no + before the icon');
+  await lnk.click();
+  check(await lnk.evaluate(el => el.classList.contains('on')) === !was, 'left-click toggles it');
+  await lnk.click();
+  check(await lnk.evaluate(el => el.classList.contains('on')) === was, 'a second left-click toggles it back');
+  check(page.context().pages().length === 1, 'left-click opened no tab');
+  const [popup] = await Promise.all([page.waitForEvent('popup'), lnk.click({ button: 'right' })]);
+  check(/bandcamp\.com\/track\//.test(popup.url()), `right-click opens the track link (${popup.url()})`);
   await popup.close();
-  check(await lnk.evaluate(el => el.classList.contains('on')) === was, 'left-click leaves the pick as it was');
-  await lnk.click({ button: 'right' });
-  check(await lnk.evaluate(el => el.classList.contains('on')) === !was, 'right-click toggles it');
-  await lnk.click({ button: 'right' });
-  check(await lnk.evaluate(el => el.classList.contains('on')) === was, 'a second right-click toggles it back');
+  check(await lnk.evaluate(el => el.classList.contains('on')) === was, 'right-click leaves the pick as it was');
+  check(/Right-click: open in a new tab/.test(await lnk.getAttribute('data-tip')), 'its tip says right-click opens it');
 
   // unticking takes them away again
   await pcRow.first().click();

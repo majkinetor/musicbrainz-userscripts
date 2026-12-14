@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.171332
+// @version      2026.12.14.171650
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -1732,10 +1732,10 @@ function linksCell(t) {
     const have = (x && x.linkUrls || []).slice().sort((a, b) => byIcon(urlIcon(a), urlIcon(b))).map(u => '<a class="mc-pico mc-have" target="_blank" rel="noopener" href="' + esc(u) + '" data-tip="' + esc('Linked: ' + u) + '">' + stIcon(urlIcon(u), 14) + '</a>');
     const neu = add.map(l => {
         const on = picked.is && picked.is.has(l.key);
-        // a found link opens on click like a linked one; right-click takes it in or leaves it out
+        // a found link is taken in or left out on click, as a PC icon is; right-click opens it
         const ico = urlIcon(l.url);
-        return '<a class="mc-pick mc-lnk' + (on ? ' on' : '') + '" data-prov="is" data-col="links" data-ico="' + ico + '" data-key="' + esc(l.key) + '" target="_blank" rel="noopener" href="' + esc(l.url) + '" data-tip="' + esc(l.name + (on ? ' — taken in' : '') + '\n' + l.url + '\nClick: open' + '\nRight-click: ' + (on ? 'leave it out' : 'take it in')
-            + '\nCtrl+right-click: the whole track\nAlt+right-click: ' + l.name + ' on every track\nCtrl+Alt+right-click: everything') + '">+' + stIcon(ico, 14) + '</a>';
+        return '<a class="mc-pick mc-lnk' + (on ? ' on' : '') + '" data-prov="is" data-col="links" data-ico="' + ico + '" data-key="' + esc(l.key) + '" target="_blank" rel="noopener" href="' + esc(l.url) + '" data-tip="' + esc(l.name + (on ? ' — taken in' : '') + '\n' + l.url + '\nClick: ' + (on ? 'leave it out' : 'take it in')
+            + '\nCtrl+click: the whole track\nAlt+click: ' + l.name + ' on every track\nCtrl+Alt+click: everything\nRight-click: open in a new tab') + '">' + stIcon(ico, 14) + '</a>';
     });
     if (!have.length && !neu.length) return '<span class="pend">none</span>';
     return '<span class="mc-icons">' + have.join('') + (have.length && neu.length ? '<span class="mc-isep"></span>' : '') + neu.join('') + '</span>';
@@ -2343,8 +2343,8 @@ function paintCards() {
                 const chip = '<span class="mc-bc' + (l.k ? '' : ' none') + '"' + (l.k ? ' style="--bc:' + l.color + '"' : '') + ' data-tip="' + esc(l.tip) + '"><i>0000000000000</i>' + (l.k ? '<b>' + bcShow(l.k) + '</b>' : '') + '</span>';
                 const icons = l.rows.length ? l.rows.map(x => {
                     const pk = !!PICKABLE[x.state], on = pk && picked[id] && picked[id].has(x.key);
-                    return '<span class="mc-ti ' + esc(x.state) + (x.mismatch ? ' off' : '') + (pk ? ' mc-pick' : '') + (on ? ' on' : '') + '"' + (pk ? ' data-prov="' + id + '" data-key="' + esc(x.key) + '"' : '')
-                        + ' data-tip="' + esc((x.name || x.key) + (x.state === 'linked' ? ' — already linked' : on ? ' — taken in' : '') + (x.url ? '\n' + x.url : '') + (x.why ? '\n' + x.why : '') + (pk ? (on ? '\nClick: leave it out' : '\nClick: take it in') : '')) + '">' + stIcon(x.icon || x.key, 14) + '</span>';
+                    return '<span class="mc-ti ' + esc(x.state) + (x.mismatch ? ' off' : '') + (pk ? ' mc-pick' : '') + (on ? ' on' : '') + '"' + (pk ? ' data-prov="' + id + '" data-key="' + esc(x.key) + '"' : '') + (x.url ? ' data-url="' + esc(x.url) + '"' : '')
+                        + ' data-tip="' + esc((x.name || x.key) + (x.state === 'linked' ? ' — already linked' : on ? ' — taken in' : '') + (x.url ? '\n' + x.url : '') + (x.why ? '\n' + x.why : '') + (pk ? (on ? '\nClick: leave it out' : '\nClick: take it in') : '') + (x.url ? '\nRight-click: open in a new tab' : '')) + '">' + stIcon(x.icon || x.key, 14) + '</span>';
                 }).join('') : '<span class="mc-bcl-no">no platform found it</span>';
                 const all = picks.length ? '<button type="button" class="mc-all" data-act="lane-all" data-lane="' + esc(l.k) + '" data-tip="' + esc('Take every link in this group in, or leave them all out' + (l.rows.some(x => PICKABLE[x.state] && x.mismatch) ? '\nNot the ones marked amber: their track count or format is not the release\'s.' : '')) + '">'
                     + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>' : '<span></span>';
@@ -2382,8 +2382,8 @@ function paintCards() {
                 const states = [...new Set(rows.filter(x => x.state !== 'linked').map(x => x.state))].concat(rows.every(x => x.state === 'linked') ? ['linked'] : []), pill = states.length === 1 ? PILL[states[0]] || ['idle', states[0]] : null;
                 const icons = rows.map(x => {
                     const pk = !!PICKABLE[x.state], on = pk && picked[id] && picked[id].has(x.key);
-                    return '<span class="mc-ti ' + esc(x.state) + (pk ? ' mc-pick' : '') + (on ? ' on' : '') + '"' + (pk ? ' data-prov="' + id + '" data-key="' + esc(x.key) + '"' : '')
-                        + ' data-tip="' + esc(platName(x) + (x.state === 'linked' ? ' — already linked' : on ? ' — taken in' : '') + (x.url ? '\n' + x.url : '') + (x.why ? '\n' + x.why : '') + (pk ? (on ? '\nClick: leave it out' : '\nClick: take it in') : '')) + '">' + stIcon(x.icon || x.key, 14) + '</span>';
+                    return '<span class="mc-ti ' + esc(x.state) + (pk ? ' mc-pick' : '') + (on ? ' on' : '') + '"' + (pk ? ' data-prov="' + id + '" data-key="' + esc(x.key) + '"' : '') + (x.url ? ' data-url="' + esc(x.url) + '"' : '')
+                        + ' data-tip="' + esc(platName(x) + (x.state === 'linked' ? ' — already linked' : on ? ' — taken in' : '') + (x.url ? '\n' + x.url : '') + (x.why ? '\n' + x.why : '') + (pk ? (on ? '\nClick: leave it out' : '\nClick: take it in') : '') + (x.url ? '\nRight-click: open in a new tab' : '')) + '">' + stIcon(x.icon || x.key, 14) + '</span>';
                 }).join('');
                 const all = picks.length ? '<button type="button" class="mc-all" data-act="ent-all" data-type="' + esc(type) + '" data-ent="' + esc(k) + '" data-tip="' + esc('Take every link of this ' + type + ' in, or leave them all out' + (rows.some(x => PICKABLE[x.state] && !picks.includes(x)) ? '\nNot the unsure or withheld ones: take those one by one.' : '')) + '">'
                     + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>' : '<span></span>';
@@ -2693,7 +2693,6 @@ function onPickUp() {
     if (drag && drag.moved) dragged = true;
     drag = null;
 }
-// a found track link is an <a> (a click opens it): right-click takes it in or leaves it out
 // a lane's or an artist's line: a click opens or folds it, a right-click every one beside it the same way
 const FOLD_TIP = open => open ? 'Click: fold into one line\nRight-click: fold them all' : 'Click: open into rows\nRight-click: open them all';
 function onContextMenu(e) {
@@ -2721,10 +2720,13 @@ function onContextMenu(e) {
         fxOpenable().filter(x => ks.has(x)).concat(fx.dataset.key).forEach(x => { if (open) fxOpen.add(x); else fxOpen.delete(x); });
         paintMatrix(); return;
     }
-    const pk = e.target.closest('a.mc-lnk.mc-pick');
-    if (!pk) return;
+    // a found track link or a PC icon: right-click opens it in a new tab (a click takes it in)
+    const op = e.target.closest('a.mc-lnk.mc-pick, .mc-ti[data-url]');
+    if (!op) return;
     e.preventDefault();
-    if (!bulkPick(pk, e)) togglePick(pk);
+    const url = op.dataset.url || op.href;
+    Log.cat('UI').debug('right-click opens ' + url);
+    window.open(url, '_blank', 'noopener');
 }
 function onClick(e) {
     const t = e.target;
@@ -2742,8 +2744,10 @@ function onClick(e) {
         if (row && Number(row.dataset.i) !== selected) selectTrack(Number(row.dataset.i), false);   // the count also selects its track
         return;
     }
-    // a pickable row or cell toggles on click (#680); a link inside it still just opens
-    const pk = !t.closest('a') && t.closest('.mc-pick');
+    // a pickable row or cell toggles on click (#680), a found track link too; any other link inside it still just opens
+    const lk = t.closest('a.mc-lnk.mc-pick');
+    if (lk) e.preventDefault();
+    const pk = lk || (!t.closest('a') && t.closest('.mc-pick'));
     if (pk) {
         if (dragged) dragged = false;   // the drag already did it
         else if (!bulkPick(pk, e)) togglePick(pk);
