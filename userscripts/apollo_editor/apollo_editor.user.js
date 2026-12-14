@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.13.110720
+// @version      2026.12.14.162351
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -18264,13 +18264,23 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
   //      "This relationship has ended" for each of a dead link's relationship types ----
   const _deadLinks = new Map();   // url -> { dead, code } — kept so marks survive React re-renders of the editor
   const GMX = mbnGmFn((typeof GM_xmlhttpRequest !== 'undefined' && GM_xmlhttpRequest) || (typeof GM !== 'undefined' && GM && GM.xmlHttpRequest) || null);
-  // HEAD (then GET on 405/403/0) → { status, dead }. dead = 4xx/5xx or unreachable.
+  // HEAD (then GET on 405/403/0) → { status, dead }. dead = 4xx/5xx, unreachable, or a soft 404 (below).
+  // A soft 404: a site that answers a gone page with a redirect and a 200 instead of a 404. The redirect's
+  // target (finalUrl) tells it apart (#1203): a removed Bandcamp artist sends its subdomain to bandcamp.com's
+  // sign-up page, offering the free name (https://bandcamp.com/signup?new_domain=<name>).
+  const SOFT_404 = [
+    (from, to) => /(^|\.)bandcamp\.com$/i.test(from.hostname) && /^(www\.)?bandcamp\.com$/i.test(to.hostname) && to.pathname === '/signup' && to.searchParams.has('new_domain'),
+  ];
+  function softGone(url, finalUrl) {
+    if (!finalUrl || finalUrl === url) return false;
+    try { const from = new URL(url), to = new URL(finalUrl, url); return SOFT_404.some(t => t(from, to)); } catch (e) { return false; }
+  }
   function checkUrl(url) {
     return new Promise(resolve => {
       if (!GMX) { resolve({ status: null, dead: null }); return; }   // no GM (e.g. page-context) → unknown
       let done = false; const fin = r => { if (!done) { done = true; resolve(r); } };
       const req = method => { try { GMX({ method, url, timeout: 15000,
-        onload: r => { const s = r.status; if (method === 'HEAD' && (s === 405 || s === 501 || s === 403 || s === 0)) return req('GET'); fin({ status: s, dead: !s || s >= 400 }); },
+        onload: r => { const s = r.status; if (method === 'HEAD' && (s === 405 || s === 501 || s === 403 || s === 0)) return req('GET'); if (s && s < 400 && softGone(url, r.finalUrl)) { Log.cat('Links').debug('link check: ' + url + ' redirects to ' + r.finalUrl + ' — a gone page'); return fin({ status: 'gone', dead: true }); } fin({ status: s, dead: !s || s >= 400 }); },
         onerror: () => method === 'HEAD' ? req('GET') : fin({ status: 0, dead: true }),
         ontimeout: () => fin({ status: 0, dead: true }) }); } catch (e) { fin({ status: -1, dead: true }); } };
       req('HEAD');
