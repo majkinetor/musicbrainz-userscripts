@@ -98,7 +98,7 @@ test.describe('a phone', () => {
     await page.goto('https://test.musicbrainz.org/');
     await inject('event_horizon', { waitFor: '__ehPlayerTest' });
     await page.evaluate(() => {
-      const links = [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }];
+      const links = [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }];
       for (let n = 0; n < 40; n++) window.__ehPlayerTest.recording({ id: 'rec' + n, title: 'Song ' + n, ac: [{ name: 'Singer' }], links }, [{ id: '', title: '' }], n > 0);
     });
     await page.locator('.ply-c .ply-t').click();
