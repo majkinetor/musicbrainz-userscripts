@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.180000
+// @version      2026.12.14.224741
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -1068,11 +1068,15 @@
      OAUTH OUT-OF-BAND CODE CATCHER
      After you approve, MusicBrainz lands on /oauth2/oob?code=… showing the code.
      Grab it, hand it to the editor tab via GM storage, and close this tab — so
-     you never have to copy/paste the code.
+     you never have to copy/paste the code. Every installed app's code lands on this
+     page, so only the answer to our own request (its `state`) is taken (#1205).
   ═══════════════════════════════════════════════════════════════════════ */
   if (/oauth2\/oob$/.test(location.pathname)) {
-    const code = new URLSearchParams(location.search).get('code');
-    if (code) {
+    const q = new URLSearchParams(location.search), code = q.get('code'), state = q.get('state');
+    let ours = false;
+    try { ours = !!state && state === GM_getValue('ii:oauth_state' + OAUTH_SITE, ''); } catch (e) {}
+    if (code && ours) {
+      try { GM_deleteValue('ii:oauth_state' + OAUTH_SITE); } catch (e) {}
       try { GM_setValue('ii:oauth_oob_code' + OAUTH_SITE, { code: code, ts: Date.now() }); } catch (e) {}
       const finishOob = () => {
         try { window.close(); } catch (e) {}
@@ -5372,13 +5376,17 @@
     refreshTok()   { return store.get('oauth_refresh_token' + OAUTH_SITE, ''); },
     isAuthorized() { return !!this.refreshTok(); },
 
+    // the state comes back on the code page, which tells our code from another app's (#1205)
     authorizeUrl() {
+      const state = 'isrc-scout-' + crypto.randomUUID();
+      store.set('oauth_state' + OAUTH_SITE, state);
       const p = new URLSearchParams({
         response_type: 'code',
         client_id:     this.clientId(),
         redirect_uri:  OAUTH.redirect,
         scope:         OAUTH.scope,
         access_type:   'offline',
+        state:         state,
       });
       return OAUTH.authUrl + '?' + p.toString();
     },
