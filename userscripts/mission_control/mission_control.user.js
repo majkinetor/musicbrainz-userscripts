@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.170603
+// @version      2026.12.14.171123
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -2348,7 +2348,7 @@ function paintCards() {
                 }).join('') : '<span class="mc-bcl-no">no platform found it</span>';
                 const all = picks.length ? '<button type="button" class="mc-all" data-act="lane-all" data-lane="' + esc(l.k) + '" data-tip="' + esc('Take every link in this group in, or leave them all out' + (l.rows.some(x => PICKABLE[x.state] && x.mismatch) ? '\nNot the ones marked amber: their track count or format is not the release\'s.' : '')) + '">'
                     + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>' : '<span></span>';
-                return '<div class="mc-bcl' + (open ? ' open' : '') + (catW ? ' mc-hascat' : '') + (l.rows.length ? '' : ' empty') + '" data-act="lane" data-lane="' + esc(l.k) + '"' + (l.rows.length ? ' data-tip="' + (open ? 'Fold into one line' : 'Open into rows') + '"' : '') + '>'
+                return '<div class="mc-bcl' + (open ? ' open' : '') + (catW ? ' mc-hascat' : '') + (l.rows.length ? '' : ' empty') + '" data-act="lane" data-lane="' + esc(l.k) + '"' + (l.rows.length ? ' data-tip="' + FOLD_TIP(open) + '"' : '') + '>'
                     + '<span class="mc-tri">' + (l.rows.length ? (open ? '▾' : '▸') : '') + '</span>' + chip + catCell(l)
                     + '<span class="mc-bcl-ic">' + icons + '</span>' + all + (pill ? '<span class="mc-pill ' + pill[0] + '">' + pill[1] + '</span>' : '<span></span>') + '</div>'
                     + (open ? l.rows.map(x => line(x, l)).join('') : '');
@@ -2387,7 +2387,7 @@ function paintCards() {
                 }).join('');
                 const all = picks.length ? '<button type="button" class="mc-all" data-act="ent-all" data-type="' + esc(type) + '" data-ent="' + esc(k) + '" data-tip="' + esc('Take every link of this ' + type + ' in, or leave them all out' + (rows.some(x => PICKABLE[x.state] && !picks.includes(x)) ? '\nNot the unsure or withheld ones: take those one by one.' : '')) + '">'
                     + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>' : '<span></span>';
-                return '<div class="mc-bcl mc-egrp' + (open ? ' open' : '') + '" data-act="ent-grp" data-ent="' + esc(k) + '" data-tip="' + (open ? 'Fold into one line' : 'Open into rows') + '">'
+                return '<div class="mc-bcl mc-egrp' + (open ? ' open' : '') + '" data-act="ent-grp" data-type="' + esc(type) + '" data-ent="' + esc(k) + '" data-tip="' + FOLD_TIP(open) + '">'
                     + '<span class="mc-tri">' + (open ? '▾' : '▸') + '</span><span class="mc-ename">' + name + '</span>'
                     + '<span class="mc-bcl-ic">' + icons + '</span>' + all + (pill ? '<span class="mc-pill ' + pill[0] + '">' + pill[1] + '</span>' : '<span></span>') + '</div>'
                     + (open ? rows.map(x => line(x, null, e)).join('') : '');
@@ -2694,7 +2694,19 @@ function onPickUp() {
     drag = null;
 }
 // a found track link is an <a> (a click opens it): right-click takes it in or leaves it out
+// a lane's or an artist's line: a click opens or folds it, a right-click every one beside it the same way
+const FOLD_TIP = open => open ? 'Click: fold into one line\nRight-click: fold them all' : 'Click: open into rows\nRight-click: open them all';
 function onContextMenu(e) {
+    const fold = !e.target.closest('a, button, .mc-pick') && e.target.closest('.mc-bcl[data-act="lane"]:not(.empty), .mc-bcl[data-act="ent-grp"]');
+    if (fold) {
+        e.preventDefault();
+        const lane = fold.dataset.act === 'lane', set = lane ? laneOpen : entOpen, key = el => lane ? el.dataset.lane : el.dataset.ent;
+        const open = !set.has(key(fold));
+        const sibs = [...fold.parentElement.querySelectorAll(lane ? '.mc-bcl[data-act="lane"]:not(.empty)' : '.mc-bcl[data-act="ent-grp"][data-type="' + fold.dataset.type + '"]')];
+        sibs.forEach(el => { if (open) set.add(key(el)); else set.delete(key(el)); });
+        Log.cat('UI').debug((open ? 'opened ' : 'folded ') + 'every pc ' + (lane ? 'barcode lane' : fold.dataset.type) + ' (' + sibs.length + ')');
+        paintCards(); return;
+    }
     const stp = e.target.closest('.mc-step');
     if (stp && !e.target.closest('[data-act]')) { e.preventDefault(); toggleProvider(stp.dataset.step, true); return; }
     // #841: a right-click on Execute runs it without the review
