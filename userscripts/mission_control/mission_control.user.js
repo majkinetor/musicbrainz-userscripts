@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.163902
+// @version      2026.12.14.154058
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -1193,6 +1193,7 @@ function mcStyle() {
         + '.mc-ti{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;border:1px solid transparent;opacity:.55}.mc-ti.mc-pick{cursor:pointer}.mc-ti.mc-pick:hover{opacity:1;border-color:var(--mbu-border-strong)}.mc-ti.on{opacity:1;border-color:var(--mbu-accent);background:var(--mbu-accent-soft)}.mc-ti.linked{opacity:1;position:relative}.mc-ti.linked::after{content:"✓";position:absolute;right:-1px;bottom:-4px;font-size:10px;font-weight:700;color:var(--mbu-ok)}'
             + '.mc-ti.off{position:relative}.mc-ti.off::before{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--mbu-warn);border:1.5px solid var(--mbu-bg)}#mc-root .mc-line .s .mc-off{color:var(--mbu-warn);font-weight:600}.mc-bcn{font-family:var(--mbu-font-mono);font-weight:600}'
         + '#mc-root .mc-all{font:600 11px inherit;padding:2px 9px;border-radius:12px;border:1px solid var(--mbu-border-strong);background:var(--mbu-bg);color:var(--mbu-accent-text);cursor:pointer;white-space:nowrap}#mc-root .mc-all:hover{border-color:var(--mbu-accent)}#mc-root .mc-all-ic{display:none}'
+        + '.mc-egrp{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:center;padding:5px 10px 2px;font-size:12.5px;font-weight:600}.mc-egrp.mc-epick{cursor:pointer}.mc-egrp.mc-epick:hover{background:var(--mbu-bg-hover)}.mc-egrp .weak{font-weight:400}'
         + '.mc-line.mc-in{padding-left:28px}.mc-bchint{padding:6px 10px;font-size:11px;color:var(--mbu-text-dim);background:var(--mbu-bg-raised);border-bottom:1px solid var(--mbu-divider)}'
         + '#mc-root .mc-sect-h .mc-icsw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-width:0;cursor:pointer;padding:3px 8px 3px 3px;margin:-3px -8px -3px -3px;border-radius:8px;transition:background .12s}#mc-root .mc-icsw .ic{position:relative}'
         + '#mc-root .mc-sect-h .mc-icsw:hover{background:var(--mbu-bg-hover)}#mc-root .mc-sect-h .mc-icsw:focus-visible{outline:2px solid var(--mbu-accent);outline-offset:1px}'
@@ -2273,6 +2274,8 @@ function paintCards() {
             if (!c.url) return '<span class="mc-csize">' + (dims || 'no cover') + '</span>';
             return '<a class="mc-csize" target="_blank" rel="noopener" href="' + esc(c.url) + '" data-tip="' + esc('Open the cover on ' + (x.name || x.key) + (dims ? ' (' + dims + ')' : '')) + '">' + (dims || 'cover') + ' ↗</a>';
         };
+        // under its artist's or label's heading, a row is only the platform
+        const platName = x => { const e = x.entity, n = x.name || x.key; return e && n.startsWith(e.name + ' · ') ? n.slice(e.name.length + 3) : n; };
         // an artist or label row: its name, its disambiguation (weak, as MusicBrainz shows it), the platform
         const entName = x => {
             const e = x.entity, n = x.name || x.key;
@@ -2280,17 +2283,17 @@ function paintCards() {
             return '<a target="_blank" rel="noopener" href="' + esc(location.origin + '/' + e.type + '/' + e.mbid) + '" data-tip="' + esc('Open this ' + e.type + ' on MusicBrainz') + '">' + esc(e.name) + '</a>'
                 + (e.disambiguation ? ' <span class="weak">(' + esc(e.disambiguation) + ')</span>' : '') + esc(n.slice(e.name.length));
         };
-        const line = (x, lane) => {
+        const line = (x, lane, grp) => {
             const pick = !!PICKABLE[x.state];
             const on = pick && picked[id] && picked[id].has(x.key);
             const pill = x.role === 'searched' ? ['idle', 'searched'] : x.role === 'best' && x.state === 'new' ? ['add', 'enters'] : isBc(x) && x.state === 'linked' ? ['ok', 'added'] : PILL[x.state] || ['idle', x.state];
             // in a lane, the barcode and its reason are on the lane: only a differently written barcode stays
             const srcs = Array.isArray(x.sources) && x.sources.some(s => s && s.icon) ? x.sources.filter(s => s && s.icon) : null;
-            return '<div class="mc-line ' + esc(x.state) + (x.cover ? ' mc-hassize' : '') + (srcs ? ' mc-hassrc' : '') + (x.entity ? ' mc-ent' : '') + (lane ? ' mc-in' : '') + (pick ? ' mc-pick' : '') + (on ? ' on' : '') + '"'
+            return '<div class="mc-line ' + esc(x.state) + (x.cover ? ' mc-hassize' : '') + (srcs ? ' mc-hassrc' : '') + (x.entity ? ' mc-ent' : '') + (lane || grp ? ' mc-in' : '') + (pick ? ' mc-pick' : '') + (on ? ' on' : '') + '"'
                 + (pick ? ' data-prov="' + id + '" data-key="' + esc(x.key) + '" data-tip="' + (on ? 'Taken in\nClick: leave it out' : 'Click: take it in') + '"' : '') + '>'
                 + '<span class="mc-tick">' + (on ? '✓' : '') + '</span>'
                 + '<span class="mc-pico">' + (id === 'fl' ? HASH_SVG : x.kind === 'catno' || x.kind === 'label' ? CATNO_SVG : x.kind === 'event' || x.kind === 'lengths' ? FIELD_SVG : isBc(x) ? BARCODE_SVG : stIcon(x.icon || x.key, 14)) + '</span>'
-                + '<div class="mc-lt"><div class="t">' + (x.kind === 'event' ? 'Release event <b>' + esc(x.code) + '</b>' : x.kind === 'lengths' ? 'Track lengths for <b>' + esc(x.code) + '</b>' : x.kind === 'label' ? 'Label <b>' + esc(x.label && x.label.name || '') + '</b>' + (x.code ? ' · cat. no. <b class="mc-bcn">' + esc(x.code) + '</b>' : '') : x.kind === 'catno' ? 'Cat. no. <b class="mc-bcn">' + esc(x.code) + '</b> · ' + esc(x.label && x.label.name || '') : isBc(x) ? 'Barcode <b class="mc-bcn">' + esc(x.code) + '</b>' : entName(x)) + '</div>'
+                + '<div class="mc-lt"><div class="t">' + (x.kind === 'event' ? 'Release event <b>' + esc(x.code) + '</b>' : x.kind === 'lengths' ? 'Track lengths for <b>' + esc(x.code) + '</b>' : x.kind === 'label' ? 'Label <b>' + esc(x.label && x.label.name || '') + '</b>' + (x.code ? ' · cat. no. <b class="mc-bcn">' + esc(x.code) + '</b>' : '') : x.kind === 'catno' ? 'Cat. no. <b class="mc-bcn">' + esc(x.code) + '</b> · ' + esc(x.label && x.label.name || '') : isBc(x) ? 'Barcode <b class="mc-bcn">' + esc(x.code) + '</b>' : grp ? esc(platName(x)) : entName(x)) + '</div>'
                 + (x.url ? '<a class="s" target="_blank" rel="noopener" href="' + esc(x.url) + '" data-tip="' + esc(x.url) + '">' + esc(shortUrl(x.url)) + '</a>' : '')
                 + whyHtml(x, lane) + '</div>'
                 // #751: Art Station's row, the size of the platform's own cover in a column of its own, a link to the cover
@@ -2362,7 +2365,25 @@ function paintCards() {
             return '<button type="button" class="mc-all" data-act="ent-all" data-type="' + esc(type) + '" data-tip="' + esc('Take every link in this section in, or leave them all out' + (rows.some(x => PICKABLE[x.state] && !picks.includes(x)) ? '\nNot the unsure or withheld ones: take those one by one.' : '')) + '">'
                 + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>';
         };
-        const entSect = (type, title) => sect(type, title, entRows.filter(x => x.entity.type === type).map(x => line(x)).join(''), linked.filter(x => isEnt(x) && x.entity.type === type), entAll(type));
+        const entKey = e => e.mbid || e.name;
+        const entGroups = type => {
+            const groups = new Map();
+            entRows.filter(x => x.entity.type === type).forEach(x => {
+                const k = entKey(x.entity);
+                if (!groups.has(k)) groups.set(k, []);
+                groups.get(k).push(x);
+            });
+            return [...groups.entries()].map(([k, rows]) => {
+                const e = rows[0].entity, picks = rows.filter(x => entTakes(x, type)), n = picks.filter(x => picked[id] && picked[id].has(x.key)).length;
+                const name = (e.mbid ? '<a target="_blank" rel="noopener" href="' + esc(location.origin + '/' + e.type + '/' + e.mbid) + '" data-tip="' + esc('Open this ' + e.type + ' on MusicBrainz') + '">' + esc(e.name) + '</a>' : esc(e.name))
+                    + (e.disambiguation ? ' <span class="weak">(' + esc(e.disambiguation) + ')</span>' : '');
+                return '<div class="mc-egrp' + (picks.length ? ' mc-epick' : '') + (picks.length && n === picks.length ? ' on' : '') + '"'
+                    + (picks.length ? ' data-act="ent-all" data-type="' + esc(type) + '" data-ent="' + esc(k) + '" data-tip="' + (n === picks.length ? 'Taken in\nClick: leave all its links out' : 'Click: take all its links in') + '"' : '') + '>'
+                    + '<span class="mc-tick">' + (!picks.length ? '' : n === picks.length ? '✓' : n ? '–' : '') + '</span><span class="t">' + name + '</span></div>'
+                    + rows.map(x => line(x, null, e)).join('');
+            }).join('');
+        };
+        const entSect = (type, title) => sect(type, title, entGroups(type), linked.filter(x => isEnt(x) && x.entity.type === type), entAll(type));
         setCard(box, mbuHtml(sum + (pc ? cmpHtml() : '') + ap + sect('release', 'Release', bcRowsOf().map(x => line(x)).join('') + rgRows.map(x => line(x)).join('') + relHtml + hint, linked.filter(x => !isEnt(x)))
             + entSect('artist', 'Artists') + entSect('label', 'Labels') + (none.length ? '<div class="mc-none" data-tip="' + esc('Not found\n' + none.map(x => '- ' + (x.name || x.key)).join('\n')) + '"><span>Not found</span>'
             + none.map(x => '<span class="mc-pico" data-tip="' + esc(x.name || x.key) + '">' + stIcon(x.icon || x.key, 14) + '</span>').join('') + '</div>' : '') + (id === 'as' ? asGalleryHtml() : '')));
@@ -2750,10 +2771,10 @@ function onClick(e) {
             // #1149: as a lane's: all taken in, all go out; else all come in
             const r = results.pc, type = act.dataset.type;
             if (!r || !r.findings) break;
-            const keys = r.findings.filter(x => entTakes(x, type)).map(x => x.key);
+            const ent = act.dataset.ent, keys = r.findings.filter(x => entTakes(x, type) && (!ent || (x.entity.mbid || x.entity.name) === ent)).map(x => x.key);
             const set = picked.pc || (picked.pc = new Set()), all = keys.every(x => set.has(x));
             keys.forEach(x => { if (all) set.delete(x); else set.add(x); handPick('pc', x, !all); });
-            Log.cat('UI').debug((all ? 'left out ' : 'taken in ') + 'every pc ' + type + ' link: ' + keys.join(', '));
+            Log.cat('UI').debug((all ? 'left out ' : 'taken in ') + (ent ? 'pc ' + type + ' ' + ent + ' links: ' : 'every pc ' + type + ' link: ') + keys.join(', '));
             paintCards(); paintExec(); syncLinks(700);
             break;
         }
