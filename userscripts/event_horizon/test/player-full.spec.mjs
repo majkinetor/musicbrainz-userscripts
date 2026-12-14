@@ -92,6 +92,23 @@ test.describe('a phone', () => {
     const ic = await page.evaluate(() => { const h = document.querySelector('#eh-ply>.ply-ph>a').getBoundingClientRect(); return ['.ply-rt', '.ply-lb'].map(s => { const r = document.querySelector('.ply-f>' + s).getBoundingClientRect(); return r.top >= h.top && r.bottom <= h.bottom && r.left >= h.right - parseFloat(getComputedStyle(document.querySelector('#eh-ply>.ply-ph>a')).paddingRight) - 1; }); });
     expect(ic).toEqual([true, true]);
   });
+  test('pins the playing recording as its own head when it plays from the Recordings group', { tag: '@sandbox' }, async ({ page, context, inject }) => {
+    await page.setViewportSize({ width: 520, height: 700 });
+    await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
+    await page.goto('https://test.musicbrainz.org/');
+    await inject('event_horizon', { waitFor: '__ehPlayerTest' });
+    await page.evaluate(() => {
+      const links = [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }];
+      for (let n = 0; n < 40; n++) window.__ehPlayerTest.recording({ id: 'rec' + n, title: 'Song ' + n, ac: [{ name: 'Singer' }], links }, [{ id: '', title: '' }], n > 0);
+    });
+    await page.locator('.ply-c .ply-t').click();
+    await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(40);
+    const head = page.locator('#eh-ply>.ply-ph');
+    await expect(head).toContainText('Song 0');
+    await expect(head.locator('a')).toHaveAttribute('href', /\/recording\/rec0$/);
+    await page.evaluate(() => { document.querySelector('#eh-ply').scrollTop = 600; });
+    await expect(head).toHaveClass(/\bon\b/);
+  });
 });
 
 test.describe('a narrow phone', () => {

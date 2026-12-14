@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.14.131118
+// @version      2026.12.14.154449
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16937,14 +16937,21 @@ const plyPhGroup = x => x.standalone || !('relAc' in x) ? '' : x.rel + ':' + (x.
 function plyPhDraw(root, on) {
     let p = root.querySelector(':scope>.ply-ph');
     const t = on && ply.q[ply.i], g = t && t.rel ? plyPhGroup(t) : '';
-    if (!g) { p?.remove(); return; }
+    // a track of the Recordings group has no release head: the pinned head names the track itself
+    const rec = t && !g && t.rid, rgSrc = rec && !t.rel && t.rg && PLY_RGCV.get(t.rg) !== '' ? PLY_RGCV.get(t.rg) || caaSrc('release-group', t.rg) : '';
+    if (!g && !rec) { p?.remove(); return; }
     let a = ply.i, b = ply.i;
-    while (a > 0 && plyPhGroup(ply.q[a - 1]) === g) a--;
-    while (b < ply.q.length - 1 && plyPhGroup(ply.q[b + 1]) === g) b++;
-    const n = b - a + 1, src = PLY_CV.has(t.rel) ? PLY_CV.get(t.rel) : t.front ? caaSrc('release', t.rel) : '';
-    const html = `<a class="ply-group cv" href="${MB}/release/${t.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${t.rel}" alt=""><span>${esc(t.relTitle || 'Release')}<small>${t.relAc ? esc(t.relAc) + ' · ' : ''}${t.relYear ? esc(t.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span></a>`;
+    if (g) {
+        while (a > 0 && plyPhGroup(ply.q[a - 1]) === g) a--;
+        while (b < ply.q.length - 1 && plyPhGroup(ply.q[b + 1]) === g) b++;
+    }
+    const n = b - a + 1, src = !t.rel ? '' : PLY_CV.has(t.rel) ? PLY_CV.get(t.rel) : t.front ? caaSrc('release', t.rel) : '';
+    const img = t.rel ? `<img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${t.rel}" alt="">` : rgSrc ? `<img src="${esc(rgSrc)}" alt="">` : '';
+    const html = rec
+        ? `<a class="ply-group cv" href="${MB}/recording/${t.rid}" target="_blank" rel="noopener" data-tip="Open the recording in a new tab">${img}<span>${esc(t.title || 'Track')}<small>${[t.artist, t.rgRel || t.relTitle].filter(Boolean).map(esc).join(' · ')}</small></span></a>`
+        : `<a class="ply-group cv" href="${MB}/release/${t.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab">${img}<span>${esc(t.relTitle || 'Release')}<small>${t.relAc ? esc(t.relAc) + ' · ' : ''}${t.relYear ? esc(t.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span></a>`;
     if (!p) { p = document.createElement('div'); p.className = 'ply-ph'; root.append(p); }
-    if (p._html !== html) { p._html = html; p.innerHTML = html; plyGroupCovers(p); PLOG.debug('pinned head', t.relTitle, n); }
+    if (p._html !== html) { p._html = html; p.innerHTML = html; plyGroupCovers(p); p.querySelectorAll('img:not([data-plyrel])').forEach(im => { im.onerror = () => im.remove(); }); PLOG.debug('pinned head', rec ? t.title : t.relTitle, rec ? 'recording' : n); }
     if (!root._phWired) { root._phWired = 1; root.addEventListener('scroll', () => plyPhPaint(root), { passive: true }); }
     plyPhPaint(root);
 }
