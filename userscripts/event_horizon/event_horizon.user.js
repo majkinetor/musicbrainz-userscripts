@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.14.135154
+// @version      2026.12.14.135632
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -18057,17 +18057,17 @@ html.eh-ply-full .ply-f>*{grid-column:1/-1}
 html.eh-ply-full .ply-f>.ply-down{display:inline-flex;grid-column:1;grid-row:1;margin:9px 0 9px 8px}
 html.eh-ply-full .ply-f>[data-ply=unfull]:not(.ply-down){display:none}
 html.eh-ply-full .ply-f>.ply-vg{display:none}
-html.eh-ply-full .ply-f>.ply-rt{display:flex;grid-column:3;grid-row:1;align-self:center;gap:4px;margin-right:14px}
+html.eh-ply-full .ply-f>.ply-rt{display:flex;grid-column:3;grid-row:4;align-self:center;gap:4px;margin:10px 10px 0 0}
 html.eh-ply-full .ply-f .ply-rl{display:flex}
 html.eh-ply-full .ply-f .ply-rt [data-pa=love],html.eh-ply-full .ply-f .ply-rl [data-pa]:not([data-pa=love]){display:none}
 html.eh-ply-full .ply-f .ply-rl [data-pa=love]{width:44px;height:44px}
 html.eh-ply-full .ply-f .ply-rl [data-pa=love] svg{width:24px;height:24px}
 html.eh-ply-full .ply-wh :is(.rt,.ply-ra){display:none}
 html.eh-ply-full #eh-ply.ply-vid .ply-wh{display:none}
-html.eh-ply-full .ply-f>.ply-lb{grid-column:4;grid-row:1;align-self:center;margin-right:8px}
+html.eh-ply-full .ply-f>.ply-lb{grid-column:4;grid-row:4;align-self:center;margin:10px 12px 0 0}
 html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply:not(.ply-novid) .ply-dock{grid-column:1/-1;grid-row:2;margin:0 12px}
 html.eh-ply-full .ply-wh{grid-column:1/-1;grid-row:3;padding:12px 12px 0}
-html.eh-ply-full .ply-f>.ply-t{grid-row:4;max-width:none;margin:10px 12px 0}
+html.eh-ply-full .ply-f>.ply-t{grid-column:1/3;grid-row:4;max-width:none;min-width:0;margin:10px 12px 0}
 html.eh-ply-full .ply-f>.ply-t b{font-size:18px}
 html.eh-ply-full .ply-f>.ply-sk{grid-row:5;position:sticky;top:var(--ply-ph,0px);z-index:2;box-sizing:border-box;width:auto;height:28px;margin:0;padding:4px 12px 0;background:var(--surface,#fff)}
 html.eh-ply-full .ply-f>.ply-g{grid-row:6;position:sticky;top:calc(var(--ply-ph,0px) + 28px);z-index:1;justify-content:space-between;min-width:0;padding:6px clamp(4px,4vw,20px) 10px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)}
