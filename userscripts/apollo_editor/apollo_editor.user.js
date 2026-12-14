@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.162351
+// @version      2026.12.14.162927
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -18265,25 +18265,36 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
   const _deadLinks = new Map();   // url -> { dead, code } — kept so marks survive React re-renders of the editor
   const GMX = mbnGmFn((typeof GM_xmlhttpRequest !== 'undefined' && GM_xmlhttpRequest) || (typeof GM !== 'undefined' && GM && GM.xmlHttpRequest) || null);
   // HEAD (then GET on 405/403/0) → { status, dead }. dead = 4xx/5xx, unreachable, or a soft 404 (below).
-  // A soft 404: a site that answers a gone page with a redirect and a 200 instead of a 404. The redirect's
-  // target (finalUrl) tells it apart (#1203): a removed Bandcamp artist sends its subdomain to bandcamp.com's
-  // sign-up page, offering the free name (https://bandcamp.com/signup?new_domain=<name>).
+  // A soft 404: a site that answers a gone page with a redirect and a 200 instead of a 404 (#1203). Its own
+  // test tells the gone page apart, from where the redirect ended (finalUrl) or, where a manager leaves
+  // finalUrl out, from the page itself; a site listed here is checked with GET, so the page is there to read.
+  //   Bandcamp: a removed artist's subdomain goes to bandcamp.com's sign-up page, offering the free name
+  //   (https://bandcamp.com/signup?new_domain=<name>, titled "Signup | Bandcamp"); a live one stays on its
+  //   subdomain or goes to its own domain, never to bandcamp.com itself.
   const SOFT_404 = [
-    (from, to) => /(^|\.)bandcamp\.com$/i.test(from.hostname) && /^(www\.)?bandcamp\.com$/i.test(to.hostname) && to.pathname === '/signup' && to.searchParams.has('new_domain'),
+    { site: /(^|\.)bandcamp\.com$/i,
+      gone: (to, body) => (to && /^(www\.)?bandcamp\.com$/i.test(to.hostname)) || /<title>\s*Signup \| Bandcamp\s*</i.test(body) },
   ];
-  function softGone(url, finalUrl) {
-    if (!finalUrl || finalUrl === url) return false;
-    try { const from = new URL(url), to = new URL(finalUrl, url); return SOFT_404.some(t => t(from, to)); } catch (e) { return false; }
-  }
+  function softSite(url) { try { const h = new URL(url).hostname; return SOFT_404.find(t => t.site.test(h)) || null; } catch (e) { return null; } }
   function checkUrl(url) {
+    const L = Log.cat('Links');
     return new Promise(resolve => {
-      if (!GMX) { resolve({ status: null, dead: null }); return; }   // no GM (e.g. page-context) → unknown
-      let done = false; const fin = r => { if (!done) { done = true; resolve(r); } };
-      const req = method => { try { GMX({ method, url, timeout: 15000,
-        onload: r => { const s = r.status; if (method === 'HEAD' && (s === 405 || s === 501 || s === 403 || s === 0)) return req('GET'); if (s && s < 400 && softGone(url, r.finalUrl)) { Log.cat('Links').debug('link check: ' + url + ' redirects to ' + r.finalUrl + ' — a gone page'); return fin({ status: 'gone', dead: true }); } fin({ status: s, dead: !s || s >= 400 }); },
-        onerror: () => method === 'HEAD' ? req('GET') : fin({ status: 0, dead: true }),
-        ontimeout: () => fin({ status: 0, dead: true }) }); } catch (e) { fin({ status: -1, dead: true }); } };
-      req('HEAD');
+      if (!GMX) { L.debug('link check: no GM request here —', url, 'left unchecked'); resolve({ status: null, dead: null }); return; }   // no GM (e.g. page-context) → unknown
+      const soft = softSite(url);
+      let done = false; const fin = (r, why) => { if (done) return; done = true; L.debug('link check:', url, '→', r.status, r.dead ? 'dead' : 'OK', '·', why); resolve(r); };
+      const req = method => { try { GMX({ method, url, timeout: 15000, anonymous: !!soft,   // no cookies: a signed-in visitor can be sent elsewhere
+        onload: r => {
+          const s = r.status, fu = r.finalUrl || '', via = method + (fu && fu !== url ? ', ended at ' + fu : fu ? '' : ', no finalUrl');
+          if (method === 'HEAD' && (s === 405 || s === 501 || s === 403 || s === 0)) { L.debug('link check:', url, '→ HEAD', s, '— asking with GET'); return req('GET'); }
+          if (soft && s && s < 400) {
+            let to = null; try { if (fu && fu !== url) to = new URL(fu, url); } catch (e) {}
+            if (soft.gone(to, String(r.responseText || ''))) return fin({ status: 'gone', dead: true }, via + ' — a gone page answered 200');
+          }
+          fin({ status: s, dead: !s || s >= 400 }, via);
+        },
+        onerror: () => method === 'HEAD' ? req('GET') : fin({ status: 0, dead: true }, method + ' network error'),
+        ontimeout: () => fin({ status: 0, dead: true }, method + ' timed out') }); } catch (e) { fin({ status: -1, dead: true }, method + ' threw ' + e); } };
+      req(soft ? 'GET' : 'HEAD');
     });
   }
   // each external-link row with a real URL, paired with its <a> and the relationship-item rows beneath it
@@ -18923,6 +18934,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
     const links = linkRows();
     if (btn) { btn.classList.add('busy'); btn.disabled = true; }
     if (stat) stat.textContent = 'checking ' + links.length + ' link(s)…';
+    Log.cat('Links').info('link check: checking ' + links.length + ' link(s)');
     let dead = 0, done = 0;
     const queue = links.slice();
     const worker = async () => { while (queue.length) {
@@ -18936,6 +18948,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
     } };
     await Promise.all([worker(), worker(), worker()]);
     if (btn) { btn.classList.remove('busy'); btn.disabled = false; }
+    Log.cat('Links').info('link check: ' + links.length + ' link(s), ' + dead + ' dead' + (dead && setEnded ? ', marked ended' : ''));
     if (stat) stat.textContent = links.length ? (dead ? dead + ' dead link(s)' + (setEnded ? ' — marked “ended”' : '') : 'all ' + links.length + ' OK') : 'no links';
     _checking = false;
   }
