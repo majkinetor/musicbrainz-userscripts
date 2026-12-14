@@ -113,6 +113,11 @@ test('#782: Compare reads the release\'s platforms and offers what it lacks', { 
   check(lines.length === 2 && /Homes & Gardens \(Remix\)/.test(lines[1]) && icons.join() === 'Deezer,Qobuz', `under the track, one line for what Deezer and Qobuz both give, their icons on the right (${JSON.stringify(lines)} ${icons})`);
   await page.locator('#mc-root .mc-tbl tr[data-i="1"] td[data-col="plat"] [data-act="fx-pf"]').click();
   check(await subRows.count() === 0, 'a second click folds it');
+  // a right-click on the track's row (its title) opens it the same way, and a second folds it
+  await page.locator('#mc-root .mc-tbl tr[data-i="1"] td.ttl').click({ button: 'right' });
+  check(await subRows.count() === 2, 'a right-click on the row opens it');
+  await page.locator('#mc-root .mc-tbl tr[data-i="1"] td.ttl').click({ button: 'right' });
+  check(await subRows.count() === 0, 'a second right-click on the row folds it');
   const all = page.locator('#mc-root .mc-fxall [data-act="fx-all"]');
   check(/Expand all/.test(await all.textContent()), 'the Tracks header offers Expand all');
   await all.click();
