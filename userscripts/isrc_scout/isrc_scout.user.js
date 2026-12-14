@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ISRC Scout
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.163902
+// @version      2026.12.14.180000
 // @description  Scout ISRCs for a MusicBrainz release: reads existing ISRCs, finds missing ones on SoundExchange / Deezer / Spotify / Beatport / Tidal / Volumo / HDtracks / Presto Music / Qobuz, bulk paste & import/export, submits directly to MB (one-time OAuth, never depends on MagicISRC).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHRpdGxlPklTUkMgU2NvdXQ8L3RpdGxlPgogICAgPHBhdGggZD0iTTY0IDY0IEw2NCAyNCBBNDAgNDAgMCAwIDEgOTkgODQgWiIgZmlsbD0iI2UzZDhmNyIvPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2Ij4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjQwIi8+CiAgICA8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSIyNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2U9IiNiOWEzZTgiLz4KICAgIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjEzIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZT0iI2I5YTNlOCIvPgogIDwvZz4KICA8bGluZSB4MT0iNjQiIHkxPSI2NCIgeDI9IjY0IiB5Mj0iMjQiIHN0cm9rZT0iIzZmNDJjMSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSI4NiIgY3k9IjUwIiByPSI3IiBmaWxsPSIjNGIyZTgzIi8+Cjwvc3ZnPgo=
@@ -4638,6 +4638,8 @@
     .ii-closed .ii-med-car::before { content: '▸'; }
     .ii-med-n { font-weight: 400; color: var(--mbu-text-weak); display: none; }
     .ii-closed .ii-med-n { display: inline; }
+    .ii-closed .ii-med-new { color: var(--mbu-ok); }
+    .ii-medrow.ii-relhead.ii-closed.ii-has-new td { background: color-mix(in srgb, var(--mbu-ok) 8%, transparent); }
     .ii-cand-src { margin-left: auto; font-size: 9px; text-transform: uppercase; color: var(--mbu-text-weak); flex-shrink: 0; }
     .ii-cand-note { font-size: 11px; color: var(--mbu-text-weak); font-style: italic; padding: 2px 7px; }
     .ii-row-fill { animation: ii-flash 1s ease-out; }
@@ -7228,7 +7230,17 @@ async function tidalTokenFetch() {
     const version = s.version || SCRIPT_VERSION;
     const author = s.author || 'majkinetor';
     const homepage = s.homepageURL || s.homepage || SCRIPT_URL;
-    return name + ' v' + version + ' by ' + author + ' - ' + homepage;
+    return [setNote(), name + ' v' + version + ' by ' + author + ' - ' + homepage].filter(Boolean).join('\n');
+  }
+  // an edit made with other releases in the table says so, as Art Station's release set does (#1191):
+  // naming the page's artist / label / series / collection / release group, when opened on one
+  function setNote() {
+    if (!_otherTracks.some(t => t.other && t.other.id)) return '';
+    const m = location.pathname.match(/^\/(artist|label|series|collection|release-group)\/([0-9a-f-]{36})/i);
+    if (!m) return 'Made in an ISRC Scout release set.';
+    const h = document.querySelector('#content h1 a, #content h1, .labelheader h1, .artistheader h1');
+    const name = h ? h.textContent.trim() : '';
+    return 'Made in an ISRC Scout release set: the releases of ' + m[1].replace('-', ' ') + ' ' + (name ? '"' + name + '" ' : '') + location.origin + '/' + m[1] + '/' + m[2];
   }
   function defaultNote() {
     const subs = RELEASE ? RELEASE.tracks.filter(t => { if (t.other) return false; const v = normalizeIsrc(t.pending); return v && isValidIsrc(v) && !t.existing.includes(v); }) : [];
@@ -9460,6 +9472,7 @@ async function tidalTokenFetch() {
       if (sum) sum.innerHTML = '<b>' + total + '</b> tracks · <b>' + linked + '</b> link' + (linked === 1 ? '' : 's') +
         (m ? ' · <span style="color:var(--mbu-warn)">' + m + ' track' + (m === 1 ? '' : 's') + ' with none</span>' : '') +
         (n ? ' · <span style="color:var(--mbu-ok)">' + n + ' to add</span>' : '');
+      paintGroupNew();   // a collapsed release says how many links it has to add
       updateHdrStatus();   // #471: header status text replaced the old Links-tab badge
       refreshSubmitBtn();   // #406: resolved links feed the shared Submit-to-MusicBrainz count
     }
@@ -9659,6 +9672,18 @@ async function tidalTokenFetch() {
     tbody.querySelectorAll('tr[data-grp]').forEach(r => r.classList.toggle('ii-coll', live.has(r.dataset.grp) && _collapsed.has(r.dataset.grp)));
     tbody.querySelectorAll('tr[data-grp-head]').forEach(r => r.classList.toggle('ii-closed', _collapsed.has(r.dataset.grpHead)));
   }
+  // each release header counts the new links in its rows; shown, and the header tinted, while collapsed
+  function paintGroupNew() {
+    if (!tbody) return;
+    tbody.querySelectorAll('tr[data-grp-head]').forEach(h => {
+      const g = h.dataset.grpHead;
+      let n = 0;
+      tbody.querySelectorAll('tr[data-idx]').forEach(r => { if (r.dataset.grp === g) n += r.querySelectorAll('.ii-tl-add .ii-tl.new').length; });
+      const sp = h.querySelector('.ii-med-new');
+      if (sp) sp.textContent = n ? ' · ' + n + ' new link' + (n === 1 ? '' : 's') : '';
+      h.classList.toggle('ii-has-new', n > 0);
+    });
+  }
   function toggleRelease(grp) {
     const all = [...tbody.querySelectorAll('tr[data-grp-head]')].map(r => r.dataset.grpHead);
     if (grp) { _collapsed.has(grp) ? _collapsed.delete(grp) : _collapsed.add(grp); }
@@ -9702,7 +9727,7 @@ async function tidalTokenFetch() {
           mr.classList.add('ii-relhead'); mr.dataset.grpHead = grp;
           const td = mr.firstElementChild;
           td.insertAdjacentHTML('afterbegin', '<span class="ii-med-car" aria-hidden="true"></span>');
-          td.insertAdjacentHTML('beforeend', '<span class="ii-med-n"> · ' + RELEASE.tracks.filter(x => (x.other ? x.mediumPos : 'own') === grp).length + ' tracks</span>');
+          td.insertAdjacentHTML('beforeend', '<span class="ii-med-n"> · ' + RELEASE.tracks.filter(x => (x.other ? x.mediumPos : 'own') === grp).length + ' tracks</span><span class="ii-med-n ii-med-new"></span>');
           mr.dataset.tip = 'Click: collapse or expand this release\nRight-click: all the releases';
           mr.addEventListener('click', e => { if (!e.target.closest('a, button')) toggleRelease(grp); });
           mr.addEventListener('contextmenu', e => { if (e.target.closest('a')) return; e.preventDefault(); toggleRelease(null); });
