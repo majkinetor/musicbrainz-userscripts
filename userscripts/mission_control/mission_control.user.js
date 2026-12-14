@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.164100
+// @version      2026.12.14.165042
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -245,6 +245,7 @@ document.addEventListener('mc:update', e => {
 // card are not on the release yet (Execute adds them first), so both are probed with them too:
 // again whenever the selected set changes, once the probe out is answered. Nothing is asked of
 // either before the first Probe.
+const entOpen = new Set();   // PC artists and labels opened into rows, by MBID (or name)
 const laneOpen = new Set();   // PC barcode lanes opened into rows (#680), by barcode digits
 const LINK_READERS = ['is', 'as'];
 const linksAsked = {};   // provider id → the album links its current findings were probed with (JSON)
@@ -1193,7 +1194,7 @@ function mcStyle() {
         + '.mc-ti{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;border:1px solid transparent;opacity:.55}.mc-ti.mc-pick{cursor:pointer}.mc-ti.mc-pick:hover{opacity:1;border-color:var(--mbu-border-strong)}.mc-ti.on{opacity:1;border-color:var(--mbu-accent);background:var(--mbu-accent-soft)}.mc-ti.linked{opacity:1;position:relative}.mc-ti.linked::after{content:"✓";position:absolute;right:-1px;bottom:-4px;font-size:10px;font-weight:700;color:var(--mbu-ok)}'
             + '.mc-ti.off{position:relative}.mc-ti.off::before{content:"";position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--mbu-warn);border:1.5px solid var(--mbu-bg)}#mc-root .mc-line .s .mc-off{color:var(--mbu-warn);font-weight:600}.mc-bcn{font-family:var(--mbu-font-mono);font-weight:600}'
         + '#mc-root .mc-all{font:600 11px inherit;padding:2px 9px;border-radius:12px;border:1px solid var(--mbu-border-strong);background:var(--mbu-bg);color:var(--mbu-accent-text);cursor:pointer;white-space:nowrap}#mc-root .mc-all:hover{border-color:var(--mbu-accent)}#mc-root .mc-all-ic{display:none}'
-        + '.mc-egrp{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:center;padding:5px 10px 2px;font-size:12.5px;font-weight:600}.mc-egrp.mc-epick{cursor:pointer}.mc-egrp.mc-epick:hover{background:var(--mbu-bg-hover)}.mc-egrp .weak{font-weight:400}'
+        + '.mc-ename{font-size:12px;font-weight:600;white-space:nowrap}.mc-ename .weak{font-weight:400}'
         + '.mc-line.mc-in{padding-left:28px}.mc-bchint{padding:6px 10px;font-size:11px;color:var(--mbu-text-dim);background:var(--mbu-bg-raised);border-bottom:1px solid var(--mbu-divider)}'
         + '#mc-root .mc-sect-h .mc-icsw{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;min-width:0;cursor:pointer;padding:3px 8px 3px 3px;margin:-3px -8px -3px -3px;border-radius:8px;transition:background .12s}#mc-root .mc-icsw .ic{position:relative}'
         + '#mc-root .mc-sect-h .mc-icsw:hover{background:var(--mbu-bg-hover)}#mc-root .mc-sect-h .mc-icsw:focus-visible{outline:2px solid var(--mbu-accent);outline-offset:1px}'
@@ -1335,7 +1336,7 @@ function mcStyle() {
         + '#mc-root .mc-all:has(.mc-all-ic){display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%}#mc-root .mc-all-ic{display:block}#mc-root .mc-all-t{display:none}'
         // a barcode's lane: the barcode and its state on the first line, the platforms and "take all" under it
         + '.mc-bcl,.mc-bcl.mc-hascat{grid-template-columns:10px max-content minmax(0,1fr) auto;grid-template-areas:"t c k p" ". i i a";row-gap:4px}'
-        + '.mc-bcl>.mc-tri{grid-area:t}.mc-bcl>.mc-bc{grid-area:c}.mc-bcl>.mc-cats{grid-area:k;width:auto!important}.mc-bcl>.mc-bcl-ic{grid-area:i}.mc-bcl>.mc-all{grid-area:a;justify-self:end}.mc-bcl>:last-child{grid-area:p;justify-self:end}.mc-bcl>span:empty:not(.mc-tri):not(:last-child){display:none}'
+        + '.mc-bcl>.mc-tri{grid-area:t}.mc-bcl>.mc-bc,.mc-bcl>.mc-ename{grid-area:c}.mc-bcl>.mc-cats{grid-area:k;width:auto!important}.mc-bcl>.mc-bcl-ic{grid-area:i}.mc-bcl>.mc-all{grid-area:a;justify-self:end}.mc-bcl>:last-child{grid-area:p;justify-self:end}.mc-bcl>span:empty:not(.mc-tri):not(:last-child){display:none}'
         + '.mc-main,#mc-root.no-left .mc-main,#mc-root.no-right .mc-main{display:flex;flex-direction:column;overflow:auto}'
         + '.mc-center{order:-1;flex:none;overflow:visible;padding:8px}'
         + '.mc-side{flex:none;overflow:visible;border:0;border-top:1px solid var(--mbu-border)}.mc-side.right{border-left:0}'
@@ -2377,10 +2378,19 @@ function paintCards() {
                 const e = rows[0].entity, picks = rows.filter(x => entTakes(x, type)), n = picks.filter(x => picked[id] && picked[id].has(x.key)).length;
                 const name = (e.mbid ? '<a target="_blank" rel="noopener" href="' + esc(location.origin + '/' + e.type + '/' + e.mbid) + '" data-tip="' + esc('Open this ' + e.type + ' on MusicBrainz') + '">' + esc(e.name) + '</a>' : esc(e.name))
                     + (e.disambiguation ? ' <span class="weak">(' + esc(e.disambiguation) + ')</span>' : '');
-                return '<div class="mc-egrp' + (picks.length ? ' mc-epick' : '') + (picks.length && n === picks.length ? ' on' : '') + '"'
-                    + (picks.length ? ' data-act="ent-all" data-type="' + esc(type) + '" data-ent="' + esc(k) + '" data-tip="' + (n === picks.length ? 'Taken in\nClick: leave all its links out' : 'Click: take all its links in') + '"' : '') + '>'
-                    + '<span class="mc-tick">' + (!picks.length ? '' : n === picks.length ? '✓' : n ? '–' : '') + '</span><span class="t">' + name + '</span></div>'
-                    + rows.map(x => line(x, null, e)).join('');
+                const open = entOpen.has(k);
+                const states = [...new Set(rows.filter(x => x.state !== 'linked').map(x => x.state))].concat(rows.every(x => x.state === 'linked') ? ['linked'] : []), pill = states.length === 1 ? PILL[states[0]] || ['idle', states[0]] : null;
+                const icons = rows.map(x => {
+                    const pk = !!PICKABLE[x.state], on = pk && picked[id] && picked[id].has(x.key);
+                    return '<span class="mc-ti ' + esc(x.state) + (pk ? ' mc-pick' : '') + (on ? ' on' : '') + '"' + (pk ? ' data-prov="' + id + '" data-key="' + esc(x.key) + '"' : '')
+                        + ' data-tip="' + esc(platName(x) + (x.state === 'linked' ? ' — already linked' : on ? ' — taken in' : '') + (x.url ? '\n' + x.url : '') + (x.why ? '\n' + x.why : '') + (pk ? (on ? '\nClick: leave it out' : '\nClick: take it in') : '')) + '">' + stIcon(x.icon || x.key, 16) + '</span>';
+                }).join('');
+                const all = picks.length ? '<button type="button" class="mc-all" data-act="ent-all" data-type="' + esc(type) + '" data-ent="' + esc(k) + '" data-tip="' + esc('Take every link of this ' + type + ' in, or leave them all out' + (rows.some(x => PICKABLE[x.state] && !picks.includes(x)) ? '\nNot the unsure or withheld ones: take those one by one.' : '')) + '">'
+                    + (n === picks.length ? '✓ all taken in' : n ? n + ' of ' + picks.length + ' · take all' : 'take all in') + '</button>' : '<span></span>';
+                return '<div class="mc-bcl mc-egrp' + (open ? ' open' : '') + '" data-act="ent-grp" data-ent="' + esc(k) + '" data-tip="' + (open ? 'Fold into one line' : 'Open into rows') + '">'
+                    + '<span class="mc-tri">' + (open ? '▾' : '▸') + '</span><span class="mc-ename">' + name + '</span>'
+                    + '<span class="mc-bcl-ic">' + icons + '</span>' + all + (pill ? '<span class="mc-pill ' + pill[0] + '">' + pill[1] + '</span>' : '<span></span>') + '</div>'
+                    + (open ? rows.map(x => line(x, null, e)).join('') : '');
             }).join('');
         };
         const entSect = (type, title) => sect(type, title, entGroups(type), linked.filter(x => isEnt(x) && x.entity.type === type), entAll(type));
@@ -2749,6 +2759,13 @@ function onClick(e) {
             const k = act.dataset.lk, open = Array.isArray(S.linkedOpen) ? S.linkedOpen.filter(x => x !== k) : [];
             if (!linkedOpen(k)) open.push(k);
             S.linkedOpen = open; saveSettings(); paintCards(); break;
+        }
+        case 'ent-grp': {
+            if (t.closest('a')) break;   // the artist's name opens it on MusicBrainz
+            const k = act.dataset.ent;
+            if (entOpen.has(k)) entOpen.delete(k); else entOpen.add(k);
+            paintCards();
+            break;
         }
         case 'lane': {
             if (act.classList.contains('empty')) break;

@@ -41,8 +41,8 @@ test('#680: PC card in Release, Artists and Labels sections', { tag: ['@sandbox'
   check(S.join() === 'release:Release,label:Labels', `Release and Labels, no empty Artists (${S})`);
   check(await card.locator('.mc-sub[data-sub="release"] .mc-linked .mc-pico').count() === 1, "the release's linked Discogs is an icon on Release");
   check(await page.locator('#mc-root .mc-sect[data-sect="pc"] .mc-sect-h .mc-linked').count() === 0, 'no linked icons in the card header');
-  const order = await card.locator('.mc-sub, .mc-line').evaluateAll(ls => ls.map(l => l.dataset.sub || l.dataset.key));
-  check(order.join() === 'release,deezer,label,ent:label:l1:bp', `each row under its section (${order})`);
+  const order = await card.locator('.mc-sub, .mc-line, .mc-egrp').evaluateAll(ls => ls.map(l => l.dataset.sub || l.dataset.key || l.dataset.ent));
+  check(order.join() === 'release,deezer,label,l1', `each row under its section (${order})`);
 
   await page.evaluate(() => { window.__mcSet = 1; });
   await page.click('#mc-root [data-act="probe"]');

@@ -32,9 +32,9 @@ test('#1149: take all artist links in and out', { tag: ['@sandbox'] }, async ({ 
 
   const card = page.locator('#mc-root [data-card="pc"]');
   const btn = card.locator('.mc-sub[data-sub="artist"] [data-act="ent-all"]');
-  const sure = '.mc-line.on[data-key^="ent:artist:"]:not([data-key$=":am"])';
+  const sure = '.mc-ti.on[data-key^="ent:artist:"]:not([data-key$=":am"])';
   const onCount = () => card.locator(sure).count();
-  const unsureOn = () => card.locator('.mc-line.on[data-key="ent:artist:a4:am"]').count();
+  const unsureOn = () => card.locator('.mc-ti.on[data-key="ent:artist:a4:am"]').count();
   const waitOn = n => page.waitForFunction(([s, n]) => document.querySelectorAll('#mc-root [data-card="pc"] ' + s).length === n, [sure, n]);
   check(await card.locator('.mc-sub[data-sub="label"] [data-act="ent-all"]').count() === 0, 'only an unsure label link: no button on Labels');
   check(await onCount() === 3 && (await btn.textContent()) === '✓ all taken in', `the sure artists start taken in (${await onCount()}, ${await btn.textContent()})`);
@@ -51,7 +51,7 @@ test('#1149: take all artist links in and out', { tag: ['@sandbox'] }, async ({ 
   await waitOn(0);
   check((await btn.textContent()) === 'take all in', 'all left out, the button says take all in');
 
-  await card.locator('.mc-line[data-key="ent:artist:a2:sp"]').click();
+  await card.locator('.mc-ti[data-key="ent:artist:a2:sp"]').click();
   await waitOn(1);
   check((await btn.textContent()) === '1 of 3 · take all', `one taken in by hand (${await btn.textContent()})`);
   await btn.click();
