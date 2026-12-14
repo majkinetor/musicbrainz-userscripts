@@ -58,5 +58,5 @@ test('#1149: take all artist links in and out', { tag: ['@sandbox'] }, async ({ 
   await waitOn(3);
   check((await btn.textContent()) === '✓ all taken in', 'take all takes the rest in');
   check(await unsureOn() === 0, 'but never the unsure one');
-  await card.locator('.mc-sub[data-sub="artist"]').screenshot({ path: 'test-results/1149-ent-all.png', scale: 'css' }).catch(() => {});
+  await card.screenshot({ path: 'test-results/1149-ent-all.png', scale: 'css' }).catch(() => {});
 });
