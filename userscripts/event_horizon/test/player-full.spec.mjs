@@ -70,6 +70,25 @@ test.describe('a phone', () => {
     await page.setViewportSize({ width: 1200, height: 800 });
     await expect(page.locator('html.eh-ply-c')).toHaveCount(0);
   });
+  test('pins the release head above the controls and keeps the playlist head under them', { tag: '@sandbox' }, async ({ page, context, inject }) => {
+    await page.setViewportSize({ width: 520, height: 700 });
+    await context.route('https://www.youtube-nocookie.com/embed/**', route => route.fulfill({ contentType: 'text/html', body: '<p>player fixture</p>' }));
+    await page.goto('https://test.musicbrainz.org/');
+    await inject('event_horizon', { waitFor: '__ehPlayerTest' });
+    const src = [{ key: 'youtube', name: 'YouTube', urls: [{ url: 'https://www.youtube.com/watch?v=abcdefghijk' }] }];
+    await page.evaluate(s => window.__ehPlayerTest.startRelease({ id: 'one', title: 'Long One', date: '2013', ac: [{ name: 'Artist' }], media: [{ tracks: Array.from({ length: 30 }, (_, n) => ({ n: n + 1, title: 'T' + (n + 1), rid: 'r' + n, lenMs: 100000, links: s })) }] }), src);
+    await page.locator('.ply-c .ply-t').click();
+    await expect(page.locator('html.eh-ply-full #eh-ply .ply-wl .qi')).toHaveCount(30);
+    const head = page.locator('#eh-ply>.ply-ph');
+    await expect(head).not.toHaveClass(/\bon\b/);
+    await expect(head).toContainText('30 tracks');
+    await page.evaluate(() => { document.querySelector('#eh-ply').scrollTop = 600; });
+    await expect(head).toHaveClass(/\bon\b/);
+    // the playlist's own head scrolls away under the controls instead of sticking over them
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.ply-wl>.ply-top')).position)).toBe('static');
+    const top = await page.evaluate(() => { const g = document.querySelector('.ply-f>.ply-g').getBoundingClientRect(); return document.elementFromPoint(g.left + g.width / 2, g.top + 4)?.closest('.ply-g, .ply-top')?.className; });
+    expect(top).toContain('ply-g');
+  });
 });
 
 test.describe('a narrow phone', () => {

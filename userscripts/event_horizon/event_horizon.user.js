@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.13.141037
+// @version      2026.12.14.135154
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16923,6 +16923,7 @@ function plyWinList(root) {
         if (at !== l && im?.dataset.plyrel && /front-250$/.test(im.getAttribute('src') || '')) { const big = new Image(), u = im.getAttribute('src').replace(/250$/, '500'); big.onload = () => { if (im.isConnected) im.src = u; }; big.src = u; }
     }
     plyHeadPaint(); plyHeadLoad(ply.q[ply.i]);
+    plyPhDraw(root, at !== l);
     if (l._rows !== rows) {
         l._rows = rows;
         plyKeepCovers(l, () => { l.querySelectorAll('.qi,.ply-group').forEach(b => b.remove()); l.insertAdjacentHTML('beforeend', rows); });
@@ -16930,6 +16931,28 @@ function plyWinList(root) {
         plyGroupCovers(l);
         if (l.querySelector(':scope>.ply-top')) { plyCountsPaint(l, !!l.querySelector('.ply-grid')); plyLoadPaint(l); }
     }
+}
+// on a phone's full page, the playing release's head, as the playlist heads it, sits above the controls once they pin
+const plyPhGroup = x => x.standalone || !('relAc' in x) ? '' : x.rel + ':' + (x.batch || '');
+function plyPhDraw(root, on) {
+    let p = root.querySelector(':scope>.ply-ph');
+    const t = on && ply.q[ply.i], g = t && t.rel ? plyPhGroup(t) : '';
+    if (!g) { p?.remove(); return; }
+    let a = ply.i, b = ply.i;
+    while (a > 0 && plyPhGroup(ply.q[a - 1]) === g) a--;
+    while (b < ply.q.length - 1 && plyPhGroup(ply.q[b + 1]) === g) b++;
+    const n = b - a + 1, src = PLY_CV.has(t.rel) ? PLY_CV.get(t.rel) : t.front ? caaSrc('release', t.rel) : '';
+    const html = `<a class="ply-group cv" href="${MB}/release/${t.rel}" target="_blank" rel="noopener" data-tip="Open the release in a new tab"><img${src ? ` src="${esc(src)}"` : ''} data-plyrel="${t.rel}" alt=""><span>${esc(t.relTitle || 'Release')}<small>${t.relAc ? esc(t.relAc) + ' · ' : ''}${t.relYear ? esc(t.relYear) + ' · ' : ''}${n} track${n === 1 ? '' : 's'}</small></span></a>`;
+    if (!p) { p = document.createElement('div'); p.className = 'ply-ph'; root.append(p); }
+    if (p._html !== html) { p._html = html; p.innerHTML = html; plyGroupCovers(p); PLOG.debug('pinned head', t.relTitle, n); }
+    if (!root._phWired) { root._phWired = 1; root.addEventListener('scroll', () => plyPhPaint(root), { passive: true }); }
+    plyPhPaint(root);
+}
+// it shows only while stuck: before that it would cover the title above the seek bar
+function plyPhPaint(root) {
+    const p = root.querySelector(':scope>.ply-ph'); if (!p) return;
+    const h = parseFloat(getComputedStyle(root).getPropertyValue('--ply-ph')) || 0;
+    p.classList.toggle('on', !!h && p.getBoundingClientRect().top - root.getBoundingClientRect().top <= h + 1);
 }
 // the chip's position bar spans the title only, not the buttons beside it
 function plyFit() {
@@ -17854,7 +17877,6 @@ html.eh-ply-full .ply-wh{grid-column:1;grid-row:3;align-self:start;padding-top:2
 html.eh-ply-full .ply-wl{grid-column:2;grid-row:2/4;padding:0 0 16px}
 .ply-wl>.ply-top{top:0;margin:0;padding:10px 0 6px;background:var(--surface,#fff);backdrop-filter:none}
 .ply-wl>.ply-top .hd{padding:6px 9px}
-@media(max-width:799px){html.eh-ply-full .ply-wl>.ply-top{position:static}}
 html.eh-ply-full .ply-wh .ply-rhw{flex-direction:column;align-items:stretch;border:0}
 html.eh-ply-full .ply-wh .ply-rh{flex-direction:column;align-items:stretch;gap:12px;padding:0}
 html.eh-ply-full .ply-wh .ply-rh img,html.eh-ply-full .ply-wh .ply-rhi{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
@@ -17865,6 +17887,7 @@ html.eh-ply-full .ply-wh .ply-ra{padding:4px 0 0}
 .ply-wl .qi{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;padding:6px 9px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ply-group{padding:8px 9px 4px;color:var(--muted,#777);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 .ply-group.cv{text-decoration:none}
+.ply-ph{display:none}
 .ply-group:not(.cv){display:flex;align-items:center;gap:6px}
 .ply-group:not(.cv)>span:first-child{flex:1;min-width:0}
 .ply-group.cv:hover>span:not(.qc,.qfm){color:var(--text,#ddd);text-decoration:underline}
@@ -18046,13 +18069,20 @@ html.eh-ply-full #eh-ply .ply-dock,html.eh-ply-full #eh-ply:not(.ply-novid) .ply
 html.eh-ply-full .ply-wh{grid-column:1/-1;grid-row:3;padding:12px 12px 0}
 html.eh-ply-full .ply-f>.ply-t{grid-row:4;max-width:none;margin:10px 12px 0}
 html.eh-ply-full .ply-f>.ply-t b{font-size:18px}
-html.eh-ply-full .ply-f>.ply-sk{grid-row:5;position:sticky;top:0;z-index:2;box-sizing:border-box;width:auto;height:28px;margin:0;padding:4px 12px 0;background:var(--surface,#fff)}
-html.eh-ply-full .ply-f>.ply-g{grid-row:6;position:sticky;top:28px;z-index:1;justify-content:space-between;min-width:0;padding:6px clamp(4px,4vw,20px) 10px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)}
+html.eh-ply-full .ply-f>.ply-sk{grid-row:5;position:sticky;top:var(--ply-ph,0px);z-index:2;box-sizing:border-box;width:auto;height:28px;margin:0;padding:4px 12px 0;background:var(--surface,#fff)}
+html.eh-ply-full .ply-f>.ply-g{grid-row:6;position:sticky;top:calc(var(--ply-ph,0px) + 28px);z-index:1;justify-content:space-between;min-width:0;padding:6px clamp(4px,4vw,20px) 10px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#ddd)}
 html.eh-ply-full .ply-f>.ply-g .ply-b,html.eh-ply-full .ply-f>.ply-g .ply-b.big:hover{width:44px;height:44px}
 html.eh-ply-full .ply-f>.ply-g .ply-b.big{width:52px;height:52px}
 html.eh-ply-full .ply-f>.ply-g .ply-b.big svg{width:20px;height:20px}
 html.eh-ply-full .ply-f>.ply-g>.ply-b{flex:0 1 auto;min-width:34px}
+html.eh-ply-full #eh-ply:has(>.ply-ph){--ply-ph:58px}
+html.eh-ply-full #eh-ply>.ply-ph{display:block;grid-column:1/-1;grid-row:5;align-self:start;position:sticky;top:var(--ply-ph);z-index:3;height:0}
+html.eh-ply-full .ply-ph>.ply-group.cv{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--ply-ph);padding:9px 12px 6px;background:var(--surface,#fff);opacity:0;pointer-events:none;transition:opacity .15s}
+html.eh-ply-full .ply-ph.on>.ply-group.cv{opacity:1;pointer-events:auto}
+html.eh-ply-full .ply-ph .ply-group.cv>span{overflow:hidden}
+html.eh-ply-full .ply-ph .ply-group.cv>span,html.eh-ply-full .ply-ph .ply-group.cv small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.eh-ply-full .ply-wl{grid-column:1/-1;grid-row:7;min-width:0;overflow:visible;padding:4px 8px 24px}
+html.eh-ply-full .ply-wl>.ply-top{position:static}
 html.eh-ply-full .ply-wl>.ply-top .hd{flex-wrap:wrap;row-gap:4px}
 html.eh-ply-full .ply-wl>.ply-top .hd .ply-tot{order:10;flex:1 0 100%;margin:0}
 html.eh-ply-full .ply-wl>.ply-top .hd .ply-tot>.ply-sep:first-child{display:none}
