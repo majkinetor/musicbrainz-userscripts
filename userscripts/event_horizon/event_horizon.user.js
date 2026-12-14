@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.14.154449
+// @version      2026.12.14.162701
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -16103,7 +16103,7 @@ async function plyCollection(id, ent, only, append, list) {
                 read = 0; plyCollTotal = 0; noCover.length = 0;
             }
         }
-        if (noCover.length) setTimeout(() => plyCollCovers(noCover, my), 0);
+        if (noCover.length) setTimeout(plyRgFill, 0);
         while ((ids.length || more) && q.length < room) {
             if (!ids.length) {
                 const x = await mbTab('collection', id, '', page++, PLOG);
@@ -16138,17 +16138,31 @@ async function plyCollection(id, ent, only, append, list) {
     } catch (e) { if (gone()) return; PLOG.warn('Collection: ' + e.message); toast((started ? 'Collection load stopped: ' : 'Could not load collection: ') + e.message); }
     finally { if (!gone()) { plyCollectionBusy = false; if (plyCollLoading) { plyCollLoading = false; flush(); plyListGrow(); } } }
 }
-// Fills in the covers of recordings a collection browse queued: the release group of each one's oldest release (undated ones last)
-async function plyCollCovers(ts, gen) {
+// Fills in the covers of the playlist's recordings that have none: the release group of each one's oldest release (undated
+// ones last). The player that plays the playlist runs it whenever a track starts, so a playlist saved before its covers
+// came in (the tab closed mid-way) gets them later. A recording with no release is asked once (rgTry)
+let plyRgBusy = false;
+const PLY_RG_ASKED = new Set();   // asked this page, so a lookup that failed isn't asked again at once
+function plyRgFill() {
+    if (plyRgBusy || plyRemote) return;
+    const cur = ply.q[ply.i], ts = ply.q.filter(x => x.standalone && x.rid && !x.rg && !x.rgTry && !PLY_RG_ASKED.has(x.rid)).sort((a, b) => (b === cur) - (a === cur));
+    if (!ts.length) return;
+    plyRgBusy = true; PLOG.info('looks up the covers of', ts.length, 'recordings');
+    for (const t of ts) PLY_RG_ASKED.add(t.rid);
+    // tracks a collection load adds meanwhile get their turn when this ends
+    plyCollCovers(ts).finally(() => { plyRgBusy = false; plyRgFill(); });
+}
+async function plyCollCovers(ts) {
+    const need = t => ply.q.some(x => x.rid === t.rid && x.standalone && !x.rg && !x.rgTry);
     for (const t of ts) {
-        if (gen !== plyCollGen && !ply.q.some(x => x.rid === t.rid && !x.rg)) return;
+        if (!need(t)) continue;
         try {
             const raw = await plyWsk(`recording/${t.rid}?inc=releases+release-groups`);
             const old = (raw.releases || []).filter(r => r['release-group']).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))[0];
-            if (!old) continue;
+            if (!old) { for (const x of ply.q) if (x.rid === t.rid && x.standalone) x.rgTry = 1; if (!plyRemote) plySave(); continue; }
             const f = { rg: old['release-group'].id, rgRel: old.title || '', rgYear: old.date ? old.date.slice(0, 4) : '' };
             let hit = false;
-            for (const x of [t, ...ply.q]) if (x.rid === t.rid && x.standalone && !x.rg) { Object.assign(x, f); hit = true; }
+            for (const x of new Set([t, ...ply.q])) if (x.rid === t.rid && x.standalone && !x.rg) { Object.assign(x, f); hit = true; }
             if (hit && !plyRemote) { plySave(); plyDraw(); plyPublish(); }
         } catch (e) { PLOG.debug(`Cover of recording ${t.rid}: ${e.message}`); }
     }
@@ -16195,6 +16209,7 @@ function plyRestore(n) {
 function plyGo(i, want) {
     if (plyRemote && !PLY_WINDOW) { plyControl('go', { i, want }); return; }
     const t = ply.q[i]; if (!t) return;
+    setTimeout(plyRgFill, 0);
     if (t.lazy) {
         PLOG.info('looks up the links of', t.title);
         plyResolve(t).then(() => {
