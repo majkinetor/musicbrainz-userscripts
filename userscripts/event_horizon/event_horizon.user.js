@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.14.190708
+// @version      2026.12.15.232418
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -297,7 +297,32 @@ if (window.top !== window && location.hostname === 'open.spotify.com' && locatio
         if (ev.source !== window.parent || !ev.data || ev.data.ehPlyCmd !== 'vol' || !(ev.data.v >= 0)) return;
         vol = Math.min(1, ev.data.v);
         for (const a of els) put(a);
+        signIn();
     });
+    // Firefox (and Safari, Brave, Chrome without third-party cookies) keeps this widget's cookies apart from spotify.com's,
+    // so it plays previews though you are signed in. One click here asks the browser for the sign-in (Storage Access API);
+    // the page shows the widget while it asks. Granted, the widget reloads with the sign-in and the page starts it again.
+    let asked = false;
+    const signIn = () => {
+        if (asked) return; asked = true;
+        const D = document;
+        if (typeof D.hasStorageAccess !== 'function' || typeof D.requestStorageAccess !== 'function') return;
+        D.hasStorageAccess().then(has => {
+            if (has) return;
+            const tell = v => window.parent.postMessage({ ehSpSA: v }, '*');
+            const box = D.createElement('div');
+            box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:12px;background:#121212;color:#fff;font:13px/1.3 system-ui,sans-serif;padding:8px');
+            const mk = (txt, css) => { const b = D.createElement('button'); b.textContent = txt; b.setAttribute('style', 'border:0;border-radius:16px;padding:7px 14px;cursor:pointer;font:inherit;' + css); return b; };
+            const go = mk('Use my Spotify sign-in', 'background:#1DB954;color:#000;font-weight:600');
+            const no = mk('Not now', 'background:transparent;color:#bbb');
+            const msg = D.createElement('span'); msg.textContent = 'Previews only:';
+            box.append(msg, go, no);
+            go.addEventListener('click', () => D.requestStorageAccess().then(() => { tell('ok'); location.reload(); }, () => { box.remove(); tell('denied'); }));
+            no.addEventListener('click', () => { box.remove(); tell('skip'); });
+            (D.body || D.documentElement).appendChild(box);
+            tell('need');
+        }, () => {});
+    };
     return;
 }
 const SETTINGS_ONLY = typeof MBU_SETTINGS_ONLY !== 'undefined' && !!MBU_SETTINGS_ONLY;   // #851: String Theory started this copy only to open its settings
@@ -16441,6 +16466,7 @@ function plyClose() {
     else if (wasHost) plySend({ type: 'closed', id: PLY_ID });
 }
 function plyDock(e) {
+    if (ply.sa) { ply.sa = false; const r = document.getElementById('eh-ply'); if (r) r.classList.remove('ply-sa'); }   // a new widget asks again itself
     const root = plyRoot(), dock = root.querySelector('.ply-dock');
     if (!e) { dock.innerHTML = ''; return; }
     ply.nx = null;
@@ -16679,6 +16705,15 @@ window.addEventListener('message', ev => {
     if (pi && !t.len && Number.isFinite(pi.duration) && pi.duration > 1) { t.len = Math.round(pi.duration * 1000); PLOG.info('length from the', k, 'widget:', dur(t.len)); plyDraw(); }
     if (PLY_BRIDGE.includes(k) || ply.yt) {
         if (typeof m.ehPlyMedia === 'string') { LOG.info('player: Media Session', m.ehPlyMedia); return; }
+        if (k === 'spotify' && typeof m.ehSpSA === 'string') {   // the Spotify widget asks for its sign-in: show it while it asks
+            LOG.info('player: Spotify sign-in', m.ehSpSA);
+            if (m.ehSpSA === 'need' && ply.saSkip) return;   // "Not now": the hidden widget keeps its previews this page
+            if (m.ehSpSA === 'skip') ply.saSkip = true;
+            if (m.ehSpSA === 'ok') t.kicked = false;   // it reloads: its next ready starts it again
+            ply.sa = m.ehSpSA === 'need';
+            const r = document.getElementById('eh-ply'); if (r) r.classList.toggle('ply-sa', ply.sa);
+            return;
+        }
         if (typeof m.ehPlyLog === 'string') { PLOG.debug(k, 'widget at', m.ehPlyLog); return; }
         if (typeof m.ehPlyAction === 'string') {
             LOG.info('player: widget system media action', m.ehPlyAction, 'track:', t.title, 'source:', k);
@@ -16871,7 +16906,7 @@ function plyDraw() {
     if (PLY_WINDOW) document.title = t.title + ' · ' + t.artist + ' — Event Horizon';
     document.documentElement.classList.toggle('eh-ply-full', full);
     document.documentElement.classList.toggle('eh-ply-c', cb);
-    root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '');
+    root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '') + (ply.sa ? ' ply-sa' : '');
     plyBoxApply();
     plyCtl.className = 'mbu-ui ply-ctl pb' + (bar ? ' pa' : '') + (cb ? ' ply-c' : '') + (full ? ' ply-f' : '');
     document.documentElement.classList.toggle('eh-ply-bar', bar);
@@ -17992,6 +18027,7 @@ html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-mo
 html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-sized{width:var(--ply-bw);max-width:calc(100vw - 16px)}
 #eh-ply .ply-dock iframe{display:block;width:100%;border:0}
 #eh-ply.ply-novid .ply-dock{width:1px;height:1px;opacity:0;pointer-events:none;border:0}
+#eh-ply.ply-sa .ply-dock{width:360px;height:auto;opacity:1;pointer-events:auto;border:1px solid var(--line,#ddd)}
 #eh-ply .ply-dock iframe.ply-nx,#eh-ply .ply-dock iframe.ply-old{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 #eh-ply.ply-bar .ply-dock{bottom:56px}
 html.eh-ply-c #eh-ply.ply-bar .ply-dock{bottom:calc(var(--eh-ply-h) + 8px)}
