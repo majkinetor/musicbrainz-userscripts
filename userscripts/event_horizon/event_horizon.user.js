@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.15.232759
+// @version      2026.12.15.233145
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -17814,14 +17814,30 @@ function plyLbMenu(btn) {
     const hist = plyHist();
     parts.push((lb ? `<button type="button" class="it" role="menuitem" aria-haspopup="menu" data-m="lb">${plyLogo(18)}<span>ListenBrainz…</span></button>` : '')
         + (hist.length ? `<button type="button" class="it" role="menuitem" data-m="hist">${SVG(PLY_I.note)}<span>Recent playlists…</span></button>` : '') + (ME ? `<button type="button" class="it" data-m="loadcoll">${SVG(MK_COL)}<span>Load collection…</span></button><button type="button" class="it" data-m="savecoll">${SVG(MK_COL)}<span>Save playlist as collection…</span></button>` : '') + (ply.yt ? `<button type="button" class="it" role="menuitem" data-m="video">${SVG(PLY_I.video)}<span>${S.playerVideo ? 'Hide the video' : 'Show the video'}</span></button>` : '')
+        + (t.srcs.some(p => p.key === 'spotify') ? `<button type="button" class="it" role="menuitem" data-m="spsign" data-tip="${esc('Spotify plays previews when the browser keeps its sign-in apart from this page (Firefox does)\nSign in in the window that opens, then close it: Spotify then plays full tracks here')}">${SVG(PLY_I.ext)}<span>Spotify sign-in</span></button>` : '')
         + (PLY_WINDOW || plyRemote ? `<button type="button" class="it" role="menuitem" data-m="tab">${SVG(PLY_I.back)}<span>${PLY_WINDOW ? 'Back to tab' : plyHostWin ? 'Back to this tab' : 'Move to this tab'}</span></button>` : '')
         + (PLY_WINDOW || (plyRemote && plyHostWin) ? ''
             : PLY_BUS ? `<button type="button" class="it" role="menuitem" data-m="win">${SVG(PLY_I.win)}<span>Open in window</span></button>` : '')
         + (plyHasVol() ? `<div class="ply-mvol"><button type="button" class="ply-b" data-m="mute" aria-label="${+S.playerVol ? 'Mute' : 'Unmute'}">${plyVolIc(+S.playerVol)}</button><input type="range" class="ply-mv" min="0" max="100" step="1" value="${+S.playerVol}" aria-label="Volume"></div>` : '')
         + `<button type="button" class="it" role="menuitem" data-m="x" style="color:var(--mbu-bad,#c2413b)">${SVG(PLY_I.x)}<span>Stop and close</span></button>`);
-    const pick = v => { if (v.k) plySrc(v.k); else if (v.m === 'lb') plyMenu(btn, lb, pick); else if (v.m === 'hist') plyMenu(btn, '<div class="hd">Recent playlists</div>' + hist.map((x, k) => `<button type="button" class="it ph" role="menuitem" data-k="${k}">${SVG(PLY_I.note)}<span><b>${esc(plyName(x.q))}</b><small>${plyStamp(x.made)} · ${x.q.length} tracks</small></span></button>`).join(''), w => plyRestore(+w.k)); else if (v.m === 'loved') plyLovedPlay(); else if (v.m === 'fltLoved' || v.m === 'fltHated') { const k = v.m === 'fltLoved' ? 'playerLoved' : 'playerHated'; S[k] = !plyLbOpt(k); save(); PLOG.info(k, S[k] ? 'on' : 'off'); toast((k === 'playerLoved' ? 'Only loved tracks: ' : 'Skip hated tracks: ') + (S[k] ? 'on' : 'off')); plyLbFilt(); } else if (v.m === 'loadcoll') plyLoadMenu(btn); else if (v.m === 'savecoll') plySaveMenu(btn); else if (v.m === 'video') plyVideo(); else if (v.m === 'win') plyToWindow(); else if (v.m === 'tab') { if (PLY_WINDOW) plyToTab(); else plyControl('to-tab', PLY_ID); } else if (v.m === 'x') plyClose(); else if (v.m === 'mute') plyMute(); };
+    const pick = v => { if (v.k) plySrc(v.k); else if (v.m === 'lb') plyMenu(btn, lb, pick); else if (v.m === 'hist') plyMenu(btn, '<div class="hd">Recent playlists</div>' + hist.map((x, k) => `<button type="button" class="it ph" role="menuitem" data-k="${k}">${SVG(PLY_I.note)}<span><b>${esc(plyName(x.q))}</b><small>${plyStamp(x.made)} · ${x.q.length} tracks</small></span></button>`).join(''), w => plyRestore(+w.k)); else if (v.m === 'loved') plyLovedPlay(); else if (v.m === 'fltLoved' || v.m === 'fltHated') { const k = v.m === 'fltLoved' ? 'playerLoved' : 'playerHated'; S[k] = !plyLbOpt(k); save(); PLOG.info(k, S[k] ? 'on' : 'off'); toast((k === 'playerLoved' ? 'Only loved tracks: ' : 'Skip hated tracks: ') + (S[k] ? 'on' : 'off')); plyLbFilt(); } else if (v.m === 'loadcoll') plyLoadMenu(btn); else if (v.m === 'savecoll') plySaveMenu(btn); else if (v.m === 'video') plyVideo(); else if (v.m === 'win') plyToWindow(); else if (v.m === 'tab') { if (PLY_WINDOW) plyToTab(); else plyControl('to-tab', PLY_ID); } else if (v.m === 'spsign') plySpotifySignIn(); else if (v.m === 'x') plyClose(); else if (v.m === 'mute') plyMute(); };
     plyMenu(btn, parts.join('<hr>'), pick);
     document.querySelector('#eh-ply-menu .ply-mv')?.addEventListener('input', ev => plyVolSet(+ev.target.value));
+}
+// #spotify: Firefox keeps the Spotify widget's cookies apart from spotify.com's, so it plays previews though you are
+// signed in. Firefox gives a site its cookies inside this page once you use it in a pop-up this page opened (its
+// pop-up heuristic); the widget then reloads and plays the full track.
+function plySpotifySignIn() {
+    const w = window.open('https://accounts.spotify.com/login?continue=' + encodeURIComponent('https://open.spotify.com/'), 'eh-spotify', 'popup,width=520,height=720');
+    PLOG.info('Spotify sign-in window', w ? 'open' : 'blocked');
+    if (!w) { toast('The browser blocked the Spotify sign-in window'); return; }
+    const iv = setInterval(() => {
+        let gone = true; try { gone = w.closed; } catch (e) {}
+        if (!gone) return;
+        clearInterval(iv); PLOG.info('Spotify sign-in window closed');
+        const t = ply.q && ply.q[ply.i];
+        if (t && ply.kind === 'spotify') { t.kicked = false; plyGo(ply.i); }
+    }, 700);
 }
 const PLY_CSS = `
 .ply-pa{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:none;color:var(--muted,#777);cursor:pointer}
