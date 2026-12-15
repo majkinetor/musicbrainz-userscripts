@@ -138,6 +138,8 @@ The player uses a recording's link to each source. For Tidal, Amazon Music and t
 
 The table lists the sources in the default order of **Sources**. 7digital is not a source, because it has no embedded player.
 
+Firefox keeps Spotify's sign-in away from its player on MusicBrainz, so Spotify plays previews though you are signed in. To fix it, choose **Spotify sign-in** in the player menu, sign in or click anything in the window that opens, and close it. The track then starts again in full. Firefox remembers this for about a month.
+
 ## Releases and discography
 
 A release group's releases, and an artist's or label's discography, are grouped by type, as a grid or a sortable table. A label's are grouped by release group; **Releases** lists each release instead.

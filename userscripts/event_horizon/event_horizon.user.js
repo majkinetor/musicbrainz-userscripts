@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.15.233145
+// @version      2026.12.15.233633
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -294,37 +294,10 @@ if (window.top !== window && location.hostname === 'open.spotify.com' && locatio
         P.play = typeof exportFunction === 'function' ? exportFunction(hook, W) : hook;
     } catch (e) {}
     window.addEventListener('message', ev => {
-        if (ev.source !== window.parent || !ev.data) return;
-        if (ev.data.ehPlyCmd === 'signin') { signIn(); return; }
-        if (ev.data.ehPlyCmd !== 'vol' || !(ev.data.v >= 0)) return;
+        if (ev.source !== window.parent || !ev.data || ev.data.ehPlyCmd !== 'vol' || !(ev.data.v >= 0)) return;
         vol = Math.min(1, ev.data.v);
         for (const a of els) put(a);
     });
-    // Firefox (and Safari, Brave, Chrome without third-party cookies) keeps this widget's cookies apart from spotify.com's,
-    // so it plays previews though you are signed in. The page asks here when a track plays as a 30 s preview; one click
-    // asks the browser for the sign-in (Storage Access API), and the page shows the widget meanwhile. Granted, the widget
-    // reloads with the sign-in and the page starts it again. Firefox's hasStorageAccess() says true for the partitioned
-    // cookies, so it can't tell; the preview's length does.
-    let asked = false;
-    const signIn = () => {
-        if (asked) return; asked = true;
-        const D = document;
-        if (typeof D.requestStorageAccess !== 'function') return;
-        Promise.resolve().then(() => {
-            const tell = v => window.parent.postMessage({ ehSpSA: v }, '*');
-            const box = D.createElement('div');
-            box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:12px;background:#121212;color:#fff;font:13px/1.3 system-ui,sans-serif;padding:8px');
-            const mk = (txt, css) => { const b = D.createElement('button'); b.textContent = txt; b.setAttribute('style', 'border:0;border-radius:16px;padding:7px 14px;cursor:pointer;font:inherit;' + css); return b; };
-            const go = mk('Use my Spotify sign-in', 'background:#1DB954;color:#000;font-weight:600');
-            const no = mk('Not now', 'background:transparent;color:#bbb');
-            const msg = D.createElement('span'); msg.textContent = 'Previews only:';
-            box.append(msg, go, no);
-            go.addEventListener('click', () => D.requestStorageAccess().then(() => { tell('ok'); location.reload(); }, () => { box.remove(); tell('denied'); }));
-            no.addEventListener('click', () => { box.remove(); tell('skip'); });
-            (D.body || D.documentElement).appendChild(box);
-            tell('need');
-        }, () => {});
-    };
     return;
 }
 const SETTINGS_ONLY = typeof MBU_SETTINGS_ONLY !== 'undefined' && !!MBU_SETTINGS_ONLY;   // #851: String Theory started this copy only to open its settings
@@ -16468,7 +16441,6 @@ function plyClose() {
     else if (wasHost) plySend({ type: 'closed', id: PLY_ID });
 }
 function plyDock(e) {
-    if (ply.sa) { ply.sa = false; const r = document.getElementById('eh-ply'); if (r) r.classList.remove('ply-sa'); }   // a new widget asks again itself
     const root = plyRoot(), dock = root.querySelector('.ply-dock');
     if (!e) { dock.innerHTML = ''; return; }
     ply.nx = null;
@@ -16707,25 +16679,6 @@ window.addEventListener('message', ev => {
     if (pi && !t.len && Number.isFinite(pi.duration) && pi.duration > 1) { t.len = Math.round(pi.duration * 1000); PLOG.info('length from the', k, 'widget:', dur(t.len)); plyDraw(); }
     if (PLY_BRIDGE.includes(k) || ply.yt) {
         if (typeof m.ehPlyMedia === 'string') { LOG.info('player: Media Session', m.ehPlyMedia); return; }
-        if (k === 'spotify' && typeof m.ehSpSA === 'string') {   // the Spotify widget asks for its sign-in: show it while it asks
-            LOG.info('player: Spotify sign-in', m.ehSpSA);
-            if (m.ehSpSA === 'skip' || m.ehSpSA === 'denied') ply.saSkip = true;   // once a page: "Not now" or refused
-            if (m.ehSpSA === 'ok') t.kicked = false;   // it reloads: its next ready starts it again
-            ply.sa = m.ehSpSA === 'need';
-            const r = document.getElementById('eh-ply'); if (r) r.classList.toggle('ply-sa', ply.sa);
-            return;
-        }
-        if (typeof m.ehPlyLog === 'string') { PLOG.debug(k, 'widget at', m.ehPlyLog); return; }
-        if (typeof m.ehPlyAction === 'string') {
-            LOG.info('player: widget system media action', m.ehPlyAction, 'track:', t.title, 'source:', k);
-            if (m.ehPlyAction === 'play') plyCmd(true);
-            else if (m.ehPlyAction === 'pause') plyCmd(false);
-            else if (m.ehPlyAction === 'nexttrack') plyStep(1);
-            else if (m.ehPlyAction === 'previoustrack') plyStep(-1);
-            else if (t.len && m.ehPlyAction === 'seekto' && Number.isFinite(m.seekTime)) plySeek(Math.max(0, Math.min(t.len - 1000, m.seekTime * 1000)));
-            else if (t.len && (m.ehPlyAction === 'seekbackward' || m.ehPlyAction === 'seekforward')) plySeek(Math.max(0, Math.min(t.len - 1000, (t.played || 0) + (m.ehPlyAction === 'seekbackward' ? -1 : 1) * 1000 * (Number.isFinite(m.seekOffset) && m.seekOffset > 0 ? m.seekOffset : 10))));
-            return;
-        }
         if (m.ehPly === 'hello') plyPost({ ehPlyCmd: 'media', media: plyWidgetMedia(t) });
     }
     if (ply.yt) {
@@ -16739,7 +16692,6 @@ window.addEventListener('message', ev => {
         else if (m.type === 'playback_update' && m.payload) {
             const { isPaused, position, duration } = m.payload;
             if (position > 0) t.played = position;
-            if (duration > 0 && duration <= 31000 && t.len > 40000 && !ply.saAsked && !ply.saSkip) { ply.saAsked = true; PLOG.debug('Spotify plays a preview: ask for the sign-in'); plyPost({ ehPlyCmd: 'signin' }); }
             if (duration > 0 && position >= duration - 1000 && t.played) plyEnded('Spotify');
             else plyState(!!isPaused);
         }
@@ -16908,7 +16860,7 @@ function plyDraw() {
     if (PLY_WINDOW) document.title = t.title + ' · ' + t.artist + ' — Event Horizon';
     document.documentElement.classList.toggle('eh-ply-full', full);
     document.documentElement.classList.toggle('eh-ply-c', cb);
-    root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '') + (ply.sa ? ' ply-sa' : '');
+    root.className = 'mbu-ui ' + (bar ? 'ply-bar' : 'ply-chip') + (ply.ctl && !(ply.yt && S.playerVideo) ? ' ply-novid' : '') + (ply.yt && S.playerVideo ? ' ply-vid' : '');
     plyBoxApply();
     plyCtl.className = 'mbu-ui ply-ctl pb' + (bar ? ' pa' : '') + (cb ? ' ply-c' : '') + (full ? ' ply-f' : '');
     document.documentElement.classList.toggle('eh-ply-bar', bar);
@@ -17814,7 +17766,7 @@ function plyLbMenu(btn) {
     const hist = plyHist();
     parts.push((lb ? `<button type="button" class="it" role="menuitem" aria-haspopup="menu" data-m="lb">${plyLogo(18)}<span>ListenBrainz…</span></button>` : '')
         + (hist.length ? `<button type="button" class="it" role="menuitem" data-m="hist">${SVG(PLY_I.note)}<span>Recent playlists…</span></button>` : '') + (ME ? `<button type="button" class="it" data-m="loadcoll">${SVG(MK_COL)}<span>Load collection…</span></button><button type="button" class="it" data-m="savecoll">${SVG(MK_COL)}<span>Save playlist as collection…</span></button>` : '') + (ply.yt ? `<button type="button" class="it" role="menuitem" data-m="video">${SVG(PLY_I.video)}<span>${S.playerVideo ? 'Hide the video' : 'Show the video'}</span></button>` : '')
-        + (t.srcs.some(p => p.key === 'spotify') ? `<button type="button" class="it" role="menuitem" data-m="spsign" data-tip="${esc('Spotify plays previews when the browser keeps its sign-in apart from this page (Firefox does)\nSign in in the window that opens, then close it: Spotify then plays full tracks here')}">${SVG(PLY_I.ext)}<span>Spotify sign-in</span></button>` : '')
+        + (t.srcs.some(p => p.key === 'spotify') ? `<button type="button" class="it" role="menuitem" data-m="spsign" data-tip="${esc('Spotify plays previews when the browser keeps its sign-in apart from this page (Firefox does)\nIn the window that opens, sign in or click anything, then close it: Spotify then plays full tracks here')}">${SVG(PLY_I.ext)}<span>Spotify sign-in</span></button>` : '')
         + (PLY_WINDOW || plyRemote ? `<button type="button" class="it" role="menuitem" data-m="tab">${SVG(PLY_I.back)}<span>${PLY_WINDOW ? 'Back to tab' : plyHostWin ? 'Back to this tab' : 'Move to this tab'}</span></button>` : '')
         + (PLY_WINDOW || (plyRemote && plyHostWin) ? ''
             : PLY_BUS ? `<button type="button" class="it" role="menuitem" data-m="win">${SVG(PLY_I.win)}<span>Open in window</span></button>` : '')
@@ -17831,6 +17783,7 @@ function plySpotifySignIn() {
     const w = window.open('https://accounts.spotify.com/login?continue=' + encodeURIComponent('https://open.spotify.com/'), 'eh-spotify', 'popup,width=520,height=720');
     PLOG.info('Spotify sign-in window', w ? 'open' : 'blocked');
     if (!w) { toast('The browser blocked the Spotify sign-in window'); return; }
+    toast('Sign in or click anything in the Spotify window, then close it');
     const iv = setInterval(() => {
         let gone = true; try { gone = w.closed; } catch (e) {}
         if (!gone) return;
@@ -18045,7 +17998,6 @@ html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-mo
 html:not(.eh-ply-win):not(.eh-ply-full) #eh-ply:not(.ply-novid) .ply-dock.ply-sized{width:var(--ply-bw);max-width:calc(100vw - 16px)}
 #eh-ply .ply-dock iframe{display:block;width:100%;border:0}
 #eh-ply.ply-novid .ply-dock{width:1px;height:1px;opacity:0;pointer-events:none;border:0}
-#eh-ply.ply-sa .ply-dock{width:360px;height:auto;opacity:1;pointer-events:auto;border:1px solid var(--line,#ddd)}
 #eh-ply .ply-dock iframe.ply-nx,#eh-ply .ply-dock iframe.ply-old{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 #eh-ply.ply-bar .ply-dock{bottom:56px}
 html.eh-ply-c #eh-ply.ply-bar .ply-dock{bottom:calc(var(--eh-ply-h) + 8px)}

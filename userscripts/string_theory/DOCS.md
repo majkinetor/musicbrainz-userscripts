@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-15 23:31 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-15 23:36 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1038,6 +1038,8 @@ The player uses a recording's link to each source. For Tidal, Amazon Music and t
 | Internet Archive | file; item on the release   | the file, in the best quality that your browser plays (FLAC first) | yes                 |
 
 The table lists the sources in the default order of **Sources**. 7digital is not a source, because it has no embedded player.
+
+Firefox keeps Spotify's sign-in away from its player on MusicBrainz, so Spotify plays previews though you are signed in. To fix it, choose **Spotify sign-in** in the player menu, sign in or click anything in the window that opens, and close it. The track then starts again in full. Firefox remembers this for about a month.
 
 ### Releases and discography
 
