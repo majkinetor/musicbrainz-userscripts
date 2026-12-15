@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.15.232418
+// @version      2026.12.15.232759
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -294,21 +294,23 @@ if (window.top !== window && location.hostname === 'open.spotify.com' && locatio
         P.play = typeof exportFunction === 'function' ? exportFunction(hook, W) : hook;
     } catch (e) {}
     window.addEventListener('message', ev => {
-        if (ev.source !== window.parent || !ev.data || ev.data.ehPlyCmd !== 'vol' || !(ev.data.v >= 0)) return;
+        if (ev.source !== window.parent || !ev.data) return;
+        if (ev.data.ehPlyCmd === 'signin') { signIn(); return; }
+        if (ev.data.ehPlyCmd !== 'vol' || !(ev.data.v >= 0)) return;
         vol = Math.min(1, ev.data.v);
         for (const a of els) put(a);
-        signIn();
     });
     // Firefox (and Safari, Brave, Chrome without third-party cookies) keeps this widget's cookies apart from spotify.com's,
-    // so it plays previews though you are signed in. One click here asks the browser for the sign-in (Storage Access API);
-    // the page shows the widget while it asks. Granted, the widget reloads with the sign-in and the page starts it again.
+    // so it plays previews though you are signed in. The page asks here when a track plays as a 30 s preview; one click
+    // asks the browser for the sign-in (Storage Access API), and the page shows the widget meanwhile. Granted, the widget
+    // reloads with the sign-in and the page starts it again. Firefox's hasStorageAccess() says true for the partitioned
+    // cookies, so it can't tell; the preview's length does.
     let asked = false;
     const signIn = () => {
         if (asked) return; asked = true;
         const D = document;
-        if (typeof D.hasStorageAccess !== 'function' || typeof D.requestStorageAccess !== 'function') return;
-        D.hasStorageAccess().then(has => {
-            if (has) return;
+        if (typeof D.requestStorageAccess !== 'function') return;
+        Promise.resolve().then(() => {
             const tell = v => window.parent.postMessage({ ehSpSA: v }, '*');
             const box = D.createElement('div');
             box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:12px;background:#121212;color:#fff;font:13px/1.3 system-ui,sans-serif;padding:8px');
@@ -16707,8 +16709,7 @@ window.addEventListener('message', ev => {
         if (typeof m.ehPlyMedia === 'string') { LOG.info('player: Media Session', m.ehPlyMedia); return; }
         if (k === 'spotify' && typeof m.ehSpSA === 'string') {   // the Spotify widget asks for its sign-in: show it while it asks
             LOG.info('player: Spotify sign-in', m.ehSpSA);
-            if (m.ehSpSA === 'need' && ply.saSkip) return;   // "Not now": the hidden widget keeps its previews this page
-            if (m.ehSpSA === 'skip') ply.saSkip = true;
+            if (m.ehSpSA === 'skip' || m.ehSpSA === 'denied') ply.saSkip = true;   // once a page: "Not now" or refused
             if (m.ehSpSA === 'ok') t.kicked = false;   // it reloads: its next ready starts it again
             ply.sa = m.ehSpSA === 'need';
             const r = document.getElementById('eh-ply'); if (r) r.classList.toggle('ply-sa', ply.sa);
@@ -16738,6 +16739,7 @@ window.addEventListener('message', ev => {
         else if (m.type === 'playback_update' && m.payload) {
             const { isPaused, position, duration } = m.payload;
             if (position > 0) t.played = position;
+            if (duration > 0 && duration <= 31000 && t.len > 40000 && !ply.saAsked && !ply.saSkip) { ply.saAsked = true; PLOG.debug('Spotify plays a preview: ask for the sign-in'); plyPost({ ehPlyCmd: 'signin' }); }
             if (duration > 0 && position >= duration - 1000 && t.played) plyEnded('Spotify');
             else plyState(!!isPaused);
         }
