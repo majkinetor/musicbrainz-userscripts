@@ -3612,10 +3612,8 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
           } },
           { id: 'bandcamp', name: 'Bandcamp', host: /(^|\.)bandcamp\.com$/, async find(u) {
               const html = await this._text(u.href);
-              // data-tralbum's art_id where the page has it, else the og:image. Only inside data-tralbum:
-              // the page's data-cart comes first and, signed in, holds the cart items' art_ids (#1207)
-              const tralbum = (html.match(/data-tralbum="([^"]*)"/) || [])[1] || '';
-              const art = (tralbum.match(/&quot;art_id&quot;:(\d+)/) || [])[1];
+              // data-tralbum's art_id where the page has it, else the og:image
+              const art = (html.match(/&quot;art_id&quot;:(\d+)/) || html.match(/"art_id":(\d+)/) || [])[1];
               if (art) return [{ url: `https://f4.bcbits.com/img/a${art}_10.jpg`, types: ['Front'] }];
               const og = ImageMaximizer.metaImage(html, u.href);
               return og ? [{ url: og, types: ['Front'] }] : [];
