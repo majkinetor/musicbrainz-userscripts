@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.16.082405
+// @version      2026.12.16.083512
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7042,25 +7042,47 @@ async function edToggle(id) {
     if (edOpen.has(id)) { const y = scrollY; render(); keepY(y); }
 }
 // flat: a paged list loads in MusicBrainz's order, so status groups would grow above the reader
-// #1214: on a recording's page, the track each release has it as: MusicBrainz's own table on the page lists the number,
-// title and length (its columns #, Title, Length, Track artist, then the release), read once it is there; no lookup
+// #1214: on a recording's page, the track each release has it as: MusicBrainz's own table lists the number, title
+// and length (its columns #, Title, Length, Track artist, then the release). The page's table is read once it
+// is there; a release past its 100 has its page of the recording read (one request per 100, only as releases need it).
 let recTrk = null;
+function recTrkRead(root, m) {
+    const t = [...root.querySelectorAll('#content table.tbl')].find(t => t.querySelector('a[href*="/release/"]'));
+    for (const tr of t ? t.querySelectorAll('tbody > tr') : []) {
+        const link = [...tr.querySelectorAll('a[href*="/release/"]')].find(a => /\/release\/[0-9a-f-]{36}$/.test(a.getAttribute('href')) && !a.querySelector('img'));
+        const cells = [...tr.cells], at = link ? cells.findIndex(td => td.contains(link)) : -1;
+        if (at < 4) continue;
+        const id = link.getAttribute('href').split('/').pop(), x = k => cells[at - k].textContent.replace(/\s+/g, ' ').trim();
+        (m.get(id) || m.set(id, []).get(id)).push({ pos: x(4), title: x(3), len: x(2) });
+    }
+    const pg = [...root.querySelectorAll('ul.pagination a[href]')].map(a => +(/[?&]page=(\d+)/.exec(a.getAttribute('href')) || [])[1] || 0);
+    return pg.length ? Math.max(...pg) : 0;
+}
+async function recTrkMore() {
+    const R = recTrk; if (!R || R.busy || R.page >= R.last || !data || data.kind !== 'recording') return;
+    R.busy = true;
+    try {
+        const u = new URL(location.origin + location.pathname); u.searchParams.set('page', R.page + 1);
+        const t0 = performance.now(), r = await mbnFetch(u.href);
+        fetchLog('recording page ' + (R.page + 1), t0, r);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        R.page++;
+        R.last = Math.max(R.last, recTrkRead(new DOMParser().parseFromString(await r.text(), 'text/html'), R.map));
+    } catch (e) { LOG.warn('recording: tracks of page ' + (R.page + 1) + ' not read: ' + e.message); R.last = R.page; }
+    R.busy = false;
+    if (recTrk === R && data && data.kind === 'recording') { const y = scrollY; render(); keepY(y); }
+}
 function edTrk(e) {
     if (!data || data.kind !== 'recording') return [];
-    if (!recTrk || (!recTrk.size && document.readyState === 'loading')) {
-        recTrk = new Map();
-        const t = [...document.querySelectorAll('#content table.tbl')].find(t => t.querySelector('a[href*="/release/"]'));
-        for (const tr of t ? t.querySelectorAll('tbody > tr') : []) {
-            const link = [...tr.querySelectorAll('a[href*="/release/"]')].find(a => /\/release\/[0-9a-f-]{36}$/.test(a.getAttribute('href')) && !a.querySelector('img'));
-            const cells = [...tr.cells], at = link ? cells.findIndex(td => td.contains(link)) : -1;
-            if (at < 4) continue;
-            const id = link.getAttribute('href').split('/').pop(), x = i => cells[at - i].textContent.replace(/\s+/g, ' ').trim();
-            (recTrk.get(id) || recTrk.set(id, []).get(id)).push({ pos: x(4), title: x(3), len: x(2) });
-        }
-        if (!recTrk.size && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { recTrk = null; if (data && data.kind === 'recording') render(); }, { once: true });
-        else LOG.debug('recording: ' + recTrk.size + ' releases with their track read from the page');
+    if (!recTrk || (!recTrk.map.size && document.readyState === 'loading')) {
+        recTrk = { map: new Map(), page: +new URLSearchParams(location.search).get('page') || 1, last: 0, busy: false };
+        recTrk.last = Math.max(recTrk.page, recTrkRead(document, recTrk.map));
+        if (!recTrk.map.size && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { recTrk = null; if (data && data.kind === 'recording') render(); }, { once: true });
+        else LOG.debug('recording: ' + recTrk.map.size + ' releases with their track read from the page');
     }
-    return recTrk.get(e.id) || [];
+    const t = recTrk.map.get(e.id);
+    if (!t && recTrk.page < recTrk.last && !recTrk.busy) setTimeout(recTrkMore, 0);
+    return t || [];
 }
 const lenMs = t => { const m = /^(?:(\d+):)?(\d+):(\d\d)$/.exec(t || ''); return m ? ((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]) : -1; };
 // the releases table's sortable columns: key, heading, the value it sorts by

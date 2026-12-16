@@ -13,3 +13,14 @@ test('recording releases show the track title and length', { tag: '@prod' }, asy
   await attachShot(testInfo, page, 'recording');
   console.log(JSON.stringify(cells));
 });
+
+// past MusicBrainz's 100 on the page, a loaded release has its track from the recording's next page
+test('releases past the first 100 get their track too', { tag: '@prod' }, async ({ page, inject }) => {
+  await page.goto('https://musicbrainz.org/recording/b1a9c0e9-d987-4042-ae91-78d6a3267d69');
+  await inject('event_horizon');
+  const col = () => page.evaluate(() => { const t = document.querySelector('.ed-t'); if (!t) return { n: 0, filled: 0 }; const i = [...t.querySelectorAll('thead th')].findIndex(h => /^Track/.test(h.textContent.trim())); const rs = [...t.querySelectorAll('tbody tr.ed-r')]; return { n: rs.length, filled: rs.filter(r => r.cells[i] && r.cells[i].textContent.trim()).length }; });
+  await until(col, v => v.n >= 100, 30000);
+  await page.locator('#s-ed button[data-lmgo]').first().click();
+  const v = await until(col, v => v.n > 100 && v.filled === v.n, 45000);
+  check(v.n > 100 && v.filled === v.n, 'every loaded release has its track: ' + JSON.stringify(v));
+});
