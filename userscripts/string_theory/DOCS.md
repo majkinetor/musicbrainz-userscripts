@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-16 15:50 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-16 16:04 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -101,7 +101,9 @@ An empty Locale shows the alias's recognized language in grey. Press the **文**
 
 - Each line is one alias, in the order they were added, in columns: name, sort name, the locale and the type (both filter as you type), and begin and end dates. Once a locale is picked, a **☆** at the right of its field makes the alias the primary one for that locale (not once the alias has ended). A date is a year, year-month or full date; dots or slashes work too, and a day-first date like 31.12.2020 becomes 2020-12-31. Date fields take only digits and separators. A date that isn't whole when you leave the field, or an end before the begin, is marked in red, with the reason under the table, and nothing is submitted while it is. A search hint has only a name, as on MusicBrainz's form: its other fields are emptied and greyed out, and come back when you pick another type.
 - The last line is empty: type a name there to add an alias, and a new empty line follows.
-- **Fetch from Discogs** on an artist with a Discogs external link adds its name variations and aliases as new rows, removing Discogs' trailing numbers such as `(3)` and skipping names already in the table. A Discogs icon beside each imported name opens its source. Review the rows before **Enter edit**; the edit note includes the source link. Discogs aliases can represent separate MusicBrainz artists, so remove any that do not belong here.
+- **Import from:** under the table offers each source the entity links, and **All** for every one of them. The imported names come in as new rows, each with its source's icon, which opens the source; names already in the table are skipped. Review the rows before **Enter edit**; the edit note includes the source links.
+  - **Discogs**, on an artist with a Discogs link: its name variations and aliases, without Discogs' trailing numbers such as `(3)`. Discogs aliases can represent separate MusicBrainz artists, so remove any that do not belong here.
+  - **Wikidata**, on an entity with a Wikidata link: its label in each language, with that language as the locale. The label for all languages is added once, without a locale, and a language whose label is that one, or the same as its base language's (British English's as English's), adds nothing. Neither adds the entity's own name.
 - A new alias's sort name follows its name, the way MusicBrainz guesses it (an artist's alias gets a person's, *Presley, Elvis*), until you type one yourself; **Aa** guesses it again.
 - A new row is green, a changed one yellow, and a removed one red; **↺** brings a removed alias back.
 - **Enter edit** appears once something has changed and enters one edit per green, yellow or red row. A row that fails turns red underneath, and hovering it shows MusicBrainz's reason.

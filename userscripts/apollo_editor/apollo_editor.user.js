@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.14.163902
+// @version      2026.12.16.160414
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -21076,33 +21076,90 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         return [...urls];
       }
 
-      // Built into the shared editor so Apollo's page and Event Horizon's page/popup agree.
+      // a JSON GET on another site, through the gate's mbnGm, so String Theory's network log shows it
+      function gmJson(url, headers, why401) {
+        return new Promise((resolve, reject) => {
+          const gm = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : typeof GM !== 'undefined' && GM.xmlHttpRequest;
+          if (!gm) { reject(new Error('No cross-site request support')); return; }
+          mbnGm({ method: 'GET', url, timeout: 20000, headers: headers || {},
+            onload: r => {
+              if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status + (r.status === 401 && why401 ? ': ' + why401 : ''))); return; }
+              try { resolve(JSON.parse(r.responseText)); } catch (e) { reject(e); }
+            },
+            onerror: () => reject(new Error('Request failed')), ontimeout: () => reject(new Error('Request timed out')) }, gm);
+        });
+      }
+
+      // Import providers, built into the shared editor so Apollo's page and Event Horizon's page/popup agree.
+      // Each gives { id, label, icon, available(doc), load(doc, { locales }) → { names, exclude, note } };
+      // a name is a string or { name, locale, source }.
       function discogsImporter(form) {
         return {
-          label: 'Fetch from Discogs', available: doc => discogsArtistLinks(doc).length > 0,
+          id: 'discogs', label: 'Discogs', icon: 'discogs', available: doc => discogsArtistLinks(doc).length > 0,
           load: async doc => {
             const urls = discogsArtistLinks(doc), names = [];
             for (const url of urls) {
               const id = url.match(/\d+$/)[0];
-              const data = await new Promise((resolve, reject) => {
-                const gm = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : typeof GM !== 'undefined' && GM.xmlHttpRequest;
-                if (!gm) { reject(new Error('No cross-site request support')); return; }
-                // through the gate's mbnGm, so String Theory's network log shows it
-                // the API wants a token since 2026-12: the one Platform Check's Authentication shares
-                mbnGm({ method: 'GET', url: 'https://api.discogs.com/artists/' + id, timeout: 20000,
-                  headers: typeof mbuDiscogsHeaders === 'function' ? mbuDiscogsHeaders() : {},
-                  onload: r => {
-                    if (r.status < 200 || r.status >= 300) { reject(new Error('HTTP ' + r.status + (r.status === 401 ? ': set a Discogs token in Platform Check\'s settings, Authentication' : ''))); return; }
-                    try { resolve(JSON.parse(r.responseText)); } catch (e) { reject(e); }
-                  },
-                  onerror: () => reject(new Error('Request failed')), ontimeout: () => reject(new Error('Request timed out')) }, gm);
-              });
+              // the API wants a token since 2026-12: the one Platform Check's Authentication shares
+              const data = await gmJson('https://api.discogs.com/artists/' + id, typeof mbuDiscogsHeaders === 'function' ? mbuDiscogsHeaders() : {}, 'set a Discogs token in Platform Check\'s settings, Authentication');
               if (String(data.id) !== id || typeof data.name !== 'string') throw new Error('Invalid Discogs artist response');
               // Discogs numbers distinguish database entries, not the artist's name.
               const clean = name => typeof name === 'string' ? name.trim().replace(/\s+\(\d+\)$/, '') : '';
               names.push(...[...(data.namevariations || []), ...(data.aliases || []).map(a => a.name)].map(name => ({ name: clean(name), source: url })));
             }
             return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Aliases and name variations from ' + urls.join('\n') };
+          },
+        };
+      }
+
+      function wikidataLinks(doc) {
+        const ids = new Set();
+        for (const a of doc.querySelectorAll('#sidebar ul.external_links a[href]')) {
+          const url = new URL(a.getAttribute('href'), ORIGIN);
+          if (!/^(?:www\.|m\.)?wikidata\.org$/i.test(url.hostname)) continue;
+          const m = /^\/(?:wiki|entity)\/(Q\d+)$/i.exec(url.pathname);
+          if (m) ids.add(m[1].toUpperCase());
+        }
+        return [...ids];
+      }
+
+      // #1216 a Wikidata language code as one of MusicBrainz's locales: the code itself (pt-br → pt_BR,
+      // zh-hans → zh_Hans, Serbian's ec/el → Cyrl/Latn), else its base language; null when MusicBrainz has neither
+      const WD_SUB = { ec: 'cyrl', el: 'latn' };
+      function wikidataLocale(code, locales) {
+        const norm = s => String(s).toLowerCase().replace(/-/g, '_');
+        const [lang, ...rest] = norm(code).split('_');
+        const full = [lang, ...rest.map(p => WD_SUB[p] || p)].join('_');
+        for (const t of rest.length ? [full, lang] : [lang]) { const o = locales.find(x => x.v && norm(x.v) === t); if (o) return o.v; }
+        return null;
+      }
+
+      // #1216 Wikidata's labels, one per language, as localized aliases. The label for all languages (mul)
+      // is one alias without a locale, and a language whose label is that one, or its base language's, adds nothing.
+      function wikidataImporter(form) {
+        return {
+          id: 'wikidata', label: 'Wikidata', icon: 'wikidata', available: doc => wikidataLinks(doc).length > 0,
+          load: async (doc, ctx) => {
+            const locales = (ctx && ctx.locales) || [], names = [], ids = wikidataLinks(doc);
+            const same = (a, b) => !!a && !!b && a.trim().normalize('NFC').toLowerCase() === b.trim().normalize('NFC').toLowerCase();
+            for (const id of ids) {
+              const data = await gmJson('https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels&format=json&ids=' + id);
+              const ent = data && data.entities && Object.values(data.entities).find(e => e && e.labels);
+              if (!ent) throw new Error('Invalid Wikidata response');
+              const labels = ent.labels, source = 'https://www.wikidata.org/wiki/' + (ent.id || id), mul = labels.mul && labels.mul.value;
+              if (mul) names.push({ name: mul, locale: '', source });
+              let unmapped = 0, dup = 0;
+              for (const [code, l] of Object.entries(labels)) {
+                if (code === 'mul' || !l || typeof l.value !== 'string') continue;
+                const base = code.split('-')[0];
+                if (same(l.value, mul) || (base !== code && labels[base] && same(l.value, labels[base].value))) { dup++; continue; }
+                const locale = wikidataLocale(code, locales);
+                if (!locale) { unmapped++; Log.debug('wikidata label without a MusicBrainz locale', code, JSON.stringify(l.value)); continue; }
+                names.push({ name: l.value, locale, source });
+              }
+              Log.info('wikidata', id, Object.keys(labels).length, 'labels:', names.length, 'kept,', dup, 'same as the default or base language,', unmapped, 'without a locale');
+            }
+            return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Labels from ' + ids.map(id => 'https://www.wikidata.org/wiki/' + id).join('\n') };
           },
         };
       }
@@ -21219,10 +21276,30 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
           popHit = list.filter(o => !t || (o.t || '').toLowerCase().includes(t) || o.v.toLowerCase() === t);
           popHit.sort((a, b) => t ? ((a.t || '').toLowerCase().startsWith(t) ? 0 : 1) - ((b.t || '').toLowerCase().startsWith(t) ? 0 : 1) : 0);
           popAt = Math.max(0, popHit.findIndex(o => o.v === inp.dataset.v)); popDraw();
-          const br = box.getBoundingClientRect(), ir = inp.getBoundingClientRect();
-          pop.style.left = (ir.left - br.left) + 'px'; pop.style.top = (ir.bottom - br.top) + 'px'; pop.style.minWidth = ir.width + 'px';
-          pop.hidden = false;
+          pop.hidden = false; popPlace();
+          pop.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
         };
+        // #1216 fixed to the window, so a short popup (Event Horizon's) doesn't cut the list off: under the
+        // field, or over it when there is more room there, and never taller than the room it has
+        const popPlace = () => {
+          if (!popIn || pop.hidden) return;
+          if (!popIn.isConnected) { popClose(); return; }
+          const ir = popIn.getBoundingClientRect(), m = 6;
+          pop.style.maxHeight = ''; pop.style.minWidth = ir.width + 'px';
+          const below = innerHeight - ir.bottom - m, above = ir.top - m, want = Math.min(pop.scrollHeight + 2, 240);
+          const up = below < want && above > below;
+          pop.style.maxHeight = Math.max(60, Math.min(want, up ? above : below)) + 'px';
+          const x = Math.max(m, Math.min(ir.left, innerWidth - pop.offsetWidth - m)), y = up ? ir.top - pop.offsetHeight : ir.bottom;
+          pop.style.left = x + 'px'; pop.style.top = y + 'px';
+          // a transformed ancestor makes "fixed" relative to itself: correct by what lands
+          const pr = pop.getBoundingClientRect();
+          if (Math.abs(pr.left - x) > .5 || Math.abs(pr.top - y) > .5) { pop.style.left = (2 * x - pr.left) + 'px'; pop.style.top = (2 * y - pr.top) + 'px'; }
+        };
+        const popFollow = ev => {
+          if (!box.isConnected) { document.removeEventListener('scroll', popFollow, true); removeEventListener('resize', popFollow); return; }
+          if (ev.target !== pop) popPlace();
+        };
+        document.addEventListener('scroll', popFollow, true); addEventListener('resize', popFollow);
         const popClose = () => { pop.hidden = true; popIn = null; };
         const popPick = o => { const inp = popIn; popClose(); if (!inp || !o) return; inp.value = o.v ? o.t : ''; inp.dataset.v = o.v; inp.dispatchEvent(new Event('change', { bubbles: true })); };
         // Up and Down move to the same column of the row above or below
@@ -21342,10 +21419,10 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
             + '<span class="tc-al-dt"><label>Begin <input class="tc-al-b" maxlength="10" inputmode="numeric" data-tip="YYYY, YYYY-MM or YYYY-MM-DD"></label><button type="button" class="tc-al-cp" data-tip="Copy the begin date to the end">\u2192</button><label>End <input class="tc-al-e" maxlength="10" inputmode="numeric" data-tip="YYYY, YYYY-MM or YYYY-MM-DD"></label>'
             + '<label class="tc-al-ew"><input type="checkbox" class="tc-al-ed"> This alias is no longer current</label></span>';
           const $ = c => tr.querySelector(c);
-          if (r.source) {
-            const source = document.createElement('a'); source.className = 'tc-al-source'; source.href = r.source;
-            source.target = '_blank'; source.rel = 'noopener noreferrer'; source.setAttribute('aria-label', 'Discogs source'); source.dataset.tip = 'Imported from Discogs\nOpen the source artist';
-            source.innerHTML = typeof stIcon === 'function' ? stIcon('discogs', 16) : 'Discogs';
+          if (r.source && r.provider) {
+            const p = r.provider, source = document.createElement('a'); source.className = 'tc-al-source'; source.href = r.source;
+            source.target = '_blank'; source.rel = 'noopener noreferrer'; source.setAttribute('aria-label', p.label + ' source'); source.dataset.tip = 'Imported from ' + p.label + '\nOpen the source';
+            source.innerHTML = (p.icon && typeof stIcon === 'function' && stIcon(p.icon, 16)) || esc(p.label);
             $('.tc-al-name').append(source);
           }
           for (const t of tr.querySelectorAll('textarea')) {
@@ -21501,34 +21578,54 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         addRow(blank());
         sync();
         // Stage source names for review, never submit them.
-        const importer = o.importAliases || (ent === 'artist' ? discogsImporter(form) : null);
-        if (loaded && importer && (!importer.available || importer.available(aliasDoc))) {
-          const button = document.createElement('button'); button.type = 'button'; button.className = 'tc-al-nb tc-al-import';
-          if (ent === 'artist' && typeof stIcon === 'function') button.innerHTML = stIcon('discogs', 16);
-          button.append(document.createTextNode(importer.label));
-          button.dataset.tip = 'Fetch names as new rows for review';
-          box.querySelector('.tc-al-foot').prepend(button);
-          button.onclick = async () => {
-            importing = true; button.disabled = true; sync(); msg.textContent = 'Fetching aliases…';
-            try {
-              const result = await importer.load(aliasDoc);
-              const known = new Set(rows.map(r => r.name.trim().normalize('NFC').toLowerCase()));
-              for (const name of result.exclude || []) known.add(name.trim().normalize('NFC').toLowerCase());
-              let added = 0;
-              for (const raw of result.names || []) {
-                const name = typeof raw === 'string' ? raw.trim() : typeof raw?.name === 'string' ? raw.name.trim() : '';
-                const k = name.normalize('NFC').toLowerCase();
-                if (!name || known.has(k)) continue;
-                known.add(k); addRow({ ...filled(name), source: typeof raw === 'object' && /^https:\/\/www\.discogs\.com\/artist\/\d+$/.test(raw.source || '') ? raw.source : '' }); added++;
-              }
-              if (added && result.note && !noteIn.value.includes(result.note)) {
-                noteIn.value = [noteIn.value.trim(), result.note].filter(Boolean).join('\n'); noteMark();
-              }
-              sync(); msg.textContent = added ? added + ' aliases added for review' : 'No new aliases found';
-              record(msg.textContent);
-            } catch (e) { msg.textContent = 'Could not fetch aliases: ' + e.message; Log.warn(msg.textContent); }
-            finally { importing = false; button.disabled = false; sync(); }
+        // #1216 "Import from: <providers> All": one button per source the entity links, and All for every one of them
+        const importers = (o.importAliases ? [o.importAliases].flat() : [ent === 'artist' && discogsImporter(form), wikidataImporter(form)])
+          .filter(im => im && loaded && (!im.available || im.available(aliasDoc)));
+        if (importers.length) {
+          const bar = document.createElement('span'); bar.className = 'tc-al-imp';
+          bar.innerHTML = '<span class="tc-al-imp-l">Import from:</span>';
+          const buttons = [];
+          const mk = (label, icon, tip, run) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-al-nb tc-al-import';
+            if (icon && typeof stIcon === 'function') b.innerHTML = stIcon(icon, 16);
+            b.append(document.createTextNode(label)); b.dataset.tip = tip; b.onclick = () => run(); bar.append(b); buttons.push(b);
           };
+          const nk = s => s.trim().normalize('NFC').toLowerCase();
+          const run = async list => {
+            importing = true; buttons.forEach(b => { b.disabled = true; }); sync(); msg.textContent = 'Fetching aliases…';
+            // a name without a locale is skipped when the table has it at all; a localized one when the table
+            // has it without a locale or in that same locale
+            const any = new Set(), bare = new Set(), pairs = new Set();
+            for (const r of rows) { if (!r.name.trim()) continue; const k = nk(r.name); any.add(k); if (r.locale) pairs.add(k + '\u0001' + r.locale); else bare.add(k); }
+            let added = 0; const failed = [];
+            for (const im of list) {
+              try {
+                const result = await im.load(aliasDoc, { locales });
+                for (const name of result.exclude || []) { const k = nk(name); any.add(k); bare.add(k); }
+                let n = 0;
+                for (const raw of result.names || []) {
+                  const name = typeof raw === 'string' ? raw.trim() : typeof raw?.name === 'string' ? raw.name.trim() : '';
+                  if (!name) continue;
+                  const k = nk(name), loc = typeof raw === 'object' && raw.locale && locales.some(x => x.v === raw.locale) ? raw.locale : '';
+                  if (loc ? bare.has(k) || pairs.has(k + '\u0001' + loc) : any.has(k)) continue;
+                  any.add(k); if (loc) pairs.add(k + '\u0001' + loc); else bare.add(k);
+                  const source = typeof raw === 'object' && /^https:\/\/[^\s"<>]+$/.test(raw.source || '') ? raw.source : '';
+                  addRow({ ...filled(name, '', loc), source, provider: source ? { label: im.label, icon: im.icon } : null }); n++;
+                }
+                if (n && result.note && !noteIn.value.includes(result.note)) {
+                  noteIn.value = [noteIn.value.trim(), result.note].filter(Boolean).join('\n'); noteMark();
+                }
+                record('import', im.label, n, 'new of', (result.names || []).length);
+                added += n;
+              } catch (e) { failed.push(im.label + ': ' + e.message); Log.warn('could not fetch aliases from', im.label, e.message); }
+            }
+            importing = false; buttons.forEach(b => { b.disabled = false; }); sync();
+            msg.textContent = failed.length && !added ? 'Could not fetch aliases from ' + failed.join('; ') : (added ? added + ' aliases added for review' : 'No new aliases found') + (failed.length ? '. Could not fetch from ' + failed.join('; ') : '');
+            record(msg.textContent);
+          };
+          for (const im of importers) mk(im.label, im.icon, 'Fetch ' + im.label + '\'s names as new rows for review', () => run([im]));
+          if (importers.length > 1) mk('All', '', 'Fetch the names from every source as new rows for review', () => run(importers));
+          box.querySelector('.tc-al-foot').prepend(bar);
         }
         return box;
       }
@@ -21589,6 +21686,8 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         #tc-alias .tc-al-clear[hidden]{display:none}
         #tc-alias .tc-al-lw .tc-al-p{right:40px}
         #tc-alias .tc-al-foot{flex-wrap:wrap}
+        #tc-alias .tc-al-imp{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0}
+        #tc-alias .tc-al-imp-l{color:var(--mbu-text-weak);margin-right:2px}
         #tc-alias .tc-al-p{position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;font-size:15px;line-height:1;color:var(--mbu-text-weak)}
         #tc-alias .tc-al-p[hidden]{display:none}
         #tc-alias .tc-al-p.on{color:#e0a800}
@@ -21596,7 +21695,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         #tc-alias input.tc-al-bad:not([type=checkbox]){border-bottom:2px solid #e53935!important;background:rgba(229,57,53,.18)!important;color:#e53935!important;border-radius:3px 3px 0 0}
         #tc-alias .tc-al-msg.tc-al-err{color:#e53935;font-weight:600}
         #tc-alias{position:relative}
-        #tc-alias .tc-al-pop{position:absolute;z-index:50;max-height:240px;overflow-y:auto;overflow-x:hidden;background:var(--mbu-bg);color:var(--mbu-text);border:1px solid var(--mbu-border);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:2px 0;scrollbar-gutter:stable}
+        #tc-alias .tc-al-pop{position:fixed;z-index:50;max-height:240px;overflow-y:auto;overflow-x:hidden;background:var(--mbu-bg);color:var(--mbu-text);border:1px solid var(--mbu-border);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:2px 0;scrollbar-gutter:stable}
         #tc-alias .tc-al-pop[hidden]{display:none}
         #tc-alias .tc-al-opt,#tc-alias .tc-al-none{padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
         #tc-alias .tc-al-none{color:var(--mbu-text-weak);cursor:default}

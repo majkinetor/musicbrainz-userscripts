@@ -15,4 +15,4 @@ pnpm install
 pnpm vendor:lande
 ```
 
-An empty locale shows its recognized one as a placeholder; the editor applies it for one row or every empty row on request. Only supported base locales with at least 80% detector confidence are accepted; aliases with fewer than four letters and uncertain results stay empty. No network request is made. Import providers can return names as strings or `{ name, source }` objects; Discogs rows retain source links until the editor reloads.
+An empty locale shows its recognized one as a placeholder; the editor applies it for one row or every empty row on request. Only supported base locales with at least 80% detector confidence are accepted; aliases with fewer than four letters and uncertain results stay empty. No network request is made. Import providers (`discogsImporter`, `wikidataImporter`) return names as strings or `{ name, locale, source }` objects; rows retain their source links until the editor reloads. Wikidata labels are read from `wbgetentities` (`props=labels`) on click; a language code maps to MusicBrainz's locale by the code (`pt-br` → `pt_BR`, `sr-ec` → `sr_Cyrl`), else its base language, else the label is skipped.

@@ -22,7 +22,7 @@ test('Discogs names are reviewed, deduplicated and submitted as aliases', { tag:
       aliases: [{ name: 'Review This Alias (Live) (2)' }] }) };
   });
   await inject('apollo_editor');
-  const button = page.getByRole('button', { name: 'Fetch from Discogs', exact: true });
+  const button = page.getByRole('button', { name: 'Discogs', exact: true });
   await button.waitFor();
   check(calls === 0, 'no Discogs request before a click');
   await page.locator('.tc-al-nb:not(.tc-al-import)').click();

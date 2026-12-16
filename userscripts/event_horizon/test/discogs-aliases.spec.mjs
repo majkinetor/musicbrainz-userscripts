@@ -16,7 +16,7 @@ for (const mode of ['popup', 'page']) {
     await inject('event_horizon');
     if (mode === 'popup') await page.locator('button.eh-edit[data-aliases]').first().click();
     const box = page.locator(mode === 'popup' ? '#eh-aliases #tc-alias' : '#s-ali #tc-alias');
-    const fetch = box.getByRole('button', { name: 'Fetch from Discogs', exact: true });
+    const fetch = box.getByRole('button', { name: 'Discogs', exact: true });
     await fetch.waitFor();
     await fetch.click();
     await box.locator('.tc-al-msg').filter({ hasText: '1 aliases added for review' }).waitFor();
