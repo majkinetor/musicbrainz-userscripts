@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.16.150754
+// @version      2026.12.16.152156
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -1121,11 +1121,9 @@
      has no front cover yet. Apply opens this release's cover-art page seeded with
      the ticked links: there Art Station imports from them and keeps the best
      cover (as middle-click on its URL button does), for you to review and enter. */
-  // On any page of the top window, not only a loaded release overview: Event Horizon reaches a release from
-  // an artist's or a group's page without loading it, and Mission Control there asked no one
-  const MC_OV = !SETTINGS_ONLY && window.top === window && !/[?&]mc_frame=/.test(location.search);
+  const MC_OV = !SETTINGS_ONLY && location.pathname.match(/^\/release\/([0-9a-f-]{36})\/?$/i);
   if (MC_OV) {
-    const PAGE_REL = ((location.pathname.match(/^\/release\/([0-9a-f-]{36})\/?$/i) || [])[1] || '').toLowerCase() || null;
+    const PAGE_REL = MC_OV[1].toLowerCase();
     // Event Horizon shows another release without loading its page and names it in <html data-mbu-release>:
     // Mission Control asks about that one, and the page's DOM still belongs to the loaded release
     const shown = () => { const r = document.documentElement.getAttribute('data-mbu-release'); return r && /^[0-9a-f-]{36}$/i.test(r) ? r.toLowerCase() : PAGE_REL; };
@@ -1133,7 +1131,7 @@
     const log = mbuLog({ name: 'Art Station', version: () => (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '?', key: 'artstation:logwin' });
     const send = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail: JSON.stringify(detail) }));
     const ver = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '?';
-    const hello = () => { rel = shown(); if (!rel) return; send('mc:provider', { id: 'as', name: 'Art Station', version: ver, release: rel, capabilities: ['probe', 'apply'] }); };
+    const hello = () => { rel = shown(); send('mc:provider', { id: 'as', name: 'Art Station', version: ver, release: rel, capabilities: ['probe', 'apply'] }); };
     let last = [], mcPlan = { replace: false };   // mcPlan: what the last probe decided for Enter
     const releaseLinks = () => rel === PAGE_REL && !sharedLinks ? mbpReleaseLinks() : relLinks;   // #722 the release's own list, in any language
     const caa = () => new Promise(res => {
@@ -1158,7 +1156,7 @@
     document.addEventListener('mc:probe', async e => {
       let d = {};
       try { d = JSON.parse(e.detail) || {}; } catch (x) { return; }
-      if (!shown() || (d.release && d.release !== shown()) || (d.only && !d.only.includes('as'))) return;
+      if ((d.release && d.release !== shown()) || (d.only && !d.only.includes('as'))) return;
       rel = shown();
       sharedLinks = Array.isArray(d.relLinks); if (sharedLinks) relLinks = d.relLinks;
       send('mc:progress', { id: 'as', run: d.run, state: 'busy', note: 'reading the Cover Art Archive' });
@@ -11124,8 +11122,8 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   }
   // #1213: past the set's first SET_MAX releases, the next ones on a click
   function grpMoreBtn() {
-    const m = SET.more; if (!m || m.key !== grpSetKey() || m.off >= m.total) return '';
-    return `<button type="button" class="as-rr-more" data-grpmore${m.busy ? ' disabled' : ''}>${m.busy ? 'Loading…' : `Load more · ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`}</button>`;
+    const m = SET.more; if (!m || m.key !== grpSetKey() || (m.off >= m.total && !m.busy)) return '';
+    return `<button type="button" class="as-rr-more" data-grpmore${m.busy ? ' disabled' : ''}>${m.busy ? `Loading… ${m.prog || ''}` : `Load more · ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`}</button>`;
   }
   function grpAddBox() {
     return `<div class="as-bf-menu as-rr-add"><textarea class="as-rr-addt" rows="4" spellcheck="false" placeholder="Release or release group links or MBIDs, with any text around them">${esc(_grp.addText || '')}</textarea>
@@ -12101,7 +12099,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   const SET_INC = 'inc=labels+media+url-rels+artist-credits';
   // a browse of up to SET_MAX releases, 100 a read
   async function setBrowse(by, id, tick, from = 0) {
-    const out = []; let total = 1;
+    // #1213: unknown until the first answer, from wherever the read starts (Load more starts past the first 500)
+    const out = []; let total = Infinity;
     for (let off = from; off < total && out.length < SET_MAX;) {
       await setHold();
       const j = await setJson(`/ws/2/release?${by}=${id}&${SET_INC}&limit=100&offset=${off}`);
@@ -12239,19 +12238,19 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     asLog.info(`Release set: reading releases ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`);
     try {
       const { rels: got, total } = await setBrowse(m.kind, m.id, null, m.off);
-      m.off += got.length; m.total = total || m.total;
-      if (!got.length) m.off = m.total;
-      const have = new Set((GV.d.releases || []).concat((GV.extra && GV.extra.rels) || [], _grp.more || []).map(r => r.id));
+      const next = got.length ? m.off + got.length : m.total; m.total = total || m.total;
+      const have = new Set((GV.d.releases || []).concat((GV.extra && GV.extra.rels) || [], m.rels || []).map(r => r.id));
       const rels = got.filter(r => !have.has(r.id) && have.add(r.id));
-      await setImages(rels);
+      await setImages(rels, (n, all) => { m.prog = `${n} of ${all}`; grpRail(); });
+      m.off = next;
       if (!_grp || grpSetKey() !== m.key) return;
       for (const r of rels) _grp.links.set(r.id, r._links);
       const add = rels.map(({ _n, _links, ...r }) => r);
-      _grp.more = (_grp.more || []).concat(add);
+      m.rels = (m.rels || []).concat(add);   // a new snapshot of the set brings only its first ones: these join it again
       grpAddRels(add);
       asLog.info(`Release set: ${add.length} more release${add.length === 1 ? '' : 's'}, ${m.off} of ${m.total} read`);
     } catch (e) { asLog.warn(`Release set: more releases not read: ${(e && e.message) || e}`); toast('More releases could not be read'); }
-    finally { m.busy = false; if (_grp) grpRail(); }
+    finally { m.busy = false; m.prog = ''; if (_grp) grpRail(); }
   }
   // a set's pasted releases, read again when it opens
   async function setExtraLoad() {
@@ -12383,6 +12382,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     if (!d || !d.rg || !slot) return;
     e.preventDefault();
     if (GV.extra && GV.extra.key === (d.setKey || 'rg:' + d.rg)) { const have = new Set((d.releases || []).map(r => r.id)); d.releases = (d.releases || []).concat(GV.extra.rels.filter(r => !have.has(r.id))); }   // pasted (#1191)
+    if (SET.more && SET.more.rels && SET.more.key === (d.setKey || 'rg:' + d.rg)) { const have = new Set((d.releases || []).map(r => r.id)); d.releases = (d.releases || []).concat(SET.more.rels.filter(r => !have.has(r.id))); }   // loaded past the first ones (#1213)
     if (!GV.d || GV.d.rg !== d.rg) { if (_grp) grpExit(true); GV.sel.clear(); GV.menu = false; GV.rm = new Map(); asLog.info(`Group gallery: ${d.rg}`); }
     const newRg = !GV.d || GV.d.rg !== d.rg;
     GV.d = d;
