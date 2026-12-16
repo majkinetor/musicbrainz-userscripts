@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.16.075901
+// @version      2026.12.16.080621
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7672,8 +7672,8 @@ function annoBlock(st, ln) {
     else if (ln.trim()) { lists(0); st.p.push(ln); }
     return st;
 }
-// the folded one-line summary is plain text, so its entities are decoded to characters
-const annoText = t => t.replace(/&#(\d+|x[0-9a-f]+);/gi, (m, n) => { const c = n[0] === 'x' || n[0] === 'X' ? parseInt(n.slice(1), 16) : +n; return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : m; });
+// the folded one-line summary: the rendered annotation's text, without the wiki markup (#1210), its entities decoded
+const annoPlain = t => (new DOMParser().parseFromString(annoHtml(t).replace(/<(?:br|hr|\/?(?:p|h\d|li|ul|ol))\b[^>]*>/g, ' $&'), 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
 function wikiHtml(w) {
     if (!w || !w.content) return '';
     // folded like the annotation: its text beside the title, the whole on hover, a link to the article and the settings
@@ -7696,7 +7696,7 @@ document.addEventListener('keydown', e => {
 function annotation(g) {
     if (!g.annotation) return '';
     const type = data.kind === 'rg' ? 'release-group' : data.kind || 'release';
-    const summary = S.fold.includes('an') ? `<span class="an-summary">${esc(annoText(g.annotation).replace(/\s+/g, ' ').trim())}</span>` : '';
+    const summary = S.fold.includes('an') ? `<span class="an-summary">${esc(annoPlain(g.annotation))}</span>` : '';
     const controls = `${summary}<div class="tools"><a class="eh-edit" href="${MB}/${type}/${g.id}/edit_annotation" aria-label="Edit annotation" data-tip="Edit annotation">${MBU_EDIT_ICON}</a><button class="tx plcfg" type="button" data-plcfg="annotation" aria-label="Annotation settings" data-tip="Annotation settings">${MBU_CFG_ICON}</button></div>`;
     const preview = S.annoHover ? `<div class="an-preview anno">${annoHtml(g.annotation)}</div>` : '';
     return sect('an', 'Annotation', '', `<div class="anno">${annoHtml(g.annotation)}</div>`, preview, controls);
