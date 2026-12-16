@@ -27,11 +27,12 @@ test('#730: special-purpose entities are left out', { tag: ['@sandbox'] }, async
   await page.click('#mc-launch');
   await page.waitForSelector('#mc-root');
   await page.click('#mc-root [data-act="probe"]');
-  await page.locator('#mc-root [data-card="pc"] .mc-line').first().waitFor();
-  const lines = await page.locator('#mc-root [data-card="pc"] .mc-line').evaluateAll(ls => ls.map(l => l.textContent));
-  console.log(JSON.stringify(lines));
-  check(lines.some(t => t.includes('artist/a1')), 'the ordinary artist is offered');
-  check(lines.length === 1 && !lines.some(t => t.includes('label/l1') || t.includes('artist/a2')), `the special-purpose ones are not (${JSON.stringify(lines)})`);
+  // an artist's links are folded under its name (#1204): read the link items' keys, not visible lines
+  await page.waitForSelector('#mc-root [data-card="pc"] .mc-sub[data-sub="artist"]');
+  const keys = await page.locator('#mc-root [data-card="pc"] .mc-ti[data-key]').evaluateAll(ls => ls.map(l => l.dataset.key));
+  check(keys.includes('a1'), `the ordinary artist is offered (${JSON.stringify(keys)})`);
+  check(keys.length === 1 && !keys.includes('l1') && !keys.includes('a2'), `the special-purpose ones are not (${JSON.stringify(keys)})`);
+  check(await page.locator('#mc-root [data-card="pc"] .mc-sub[data-sub="label"]').count() === 0, 'no Labels section for [no label] alone');
   const exec = await page.locator('#mc-root [data-act="exec"]').textContent();
   check(exec === 'Execute (1)', `Execute counts only the ordinary one (${exec})`);
 });
