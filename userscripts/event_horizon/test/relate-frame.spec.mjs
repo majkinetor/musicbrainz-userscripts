@@ -24,7 +24,7 @@ test('the relationship editor opens in a frame, without reloading the tab', { ta
   check(await fr.locator('#eh-relhd').count() === 0, 'the frame has no header of its own');
   check(!(await fr.locator('body > .header').isVisible()), 'nor MusicBrainz\'s');
   const h = await until(() => page.evaluate(() => document.getElementById('eh-relframe').getBoundingClientRect().height), v => v > 300);
-  check(h > 300, 'the frame takes the editor\'s height');
+  check(h > 300, 'the frame fills the window');
   await attachShot(testInfo, page, 'relate-frame');
   if (process.env.EH_SHOT) await page.screenshot({ path: process.env.EH_SHOT, fullPage: true });
   // the editor still works: Add relationship opens MusicBrainz's dialog

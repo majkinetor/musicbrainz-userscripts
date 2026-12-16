@@ -297,6 +297,16 @@ var __stInFrame = (function () { try { return window.top !== window.self; } catc
 // Event Horizon's frame (its relationship editor, an iframe marked data-eh-embed) stands in for the tab's own page,
 // so a member with @noframes (Group Therapy, Fuzzy Logic, …) still starts in it, as it would on that page loaded whole
 var __stEhFrame = (function () { try { return __stInFrame && !!window.frameElement && window.frameElement.hasAttribute('data-eh-embed'); } catch (e) { return false; } })();
+// in that frame the palette's keys (Ctrl+K, a command's own hotkey) go to the page outside, where String Theory runs:
+// otherwise a click in the editor leaves Ctrl+K to the browser (its address bar)
+if (__stEhFrame) window.addEventListener('keydown', function (e) {
+  if (!(e.ctrlKey || e.altKey || e.metaKey) || /^(Control|Alt|Shift|Meta)$/.test(e.key)) return;
+  try {
+    var up = window.parent, k = new up.KeyboardEvent('keydown', { key: e.key, code: e.code, ctrlKey: e.ctrlKey, altKey: e.altKey, shiftKey: e.shiftKey, metaKey: e.metaKey, repeat: e.repeat, bubbles: true, cancelable: true });
+    up.dispatchEvent(k);
+    if (k.defaultPrevented) { e.preventDefault(); e.stopPropagation(); }
+  } catch (x) { /* the page outside is gone */ }
+}, true);
 var __stSkipped = [];
 var __stRunsHere = ${runsHere.toString()};
 function __stRuns(name, rules) {
