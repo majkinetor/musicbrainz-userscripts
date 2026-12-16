@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.15.233633
+// @version      2026.12.16.075901
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4325,7 +4325,7 @@ main.wrap{padding-block:40px 64px;display:flex;flex-direction:column;gap:24px}
 .secthead .folded-note{margin-right:auto}
 .secthead:has(>.folded-note){align-items:baseline}
 .an-preview{visibility:hidden;position:absolute;z-index:30;top:100%;left:0;right:0;max-height:50vh;overflow:auto;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 14px var(--shadow)}#s-an,#s-wp{position:relative}.an-esc .an-preview{visibility:hidden!important;transition:none!important}#s-an .secthead>.tools:empty,#s-wp .secthead>.tools:empty{display:none}#s-an .an-summary,#s-wp .an-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:14px}#s-an:hover .an-preview,#s-an:has(>.secthead .fold:focus-visible) .an-preview,#s-wp:hover .an-preview,#s-wp:has(>.secthead .fold:focus-visible) .an-preview{visibility:visible;transition:visibility 0s 1s}
-.anno{font-size:15px;line-height:1.6;overflow-wrap:anywhere}.anno p{margin:0 0 10px}.anno p:last-child{margin:0}
+.anno{font-size:15px;line-height:1.6;overflow-wrap:anywhere}.anno p{margin:0 0 10px}.anno :is(h3,h4,h5){margin:14px 0 6px;font-weight:600;line-height:1.3}.anno h3{font-size:18px}.anno h4{font-size:16px}.anno h5{font-size:15px}.anno :is(ul,ol){margin:0 0 10px;padding-left:24px}.anno :is(ul,ol) :is(ul,ol){margin:0}.anno hr{border:0;border-top:1px solid var(--mbu-border,#ddd);margin:12px 0}.anno > :first-child{margin-top:0}.anno p:last-child{margin:0}
 .chip.tag{background:none;border-color:var(--chip)}
 .rgc{display:grid;grid-template-columns:fit-content(14em) minmax(0,1fr);gap:10px 14px;margin:0;font-size:14px}
 .rgc dt{text-align:right;color:var(--muted);font-weight:600}
@@ -7644,8 +7644,33 @@ function annoHtml(t) {
         .replace(/\[([a-z_-]+):([0-9a-f]{8}-[0-9a-f-]{27})(?:\|([^\]]+))?\]/g, (m, k, id, n) => `<a href="${MB}/${k.replace('_', '-')}/${id}">${n || k + ' ' + id.slice(0, 8)}</a>`)
         .replace(/(?<![="'>\w])https?:\/\/[^\s<]+[^\s<.,;:!?)'"]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
         .replace(/'''(.+?)'''/g, '<b>$1</b>').replace(/''(.+?)''/g, '<i>$1</i>')
-        .split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('')
+        .split('\n').concat(undefined).reduce(annoBlock, { h: '', p: [], l: [] }).h
         .replace(/&amp;(#\d+|#x[0-9a-f]+);/gi, '&$1;');   // numeric entities render as MB shows them: &#91;no label&#93; → [no label]
+}
+// #1210: MB's wiki blocks, one line at a time: "= h =" to "=== h ===" (MB's h3 to h5), "----" a rule, lines indented by 4 spaces
+// or a tab starting "*" or "1." a list (one more indent, one level deeper), and the other lines paragraphs, split by blank lines.
+// The reducer's state: h the HTML so far, p the paragraph's lines, l the open lists' tags; a call with no line closes all.
+function annoBlock(st, ln) {
+    const para = () => { if (st.p.length) { st.h += `<p>${st.p.join('<br>')}</p>`; st.p = []; } };
+    const lists = n => { while (st.l.length > n) st.h += `</li></${st.l.pop()}>`; };
+    if (ln === undefined) { para(); lists(0); return st; }
+    const li = ln.match(/^((?: {4}|\t)+)(\*|\d+\.)\s*(.*)$/);
+    if (li) {
+        para();
+        const d = li[1].replace(/ {4}/g, '\t').length, tag = li[2] === '*' ? 'ul' : 'ol';
+        lists(d);
+        if (st.l.length === d && st.l[d - 1] !== tag) lists(d - 1);
+        if (st.l.length === d) st.h += '</li><li>';
+        while (st.l.length < d) { st.l.push(tag); st.h += `<${tag}><li>`; }
+        st.h += li[3];
+        return st;
+    }
+    const hd = ln.match(/^(={1,3})\s*(.+?)\s*\1\s*$/), hr = /^-{4,}\s*$/.test(ln);
+    if (hd || hr || !ln.trim()) { para(); lists(0); }
+    if (hd) st.h += `<h${hd[1].length + 2}>${hd[2]}</h${hd[1].length + 2}>`;
+    else if (hr) st.h += '<hr>';
+    else if (ln.trim()) { lists(0); st.p.push(ln); }
+    return st;
 }
 // the folded one-line summary is plain text, so its entities are decoded to characters
 const annoText = t => t.replace(/&#(\d+|x[0-9a-f]+);/gi, (m, n) => { const c = n[0] === 'x' || n[0] === 'X' ? parseInt(n.slice(1), 16) : +n; return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : m; });
