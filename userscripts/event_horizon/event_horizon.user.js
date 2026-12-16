@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.16.203416
+// @version      2026.12.16.203522
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -9654,12 +9654,13 @@ const mbuAliasEditor = (() => {
         .filter(im => im && loaded && (!im.available || im.available(aliasDoc)));
       if (importers.length) {
         const bar = document.createElement('span'); bar.className = 'tc-al-imp';
-        bar.innerHTML = '<span class="tc-al-imp-l">Import from:</span>';
+        bar.innerHTML = '<span class="tc-al-imp-l">Import</span>';
         const buttons = [];
         const mk = (label, icon, tip, run) => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-al-nb tc-al-import';
-          if (icon && typeof stIcon === 'function') b.innerHTML = stIcon(icon, 16);
-          b.append(document.createTextNode(label)); b.dataset.tip = tip; b.onclick = () => run(); bar.append(b); buttons.push(b);
+          // Credit Hoarder's look: a source is its brand mark alone, All an orange pill
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-al-import' + (icon ? '' : ' tc-al-imp-all');
+          b.innerHTML = icon && typeof stIcon === 'function' ? stIcon(icon, 20) : '<span class="tc-al-all-g">\u269B</span>' + label;
+          b.setAttribute('aria-label', label); b.dataset.tip = tip; b.onclick = () => run(); bar.append(b); buttons.push(b);
         };
         const nk = s => s.trim().normalize('NFC').toLowerCase();
         const run = async list => {
@@ -9694,7 +9695,7 @@ const mbuAliasEditor = (() => {
           msg.textContent = failed.length && !added ? 'Could not fetch aliases from ' + failed.join('; ') : (added ? added + ' aliases added for review' : 'No new aliases found') + (failed.length ? '. Could not fetch from ' + failed.join('; ') : '');
           record(msg.textContent);
         };
-        for (const im of importers) mk(im.label, im.icon, 'Fetch ' + im.label + '\'s names as new rows for review', () => run([im]));
+        for (const im of importers) mk(im.label, im.icon, 'Import the aliases from ' + im.label + '\nAdded as new rows for review', () => run([im]));
         if (importers.length > 1) mk('All', '', 'Fetch the names from every source as new rows for review', () => run(importers));
         box.querySelector('.tc-al-foot').prepend(bar);
       }
@@ -9757,8 +9758,15 @@ const mbuAliasEditor = (() => {
       #tc-alias .tc-al-clear[hidden]{display:none}
       #tc-alias .tc-al-lw .tc-al-p{right:40px}
       #tc-alias .tc-al-foot{flex-wrap:wrap}
-      #tc-alias .tc-al-imp{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0}
-      #tc-alias .tc-al-imp-l{color:var(--mbu-text-weak);margin-right:2px}
+      #tc-alias .tc-al-imp{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+      #tc-alias .tc-al-imp-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mbu-text-weak);margin-right:4px}
+      #tc-alias .tc-al-import{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:var(--mbu-text-dim, var(--mbu-text-weak));cursor:pointer;font:inherit}
+      #tc-alias .tc-al-import svg{width:20px;height:20px}
+      #tc-alias .tc-al-import:hover{color:var(--mbu-warn)}
+      #tc-alias .tc-al-import:disabled{opacity:.5;cursor:default}
+      #tc-alias .tc-al-import.tc-al-imp-all{width:auto;height:26px;gap:4px;padding:0 9px;margin-left:4px;border:1px solid var(--mbu-warn);border-radius:6px;color:var(--mbu-warn);font-size:13px;font-weight:600}
+      #tc-alias .tc-al-import.tc-al-imp-all:hover{background:#e8771d;color:var(--mbu-text-on-accent, #fff)}
+      #tc-alias .tc-al-all-g{font-size:15px;line-height:1}
       #tc-alias .tc-al-p{position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;font-size:15px;line-height:1;color:var(--mbu-text-weak)}
       #tc-alias .tc-al-p[hidden]{display:none}
       #tc-alias .tc-al-p.on{color:#e0a800}

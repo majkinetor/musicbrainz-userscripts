@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.16.203355
+// @version      2026.12.16.203522
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -21583,12 +21583,13 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
           .filter(im => im && loaded && (!im.available || im.available(aliasDoc)));
         if (importers.length) {
           const bar = document.createElement('span'); bar.className = 'tc-al-imp';
-          bar.innerHTML = '<span class="tc-al-imp-l">Import from:</span>';
+          bar.innerHTML = '<span class="tc-al-imp-l">Import</span>';
           const buttons = [];
           const mk = (label, icon, tip, run) => {
-            const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-al-nb tc-al-import';
-            if (icon && typeof stIcon === 'function') b.innerHTML = stIcon(icon, 16);
-            b.append(document.createTextNode(label)); b.dataset.tip = tip; b.onclick = () => run(); bar.append(b); buttons.push(b);
+            // Credit Hoarder's look: a source is its brand mark alone, All an orange pill
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'tc-al-import' + (icon ? '' : ' tc-al-imp-all');
+            b.innerHTML = icon && typeof stIcon === 'function' ? stIcon(icon, 20) : '<span class="tc-al-all-g">\u269B</span>' + label;
+            b.setAttribute('aria-label', label); b.dataset.tip = tip; b.onclick = () => run(); bar.append(b); buttons.push(b);
           };
           const nk = s => s.trim().normalize('NFC').toLowerCase();
           const run = async list => {
@@ -21623,7 +21624,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
             msg.textContent = failed.length && !added ? 'Could not fetch aliases from ' + failed.join('; ') : (added ? added + ' aliases added for review' : 'No new aliases found') + (failed.length ? '. Could not fetch from ' + failed.join('; ') : '');
             record(msg.textContent);
           };
-          for (const im of importers) mk(im.label, im.icon, 'Fetch ' + im.label + '\'s names as new rows for review', () => run([im]));
+          for (const im of importers) mk(im.label, im.icon, 'Import the aliases from ' + im.label + '\nAdded as new rows for review', () => run([im]));
           if (importers.length > 1) mk('All', '', 'Fetch the names from every source as new rows for review', () => run(importers));
           box.querySelector('.tc-al-foot').prepend(bar);
         }
@@ -21686,8 +21687,15 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         #tc-alias .tc-al-clear[hidden]{display:none}
         #tc-alias .tc-al-lw .tc-al-p{right:40px}
         #tc-alias .tc-al-foot{flex-wrap:wrap}
-        #tc-alias .tc-al-imp{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0}
-        #tc-alias .tc-al-imp-l{color:var(--mbu-text-weak);margin-right:2px}
+        #tc-alias .tc-al-imp{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+        #tc-alias .tc-al-imp-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mbu-text-weak);margin-right:4px}
+        #tc-alias .tc-al-import{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:var(--mbu-text-dim, var(--mbu-text-weak));cursor:pointer;font:inherit}
+        #tc-alias .tc-al-import svg{width:20px;height:20px}
+        #tc-alias .tc-al-import:hover{color:var(--mbu-warn)}
+        #tc-alias .tc-al-import:disabled{opacity:.5;cursor:default}
+        #tc-alias .tc-al-import.tc-al-imp-all{width:auto;height:26px;gap:4px;padding:0 9px;margin-left:4px;border:1px solid var(--mbu-warn);border-radius:6px;color:var(--mbu-warn);font-size:13px;font-weight:600}
+        #tc-alias .tc-al-import.tc-al-imp-all:hover{background:#e8771d;color:var(--mbu-text-on-accent, #fff)}
+        #tc-alias .tc-al-all-g{font-size:15px;line-height:1}
         #tc-alias .tc-al-p{position:absolute;right:0;top:50%;transform:translateY(-50%);width:20px;font-size:15px;line-height:1;color:var(--mbu-text-weak)}
         #tc-alias .tc-al-p[hidden]{display:none}
         #tc-alias .tc-al-p.on{color:#e0a800}
