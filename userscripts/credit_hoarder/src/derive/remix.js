@@ -55,12 +55,16 @@ const STRONG = new Set([
     // remix-family words, in case a lead carries a second one
     // ("Extended Remix Edit"): strip them off the trailing edge too.
     'dub', 'edit', 'mix', 'remix', 'rework', 'remodel', 'reshuffle', 'reprise',
-    'version', 're-edit', 'reedit',
+    'version', 're-edit', 'reedit', 'bootleg', 'flip', 'refix', 'rerub',
 ]);
 const WEAK = new Set([
     'club', 'deep', 'tech', 'soulful', 'disco', 'electro', 'house', 'techno',
     'progressive', 'tribal', 'vocal', 'classic', 'clean', 'dirty', 'censored',
     'uncensored', 'studio', 'live', 'the', 'a', 'an',
+    // genres: a flip often names the style it was flipped into, not who did it ("Hyperpop Flip", #1215)
+    'hyperpop', 'hoodtrap', 'trap', 'dubstep', 'drum', 'bass', 'and', 'n', 'dnb', 'jungle', 'phonk', 'garage',
+    'hardstyle', 'hardcore', 'future', 'breakbeat', 'breaks', 'lofi', 'lo-fi', 'jersey', 'drill', 'riddim',
+    'emo', 'pop', 'rock', 'metal', 'funk', 'jazz', 'trance', 'ambient', 'chill', 'synthwave', 'vaporwave', 'glitch',
 ]);
 
 // Separators between co-remixers inside one parenthetical. Conservative — only
@@ -75,9 +79,10 @@ const isStrong    = t => { const l = norm(t); return STRONG.has(l) || isVinyl(l)
 const isDecorator = t => { const l = norm(t); return STRONG.has(l) || WEAK.has(l) || isVinyl(l); };
 
 // Trailing form: "<name> [qualifiers] <keyword>" — the keyword sits at the end.
-// Covers remix / rework / remodel / reshuffle / reprise / edit / dub / mix, with
+// Covers remix / rework / remodel / reshuffle / reprise / edit / dub / mix, and (#1215) the
+// bootleg / flip / VIP / refix / rerub of electronic music, with
 // an optional re- / re_ / re-space prefix and an -ed/-es/-s/-d inflection.
-const TRAILING_RE = /^(.+?)\s+((?:re[-_ ]?)?(?:remix|rework|remodel|reshuffle|reprise|edit|dub|mix))(?:es|ed|s|d)?$/i;
+const TRAILING_RE = /^(.+?)\s+((?:re[-_ ]?)?(?:remix|rework|remodel|reshuffle|reprise|edit|dub|mix|bootleg|flip|vip|refix|rerub))(?:es|ed|s|d)?$/i;
 
 // "…by <name>" form — only true remix verbs. NOT "mixed by"/"edited by", which
 // credit an engineer rather than a remixer.

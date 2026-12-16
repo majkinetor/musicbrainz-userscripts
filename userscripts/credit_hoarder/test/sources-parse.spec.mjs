@@ -344,6 +344,15 @@ test("Qobuz, Tidal and remix credits parse into the engine's shape", { tag: '@un
   assert.deepEqual(rmx('Song (The Remix)'),         []);   // article alone → anonymous
   assert.deepEqual(rmx('Song (Album Version)'),     []);   // "version" is not a remix keyword
   assert.deepEqual(rmx('Song (Remix)'),             []);   // no name
+  // #1215: bootleg, flip, VIP, refix; a flip named after a genre is anonymous
+  assert.deepEqual(rmx('Rock Phase (Madoka Mapper bootleg)'), ['Madoka Mapper']);
+  assert.deepEqual(rmx('Song (Kanine Flip)'),        ['Kanine']);
+  assert.deepEqual(rmx('Song (Hyperpop Flip)'),      []);
+  assert.deepEqual(rmx('Song (Drum and Bass Flip)'), []);
+  assert.deepEqual(rmx('Song (Culture Shock VIP)'),  ['Culture Shock']);
+  assert.deepEqual(rmx('Song (VIP)'),                []);
+  assert.deepEqual(rmx('Song (Mr. Bill Refix)'),     ['Mr. Bill']);
+  assert.deepEqual(rmx('Song (Radio Edit)'),         []);
   assert.deepEqual(rmx('Song (Dub)'),               []);   // no name
   assert.deepEqual(rmx('Song (Instrumental)'),      []);
   assert.deepEqual(rmx('Song (feat. Guest)'),       []);   // featuring is not a remix
