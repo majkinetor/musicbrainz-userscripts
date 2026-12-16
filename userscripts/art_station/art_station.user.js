@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.16.080023
+// @version      2026.12.16.082520
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -10825,6 +10825,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-gv.editing .as-gv-as{display:grid;grid-template-columns:min(var(--as-rail-w,380px),45vw) minmax(0,1fr);gap:16px;align-items:start}
   .as-rr-grip{position:absolute;top:0;bottom:0;right:-6px;width:11px;cursor:col-resize;z-index:2;touch-action:none}
   .as-rr-grip:hover,.as-rr-grip.on{background:linear-gradient(var(--mbu-accent),var(--mbu-accent)) center/2px 100% no-repeat}
+  .as-rr-more{display:block;width:calc(100% - 16px);margin:8px;padding:6px 10px;border:1px solid var(--mbu-border);border-radius:6px;background:none;color:var(--mbu-accent,inherit);font:inherit;font-size:12px;cursor:pointer}.as-rr-more:hover:not(:disabled){background:var(--mbu-hover,rgba(127,127,127,.12))}.as-rr-more:disabled{opacity:.6;cursor:default}
   .as-gv-rail{position:sticky;top:calc(var(--eh-pin-h,0px) + var(--as-gv-headh,0px) + 4px);max-height:calc(100vh - var(--eh-pin-h,0px) - var(--as-gv-headh,0px) - 16px);display:flex;flex-direction:column;min-width:0;font:12.5px var(--mbu-font);color:var(--mbu-text);border-right:1px solid var(--mbu-border);padding-right:10px}
   .as-rr-f{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}
   .as-rr-f button{display:inline-flex;align-items:center;gap:5px;font:12px var(--mbu-font);padding:3px 9px;border:1px solid var(--mbu-border);border-radius:999px;background:transparent;color:var(--mbu-text);cursor:pointer}
@@ -11110,6 +11111,11 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
     }
     _grp.sig = grpSig(GV.d);
     render(); grpSizes();
+  }
+  // #1213: past the set's first SET_MAX releases, the next ones on a click
+  function grpMoreBtn() {
+    const m = SET.more; if (!m || m.key !== grpSetKey() || m.off >= m.total) return '';
+    return `<button type="button" class="as-rr-more" data-grpmore${m.busy ? ' disabled' : ''}>${m.busy ? 'Loading…' : `Load more · ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`}</button>`;
   }
   function grpAddBox() {
     return `<div class="as-bf-menu as-rr-add"><textarea class="as-rr-addt" rows="4" spellcheck="false" placeholder="Release or release group links or MBIDs, with any text around them">${esc(_grp.addText || '')}</textarea>
@@ -11439,7 +11445,7 @@ Paste release or release group links or MBIDs">+ Releases</button>${_grp.pick.si
     const rf = GRP_RF.filter(([v]) => v === f || !['notfound', 'excluded'].includes(v) || R_.count(v));
     const html = `<div class="as-rr-grip" data-tip="Drag: the rail's width
 Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddBox() : ''}<div class="as-rr-f">${rf.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${tip}">${l}<b>${R_.count(v)}</b></button>`).join('')}</div>
-      <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}${f === 'all' && out.length ? `<button type="button" class="as-rr-xg${GV.xOpen ? ' open' : ''}" data-grpxg>${GRP_X_SVG}Excluded<b>${out.length}</b></button>${GV.xOpen ? out.map(row).join('') : ''}` : ''}</div>`;
+      <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}${grpMoreBtn()}${f === 'all' && out.length ? `<button type="button" class="as-rr-xg${GV.xOpen ? ' open' : ''}" data-grpxg>${GRP_X_SVG}Excluded<b>${out.length}</b></button>${GV.xOpen ? out.map(row).join('') : ''}` : ''}</div>`;
     if (html === el._asHtml && el.querySelector('.as-rr-l')) return;   // unchanged: not written again, so it doesn't flicker
     el._asHtml = html; el.innerHTML = html;
     el.querySelector('.as-rr-l').scrollTop = y;
@@ -11503,6 +11509,7 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
       if (ad) { if (ad.dataset.grpadd === 'open') { _grp.addOpen = !_grp.addOpen; _grp.bfMenu = false; grpRail(); const t = _grp.addOpen && el.querySelector('.as-rr-addt'); if (t) t.focus(); } else grpAddGo(); return; }
       if (e.target.closest('[data-grppk]')) { _grp.pick.clear(); grpRail(); return; }
       if (e.target.closest('[data-grpxg]')) { GV.xOpen = !GV.xOpen; grpRail(); return; }
+      if (e.target.closest('[data-grpmore]')) { setMore(); return; }
       if (e.target.closest('.as-bf-menu')) return;
       const xb = e.target.closest('[data-grpx]');
       if (xb) {
@@ -12083,9 +12090,9 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   }
   const SET_INC = 'inc=labels+media+url-rels+artist-credits';
   // a browse of up to SET_MAX releases, 100 a read
-  async function setBrowse(by, id, tick) {
+  async function setBrowse(by, id, tick, from = 0) {
     const out = []; let total = 1;
-    for (let off = 0; off < total && out.length < SET_MAX;) {
+    for (let off = from; off < total && out.length < SET_MAX;) {
       await setHold();
       const j = await setJson(`/ws/2/release?${by}=${id}&${SET_INC}&limit=100&offset=${off}`);
       const rs = j.releases || []; total = j['release-count'] || 0;
@@ -12143,7 +12150,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     };
     await Promise.all([one(), one(), one(), one()]);
   }
-  const SET = { d: null, gen: 0, paused: false };
+  const SET = { d: null, gen: 0, paused: false, more: null };   // more (#1213): where the browse goes on past SET_MAX
   // Pause in the set's progress line: the reads wait between releases until Resume
   const setHold = async () => { while (SET.paused) await new Promise(r => setTimeout(r, 300)); };
   document.addEventListener('mbu-art-group-pause', e => {
@@ -12164,7 +12171,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     const send = (rels, p, now) => { if (gen !== SET.gen) return; const t = Date.now(); if (!now && t - last < 400) return; last = t; SET.d = setSnap(key, name, rels, p); setSend(SET.d); };
     send([], { wait: true }, true);
     asLog.info(`Release set: reading the releases of ${kind} ${id}`);
-    let rels = [], total = 0;
+    let rels = [], total = 0; SET.more = null;
     try {
       if (kind === 'own') { rels = []; total = 0; }
       else if (kind === 'series') {
@@ -12178,6 +12185,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
         total = rels.length;
       } else {
         ({ rels, total } = await setBrowse(kind, id, (n, t) => send([], { wait: true, read: n, total: t })));
+        if (total > rels.length) SET.more = { key, kind, id, off: rels.length, total, busy: false };
         rels.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.title.localeCompare(b.title));
       }
     } catch (e) { asLog.warn(`Release set: the releases not read: ${(e && e.message) || e}`); send([], { err: `The releases could not be read (${(e && e.message) || e})` }, true); return; }
@@ -12213,6 +12221,27 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     asLog.info(`Release set: ${rels.length} release${rels.length === 1 ? '' : 's'} added`);
     toast(`${rels.length} release${rels.length === 1 ? '' : 's'} added to the set`);
     return rels.length;
+  }
+  // #1213: the set's next SET_MAX releases, added to the rail as pasted ones are (not kept: the set reads its first ones again)
+  async function setMore() {
+    const m = SET.more; if (!_grp || !GV.d || !m || m.busy || m.key !== grpSetKey() || m.off >= m.total) return;
+    m.busy = true; grpRail();
+    asLog.info(`Release set: reading releases ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`);
+    try {
+      const { rels: got, total } = await setBrowse(m.kind, m.id, null, m.off);
+      m.off += got.length; m.total = total || m.total;
+      if (!got.length) m.off = m.total;
+      const have = new Set((GV.d.releases || []).concat((GV.extra && GV.extra.rels) || [], _grp.more || []).map(r => r.id));
+      const rels = got.filter(r => !have.has(r.id) && have.add(r.id));
+      await setImages(rels);
+      if (!_grp || grpSetKey() !== m.key) return;
+      for (const r of rels) _grp.links.set(r.id, r._links);
+      const add = rels.map(({ _n, _links, ...r }) => r);
+      _grp.more = (_grp.more || []).concat(add);
+      grpAddRels(add);
+      asLog.info(`Release set: ${add.length} more release${add.length === 1 ? '' : 's'}, ${m.off} of ${m.total} read`);
+    } catch (e) { asLog.warn(`Release set: more releases not read: ${(e && e.message) || e}`); toast('More releases could not be read'); }
+    finally { m.busy = false; if (_grp) grpRail(); }
   }
   // a set's pasted releases, read again when it opens
   async function setExtraLoad() {
