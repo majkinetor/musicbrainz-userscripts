@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.16.160446
+// @version      2026.12.16.161240
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -10798,7 +10798,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-gv-menu button{display:block;width:100%;text-align:left;font:12.5px var(--mbu-font);padding:6px 12px;border:0;background:transparent;color:var(--mbu-text);cursor:pointer}
   .as-gv-menu button:hover:not([disabled]){background:var(--mbu-bg-hover)}
   .as-gv-menu button[disabled]{color:var(--mbu-text-weak);cursor:default}
-  .as-gv-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;font-size:12px;color:var(--mbu-text-dim);font-variant-numeric:tabular-nums}.as-gv-note:has([data-grpmore]){flex-wrap:nowrap;white-space:nowrap}.as-gv-note [data-gvpause]{min-width:6.5em;justify-content:center}.as-gv-note [data-grpmore]{min-width:16em;justify-content:center}.as-gv-note [data-grpmore]:disabled{opacity:.7;cursor:default}
+  .as-gv-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 2px;font-size:12px;color:var(--mbu-text-dim);font-variant-numeric:tabular-nums}.as-gv-note:has([data-grpmore]){flex-wrap:nowrap;white-space:nowrap}.as-gv-note [data-gvpause]{min-width:6.5em;justify-content:center}.as-gv-bar>.as-gv-note{margin:0}.as-lm{display:inline-flex;align-items:center;gap:8px}.as-lm-n{min-width:8em;text-align:right}.as-lmw{position:relative;display:inline-flex;align-items:center}.as-lm-go,.as-lm-c{font:12px var(--mbu-font);background:none;border:0;padding:2px 4px;color:var(--mbu-accent,var(--mbu-text));cursor:pointer}.as-lm-go:hover{text-decoration:underline}.as-lm-menu{display:none;position:absolute;top:100%;right:0;z-index:5;min-width:120px;margin-top:4px;padding:4px;background:var(--mbu-surface,var(--mbu-bg));border:1px solid var(--mbu-border);border-radius:8px}.as-lmw.open .as-lm-menu{display:block}.as-lm-menu button{display:block;width:100%;text-align:left;font:12px var(--mbu-font);background:none;border:0;border-radius:4px;padding:5px 8px;color:var(--mbu-text);cursor:pointer}.as-lm-menu button:hover{background:var(--mbu-hover,rgba(127,127,127,.12))}@media (max-width:760px){.as-gv-bar>.as-gv-note{flex-basis:100%}}
   .as-gv-pause{display:inline-flex;align-items:center;gap:4px;font:12px var(--mbu-font);padding:2px 8px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:transparent;color:var(--mbu-text);cursor:pointer}
   .as-gv-pause:hover{background:var(--mbu-bg-hover)}
   .as-gv-dlnote{color:var(--mbu-accent-text)}
@@ -11124,7 +11124,9 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // #1213: past the set's first SET_MAX releases, the next ones on a click
   function grpMoreBtn() {
     const m = SET.more; if (!m || m.key !== grpSetKey() || (m.off >= m.total && !m.busy)) return '';
-    return `<button type="button" class="as-gv-pause" data-grpmore${m.busy ? ' disabled' : ''}>${m.busy ? `Loading… ${m.prog || ''}` : `Load more · ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`}</button>`;
+    if (m.busy) return `<span class="as-lm"><span class="as-lm-n">Loading… ${m.prog || ''}</span></span>`;
+    const car = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    return `<span class="as-lm"><span class="as-lm-n">${m.off} of ${m.total}</span><span class="as-lmw${GV.lmOpen ? ' open' : ''}"><button type="button" class="as-lm-go" data-grpmore="${SET_MAX}">Load more</button><button type="button" class="as-lm-c" data-grplm aria-haspopup="menu" aria-label="Load a batch" data-tip="Load a batch">${car}</button><span class="as-lm-menu" role="menu">${[500, 1000, 2000].map(b => `<button type="button" role="menuitem" data-grpmore="${b}">Load ${b.toLocaleString('en')}</button>`).join('')}</span></span></span>`;
   }
   function grpAddBox() {
     return `<div class="as-bf-menu as-rr-add"><textarea class="as-rr-addt" rows="4" spellcheck="false" placeholder="Release or release group links or MBIDs, with any text around them">${esc(_grp.addText || '')}</textarea>
@@ -11847,9 +11849,9 @@ Copies of one image across releases show as one`) + chip('book', 'book', 'Bookle
       <button type="button" class="as-gv-chip as-gv-edc${GV.edit ? ' on' : ''}" data-gvedmode aria-pressed="${GV.edit}"${GV.edit || (!d.wait && !(p.read < p.total)) ? '' : ' disabled'} data-tip="${GV.edit ? `Stop editing
 Staged changes are dropped (it asks first)` : `Edit every release's art here, in Art Station's gallery
 Types, comments and removals in any grouping; the order grouped by release`}">${GV_SVG.edit}${L('Edit')}</button>${GV.edit ? `<div class="as-gv-seg">${[['one', 'One', 'A single release, with adding: drop, picker, sources\nj / k: the next / previous release'], ['all', 'All', 'Every release in one scroll; the rail jumps to one\nDouble-click a rail row: that release alone']].map(([v, l, tip]) => `<button type="button" data-gvview="${v}" aria-pressed="${GV.view === v}" class="${GV.view === v ? 'on' : ''}" data-tip="${tip}">${l}</button>`).join('')}</div>` : ''}${GV.edit && _grp && GV.view === 'all' ? grpAllBar(chip) : ''}
-      <span class="as-gv-sp"></span><span class="as-size" data-tip="${SIZE_TIP}">${TILE_SIZES.map(([n], i) => `<button type="button" data-gvsize="${i}" class="${i === tileIdx() ? 'on' : ''}" aria-label="${n}">${tileIcon(i)}</button>`).join('')}</span><div class="as-gv-dlw"><button type="button" class="as-gv-dl" data-gvdl${items.length ? '' : ' disabled'}>${GV_SVG.dl}${L('Download zip')}</button>
+      <span class="as-gv-sp"></span><div class="as-gv-note">${gvNote(d, items, tiles)}</div><span class="as-size" data-tip="${SIZE_TIP}">${TILE_SIZES.map(([n], i) => `<button type="button" data-gvsize="${i}" class="${i === tileIdx() ? 'on' : ''}" aria-label="${n}">${tileIcon(i)}</button>`).join('')}</span><div class="as-gv-dlw"><button type="button" class="as-gv-dl" data-gvdl${items.length ? '' : ' disabled'}>${GV_SVG.dl}${L('Download zip')}</button>
       <div class="as-gv-menu${GV.menu ? ' open' : ''}"><button type="button" data-gvzip="sel"${GV.sel.size ? '' : ' disabled'}>Selected (${GV.sel.size})</button><button type="button" data-gvzip="big">Largest of each (${shown.length})</button><button type="button" data-gvzip="all">Everything (${items.length})</button></div></div></div>
-      <div class="as-gv-note">${gvNote(d, items, tiles)}</div>`;
+`;
     const body = secs.map((sec, si) => `<section class="as-gv-sec">${sec.name ? `<h3>${sec.icon || ''}<span>${esc(sec.name)}</span>${sec.sub ? `<span class="as-gv-sub">${esc(sec.sub)}</span>` : ''}<span class="as-gv-cnt">${sec.tiles.length}</span>${sec.id ? `<a class="as-gv-edit" href="/release/${esc(sec.id)}/cover-art" target="_blank" rel="noopener" data-gvedit="${esc(sec.id)}" data-tip="Edit this release's art
 In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` : ''}</h3>` : ''}<div class="as-gv-grid">${sec.tiles.map(t => gvTileHtml(t, si)).join('')}</div></section>`).join('');
     // the bar and the tiles are written apart: a progress note or the menu never redraws the images
@@ -12028,7 +12030,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
         if (b.dataset.gvchip) { const k = b.dataset.gvchip; GV[k] = !GV[k]; if (k === 'merge') gvHashTell(); gvRender(); if (GV.edit) render(); return; }
         if (b.dataset.gvsheet) { GV.sheet = b.dataset.gvsheet; GV.bar = null; asLog.info(`Release set: All shows ${GV.sheet}`); gvRender(); render(); return; }
         if ('gvedmode' in b.dataset) { if (GV.edit) grpExit(); else grpEnter(); return; }
-        if ('grpmore' in b.dataset) { setMore(); return; }
+        if ('grplm' in b.dataset) { GV.lmOpen = !GV.lmOpen; b.parentNode.classList.toggle('open', GV.lmOpen); return; }   // open across the bar's redraws
+        if ('grpmore' in b.dataset) { GV.lmOpen = false; setMore(+b.dataset.grpmore || SET_MAX); return; }
         if ('gvpause' in b.dataset) { const p = (GV.d && GV.d.progress) || {}; document.dispatchEvent(new CustomEvent('mbu-art-group-pause', { detail: JSON.stringify({ rg: GV.d.rg, paused: !p.paused }) })); return; }
         if ('gvdl' in b.dataset) { GV.menu = !GV.menu; GV.toc = false; gvRender(); return; }
         if ('gvtoc' in b.dataset) { GV.toc = !GV.toc; GV.menu = false; gvRender(); return; }
@@ -12112,17 +12115,17 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   }
   const SET_INC = 'inc=labels+media+url-rels+artist-credits';
   // a browse of up to SET_MAX releases, 100 a read
-  async function setBrowse(by, id, tick, from = 0) {
+  async function setBrowse(by, id, tick, from = 0, max = SET_MAX) {
     // #1213: unknown until the first answer, from wherever the read starts (Load more starts past the first 500)
     const out = []; let total = Infinity;
-    for (let off = from; off < total && out.length < SET_MAX;) {
+    for (let off = from; off < total && out.length < max;) {
       await setHold();
       const j = await setJson(`/ws/2/release?${by}=${id}&${SET_INC}&limit=100&offset=${off}`);
       const rs = j.releases || []; total = j['release-count'] || 0;
       out.push(...rs.map(setRel)); off += rs.length; if (tick) tick(out.length, total);
       if (!rs.length) break;
     }
-    return { rels: out.slice(0, SET_MAX), total };
+    return { rels: out.slice(0, max), total };
   }
   // pasted text, or a series: release and release group MBIDs, in their order
   async function setIds(ids, tick) {
@@ -12246,12 +12249,12 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     return rels.length;
   }
   // #1213: the set's next SET_MAX releases, added to the rail as pasted ones are (not kept: the set reads its first ones again)
-  async function setMore() {
+  async function setMore(max = SET_MAX) {
     const m = SET.more; if (!_grp || !GV.d || !m || m.busy || m.key !== grpSetKey() || m.off >= m.total) return;
     m.busy = true; grpRail(); gvNoteNow();
-    asLog.info(`Release set: reading releases ${m.off + 1}–${Math.min(m.total, m.off + SET_MAX)} of ${m.total}`);
+    asLog.info(`Release set: reading releases ${m.off + 1}–${Math.min(m.total, m.off + max)} of ${m.total}`);
     try {
-      const { rels: got, total } = await setBrowse(m.kind, m.id, null, m.off);
+      const { rels: got, total } = await setBrowse(m.kind, m.id, null, m.off, max);
       const next = got.length ? m.off + got.length : m.total; m.total = total || m.total;
       const have = new Set((GV.d.releases || []).concat((GV.extra && GV.extra.rels) || [], m.rels || []).map(r => r.id));
       const rels = got.filter(r => !have.has(r.id) && have.add(r.id));
