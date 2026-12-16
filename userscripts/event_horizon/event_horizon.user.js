@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.16.083512
+// @version      2026.12.16.083714
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7086,7 +7086,7 @@ function edTrk(e) {
 }
 const lenMs = t => { const m = /^(?:(\d+):)?(\d+):(\d\d)$/.exec(t || ''); return m ? ((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]) : -1; };
 // the releases table's sortable columns: key, heading, the value it sorts by
-const ED_COLS = [['title', 'Release', e => e.title || ''], ['track', 'Track', e => (edTrk(e)[0] || {}).title || '\uffff'], ['tlen', 'Length', e => String(lenMs((edTrk(e)[0] || {}).len) + 1).padStart(6, '0')], ['artist', 'Artist', e => (e.ac || []).map(c => (c.name || '') + (c.joinphrase || '')).join('')], ['format', 'Format', e => fmtSummary(e.formats)], ['art', 'Art', e => rgaSort(e)], ['rgtype', 'Type', e => e.rgType || '\uffff'],
+const ED_COLS = [['title', 'Release', e => e.title || ''], ['tpos', '#', e => (edTrk(e)[0] || {}).pos || '\uffff'], ['track', 'Track', e => (edTrk(e)[0] || {}).title || '\uffff'], ['tlen', 'Length', e => String(lenMs((edTrk(e)[0] || {}).len) + 1).padStart(6, '0')], ['artist', 'Artist', e => (e.ac || []).map(c => (c.name || '') + (c.joinphrase || '')).join('')], ['format', 'Format', e => fmtSummary(e.formats)], ['art', 'Art', e => rgaSort(e)], ['rgtype', 'Type', e => e.rgType || '\uffff'],
     ['tracks', 'Tracks', e => String(e.counts.reduce((a, b) => a + (+b || 0), 0)).padStart(5, '0')], ['date', 'Country / date', e => e.date || '9'], ['label', 'Label', e => (e.li[0] || {}).name || '\uffff'],
     ['catno', 'Catalog#', e => (e.li[0] || {}).catno || '\uffff'], ['barcode', 'Barcode', e => e.barcode || '\uffff'],
     ['status', 'Status', e => e.status || '\uffff'], ['packaging', 'Packaging', e => e.packaging || '\uffff'], ['lang', 'Language / script', e => (e.lang || []).join(' ') || '\uffff'], ['comment', 'Comment', e => e.disambig || '\uffff']];
@@ -7105,7 +7105,7 @@ function colState(sc) {
     // Type is the release group's: a release group's own releases all share it, and only a label's or a recording's fetch it
     if (sc === 'ed' && !(data && (data.kind === 'label' || data.kind === 'recording'))) order.splice(order.indexOf('rgtype'), 1);
     // the track and its length are a recording's (#1214)
-    if (sc === 'ed' && !(data && data.kind === 'recording')) ['track', 'tlen'].forEach(k => order.splice(order.indexOf(k), 1));
+    if (sc === 'ed' && !(data && data.kind === 'recording')) ['tpos', 'track', 'tlen'].forEach(k => order.splice(order.indexOf(k), 1));
     // Art reads the archive listings of a release group's releases (its Artwork card's scan)
     if (sc === 'ed' && !(data && data.kind === 'rg')) order.splice(order.indexOf('art'), 1);
     return { order, off: new Set(keys.slice(1).filter(k => known.includes(k) ? (saved.off || []).includes(k) : off.includes(k))) };
@@ -7187,7 +7187,8 @@ function edTable(es, curId, flat, part, edRg) {
             ${colTds(st, {
                 title: [`<a class="${longC(e.title)}"${longT(e.title)} href="${esc(relUrl(e.id))}">${esc(e.title)}</a>${e.disambig ? ` <span class="sub">(${esc(e.disambig)})</span>` : ''}`],
                 artist: [acHtml(e.ac)],
-                track: [edTrk(e).map(t => `<div>${t.pos ? `<span class="sub">${esc(t.pos)}</span> ` : ''}${esc(t.title)}</div>`).join('')],
+                tpos: [edTrk(e).map(t => `<div>${esc(t.pos)}</div>`).join(''), 'mono'],
+                track: [edTrk(e).map(t => `<div>${esc(t.title)}</div>`).join('')],
                 tlen: [edTrk(e).map(t => `<div>${esc(t.len)}</div>`).join(''), 'mono'],
                 format: [esc(fmtSummary(e.formats))],
                 art: [rgaCell(e)],   // no class 'art': the hero's .art (a flex column) would take the cell out of the row
