@@ -51,10 +51,9 @@ test('#784: the gallery\'s slot, stage and plan; Execute runs what the gallery h
   await page.evaluate(() => { document.getElementById('mc-as-slot').style.height = '345px'; window.__plan({ ops: [{ kind: 'add', label: 'Add Front (upload)' }, { kind: 'add', label: 'Add Back (upload)' }, { kind: 'reorder', label: 'Reorder covers' }], more: 2 }); });
   check(await until(() => page.evaluate(() => document.getElementById('mc-as-slot').style.height), v => v === '345px') === '345px', 'the slot keeps its height across a repaint');
 
-  // the front's source left out: staged out; the gallery's changes alone still run Art Station
-  await page.locator('#mc-root [data-card="as"] .mc-pick .mc-tick').first().click();
-  check(await until(() => page.evaluate(() => window.__stage.slice(-1)[0]), v => v === false) === false, 'leaving the source out stages the front out');
-  await page.evaluate(() => window.__plan({ ops: [{ kind: 'add', label: 'Add Back (upload)' }], more: 1 }));
+  // the front taken out in the gallery (#1209: the card's rows have nothing to select); the gallery's changes alone still run Art Station
+  check(!(await page.locator('#mc-root [data-card="as"] .mc-pick').count()), 'the stores\' rows have nothing to select');
+  await page.evaluate(() => window.__plan({ ops: [{ kind: 'add', label: 'Add Back (upload)' }], more: 1, best: false }));
   check(await until(() => exec(), v => v === 'Execute (1)') === 'Execute (1)', `the gallery's change alone counts (${await exec()})`);
   await page.click('#mc-root [data-act="exec"]', { button: 'right' });   // #841: past the review
   const sent = await until(() => page.evaluate(() => window.__applied[0] || null), Boolean);

@@ -31,10 +31,10 @@ test('#784: a clean Execute closes the gallery\'s dialog and leaves nothing stag
   const frameOf = () => page.frames().find(f => /mc_frame=/.test(f.url()));
   const fr = frameOf();
   await fr.waitForSelector('.as-card:not(.new) .as-thumb', { timeout: 60_000 });
-  // the best front left out
-  const ticked = () => page.evaluate(() => [...document.querySelectorAll('#mc-root [data-card="as"] .mc-pick .mc-tick')].filter(t => t.textContent.trim()).length);
-  await until(() => page.evaluate(() => document.querySelectorAll('#mc-root [data-card="as"] .mc-pick .mc-tick').length), Boolean);
-  while (await ticked()) { await page.locator('#mc-root [data-card="as"] .mc-pick .mc-tick', { hasText: '✓' }).first().click(); await page.waitForTimeout(300); }
+
+  // the best front left out in the gallery: its hover ✕ (#1209: the card's rows have nothing to select)
+  await fr.waitForSelector('.as-card.new:not(.del) .as-rmone', { state: 'attached', timeout: 60_000 });
+  while (await fr.evaluate(() => { const b = document.querySelector('.as-card.new:not(.del) .as-rmone'); if (b) b.click(); return !!b; })) await page.waitForTimeout(300);
   // the archive cover's comment changed in the gallery
   const comment = 'mc784 ' + Date.now();
   await fr.evaluate(() => { const c = document.querySelector('.as-card:not(.new):not(.del)'); (c.querySelector('.as-pencil') || c.querySelector('.as-cmt-text')).click(); });
