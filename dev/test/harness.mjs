@@ -382,7 +382,7 @@ export async function replayWs(page, file, { from = PROD, paths = /^\/ws\/2\//, 
     if (record && !store[key]) {
       let live;
       try {
-        const r = await context.request.fetch(url, { method, headers: withUa(headers), data, maxRedirects: 20, failOnStatusCode: false, timeout: 60000 });
+        const r = await context.request.fetch(url, { method, headers: withUa(headers, url), data, maxRedirects: 20, failOnStatusCode: false, timeout: 60000 });
         const bytes = await r.body(), type = r.headers()['content-type'] || '';
         const text = !type || /json|text|xml|html|javascript/i.test(type);
         let body = text ? bytes.toString('utf8') : undefined;

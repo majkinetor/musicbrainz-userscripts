@@ -12,7 +12,10 @@ export const PROD_HOST = /^(beta\.)?musicbrainz\.org$/i;
 // GM_xmlhttpRequest made from Node carries the browser's user agent, as a manager's does — a
 // desktop Chrome's, not headless Chromium's: some sites refuse "HeadlessChrome" (Amazon Music, #644)
 export const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
-export const withUa = h => (Object.keys(h || {}).some(k => /^user-agent$/i.test(k)) ? h : { ...(h || {}), 'User-Agent': BROWSER_UA });
+// Not to MusicBrainz: its browser check's __meb_verified cookie is bound to the user agent that
+// passed it (seen 2026-12-13), the page's own, so a request under another one gets the check page
+// instead of the answer. The context's request already carries the page's agent there.
+export const withUa = (h, url) => (Object.keys(h || {}).some(k => /^user-agent$/i.test(k)) || /(^|\.)musicbrainz\.org$/i.test(hostOf(url)) ? h : { ...(h || {}), 'User-Agent': BROWSER_UA });
 export const hostOf = url => { try { return new URL(url).hostname; } catch { return ''; } };
 export const isProd = url => PROD_HOST.test(hostOf(url));
 export const WRITE_ONLY = /\/ws\/js\/edit\/|\/edit\/create\b|\/relationship-editor\b/i;
@@ -192,7 +195,7 @@ export async function installProdGuard(ctx, { allow = [], gm = null, onRefused =
       }
       const a = await ask(o);
       if (a) return a;
-      const r = await ctx.request.fetch(o.url, { method: o.method, headers: withUa(o.headers), data: o.data, maxRedirects: 20, failOnStatusCode: false, timeout: o.timeout || 60000 });
+      const r = await ctx.request.fetch(o.url, { method: o.method, headers: withUa(o.headers, o.url), data: o.data, maxRedirects: 20, failOnStatusCode: false, timeout: o.timeout || 60000 });
       onAnswer(r.status(), r.url());   // the harness counts MusicBrainz's 429/503 here: the page never sees these
       const body = await r.body();
       return { status: r.status(), statusText: r.statusText(), url: r.url(), headers: r.headersArray().map(h => h.name + ': ' + h.value).join('\r\n'), b64: body.toString('base64') };
