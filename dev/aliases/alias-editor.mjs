@@ -221,9 +221,9 @@ const mbuAliasEditor = (() => {
       // B layout: one line per alias (name, sort name with its guess, primary, a pill for type and dates, locale last);
       // type and dates fold under the row's ⋯; the last line is always empty, typing in it starts the next alias
       box.innerHTML = '<div class="tc-al-bar"><b>Aliases</b><span class="tc-al-sum"></span></div>'
-        + '<div class="tc-al-head"><span>Alias</span><span>Sort name</span><span>Locale</span><span>Type</span><span>Dates</span><span></span></div><div class="tc-al-list"></div><div class="tc-al-pop" hidden></div>'
+        + '<div class="tc-al-foot"><span class="tc-al-msg"></span><span style="flex:1"></span><button type="button" class="tc-al-nb" data-tip="Add an edit note">' + (typeof MBU_EDIT_ICON === 'string' ? MBU_EDIT_ICON : '') + ' Note</button><button type="button" class="tc-al-go" id="tc-al-enter" disabled></button></div>'
         + '<div class="tc-al-nw" hidden><b>Edit note</b> <span class="tc-al-nh">Added to every edit this makes: say why, so a voter can see it.</span><textarea class="tc-al-note" rows="3" placeholder="e.g. Aliases from the artist\'s official site"></textarea></div>'
-        + '<div class="tc-al-foot"><span class="tc-al-msg"></span><span style="flex:1"></span><button type="button" class="tc-al-nb" data-tip="Add an edit note">' + (typeof MBU_EDIT_ICON === 'string' ? MBU_EDIT_ICON : '') + ' Note</button><button type="button" class="tc-al-go" id="tc-al-enter" disabled></button></div>';
+        + '<div class="tc-al-head"><span>Alias</span><span>Sort name</span><span>Locale</span><span>Type</span><span>Dates</span><span></span></div><div class="tc-al-list"></div><div class="tc-al-pop" hidden></div>';
       if (o.onCount) box.querySelector('.tc-al-bar').hidden = true;
       o.mount(box);
       const tb = box.querySelector('.tc-al-list'), go = box.querySelector('.tc-al-go'), msg = box.querySelector('.tc-al-msg');
@@ -619,7 +619,7 @@ const mbuAliasEditor = (() => {
       #tc-alias .tc-al-dt{grid-column:1/-1;display:none;gap:16px;align-items:center;padding:2px 0 5px 10px;font-size:12px;color:var(--mbu-text-weak)}
       #tc-alias .tc-al-dopen .tc-al-dt{display:flex}
       #tc-alias .tc-al-dt label{display:inline-flex;align-items:center;gap:6px}
-      #tc-alias .tc-al-nw{margin:10px 0 4px}
+      #tc-alias .tc-al-nw{margin:4px 0 10px}
       #tc-alias .tc-al-nw:not([hidden]){display:block}
       #tc-alias .tc-al-nh{color:var(--mbu-text-weak);font-size:12px;margin-left:6px}
       #tc-alias .tc-al-note{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:6px 8px;font:inherit;font-size:13px;resize:vertical;border:1px solid var(--mbu-border);border-radius:6px;background:transparent;color:inherit}

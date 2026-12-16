@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.16
+// @version      2026.12.16.203416
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4544,7 +4544,7 @@ button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rl-one .ki{display:flex;gap:4px}
 .rl-one>.popwrap{align-self:flex-end;padding-bottom:4px}.rl-end .row>:first-child{filter:grayscale(1);opacity:.55}.rl-end>.pn{white-space:nowrap}.uchip.end{opacity:.55}.uchip.end>svg,.uchip.end>.mgram{filter:grayscale(1)}.end-pill{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:0 7px;white-space:nowrap}.rls .uchips{align-items:center}.rls .row.end>:first-child{filter:grayscale(1);opacity:.55}.rls .u-info{font-size:12px;color:var(--muted)}
 .eh-ac{list-style:none;margin:0;padding:0}.eh-ac li{display:flex;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.eh-ac bdi{flex:0 1 auto;min-width:0}.eh-ac-u{font-size:13px;color:var(--muted)}.eh-ac-e{margin-left:auto;font-size:13px}
-.eh-edit{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:2px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted, currentColor);cursor:pointer;vertical-align:middle}.eh-edit:hover{color:var(--link);background:color-mix(in srgb, var(--link) 14%, transparent)}.eh-edit svg{width:16px;height:16px}#eh-aliases{font:14px Manrope,system-ui,sans-serif}.als-end{opacity:.55;text-decoration:line-through}#eh-aliases .eh-al{width:min(820px,94vw)}#eh-aliases .eh-al-n{font-weight:400;opacity:.6}#eh-aliases .eh-al-tab{margin-left:auto;margin-right:12px;font-size:13px;color:var(--mbu-accent-text, var(--mbu-accent));text-decoration:none}#eh-aliases .eh-al-tab:hover{text-decoration:underline}#eh-aliases #tc-alias{margin:0}
+.eh-edit{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:2px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted, currentColor);cursor:pointer;vertical-align:middle}.eh-edit:hover{color:var(--link);background:color-mix(in srgb, var(--link) 14%, transparent)}.eh-edit svg{width:16px;height:16px}#eh-aliases{font:14px Manrope,system-ui,sans-serif}.als-end{opacity:.55;text-decoration:line-through}#eh-aliases .eh-al{width:min(820px,94vw)}#eh-aliases .eh-al-n{font-weight:400;opacity:.6}#eh-aliases .eh-al-tab{color:inherit;text-decoration:none}#eh-aliases .eh-al-tab:hover{color:var(--mbu-accent-text, var(--mbu-accent));text-decoration:underline}#eh-aliases #tc-alias{margin:0}
 .lnk{font-size:13px;font-weight:700;background:none;border:0;color:var(--link);cursor:pointer;padding:0 4px}
 
 .popwrap{position:relative;display:inline-flex}
@@ -9318,9 +9318,9 @@ const mbuAliasEditor = (() => {
       // B layout: one line per alias (name, sort name with its guess, primary, a pill for type and dates, locale last);
       // type and dates fold under the row's ⋯; the last line is always empty, typing in it starts the next alias
       box.innerHTML = '<div class="tc-al-bar"><b>Aliases</b><span class="tc-al-sum"></span></div>'
-        + '<div class="tc-al-head"><span>Alias</span><span>Sort name</span><span>Locale</span><span>Type</span><span>Dates</span><span></span></div><div class="tc-al-list"></div><div class="tc-al-pop" hidden></div>'
+        + '<div class="tc-al-foot"><span class="tc-al-msg"></span><span style="flex:1"></span><button type="button" class="tc-al-nb" data-tip="Add an edit note">' + (typeof MBU_EDIT_ICON === 'string' ? MBU_EDIT_ICON : '') + ' Note</button><button type="button" class="tc-al-go" id="tc-al-enter" disabled></button></div>'
         + '<div class="tc-al-nw" hidden><b>Edit note</b> <span class="tc-al-nh">Added to every edit this makes: say why, so a voter can see it.</span><textarea class="tc-al-note" rows="3" placeholder="e.g. Aliases from the artist\'s official site"></textarea></div>'
-        + '<div class="tc-al-foot"><span class="tc-al-msg"></span><span style="flex:1"></span><button type="button" class="tc-al-nb" data-tip="Add an edit note">' + (typeof MBU_EDIT_ICON === 'string' ? MBU_EDIT_ICON : '') + ' Note</button><button type="button" class="tc-al-go" id="tc-al-enter" disabled></button></div>';
+        + '<div class="tc-al-head"><span>Alias</span><span>Sort name</span><span>Locale</span><span>Type</span><span>Dates</span><span></span></div><div class="tc-al-list"></div><div class="tc-al-pop" hidden></div>';
       if (o.onCount) box.querySelector('.tc-al-bar').hidden = true;
       o.mount(box);
       const tb = box.querySelector('.tc-al-list'), go = box.querySelector('.tc-al-go'), msg = box.querySelector('.tc-al-msg');
@@ -9716,7 +9716,7 @@ const mbuAliasEditor = (() => {
       #tc-alias .tc-al-dt{grid-column:1/-1;display:none;gap:16px;align-items:center;padding:2px 0 5px 10px;font-size:12px;color:var(--mbu-text-weak)}
       #tc-alias .tc-al-dopen .tc-al-dt{display:flex}
       #tc-alias .tc-al-dt label{display:inline-flex;align-items:center;gap:6px}
-      #tc-alias .tc-al-nw{margin:10px 0 4px}
+      #tc-alias .tc-al-nw{margin:4px 0 10px}
       #tc-alias .tc-al-nw:not([hidden]){display:block}
       #tc-alias .tc-al-nh{color:var(--mbu-text-weak);font-size:12px;margin-left:6px}
       #tc-alias .tc-al-note{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:6px 8px;font:inherit;font-size:13px;resize:vertical;border:1px solid var(--mbu-border);border-radius:6px;background:transparent;color:inherit}
@@ -9817,7 +9817,7 @@ function openAliases() {
     const m = location.pathname.match(/^\/([a-z-]+)\/([0-9a-f-]{36})/i); if (!m || document.getElementById('eh-aliases')) return;
     const ent = m[1].toLowerCase(), gid = m[2];
     const ov = document.createElement('div'); ov.className = 'mbu-ov'; ov.id = 'eh-aliases';
-    ov.innerHTML = '<div class="mbu-ov-panel mbu-ui eh-al" role="dialog" aria-label="Aliases"><div class="mbu-ov-h"><span class="mbu-ov-title">Aliases <span class="count eh-al-n"></span></span><a class="eh-al-tab" target="_blank" data-tip="Open the Aliases tab">Aliases tab \u2197</a><button type="button" class="mbu-ov-x" aria-label="Close">\u2715</button></div><div class="mbu-ov-body">' + stLoad('the aliases') + '</div></div>';
+    ov.innerHTML = '<div class="mbu-ov-panel mbu-ui eh-al" role="dialog" aria-label="Aliases"><div class="mbu-ov-h"><span class="mbu-ov-title"><a class="eh-al-tab" target="_blank" data-tip="Open the Aliases tab">Aliases</a> <span class="count eh-al-n"></span></span><button type="button" class="mbu-ov-x" aria-label="Close">\u2715</button></div><div class="mbu-ov-body">' + stLoad('the aliases') + '</div></div>';
     document.documentElement.append(ov);
     const panel = ov.firstChild, body = panel.querySelector('.mbu-ov-body');
     let entered = 0;
