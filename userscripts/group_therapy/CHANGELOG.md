@@ -1,5 +1,11 @@
 # Group Therapy
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. HUD/Dock interface option ([#1196](https://github.com/majkinetor/musicbrainz-userscripts/issues/1196))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 - Small improvements

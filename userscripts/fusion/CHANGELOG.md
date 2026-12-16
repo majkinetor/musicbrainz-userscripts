@@ -1,5 +1,11 @@
 # Fusion Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Add all work recordings to pool ([#1198](https://github.com/majkinetor/musicbrainz-userscripts/issues/1198))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 - Small improvements

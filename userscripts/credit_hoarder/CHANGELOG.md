@@ -1,5 +1,16 @@
 # Credit Hoarder Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Common logging/configuration ([#1200](https://github.com/majkinetor/musicbrainz-userscripts/issues/1200))
+1. HUD/Dock interface option ([#1196](https://github.com/majkinetor/musicbrainz-userscripts/issues/1196))
+
+### Fixes
+
+1. Some remix roles not detected ([#1215](https://github.com/majkinetor/musicbrainz-userscripts/issues/1215))
+
 ## [2026.12.06](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.06)
 
 - Small improvements

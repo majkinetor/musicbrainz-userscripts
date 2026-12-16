@@ -1,5 +1,100 @@
 # String Theory Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### [Apollo Editor](../apollo_editor/README.md)
+
+#### Features
+
+1. Import aliases using Wikidata labels ([#1216](https://github.com/majkinetor/musicbrainz-userscripts/issues/1216))
+1. Check links: end Bandcamp links that redirect to home/sign-in page ([#1203](https://github.com/majkinetor/musicbrainz-userscripts/issues/1203))
+
+### [Art Station](../art_station/README.md)
+
+#### Features
+
+1. Release set paginator ([#1213](https://github.com/majkinetor/musicbrainz-userscripts/issues/1213))
+1. Artwork release set editing (label, artist, RG, series, collection) ([#1191](https://github.com/majkinetor/musicbrainz-userscripts/issues/1191))
+1. All Bandcamp images ([#1188](https://github.com/majkinetor/musicbrainz-userscripts/issues/1188))
+
+#### Fixes
+
+1. Artwork for Bandcamp releases taken from shopping cart ([#1207](https://github.com/majkinetor/musicbrainz-userscripts/issues/1207))
+
+### [Credit Hoarder](../credit_hoarder/README.md)
+
+#### Features
+
+1. Common logging/configuration ([#1200](https://github.com/majkinetor/musicbrainz-userscripts/issues/1200))
+1. HUD/Dock interface option ([#1196](https://github.com/majkinetor/musicbrainz-userscripts/issues/1196))
+
+#### Fixes
+
+1. Some remix roles not detected ([#1215](https://github.com/majkinetor/musicbrainz-userscripts/issues/1215))
+
+### [Event Horizon](../event_horizon/README.md)
+
+#### Features
+
+1. Player windowed mode improvements ([#1197](https://github.com/majkinetor/musicbrainz-userscripts/issues/1197))
+1. Internet archive links ([#1189](https://github.com/majkinetor/musicbrainz-userscripts/issues/1189))
+
+#### Fixes
+
+1. Track titles missing on a Recording page ([#1214](https://github.com/majkinetor/musicbrainz-userscripts/issues/1214))
+1. Annotation formatting doesn't render properly ([#1210](https://github.com/majkinetor/musicbrainz-userscripts/issues/1210))
+1. Player: Spotify sign-in to play full tracks ([#1208](https://github.com/majkinetor/musicbrainz-userscripts/issues/1208))
+
+### [Falcon](../falcon/README.md)
+
+#### Features
+
+1. Paste JSON to import it ([#1194](https://github.com/majkinetor/musicbrainz-userscripts/issues/1194))
+
+### [First Contact](../first_contact/README.md)
+
+1. Small improvements
+
+### [Fusion](../fusion/README.md)
+
+#### Features
+
+1. Add all work recordings to pool ([#1198](https://github.com/majkinetor/musicbrainz-userscripts/issues/1198))
+
+### [Fuzzy Logic](../fuzzy_logic/README.md)
+
+1. Small improvements
+
+### [Group Therapy](../group_therapy/README.md)
+
+#### Features
+
+1. HUD/Dock interface option ([#1196](https://github.com/majkinetor/musicbrainz-userscripts/issues/1196))
+
+### [ISRC Scout](../isrc_scout/README.md)
+
+#### Fixes
+
+1. Scout closes application registration of other apps ([#1205](https://github.com/majkinetor/musicbrainz-userscripts/issues/1205))
+
+### [Mammoth](../mammoth/README.md)
+
+1. Small improvements
+
+### [Mission Control](../mission_control/README.md)
+
+#### Features
+
+1. Group artist links and "take all in" ([#1204](https://github.com/majkinetor/musicbrainz-userscripts/issues/1204))
+
+#### Fixes
+
+1. Review misrepresents AS galley changes ([#1209](https://github.com/majkinetor/musicbrainz-userscripts/issues/1209))
+
+### [Platform Check](../platform_check/README.md)
+
+1. Small improvements
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 ### [Apollo Editor](../apollo_editor/README.md)

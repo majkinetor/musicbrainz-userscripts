@@ -1,5 +1,12 @@
 # Apollo Editor Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Import aliases using Wikidata labels ([#1216](https://github.com/majkinetor/musicbrainz-userscripts/issues/1216))
+1. Check links: end Bandcamp links that redirect to home/sign-in page ([#1203](https://github.com/majkinetor/musicbrainz-userscripts/issues/1203))
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 ### Features

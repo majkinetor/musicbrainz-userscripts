@@ -1,5 +1,18 @@
 # Event Horizon Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Player windowed mode improvements ([#1197](https://github.com/majkinetor/musicbrainz-userscripts/issues/1197))
+1. Internet archive links ([#1189](https://github.com/majkinetor/musicbrainz-userscripts/issues/1189))
+
+### Fixes
+
+1. Track titles missing on a Recording page ([#1214](https://github.com/majkinetor/musicbrainz-userscripts/issues/1214))
+1. Annotation formatting doesn't render properly ([#1210](https://github.com/majkinetor/musicbrainz-userscripts/issues/1210))
+1. Player: Spotify sign-in to play full tracks ([#1208](https://github.com/majkinetor/musicbrainz-userscripts/issues/1208))
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 ### Features

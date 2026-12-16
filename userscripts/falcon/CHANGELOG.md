@@ -1,5 +1,11 @@
 # Falcon 
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Paste JSON to import it ([#1194](https://github.com/majkinetor/musicbrainz-userscripts/issues/1194))
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 - Small improvements

@@ -1,5 +1,15 @@
 # Mission Control Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Group artist links and "take all in" ([#1204](https://github.com/majkinetor/musicbrainz-userscripts/issues/1204))
+
+### Fixes
+
+1. Review misrepresents AS galley changes ([#1209](https://github.com/majkinetor/musicbrainz-userscripts/issues/1209))
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 ### Features

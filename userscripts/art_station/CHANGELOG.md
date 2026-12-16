@@ -1,5 +1,17 @@
 # Art Station Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Features
+
+1. Release set paginator ([#1213](https://github.com/majkinetor/musicbrainz-userscripts/issues/1213))
+1. Artwork release set editing (label, artist, RG, series, collection) ([#1191](https://github.com/majkinetor/musicbrainz-userscripts/issues/1191))
+1. All Bandcamp images ([#1188](https://github.com/majkinetor/musicbrainz-userscripts/issues/1188))
+
+### Fixes
+
+1. Artwork for Bandcamp releases taken from shopping cart ([#1207](https://github.com/majkinetor/musicbrainz-userscripts/issues/1207))
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 - Small improvements

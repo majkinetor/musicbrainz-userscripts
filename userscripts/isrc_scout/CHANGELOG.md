@@ -1,5 +1,11 @@
 # ISRC Scout Changelog
 
+## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
+
+### Fixes
+
+1. Scout closes application registration of other apps ([#1205](https://github.com/majkinetor/musicbrainz-userscripts/issues/1205))
+
 ## [2026.12.11](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.11)
 
 - Small improvements
