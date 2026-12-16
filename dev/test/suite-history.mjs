@@ -21,6 +21,10 @@
 // --layout <runners>x<workers> records how the run was spread, so that rate limits can be
 // compared across layouts (flaky-report.mjs --causes).
 //
+// --missing <1,3> names the runners that left no report (one that died setting up, before any
+// spec ran): their specs are in no count, so the run is recorded as "incomplete" and red, and
+// its low total isn't taken for specs that went away.
+//
 // --badge also writes the shields.io badge the README shows (the numbers of this run).
 // dev/test/flaky-report.mjs reads the history back: which specs keep failing. The suite runs
 // without retries, so a spec that fails now and then shows there, across runs.
@@ -87,7 +91,8 @@ catch (e) { run = { start: new Date(), passed: 0, failed: 0, skipped: 0, ms: nul
 // a failure the environment caused (a rate limit, the network) is "blocked", not "failed": the
 // sandbox shedding load says nothing about the scripts (blocked.mjs)
 const blocked = run.failures.filter(f => f.cause !== 'test').length, real = run.failed - blocked;
-const color = run.error ? 'red' : real > 5 ? 'red' : real ? 'orange' : blocked ? 'yellow' : 'brightgreen';
+const missing = (opt('--missing') || '').split(',').map(s => s.trim()).filter(Boolean);
+const color = run.error || missing.length ? 'red' : real > 5 ? 'red' : real ? 'orange' : blocked ? 'yellow' : 'brightgreen';
 const key = run.start.toISOString().replace('T', ' ').slice(0, 19);
 const entry = {
   ...(opt('--source') ? { source: opt('--source') } : {}),
@@ -98,6 +103,7 @@ const entry = {
   ...(opt('--layout') ? { layout: opt('--layout') } : {}),
   ...(run.failures.length ? { causes: run.failures.reduce((a, f) => ({ ...a, [f.cause]: (a[f.cause] || 0) + 1 }), {}) } : {}),
   ...(run.error ? { error: run.error } : {}),
+  ...(missing.length ? { incomplete: `no report from runner ${missing.join(', ')}` } : {}),
   failures: run.failures,
 };
 
@@ -112,7 +118,7 @@ for (const e of Object.values(history)) if (e) {
 history = { [key]: entry, ...Object.fromEntries(Object.entries(history).filter(([k]) => k !== key)) };   // newest first
 writeFileSync(historyFile, JSON.stringify(history, null, 2) + '\n');
 
-const msg = run.error ? 'no report' : [`${run.passed} passed`, real && `${real} failed`, blocked && `${blocked} blocked`].filter(Boolean).join(', ');
+const msg = run.error ? 'no report' : [`${run.passed} passed`, real && `${real} failed`, blocked && `${blocked} blocked`, missing.length && 'incomplete'].filter(Boolean).join(', ');
 if (opt('--badge')) writeFileSync(opt('--badge'), JSON.stringify({ schemaVersion: 1, label: 'suite', message: msg, color }) + '\n');
 console.log(`suite-history: ${key} — ${msg} (${Object.keys(history).length} run(s) recorded)`);
 for (const f of run.failures) console.log(`  ✗ [${f.cause}] ${f.name}${f.error ? '\n      ' + f.error : ''}`);

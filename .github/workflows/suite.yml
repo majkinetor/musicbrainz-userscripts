@@ -64,7 +64,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium firefox
+      # a package mirror refusing once (403 from packages.microsoft.com, 2026-12-15) cost a runner
+      # and a third of the specs: tried three times
+      - run: for i in 1 2 3; do pnpm exec playwright install --with-deps chromium firefox && exit 0; echo "::warning::browser install failed ($i/3)"; sleep 30; done; exit 1
       - run: sudo apt-get install -y libarchive-tools   # bsdtar, for Art Station's zip spec
       - name: Sign in to the sandbox, one profile per worker
         run: |
@@ -138,7 +140,7 @@ jobs:
         run: |
           mkdir badge
           git fetch -q --depth=1 origin test-history && git show FETCH_HEAD:history.json > badge/history.json 2>/dev/null || echo '{}' > badge/history.json
-          node dev/test/suite-history.mjs "$RUNNER_TEMP/results.json" badge/history.json --badge badge/suite.json --commit "$GITHUB_SHA" --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --source "$([ "$SET" = full ] && echo weekly || echo nightly)" --layout "${RUNNERS}x${PW_WORKERS}"
+          node dev/test/suite-history.mjs "$RUNNER_TEMP/results.json" badge/history.json --badge badge/suite.json --commit "$GITHUB_SHA" --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --source "$([ "$SET" = full ] && echo weekly || echo nightly)" --layout "${RUNNERS}x${PW_WORKERS}" --missing "$(for i in $(seq 1 "$RUNNERS"); do [ -f "all-blob/runner-$i.zip" ] || printf '%s,' "$i"; done)"
           cd badge && git init -q -b test-history
           git add suite.json history.json
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "suite: $(node -p "require('./suite.json').message")"
