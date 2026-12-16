@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.16.161240
+// @version      2026.12.16.163342
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -11124,7 +11124,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   // #1213: past the set's first SET_MAX releases, the next ones on a click
   function grpMoreBtn() {
     const m = SET.more; if (!m || m.key !== grpSetKey() || (m.off >= m.total && !m.busy)) return '';
-    if (m.busy) return `<span class="as-lm"><span class="as-lm-n">Loading… ${m.prog || ''}</span></span>`;
+    if (m.busy) return `<span class="as-lm"><span class="as-lm-n">Loading releases…</span></span>`;
     const car = '<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
     return `<span class="as-lm"><span class="as-lm-n">${m.off} of ${m.total}</span><span class="as-lmw${GV.lmOpen ? ' open' : ''}"><button type="button" class="as-lm-go" data-grpmore="${SET_MAX}">Load more</button><button type="button" class="as-lm-c" data-grplm aria-haspopup="menu" aria-label="Load a batch" data-tip="Load a batch">${car}</button><span class="as-lm-menu" role="menu">${[500, 1000, 2000].map(b => `<button type="button" role="menuitem" data-grpmore="${b}">Load ${b.toLocaleString('en')}</button>`).join('')}</span></span></span>`;
   }
@@ -11820,7 +11820,7 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
   }
   function gvNote(d, all, tiles) {
     // Load more's releases (#1213) count in the set's own reading line
-    const m = SET.more, mo = m && m.busy && m.all && m.key === (d.setKey || 'rg:' + d.rg) ? m : null, p0 = d.progress || {};
+    const m = SET.more, mo = m && m.all && m.key === (d.setKey || 'rg:' + d.rg) ? m : null, p0 = d.progress || {};
     const p = mo ? Object.assign({}, p0, { read: (p0.read || 0) + (mo.n || 0), total: (p0.total || 0) + mo.all, busy: true }) : p0;
     const live = !d.wait && (p.read < p.total || (!p.hashed && GV.merge));
     const btn = live && (p.busy || p.paused) ? `<button type="button" class="as-gv-pause" data-gvpause>${p.paused ? GV_SVG.play + ' Resume' : GV_SVG.pause + ' Pause'}</button>` : '';
@@ -11833,7 +11833,7 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
     return `<span class="as-gv-txt">${esc(txt)}</span>${btn}${_grp ? grpMoreBtn() : ''}${GV.dl ? `<span class="as-gv-dlnote">${esc(GV.dl)}</span>` : ''}`;
   }
   // the reading line alone, between the gallery's redraws
-  function gvNoteNow() { if (!SET.more || !SET.more.busy) return; const n = GV.d && GV.el && GV.el.querySelector('.as-gv-note'); if (n) n.innerHTML = gvNote(GV.d, [], { cut: 0 }); }
+  function gvNoteNow() { if (!SET.more || !(SET.more.busy || SET.more.all)) return; const n = GV.d && GV.el && GV.el.querySelector('.as-gv-note'); if (n) n.innerHTML = gvNote(GV.d, [], { cut: 0 }); }
   function gvRender() {
     const d = GV.d, el = GV.el; if (!d || !el) return;
     const { items, tiles } = gvTiles(d), shown = gvShown(tiles), secs = gvSections(shown), p = d.progress || {};
@@ -12264,15 +12264,20 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
       for (const r of rels) { _grp.links.set(r.id, r._links); r.images = r.images || []; }
       m.rels = (m.rels || []).concat(rels);   // a new snapshot of the set brings only its first ones: these join it again
       grpAddRels(rels);
-      let last = 0;
-      const fill = () => { last = Date.now(); if (_grp && grpSetKey() === m.key) grpSnapshot(); };
-      m.all = rels.filter(r => r._n > 0).length; m.n = 0;
-      await setImages(rels, (n, all) => { m.prog = `${n} of ${all}`; m.n = n; if (Date.now() - last > 1500) fill(); else { grpRail(); gvNoteNow(); } });
-      fill();
-      const add = rels;
-      asLog.info(`Release set: ${add.length} more release${add.length === 1 ? '' : 's'}, ${m.off} of ${m.total} read`);
+      asLog.info(`Release set: ${rels.length} more release${rels.length === 1 ? '' : 's'}, ${m.off} of ${m.total} read`);
+      setMoreArt(m, rels);   // the art reads on its own, counted in the set's reading line: Load more is free again
     } catch (e) { asLog.warn(`Release set: more releases not read: ${(e && e.message) || e}`); toast('More releases could not be read'); }
-    finally { m.busy = false; m.prog = ''; m.all = 0; if (_grp) grpRail(); if (GV.d && GV.el) gvRender(); }
+    finally { m.busy = false; if (_grp) grpRail(); if (GV.d && GV.el) gvRender(); }
+  }
+  // the art of Load more's releases: batches add up in one count (m.n of m.all) until all are read
+  async function setMoreArt(m, rels) {
+    let last = 0;
+    const fill = () => { last = Date.now(); if (_grp && grpSetKey() === m.key) grpSnapshot(); };
+    m.all = (m.all || 0) + rels.filter(r => r._n > 0).length; m.n = m.n || 0;
+    let done = 0;
+    await setImages(rels, n => { m.n += n - done; done = n; if (Date.now() - last > 1500) fill(); else gvNoteNow(); });
+    fill();
+    if (m.n >= m.all) { m.n = m.all = 0; if (GV.d && GV.el) gvRender(); }
   }
   // a set's pasted releases, read again when it opens
   async function setExtraLoad() {
