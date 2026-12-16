@@ -38,14 +38,6 @@ test('#1209: the review lists the real gallery\'s operations', { tag: ['@sandbox
   check(plan1.length && plan1.every(l => r1.includes(l)) && r1.length === plan1.length, `the review is the gallery's plan (${JSON.stringify({ plan1, r1 })})`);
   check(plan1.some(l => / from .*, \d+×\d+/.test(l)), `an upload names its store and size (${JSON.stringify(plan1)})`);
 
-  // the best cover's source row unselected: the gallery takes it out, the review follows
-  await page.locator('#mc-root [data-card="as"] .mc-pick .mc-tick').first().click();
-  const plan2 = await until(planLine, v => JSON.stringify(v) !== JSON.stringify(plan1), 30_000);
-  console.log('plan without it: ' + JSON.stringify(plan2));
-  const ex = await page.locator('#mc-root [data-act="exec"]').isDisabled();
-  if (plan2.length) {
-    const r2 = await review();
-    check(plan2.every(l => r2.includes(l)) && r2.length === plan2.length, `unselected: the review is the gallery's plan (${JSON.stringify({ plan2, r2 })})`);
-  } else check(ex, 'unselected with nothing left: Execute is off');
+  check(!(await page.locator('#mc-root [data-card="as"] .mc-pick').count()), 'the stores\' rows have nothing to select');
   await page.screenshot({ path: 'test-results/mc-1209-real.png' });
 });
