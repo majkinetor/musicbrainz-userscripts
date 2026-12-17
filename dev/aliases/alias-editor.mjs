@@ -168,11 +168,20 @@ const mbuAliasEditor = (() => {
           if (!ids.length) { Log.info('viaf: no cluster linked here or on Wikidata'); return { names: [] }; }
           const born = year(doc.querySelector('#sidebar dd.begin-date')?.textContent);
           const names = [], seen = new Map();
-          for (const id of ids) {
+          const done = new Set();
+          for (let id of ids) {
+            let data = await gmJson('https://viaf.org/viaf/' + id, { Accept: 'application/json' });
+            // a merged cluster leaves an abandoned record that names the one it went into
+            for (let hop = 0; hop < 3; hop++) {
+              const to = data && data['ns0:abandoned_viaf_record'] && data['ns0:abandoned_viaf_record']['ns0:redirect'] && data['ns0:abandoned_viaf_record']['ns0:redirect']['ns0:directto'];
+              if (!/^\d+$/.test(String(to || ''))) break;
+              Log.info('viaf', id, 'was merged into', String(to)); id = String(to);
+              data = await gmJson('https://viaf.org/viaf/' + id, { Accept: 'application/json' });
+            }
+            if (done.has(id)) continue; done.add(id);
             const source = 'https://viaf.org/viaf/' + id;
-            const data = await gmJson(source, { Accept: 'application/json' });
             const c = data && data['ns1:VIAFCluster'];
-            if (!c) throw new Error('Invalid VIAF response');
+            if (!c) { Log.warn('viaf', id, 'answered without a cluster:', JSON.stringify(data).slice(0, 200)); throw new Error('Invalid VIAF response for ' + id); }
             if (c['ns1:nameType'] && c['ns1:nameType'] !== 'Personal') Log.debug('viaf', id, 'name type', c['ns1:nameType']);
             const forms = [
               ...arr(c['ns1:mainHeadings'] && c['ns1:mainHeadings']['ns1:mainHeadingEl']).map(h => ({ sub: h['ns1:datafield'] && h['ns1:datafield']['ns1:subfield'], src: h['ns1:sources'] && h['ns1:sources']['ns1:s'] })),
@@ -201,7 +210,7 @@ const mbuAliasEditor = (() => {
             }
             Log.info('viaf', id, forms.length, 'name forms:', names.length, 'kept so far,', wkp, 'from Wikipedia only,', dated, 'with other dates');
           }
-          return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Name forms from ' + ids.map(id => 'https://viaf.org/viaf/' + id).join('\n') };
+          return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Name forms from ' + [...done].map(id => 'https://viaf.org/viaf/' + id).join('\n') };
         },
       };
     }

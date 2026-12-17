@@ -8,18 +8,20 @@ const VIAF = fs.readFileSync(new URL('./fixtures/viaf-27357364.json', import.met
 
 // #1219 VIAF's name forms come in as aliases: "Surname, Given" turned round with the heading as its sort name,
 // DNB's real name a legal name, an initial-only name a search hint, Wikipedia's forms left out; a name another
-// source already brought gets VIAF's icon instead of a second row
+// source already brought gets VIAF's icon instead of a second row. The link is the artist's real one, a cluster VIAF
+// abandoned when it merged it into 27357364
 test('VIAF name forms are imported as aliases', { tag: ['@sandbox', '@login'] }, async ({ page, inject, context }, testInfo) => {
   const { mbid } = await pristine(page, 'artist');
   await page.goto(`${SANDBOX}/artist/${mbid}/aliases`);
   await requireLogin(page);
   await page.evaluate(() => {
     const ul = document.createElement('ul'); ul.className = 'external_links';
-    ul.innerHTML = '<li><a href="https://www.wikidata.org/wiki/Q330029">Wikidata</a></li><li><a href="https://viaf.org/viaf/27357364">VIAF</a></li>';
+    ul.innerHTML = '<li><a href="https://www.wikidata.org/wiki/Q330029">Wikidata</a></li><li><a href="https://viaf.org/viaf/78597033">VIAF</a></li>';
     document.querySelector('#sidebar').append(ul);
   });
   let calls = 0;
   await answerGm(context, ({ url }) => {
+    if (url.startsWith('https://viaf.org/viaf/78597033')) { calls++; return { status: 200, body: JSON.stringify({ 'ns0:abandoned_viaf_record': { 'ns0:redirect': { 'ns1:viafID': 78597033, 'ns0:directto': 27357364 } } }) }; }
     if (url.startsWith('https://viaf.org/viaf/27357364')) { calls++; return { status: 200, body: VIAF }; }
     if (url.startsWith('https://www.wikidata.org/w/api.php')) return { status: 200, body: JSON.stringify({ entities: { Q330029: { id: 'Q330029', labels: { ja: { language: 'ja', value: 'Dominic Salole' } } } } }) };
     return null;

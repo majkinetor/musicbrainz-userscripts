@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.17.125156
+// @version      2026.12.17.181801
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -9265,11 +9265,20 @@ const mbuAliasEditor = (() => {
           if (!ids.length) { Log.info('viaf: no cluster linked here or on Wikidata'); return { names: [] }; }
           const born = year(doc.querySelector('#sidebar dd.begin-date')?.textContent);
           const names = [], seen = new Map();
-          for (const id of ids) {
+          const done = new Set();
+          for (let id of ids) {
+            let data = await gmJson('https://viaf.org/viaf/' + id, { Accept: 'application/json' });
+            // a merged cluster leaves an abandoned record that names the one it went into
+            for (let hop = 0; hop < 3; hop++) {
+              const to = data && data['ns0:abandoned_viaf_record'] && data['ns0:abandoned_viaf_record']['ns0:redirect'] && data['ns0:abandoned_viaf_record']['ns0:redirect']['ns0:directto'];
+              if (!/^\d+$/.test(String(to || ''))) break;
+              Log.info('viaf', id, 'was merged into', String(to)); id = String(to);
+              data = await gmJson('https://viaf.org/viaf/' + id, { Accept: 'application/json' });
+            }
+            if (done.has(id)) continue; done.add(id);
             const source = 'https://viaf.org/viaf/' + id;
-            const data = await gmJson(source, { Accept: 'application/json' });
             const c = data && data['ns1:VIAFCluster'];
-            if (!c) throw new Error('Invalid VIAF response');
+            if (!c) { Log.warn('viaf', id, 'answered without a cluster:', JSON.stringify(data).slice(0, 200)); throw new Error('Invalid VIAF response for ' + id); }
             if (c['ns1:nameType'] && c['ns1:nameType'] !== 'Personal') Log.debug('viaf', id, 'name type', c['ns1:nameType']);
             const forms = [
               ...arr(c['ns1:mainHeadings'] && c['ns1:mainHeadings']['ns1:mainHeadingEl']).map(h => ({ sub: h['ns1:datafield'] && h['ns1:datafield']['ns1:subfield'], src: h['ns1:sources'] && h['ns1:sources']['ns1:s'] })),
@@ -9298,7 +9307,7 @@ const mbuAliasEditor = (() => {
             }
             Log.info('viaf', id, forms.length, 'name forms:', names.length, 'kept so far,', wkp, 'from Wikipedia only,', dated, 'with other dates');
           }
-          return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Name forms from ' + ids.map(id => 'https://viaf.org/viaf/' + id).join('\n') };
+          return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Name forms from ' + [...done].map(id => 'https://viaf.org/viaf/' + id).join('\n') };
         },
       };
     }
@@ -9896,6 +9905,8 @@ const alFetch = (u, i) => { if (i && /post/i.test(i.method || '')) kpWrote(); re
 let alLogger = null;
 function aliasesLogger() {
     if (alLogger) return alLogger;
+    // Apollo on this page: its own log, the one its window shows; a second one was never seen there
+    try { if (window.__mbuApolloLog) return (alLogger = window.__mbuApolloLog); } catch (e) { /* no window */ }
     // Alias work belongs to Apollo's retained history even when Event Horizon hosts it.
     const registry = window.__mbuLogs || (window.__mbuLogs = {}), saved = { ...registry }, active = mbuLog.active;
     alLogger = mbuLog({ name: 'Apollo Editor', version: VERSION, key: 'apolloEditor.logwin', history: { prefix: 'apollo:session:', auto: true } });
