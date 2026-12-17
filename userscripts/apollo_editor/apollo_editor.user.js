@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.16.203522
+// @version      2026.12.17.125156
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -21254,6 +21254,8 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         o.mount(box);
         const tb = box.querySelector('.tc-al-list'), go = box.querySelector('.tc-al-go'), msg = box.querySelector('.tc-al-msg');
         const nw = box.querySelector('.tc-al-nw'), nb = box.querySelector('.tc-al-nb'), noteIn = box.querySelector('.tc-al-note');
+        const foot = box.querySelector('.tc-al-foot');
+        if (o.toolbar) o.toolbar(foot);
         const noteMark = () => nb.classList.toggle('tc-al-on', !nw.hidden || !!noteIn.value.trim());
         nb.onclick = () => { nw.hidden = !nw.hidden; noteMark(); if (!nw.hidden) noteIn.focus(); };
         noteIn.addEventListener('input', noteMark);
@@ -21532,7 +21534,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
           submitting = true; tb.inert = true; noteIn.disabled = true;
           const heading = o.heading ? o.heading() : box.querySelector('.tc-al-bar');
           if (heading) { heading.classList.add('tc-al-saving'); heading.setAttribute('aria-busy', 'true'); }
-          const controls = [...box.querySelectorAll('.tc-al-foot button')];
+          const controls = [...foot.querySelectorAll('button')];
           controls.forEach(b => { b.disabled = true; });
           let ok = 0, bad = 0;
           const progress = () => { msg.textContent = 'Submitting ' + (ok + bad) + ' of ' + todo.length + '…'; };
@@ -21626,7 +21628,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
           };
           for (const im of importers) mk(im.label, im.icon, 'Import the aliases from ' + im.label + '\nAdded as new rows for review', () => run([im]));
           if (importers.length > 1) mk('All', '', 'Fetch the names from every source as new rows for review', () => run(importers));
-          box.querySelector('.tc-al-foot').prepend(bar);
+          foot.prepend(bar);
         }
         return box;
       }
@@ -21721,7 +21723,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         #tc-alias .tc-al-go{background:transparent !important;color:var(--mbu-ok, #2a8a3a) !important;border:0;border-radius:3px;padding:3px 8px;font:inherit;font-weight:600;cursor:pointer;filter:none!important}
         #tc-alias .tc-al-go:not(:disabled):hover{background:var(--mbu-border)!important}
         #tc-alias .tc-al-go:disabled{opacity:.5}
-        .tc-al-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--mbu-border);color:var(--mbu-text);font-size:11px;font-weight:600;line-height:16px;text-decoration:none}`;
+        .tc-al-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--mbu-border);color:var(--mbu-text);font-size:11px;font-weight:600;line-height:16px;text-decoration:none}`.replace(/#tc-alias /g, ':is(#tc-alias,.tc-al-foot) ');
         document.head.appendChild(s);
       }
 

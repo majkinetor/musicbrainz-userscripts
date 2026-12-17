@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.16.203522
+// @version      2026.12.17.125156
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4544,7 +4544,7 @@ button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rl-one .ki{display:flex;gap:4px}
 .rl-one>.popwrap{align-self:flex-end;padding-bottom:4px}.rl-end .row>:first-child{filter:grayscale(1);opacity:.55}.rl-end>.pn{white-space:nowrap}.uchip.end{opacity:.55}.uchip.end>svg,.uchip.end>.mgram{filter:grayscale(1)}.end-pill{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:0 7px;white-space:nowrap}.rls .uchips{align-items:center}.rls .row.end>:first-child{filter:grayscale(1);opacity:.55}.rls .u-info{font-size:12px;color:var(--muted)}
 .eh-ac{list-style:none;margin:0;padding:0}.eh-ac li{display:flex;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.eh-ac bdi{flex:0 1 auto;min-width:0}.eh-ac-u{font-size:13px;color:var(--muted)}.eh-ac-e{margin-left:auto;font-size:13px}
-.eh-edit{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:2px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted, currentColor);cursor:pointer;vertical-align:middle}.eh-edit:hover{color:var(--link);background:color-mix(in srgb, var(--link) 14%, transparent)}.eh-edit svg{width:16px;height:16px}#eh-aliases{font:14px Manrope,system-ui,sans-serif}.als-end{opacity:.55;text-decoration:line-through}#eh-aliases .eh-al{width:min(820px,94vw)}#eh-aliases .eh-al-n{font-weight:400;opacity:.6}#eh-aliases .eh-al-tab{color:inherit;text-decoration:none}#eh-aliases .eh-al-tab:hover{color:var(--mbu-accent-text, var(--mbu-accent));text-decoration:underline}#eh-aliases #tc-alias{margin:0}
+.eh-edit{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:2px;padding:0;border:0;border-radius:6px;background:none;color:var(--muted, currentColor);cursor:pointer;vertical-align:middle}.eh-edit:hover{color:var(--link);background:color-mix(in srgb, var(--link) 14%, transparent)}.eh-edit svg{width:16px;height:16px}#eh-aliases{font:14px Manrope,system-ui,sans-serif}.als-end{opacity:.55;text-decoration:line-through}#eh-aliases .eh-al{width:min(820px,94vw)}#eh-aliases .eh-al-n{font-weight:400;opacity:.6}#eh-aliases .mbu-ov-title{flex:0 0 auto}#eh-aliases .mbu-ov-h .tc-al-foot{display:flex;flex:1 1 auto;flex-wrap:wrap;min-width:0;gap:8px;align-items:center;margin:0 0 0 12px;font:400 13px var(--mbu-font, inherit);color:var(--mbu-text)}#eh-aliases .eh-al-tab{color:inherit;text-decoration:none}#eh-aliases .eh-al-tab:hover{color:var(--mbu-accent-text, var(--mbu-accent));text-decoration:underline}#eh-aliases #tc-alias{margin:0}
 .lnk{font-size:13px;font-weight:700;background:none;border:0;color:var(--link);cursor:pointer;padding:0 4px}
 
 .popwrap{position:relative;display:inline-flex}
@@ -9325,6 +9325,8 @@ const mbuAliasEditor = (() => {
       o.mount(box);
       const tb = box.querySelector('.tc-al-list'), go = box.querySelector('.tc-al-go'), msg = box.querySelector('.tc-al-msg');
       const nw = box.querySelector('.tc-al-nw'), nb = box.querySelector('.tc-al-nb'), noteIn = box.querySelector('.tc-al-note');
+      const foot = box.querySelector('.tc-al-foot');
+      if (o.toolbar) o.toolbar(foot);
       const noteMark = () => nb.classList.toggle('tc-al-on', !nw.hidden || !!noteIn.value.trim());
       nb.onclick = () => { nw.hidden = !nw.hidden; noteMark(); if (!nw.hidden) noteIn.focus(); };
       noteIn.addEventListener('input', noteMark);
@@ -9603,7 +9605,7 @@ const mbuAliasEditor = (() => {
         submitting = true; tb.inert = true; noteIn.disabled = true;
         const heading = o.heading ? o.heading() : box.querySelector('.tc-al-bar');
         if (heading) { heading.classList.add('tc-al-saving'); heading.setAttribute('aria-busy', 'true'); }
-        const controls = [...box.querySelectorAll('.tc-al-foot button')];
+        const controls = [...foot.querySelectorAll('button')];
         controls.forEach(b => { b.disabled = true; });
         let ok = 0, bad = 0;
         const progress = () => { msg.textContent = 'Submitting ' + (ok + bad) + ' of ' + todo.length + '…'; };
@@ -9697,7 +9699,7 @@ const mbuAliasEditor = (() => {
         };
         for (const im of importers) mk(im.label, im.icon, 'Import the aliases from ' + im.label + '\nAdded as new rows for review', () => run([im]));
         if (importers.length > 1) mk('All', '', 'Fetch the names from every source as new rows for review', () => run(importers));
-        box.querySelector('.tc-al-foot').prepend(bar);
+        foot.prepend(bar);
       }
       return box;
     }
@@ -9792,7 +9794,7 @@ const mbuAliasEditor = (() => {
       #tc-alias .tc-al-go{background:transparent !important;color:var(--mbu-ok, #2a8a3a) !important;border:0;border-radius:3px;padding:3px 8px;font:inherit;font-weight:600;cursor:pointer;filter:none!important}
       #tc-alias .tc-al-go:not(:disabled):hover{background:var(--mbu-border)!important}
       #tc-alias .tc-al-go:disabled{opacity:.5}
-      .tc-al-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--mbu-border);color:var(--mbu-text);font-size:11px;font-weight:600;line-height:16px;text-decoration:none}`;
+      .tc-al-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--mbu-border);color:var(--mbu-text);font-size:11px;font-weight:600;line-height:16px;text-decoration:none}`.replace(/#tc-alias /g, ':is(#tc-alias,.tc-al-foot) ');
       document.head.appendChild(s);
     }
 
@@ -9845,6 +9847,8 @@ function openAliases() {
         ent, gid, origin: MB, fetch: alFetch, guess: alGuess(ent), log: aliasesLogger().cat('Alias'), keepLog: () => { aliasesLogger().keep(); aliasesLogger().flush(); }, toast: msg => toast(msg),
         onSubmit: (ok, bad) => { entered += ok; if (ok && !bad) close(true); },
         heading: () => panel.querySelector('.mbu-ov-h'),
+        // the import, note and enter row sits in the header, before the close
+        toolbar: bar => panel.querySelector('.mbu-ov-h').insertBefore(bar, panel.querySelector('.mbu-ov-x')),
         onCount: n => { panel.querySelector('.eh-al-n').textContent = n; },
         mount: box => { body.textContent = ''; body.append(box); box.querySelector('.tc-al-n')?.focus(); },
     }).catch(e => { LOG.warn('alias editor failed', e.message); body.innerHTML = stErr('Could not open the alias editor: ' + e.message, 'data-alretry'); body.querySelector('[data-alretry]').onclick = () => { close(true); openAliases(); }; });

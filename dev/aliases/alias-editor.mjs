@@ -10,6 +10,7 @@
 //     origin: location.origin,
 //     fetch: mbWebFetch,               // MusicBrainz's website requests, through the gate (ST-NET)
 //     mount: box => host.append(box),  // where the editor goes, called once it is built
+//     toolbar: bar => head.append(bar), // optional: where its import, note and enter row goes, as a popup's header
 //     form,                            // the add-alias form, when the page has one; else it is fetched
 //     guess: name => sortName,         // the sort-name guess (ST-GUESSCASE); without it the sort name is the name
 //     seed: 'name',                    // a first new row
@@ -228,6 +229,8 @@ const mbuAliasEditor = (() => {
       o.mount(box);
       const tb = box.querySelector('.tc-al-list'), go = box.querySelector('.tc-al-go'), msg = box.querySelector('.tc-al-msg');
       const nw = box.querySelector('.tc-al-nw'), nb = box.querySelector('.tc-al-nb'), noteIn = box.querySelector('.tc-al-note');
+      const foot = box.querySelector('.tc-al-foot');
+      if (o.toolbar) o.toolbar(foot);
       const noteMark = () => nb.classList.toggle('tc-al-on', !nw.hidden || !!noteIn.value.trim());
       nb.onclick = () => { nw.hidden = !nw.hidden; noteMark(); if (!nw.hidden) noteIn.focus(); };
       noteIn.addEventListener('input', noteMark);
@@ -506,7 +509,7 @@ const mbuAliasEditor = (() => {
         submitting = true; tb.inert = true; noteIn.disabled = true;
         const heading = o.heading ? o.heading() : box.querySelector('.tc-al-bar');
         if (heading) { heading.classList.add('tc-al-saving'); heading.setAttribute('aria-busy', 'true'); }
-        const controls = [...box.querySelectorAll('.tc-al-foot button')];
+        const controls = [...foot.querySelectorAll('button')];
         controls.forEach(b => { b.disabled = true; });
         let ok = 0, bad = 0;
         const progress = () => { msg.textContent = 'Submitting ' + (ok + bad) + ' of ' + todo.length + '…'; };
@@ -600,7 +603,7 @@ const mbuAliasEditor = (() => {
         };
         for (const im of importers) mk(im.label, im.icon, 'Import the aliases from ' + im.label + '\nAdded as new rows for review', () => run([im]));
         if (importers.length > 1) mk('All', '', 'Fetch the names from every source as new rows for review', () => run(importers));
-        box.querySelector('.tc-al-foot').prepend(bar);
+        foot.prepend(bar);
       }
       return box;
     }
@@ -695,7 +698,7 @@ const mbuAliasEditor = (() => {
       #tc-alias .tc-al-go{background:transparent !important;color:var(--mbu-ok, #2a8a3a) !important;border:0;border-radius:3px;padding:3px 8px;font:inherit;font-weight:600;cursor:pointer;filter:none!important}
       #tc-alias .tc-al-go:not(:disabled):hover{background:var(--mbu-border)!important}
       #tc-alias .tc-al-go:disabled{opacity:.5}
-      .tc-al-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--mbu-border);color:var(--mbu-text);font-size:11px;font-weight:600;line-height:16px;text-decoration:none}`;
+      .tc-al-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--mbu-border);color:var(--mbu-text);font-size:11px;font-weight:600;line-height:16px;text-decoration:none}`.replace(/#tc-alias /g, ':is(#tc-alias,.tc-al-foot) ');
       document.head.appendChild(s);
     }
 
