@@ -54,7 +54,7 @@ test('browser checks and login HTML cannot be accepted as source snapshots', () 
 });
 
 test('full inventory expands the Amazon rowspan without merging distinct forks', () => {
-  const wiki=readFileSync(new URL('../reports/926-userscript-comparison/wiki-79510.wikitext',import.meta.url),'utf8');
+  const wiki=readFileSync(new URL('./data/wiki-79510.wikitext',import.meta.url),'utf8');
   const entries=parseCatalog(wiki);
   assert.equal(entries.length,293);
   const amazon=entries.filter(e=>e.name==='Import Amazon releases to MusicBrainz');

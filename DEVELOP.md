@@ -63,19 +63,26 @@ Nothing here ships. A script belongs in its subsystem's folder, next to that fol
 | `archive/`                                                  | the shared Wayback Machine saving (First Contact, Apollo)                                                |
 | [`guesscase/`](dev/guesscase/README.md)                     | the shared guess case (Apollo, Mission Control)                                                          |
 | `mbpage/`                                                   | the shared helpers for reading MusicBrainz's pages in any language (Art Station, Falcon, Credit Hoarder) |
+| [`net/`](#shared-request-gate-protocol)                     | the shared MusicBrainz request gate, `mbnFetch` (every script)                                           |
+| [`imgmax/`](dev/imgmax/README.md)                           | the shared image maximizer: the largest cover behind a store page or image URL                           |
+| [`artimg/`](dev/artimg/README.md)                           | the shared artist image: an artist's picture or a label's logo from its URL relationships                |
+| [`aliases/`](dev/aliases/README.md)                         | the shared bulk alias editor (Apollo, Event Horizon)                                                     |
 | [`test/`](dev/test/README.md)                               | the test runner and harness                                                                              |
 | [`all-icons-generator/`](dev/all-icons-generator/README.md) | every script's icon side by side, fitted to one box                                                      |
 | `screens/ui/`                                               | generated screenshots; numbers are stable, so never renumber, only append                                |
+| `mockups/`                                                  | design mocks a script's DEVELOP.md still cites as its layout                                             |
 | [`script-metrics/`](dev/script-metrics/README.md)           | edits made with these scripts, counted from the MusicBrainz database dump, in Docker                     |
-| `site-proposals/`, `reports/`                               | design proposals and measurement reports kept for reference                                              |
 | `templates/`                                                | starting points: a script's README in the [compact style](STANDARDS.md#script-readmes)                   |
+| [`android/`](dev/android/README.md)                         | an Android emulator with Firefox, for Event Horizon's background playback tests                          |
+| [`userscript-report/`](dev/userscript-report/README.md)     | the 3rd party comparison report (the `report-update` skill)                                              |
+| [`install-links/`](dev/install-links/README.md)             | prints and checks a change's install links ([Standard 10](STANDARDS.md#standard-10))                     |
+| `check-readme.mjs`                                          | checks a script's README against [Standard 12](STANDARDS.md#standard-12)                                 |
 | `publish.mjs`                                               | the release (run by `release.yml`)                                                                       |
 | `bump-version.mjs`                                          | raises a script's `@version` from the clock, never below what's out                                      |
 | `check-version.mjs`                                         | pre-commit: refuses an `@version` that is not a real time or is ahead of the clock and of what is out    |
 | `regen.mjs`                                                 | rebuilds everything the pre-commit hook builds; `--check` fails if that changes anything                 |
 | [`issue-label/`](dev/issue-label/README.md)                 | labels a new issue by the scripts its title names (the `issue-label` workflow)                           |
 | [`news/`](dev/news/README.md)                               | the announcements as `news.json` on the project site, for What's new (the `pages` workflow)              |
-| `gh-inbox.mjs`                                              | every issue comment newer than the bot's last reply                                                      |
 | `align-md-tables.mjs`                                       | pads Markdown tables so their columns line up                                                            |
 | `install-hook.mjs`                                          | points `core.hooksPath` at `.githooks/`                                                                  |
 
