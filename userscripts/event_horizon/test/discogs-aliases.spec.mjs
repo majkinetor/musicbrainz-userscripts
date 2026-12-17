@@ -15,7 +15,8 @@ for (const mode of ['popup', 'page']) {
     await forgetKeptLog(page, 'apollo:session:');
     await inject('event_horizon');
     if (mode === 'popup') await page.locator('button.eh-edit[data-aliases]').first().click();
-    const box = page.locator(mode === 'popup' ? '#eh-aliases #tc-alias' : '#s-ali #tc-alias');
+    // the popup's import row sits in its header, outside the editor
+    const box = page.locator(mode === 'popup' ? '#eh-aliases' : '#s-ali #tc-alias');
     const fetch = box.getByRole('button', { name: 'Discogs', exact: true });
     await fetch.waitFor();
     await fetch.click();
