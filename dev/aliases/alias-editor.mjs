@@ -192,7 +192,8 @@ const mbuAliasEditor = (() => {
               const src = arr(fm.src).map(String), sub = arr(fm.sub);
               if (!src.length || src.every(x => x === 'WKP')) { wkp++; continue; }
               const get = code => sub.filter(x => String(x.code) === code).map(x => String(x.content || '').trim());
-              const a = get('a').join(' ').replace(/[\s,;:/]+$/, '').replace(/(\p{L}{2,})\.$/u, '$1').trim(), b = get('b').join(' ').replace(/[\s,;:/]+$/, '').trim();
+              // a library's qualifier is in the name itself: "Daft Punk (Musical group)", "Daft Punk (groupe) (1993-2021)"
+              const a = get('a').join(' ').replace(/(?:\s*\([^()]*\))+\s*$/, '').replace(/[\s,;:/]+$/, '').replace(/(\p{L}{2,})\.$/u, '$1').trim(), b = get('b').join(' ').replace(/[\s,;:/]+$/, '').trim();
               if (!a) continue;
               const d = year(get('d').concat(get('f')).join(' '));
               if (born && d && Math.abs(d - born) > 1) { dated++; Log.debug('viaf form dated', d, 'not the artist\'s', born, '—', a); continue; }

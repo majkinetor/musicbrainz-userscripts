@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.17.181801
+// @version      2026.12.17.182424
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -21219,7 +21219,8 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
                 const src = arr(fm.src).map(String), sub = arr(fm.sub);
                 if (!src.length || src.every(x => x === 'WKP')) { wkp++; continue; }
                 const get = code => sub.filter(x => String(x.code) === code).map(x => String(x.content || '').trim());
-                const a = get('a').join(' ').replace(/[\s,;:/]+$/, '').replace(/(\p{L}{2,})\.$/u, '$1').trim(), b = get('b').join(' ').replace(/[\s,;:/]+$/, '').trim();
+                // a library's qualifier is in the name itself: "Daft Punk (Musical group)", "Daft Punk (groupe) (1993-2021)"
+                const a = get('a').join(' ').replace(/(?:\s*\([^()]*\))+\s*$/, '').replace(/[\s,;:/]+$/, '').replace(/(\p{L}{2,})\.$/u, '$1').trim(), b = get('b').join(' ').replace(/[\s,;:/]+$/, '').trim();
                 if (!a) continue;
                 const d = year(get('d').concat(get('f')).join(' '));
                 if (born && d && Math.abs(d - born) > 1) { dated++; Log.debug('viaf form dated', d, 'not the artist\'s', born, '—', a); continue; }
