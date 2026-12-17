@@ -139,6 +139,73 @@ const mbuAliasEditor = (() => {
       };
     }
 
+    // #1219 the artist's VIAF cluster: its own link, else the one its Wikidata item names (P214)
+    function viafLinks(doc) {
+      const ids = new Set();
+      for (const a of doc.querySelectorAll('#sidebar ul.external_links a[href]')) {
+        const m = /^https?:\/\/(?:www\.)?viaf\.org\/(?:[a-z]{2}\/)?viaf\/(\d+)/i.exec(a.href || a.getAttribute('href') || '');
+        if (m) ids.add(m[1]);
+      }
+      return [...ids];
+    }
+
+    // #1219 the national libraries' name forms of one person as aliases. A "Surname, Given" heading becomes the
+    // alias "Given Surname" with the heading as its sort name; DNB's real name is a legal name, a name with only an
+    // initial a search hint. Wikipedia's forms repeat Wikidata and are left out, and so is a form whose dates
+    // contradict the artist's (a cluster can mix two people).
+    function viafImporter(form) {
+      const arr = x => x == null ? [] : Array.isArray(x) ? x : [x];
+      const year = s => { const m = /\b(\d{4})\b/.exec(s || ''); return m ? +m[1] : 0; };
+      return {
+        id: 'viaf', label: 'VIAF', icon: 'viaf', available: doc => viafLinks(doc).length > 0 || wikidataLinks(doc).length > 0,
+        load: async doc => {
+          let ids = viafLinks(doc);
+          if (!ids.length) for (const q of wikidataLinks(doc)) {
+            const wd = await gmJson('https://www.wikidata.org/w/api.php?action=wbgetclaims&property=P214&format=json&entity=' + q);
+            for (const c of arr(wd && wd.claims && wd.claims.P214)) { const v = c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; if (/^\d+$/.test(v || '')) ids.push(v); }
+          }
+          ids = [...new Set(ids)];
+          if (!ids.length) { Log.info('viaf: no cluster linked here or on Wikidata'); return { names: [] }; }
+          const born = year(doc.querySelector('#sidebar dd.begin-date')?.textContent);
+          const names = [], seen = new Map();
+          for (const id of ids) {
+            const source = 'https://viaf.org/viaf/' + id;
+            const data = await gmJson(source, { Accept: 'application/json' });
+            const c = data && data['ns1:VIAFCluster'];
+            if (!c) throw new Error('Invalid VIAF response');
+            if (c['ns1:nameType'] && c['ns1:nameType'] !== 'Personal') Log.debug('viaf', id, 'name type', c['ns1:nameType']);
+            const forms = [
+              ...arr(c['ns1:mainHeadings'] && c['ns1:mainHeadings']['ns1:mainHeadingEl']).map(h => ({ sub: h['ns1:datafield'] && h['ns1:datafield']['ns1:subfield'], src: h['ns1:sources'] && h['ns1:sources']['ns1:s'] })),
+              ...arr(c['ns1:x400s'] && c['ns1:x400s']['ns1:x400']).map(x => ({ sub: x['ns1:datafield'] && x['ns1:datafield']['ns1:subfield'], src: x['ns1:sources'] && x['ns1:sources']['ns1:s'] })),
+            ];
+            let wkp = 0, dated = 0;
+            for (const fm of forms) {
+              const src = arr(fm.src).map(String), sub = arr(fm.sub);
+              if (!src.length || src.every(x => x === 'WKP')) { wkp++; continue; }
+              const get = code => sub.filter(x => String(x.code) === code).map(x => String(x.content || '').trim());
+              const a = get('a').join(' ').replace(/[\s,;:/]+$/, '').replace(/(\p{L}{2,})\.$/u, '$1').trim(), b = get('b').join(' ').replace(/[\s,;:/]+$/, '').trim();
+              if (!a) continue;
+              const d = year(get('d').concat(get('f')).join(' '));
+              if (born && d && Math.abs(d - born) > 1) { dated++; Log.debug('viaf form dated', d, 'not the artist\'s', born, '—', a); continue; }
+              // MARC 21 writes "Surname, Given" in a; UNIMARC the surname in a, the given name in b (b is a numeral in MARC 21)
+              const m = /^([^,]+),\s*(.+)$/.exec(a), numeral = /^[IVXLC]+\.?$/.test(b);
+              const sur = m ? m[1] : b && !numeral ? a : '', given = m ? m[2] : b && !numeral ? b : '';
+              const name = sur ? given + ' ' + sur + (m && b ? ' ' + b : '') : a + (b ? ' ' + b : '');
+              const sort = sur ? sur + ', ' + given + (m && b ? ' ' + b : '') : '';
+              const legal = sub.some(x => /realIdentity/i.test(String(x.content || '')));
+              const type = legal ? 'legal' : (m && /^(?:\p{Lu}\.?\s*)+$/u.test(given)) ? 'hint' : '';
+              const k = name.normalize('NFC');
+              // the same name from another library may say more: DNB's marks it the real name
+              if (seen.has(k)) { const o = seen.get(k); if (type === 'legal') o.type = 'legal'; continue; }
+              const o = { name, sort, type, source }; seen.set(k, o); names.push(o);
+            }
+            Log.info('viaf', id, forms.length, 'name forms:', names.length, 'kept so far,', wkp, 'from Wikipedia only,', dated, 'with other dates');
+          }
+          return { names, exclude: [form.querySelector('input[name="edit-alias.name"]').value.trim()], note: 'Name forms from ' + ids.map(id => 'https://viaf.org/viaf/' + id).join('\n') };
+        },
+      };
+    }
+
     // the /aliases page carries each alias's id (ws/2 doesn't); its locale and type cells are the names
     // MusicBrainz shows, mapped back to codes through the add form's own selects; on the aliases page
     // itself the caller passes that page, which saves fetching it again
@@ -386,6 +453,16 @@ const mbuAliasEditor = (() => {
         box.querySelector('.tc-al-sum').textContent = cnt + ' existing'; if (o.onCount) o.onCount(cnt);
         grow();
       };
+      // #1219 a source's icon on a row, once per source: on the row it added, and on a row it brings again
+      const badge = (r, p, url) => {
+        const cell = r.tr && r.tr.querySelector('.tc-al-name');
+        if (!cell || !url || cell.querySelector('.tc-al-source[data-src="' + p.label + '"]')) return;
+        const source = document.createElement('a'); source.className = 'tc-al-source'; source.href = url; source.dataset.src = p.label;
+        source.target = '_blank'; source.rel = 'noopener noreferrer'; source.setAttribute('aria-label', p.label + ' source');
+        source.dataset.tip = (r.provider === p ? 'Imported from ' : 'Also in ') + p.label + '\nOpen the source';
+        source.innerHTML = (p.icon && typeof stIcon === 'function' && stIcon(p.icon, 16)) || esc(p.label);
+        cell.append(source);
+      };
       const ghost = () => rows.find(r => !r.id && !r.name.trim() && r.tr === tb.lastElementChild);
       const addRow = r => {
         const tr = document.createElement('div'); r.tr = tr;
@@ -396,12 +473,7 @@ const mbuAliasEditor = (() => {
           + '<span class="tc-al-dt"><label>Begin <input class="tc-al-b" maxlength="10" inputmode="numeric" data-tip="YYYY, YYYY-MM or YYYY-MM-DD"></label><button type="button" class="tc-al-cp" data-tip="Copy the begin date to the end">\u2192</button><label>End <input class="tc-al-e" maxlength="10" inputmode="numeric" data-tip="YYYY, YYYY-MM or YYYY-MM-DD"></label>'
           + '<label class="tc-al-ew"><input type="checkbox" class="tc-al-ed"> This alias is no longer current</label></span>';
         const $ = c => tr.querySelector(c);
-        if (r.source && r.provider) {
-          const p = r.provider, source = document.createElement('a'); source.className = 'tc-al-source'; source.href = r.source;
-          source.target = '_blank'; source.rel = 'noopener noreferrer'; source.setAttribute('aria-label', p.label + ' source'); source.dataset.tip = 'Imported from ' + p.label + '\nOpen the source';
-          source.innerHTML = (p.icon && typeof stIcon === 'function' && stIcon(p.icon, 16)) || esc(p.label);
-          $('.tc-al-name').append(source);
-        }
+        if (r.source && r.provider) badge(r, r.provider, r.source);
         for (const t of tr.querySelectorAll('textarea')) {
           // Names remain single-line values; wrapping only changes their presentation.
           t.addEventListener('input', () => { t.value = t.value.replace(/[\r\n]+/g, ' '); });
@@ -556,7 +628,7 @@ const mbuAliasEditor = (() => {
       sync();
       // Stage source names for review, never submit them.
       // #1216 "Import from: <providers> All": one button per source the entity links, and All for every one of them
-      const importers = (o.importAliases ? [o.importAliases].flat() : [ent === 'artist' && discogsImporter(form), wikidataImporter(form)])
+      const importers = (o.importAliases ? [o.importAliases].flat() : [ent === 'artist' && discogsImporter(form), wikidataImporter(form), ent === 'artist' && viafImporter(form)])
         .filter(im => im && loaded && (!im.available || im.available(aliasDoc)));
       if (importers.length) {
         const bar = document.createElement('span'); bar.className = 'tc-al-imp';
@@ -569,6 +641,8 @@ const mbuAliasEditor = (() => {
           b.setAttribute('aria-label', label); b.dataset.tip = tip; b.onclick = () => run(); bar.append(b); buttons.push(b);
         };
         const nk = s => s.trim().normalize('NFC').toLowerCase();
+        const provs = new Map(), prov = im => { if (!provs.has(im)) provs.set(im, { label: im.label, icon: im.icon }); return provs.get(im); };
+        const legalType = (types.find(o => /legal name/i.test(o.t)) || {}).v || (ent === 'artist' ? '2' : '');
         const run = async list => {
           importing = true; buttons.forEach(b => { b.disabled = true; }); sync(); msg.textContent = 'Fetching aliases…';
           // a name without a locale is skipped when the table has it at all; a localized one when the table
@@ -585,10 +659,16 @@ const mbuAliasEditor = (() => {
                 const name = typeof raw === 'string' ? raw.trim() : typeof raw?.name === 'string' ? raw.name.trim() : '';
                 if (!name) continue;
                 const k = nk(name), loc = typeof raw === 'object' && raw.locale && locales.some(x => x.v === raw.locale) ? raw.locale : '';
-                if (loc ? bare.has(k) || pairs.has(k + '\u0001' + loc) : any.has(k)) continue;
-                any.add(k); if (loc) pairs.add(k + '\u0001' + loc); else bare.add(k);
                 const source = typeof raw === 'object' && /^https:\/\/[^\s"<>]+$/.test(raw.source || '') ? raw.source : '';
-                addRow({ ...filled(name, '', loc), source, provider: source ? { label: im.label, icon: im.icon } : null }); n++;
+                if (loc ? bare.has(k) || pairs.has(k + '\u0001' + loc) : any.has(k)) {
+                  const same = rows.find(x => x.name.trim() && nk(x.name) === k && (!loc || !x.locale || x.locale === loc));
+                  if (same && source) badge(same, prov(im), source);
+                  continue;
+                }
+                any.add(k); if (loc) pairs.add(k + '\u0001' + loc); else bare.add(k);
+                const sort = typeof raw === 'object' && typeof raw.sort === 'string' ? raw.sort.trim() : '';
+                const typ = typeof raw === 'object' ? (raw.type === 'hint' ? hintType : raw.type === 'legal' ? legalType : '') : '';
+                addRow({ ...filled(name, typ === hintType ? '' : sort, loc, typ), source, provider: source ? prov(im) : null }); n++;
               }
               if (n && result.note && !noteIn.value.includes(result.note)) {
                 noteIn.value = [noteIn.value.trim(), result.note].filter(Boolean).join('\n'); noteMark();
