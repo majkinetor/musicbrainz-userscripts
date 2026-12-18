@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.18.224500
+// @version      2026.12.18.230233
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -60,7 +60,7 @@ Log.cat('System').info(mbuStartupInfo('Mission Control'));
 // disabled: the providers without a mode (PC, IS, AS) switched off with their step in the header (#753)
 // platforms: the comparison with the platforms (#782), First Contact's reads: as fusion and ch
 // fl: Fuzzy Logic's genres, collected from the release's links and voted on Execute: Auto, like platforms
-const DEFAULTS = { fusion: 'ask', ch: 'ask', fl: 'auto', platforms: 'auto', disabled: [], left: true, right: true, linkedOpen: [], autoProbe: true, reloadAfter: true, consAfter: true, consExec: false, consExecS: 10, ccDiffOpen: false, review: true, v: 4 };
+const DEFAULTS = { fusion: 'ask', ch: 'ask', fl: 'auto', platforms: 'auto', disabled: [], left: true, right: true, linkedOpen: [], autoProbe: true, reloadAfter: true, consAfter: true, consExec: false, consExecS: 10, ccDiffOpen: false, review: true, asSrcOpen: true, v: 4 };
 // a card and the providers whose selections it holds (Tracks: the per-track ones without a card of their own)
 const CARDS = [['tracks', ['is', 'fusion', 'fc']], ['pc', ['pc']], ['as', ['as']], ['ch', ['ch']], ['fl', ['fl']]];
 // The cards switched off with the switch in their header: folded, and Execute leaves out what is selected
@@ -1251,7 +1251,7 @@ function mcStyle() {
         + '.mc-best img{width:72px;height:72px;object-fit:contain;border-radius:var(--mbu-radius);background:var(--mbu-bg-sunken);border:1px solid var(--mbu-border-soft);flex:0 0 auto}'
         // #772: the stores' other images, cards as in Art Station's gallery
         + '.mc-ax{padding:8px 10px 12px;border-top:1px solid var(--mbu-divider)}.mc-ax-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:26px;margin-bottom:4px}.mc-ax-t{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mbu-text-dim)}'
-        + '.mc-ax-hint{font-size:11px;color:var(--mbu-text-weak)}.mc-as-slot{min-height:120px;border:1px solid var(--mbu-border-soft);border-radius:8px}.mc-ax-plan{margin-top:6px;font-size:12px;color:var(--mbu-text-dim)}'
+        + '.mc-ax-hint{font-size:11px;color:var(--mbu-text-weak)}.mc-as-slot{min-height:120px;border:1px solid var(--mbu-border-soft);border-radius:8px}.mc-src-h{padding:4px 10px;margin:0;cursor:pointer;user-select:none;border-bottom:1px solid var(--mbu-divider)}.mc-src-h:hover .mc-ax-t{color:var(--mbu-accent)}.mc-src-ic{display:inline-flex;gap:6px;align-items:center;margin-left:6px}.mc-src-ic img,.mc-src-ic svg{width:14px;height:14px}.mc-ax-plan{margin-top:6px;font-size:12px;color:var(--mbu-text-dim)}'
         + '.mc-best-no{width:72px;height:72px;display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--mbu-bg-sunken);border-radius:var(--mbu-radius);flex:0 0 auto}.mc-best-t{display:flex;flex-direction:column;gap:2px;font-size:12px;min-width:0}.mc-best-t .dim{color:var(--mbu-text-weak);font-size:11px}'
         + '.mc-working{display:flex;align-items:center;gap:7px;padding:5px 10px;font-size:11.5px;color:var(--mbu-accent-text);border-bottom:1px solid var(--mbu-divider)}'
         + '.mc-spin{width:10px;height:10px;border:2px solid var(--mbu-accent-soft);border-top-color:var(--mbu-accent);border-radius:50%;animation:mc-spin .8s linear infinite;flex:0 0 auto}@keyframes mc-spin{to{transform:rotate(360deg)}}'
@@ -2420,7 +2420,18 @@ function paintCards() {
             }).join('');
         };
         const entSect = (type, title) => sect(type, title, entGroups(type), linked.filter(x => isEnt(x) && x.entity.type === type), entAll(type));
-        setCard(box, mbuHtml(sum + (pc ? cmpHtml() : '') + ap + sect('release', 'Release', bcRowsOf().map(x => line(x)).join('') + rgRows.map(x => line(x)).join('') + relHtml + hint, linked.filter(x => !isEnt(x)))
+        // AS's source rows fold under a heading of their own, the fold remembered (S.asSrcOpen); folded, it sums them up beside their icons
+        const srcFold = body => {
+            if (id !== 'as' || !body) return body;
+            const open = S.asSrcOpen !== false, src = r.findings.filter(x => x.state !== 'none' && !isBc(x));
+            const best = src.find(x => x.role === 'best'), bc = best && best.cover, covers = src.filter(x => x.cover && x.cover.w).length;
+            const summary = src.length + ' searched · ' + covers + ' with a cover' + (best ? ' · best: ' + platName(best) + (bc && bc.w ? ' ' + bc.w + '×' + bc.h : '') : '');
+            return '<div class="mc-ax-h mc-src-h" data-act="as-src" data-tip="' + esc(open ? 'Click: fold the sources into one line' : 'Click: open the sources into rows') + '">'
+                + '<span class="mc-tri">' + (open ? '▾' : '▸') + '</span><span class="mc-ax-t">Sources</span>'
+                + (open ? '<span class="mc-ax-hint">' + src.length + '</span>' : '<span class="mc-src-ic">' + src.map(x => stIcon(x.icon || x.key, 14)).join('') + '</span><span class="mc-ax-hint">' + esc(summary) + '</span>') + '</div>'
+                + (open ? body : '');
+        };
+        setCard(box, mbuHtml(sum + (pc ? cmpHtml() : '') + ap + srcFold(sect('release', 'Release', bcRowsOf().map(x => line(x)).join('') + rgRows.map(x => line(x)).join('') + relHtml + hint, linked.filter(x => !isEnt(x))))
             + entSect('artist', 'Artists') + entSect('label', 'Labels') + (none.length ? '<div class="mc-none" data-tip="' + esc('Not found\n' + none.map(x => '- ' + (x.name || x.key)).join('\n')) + '"><span>Not found</span>'
             + none.map(x => '<span class="mc-pico" data-tip="' + esc(x.name || x.key) + '">' + stIcon(x.icon || x.key, 14) + '</span>').join('') + '</div>' : '') + (id === 'as' ? asGalleryHtml() : '')));
     });
@@ -2812,6 +2823,11 @@ function onClick(e) {
             const k = act.dataset.lk, open = Array.isArray(S.linkedOpen) ? S.linkedOpen.filter(x => x !== k) : [];
             if (!linkedOpen(k)) open.push(k);
             S.linkedOpen = open; saveSettings(); paintCards(); break;
+        }
+        case 'as-src': {
+            S.asSrcOpen = S.asSrcOpen === false; saveSettings(); paintCards();
+            Log.cat('UI').debug('Art Station sources ' + (S.asSrcOpen ? 'opened' : 'folded'));
+            break;
         }
         case 'ent-grp': {
             if (t.closest('a')) break;   // the artist's name opens it on MusicBrainz
