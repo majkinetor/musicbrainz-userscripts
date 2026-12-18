@@ -59,7 +59,7 @@ On a label page, **+ Add from label** queues its releases and their release grou
 
 **List** / **Grid** switches the view.
 
-- **List**: expand a row to edit it as a form. Each link shows its types; the mark before it (✓ done, ✗ failed, ↗ not run yet) opens it.
+- **List**: click a row to expand it and edit it as a form; right-click a row to expand or collapse them all. Each link shows its types; the mark before it (✓ done, ✗ failed, ↗ not run yet) opens it.
 - Edit a URL in its box (empty drops it). A type badge picks another type or **✕** drops it; **+** after the types adds one, **+** by *Links* adds a link, the link's **✕** removes it. A link without a type shows *auto*, left for MusicBrainz to guess.
 - **Grid**: one line per row, with its name, disambiguation and ISRCs editable in place. **▸** opens the row's links, aliases and tags (and a release's cover art) beneath it, lined up under *Name*; aliases and tags are added and edited only there.
 
