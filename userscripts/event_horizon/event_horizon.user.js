@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.18.121500
+// @version      2026.12.18.160042
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7124,9 +7124,13 @@ const colKeep = (sc, order, off) => { S.colPick = { ...S.colPick, [sc]: { order,
 // widths saved before Links became a column keep it under _l
 const colWs = sc => { const w = (S.colW || {})[sc]; return w && w._l && !w.links ? { ...w, links: w._l } : w; };
 const colWSet = (sc, w) => { const { [sc]: _, ...rest } = S.colW || {}; S.colW = w ? { ...rest, [sc]: w } : rest; };
+// a column the saved widths don't name (one the recording page adds to the release group's, or one shown later) gets
+// its own width, else it would share what the title is left with and both fold to a few letters
+const COL_DEF = { tpos: 52, track: 220, tlen: 72, artist: 200, comment: 180 };
+const colWk = (sc, w, k) => w[k] || COL_DEF[k] || 120;
 const COL_TITLE = 160;    // the least the title is left with, so a narrow window scrolls before it folds away
-const colMin = (sc, st) => { const w = colWs(sc); return w ? st.order.filter(k => !st.off.has(k) && k !== COLS[sc].keys[0]).reduce((a, k) => a + (w[k] || 0), (w._t || 0) + COL_TITLE) : 0; };
-const colW1 = (sc, k) => { const w = colWs(sc); return w && w[k] && k !== COLS[sc].keys[0] ? ` style="width:${w[k]}px"` : ''; };
+const colMin = (sc, st) => { const w = colWs(sc); return w ? st.order.filter(k => !st.off.has(k) && k !== COLS[sc].keys[0]).reduce((a, k) => a + colWk(sc, w, k), (w._t || 0) + COL_TITLE) : 0; };
+const colW1 = (sc, k) => { const w = colWs(sc); return w && k !== COLS[sc].keys[0] && (w[k] || k !== '_t') ? ` style="width:${k === '_t' ? w[k] : colWk(sc, w, k)}px"` : ''; };
 const colTbl = (sc, st, cls = '') => `class="ed-t${cls}${colWs(sc) ? ' fix' : ''}"${colWs(sc) ? ` style="min-width:${colMin(sc, st)}px"` : ''}`;
 const colGroup = (sc, st, sk) => `<colgroup><col data-w="_t"${colW1(sc, '_t')}>${st.order.map(k => `<col${k === sk ? ' class="sc"' : ''}${colAttr(st, k)}${colW1(sc, k)}>`).join('')}</colgroup>`;
 const colGrip = (sc, st, k) => `<span class="col-rs" data-colrs="${sc}\t${k}"${k === st.order.filter(x => !st.off.has(x)).pop() ? ' hidden' : ''} data-tip="Drag to resize&#10;Double-click: ${k === COLS[sc].keys[0] ? 'auto fit every column' : 'fit to its content'}"></span>`;
@@ -7169,7 +7173,7 @@ function colSize(sc) {
     if (!t) return;
     t.classList.toggle('fix', !!w);
     t.style.minWidth = w ? colMin(sc, st) + 'px' : '';
-    for (const c of t.querySelector(':scope > colgroup').children) { const k = c.dataset.c || c.dataset.w; c.style.width = w && w[k] && k !== COLS[sc].keys[0] ? w[k] + 'px' : ''; }
+    for (const c of t.querySelector(':scope > colgroup').children) { const k = c.dataset.c || c.dataset.w; c.style.width = w && k !== COLS[sc].keys[0] && (w[k] || k !== '_t') ? (k === '_t' ? w[k] : colWk(sc, w, k)) + 'px' : ''; }
     const last = st.order.filter(x => !st.off.has(x)).pop();
     for (const g of t.querySelectorAll(':scope > thead .col-rs')) g.hidden = g.dataset.colrs.split('\t')[1] === last;
 }
