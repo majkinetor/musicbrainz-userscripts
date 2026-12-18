@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.18.160042
+// @version      2026.12.18.181432
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4657,7 +4657,7 @@ button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-views button:hover{background:var(--chip);color:var(--text)}
 .ed-views button[aria-pressed=true]{background:var(--chip);color:var(--accent)}
 .ed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:20px 16px}
-.ed-tw{overflow-x:auto}@media (min-width:900px){.ed-tw{overflow-x:clip}#app>section.sec .ed-t thead th{position:sticky;top:calc(var(--eh-pin-h,0px) + var(--eh-sh,56px) - 1px);z-index:19;background:color-mix(in srgb,var(--eh-band) 70%,transparent);backdrop-filter:blur(6px)}}.ed-t col.sc{background:color-mix(in srgb,var(--accent) 6%,transparent)}#app .ed-t th[aria-sort=ascending],#app .ed-t th[aria-sort=descending]{background:color-mix(in srgb,var(--accent) 12%,var(--bg));color:var(--accent)}
+.ed-tw{overflow-x:auto}@media (min-width:900px){.ed-tw{overflow-x:clip}.ed-tw.wide{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}#app>section.sec .ed-t thead th{position:sticky;top:calc(var(--eh-pin-h,0px) + var(--eh-sh,56px) - 1px);z-index:19;background:color-mix(in srgb,var(--eh-band) 70%,transparent);backdrop-filter:blur(6px)}}.ed-t col.sc{background:color-mix(in srgb,var(--accent) 6%,transparent)}#app .ed-t th[aria-sort=ascending],#app .ed-t th[aria-sort=descending]{background:color-mix(in srgb,var(--accent) 12%,var(--bg));color:var(--accent)}
 .ed-t{width:100%;border-collapse:collapse;font-size:14px}
 .ed-t th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
 .dg-sort{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}.dg-sort i{font-style:normal;margin-left:5px;opacity:0}.dg-sort:hover{color:var(--text)}.dg-sort:hover i{opacity:.5}.dg-sort.on{color:var(--accent)}.dg-sort.on i{opacity:1}
@@ -4697,7 +4697,7 @@ button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nm-add{display:flex;gap:6px;padding:4px}.nm-add input{flex:1;min-width:0;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px}.nm-add input:focus{outline:0;border-color:var(--accent)}
 .nm-none{padding:6px 10px;font-size:13px;color:var(--muted)}
 .ed-t th[data-c]{position:relative}.col-rs{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;z-index:2}.col-rs::after{content:'';position:absolute;right:2px;top:22%;bottom:22%;width:2px;border-radius:1px;background:var(--accent);opacity:0}.ed-t thead:hover .col-rs::after{opacity:.3}.col-rs:hover::after,.col-rs.on::after{opacity:1!important}
-.ed-t.fix{table-layout:fixed}.ed-t.fix td,.ed-t.fix th{overflow-wrap:anywhere}.ed-t.fix th{overflow:hidden;text-overflow:ellipsis}.ed-t.col-meas td,.ed-t.col-meas th{white-space:nowrap}.ed-t.col-least{width:1px}.ed-t.col-least .ed-x{display:none}
+.ed-t.fix{table-layout:fixed;animation:eh-colfix 1ms}@keyframes eh-colfix{to{outline-color:transparent}}.ed-t.fix td,.ed-t.fix th{overflow-wrap:anywhere}.ed-t.fix th{overflow:hidden;text-overflow:ellipsis}.ed-t.col-meas td,.ed-t.col-meas th{white-space:nowrap}.ed-t.col-least{width:1px}.ed-t.col-least .ed-x{display:none}
 body.col-sizing,body.col-sizing *{cursor:col-resize!important;user-select:none}
 body.col-dragging,body.col-dragging *{cursor:grabbing!important;user-select:none}
 @media (prefers-reduced-motion:reduce){.col-row{transition:none}}
@@ -7168,11 +7168,18 @@ function colApply(sc) {
     t.classList.toggle('cmt', !st.off.has('comment') && COLS[sc].keys.includes('comment'));
     colSize(sc);
 }
+// the wrapper of a table wider than its place scrolls; a table with set widths is caught as it is drawn (its
+// one-frame animation), then followed as the window changes
+const colWide = t => { const tw = t.closest('.ed-tw'); if (tw) tw.classList.toggle('wide', t.classList.contains('fix') && (parseFloat(t.style.minWidth) || 0) > tw.clientWidth + 1); };
+const COL_RO = new ResizeObserver(es => { for (const e of es) { const t = e.target.querySelector(':scope > table.ed-t'); if (t) colWide(t); } });
+document.addEventListener('animationstart', e => { if (e.animationName !== 'eh-colfix') return; const tw = e.target.closest('.ed-tw'); colWide(e.target); if (tw) COL_RO.observe(tw); });
 function colSize(sc) {
     const st = colState(sc), t = $(`#s-${sc} table.ed-t:not(.lbg)`) || $('.eh-release-views table.ed-t'), w = colWs(sc);
     if (!t) return;
     t.classList.toggle('fix', !!w);
     t.style.minWidth = w ? colMin(sc, st) + 'px' : '';
+    // a table dragged wider than its place scrolls, giving up the sticky header only then
+    colWide(t);
     for (const c of t.querySelector(':scope > colgroup').children) { const k = c.dataset.c || c.dataset.w; c.style.width = w && k !== COLS[sc].keys[0] && (w[k] || k !== '_t') ? (k === '_t' ? w[k] : colWk(sc, w, k)) + 'px' : ''; }
     const last = st.order.filter(x => !st.off.has(x)).pop();
     for (const g of t.querySelectorAll(':scope > thead .col-rs')) g.hidden = g.dataset.colrs.split('\t')[1] === last;
@@ -13441,11 +13448,11 @@ function colWire(root) {
         let w = null, raf = 0, x = x0;
         const paint = () => {
             raf = 0;
-            const dx = Math.max(-room(left), Math.min(room(right), x - x0));
+            const dx = Math.max(-room(left), x - x0);   // past what the columns on the right can give, the table grows and scrolls
             if (!w && !dx) return;
             w = { ...was, ...w0 };
             let more = Math.abs(dx);
-            for (const c of dx > 0 ? right : left) { const d = Math.min(more, spare(c)); w[c] = w0[c] - d; more -= d; }
+            for (const c of dx > 0 ? right : left) { const d = Math.min(more, spare(c)); w[c] = w0[c] - d; more -= d; }   // what is left of a widening goes to the table
             const gain = (dx > 0 ? left : right)[0]; w[gain] = w0[gain] + Math.abs(dx);
             delete w[title]; delete w._l;
             colWSet(sc, w); colSize(sc);
