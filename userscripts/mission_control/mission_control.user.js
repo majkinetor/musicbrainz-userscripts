@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.19.122703
+// @version      2026.12.19.124026
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -1205,7 +1205,7 @@ function mcStyle() {
         + '#mc-root a.mc-csize:hover{background:var(--mbu-bg-hover);border-color:var(--mbu-accent)}#mc-root span.mc-csize{justify-self:end;font:11px/1.4 var(--mbu-font);color:var(--mbu-text-weak);padding:0 7px;white-space:nowrap}'
         + '.mc-bc{display:inline-block;font:600 12px/1.5 ui-monospace,Consolas,monospace;color:var(--bc);background:color-mix(in srgb,var(--bc) 12%,transparent);border:1px solid color-mix(in srgb,var(--bc) 45%,transparent);border-radius:5px;padding:1px 6px;white-space:nowrap}'
         // #740: a lane's catalog number, a toggle of its own
-        + '.mc-bcl.mc-hascat{grid-template-columns:10px max-content max-content minmax(0,1fr) var(--mc-allw) var(--mc-pillw)}.mc-cats{display:flex;gap:4px;font:600 12px/1.5 ui-monospace,Consolas,monospace}.mc-cat{display:inline-block;font:inherit;color:var(--mbu-text);border:1px dotted var(--mbu-border-strong);border-radius:5px;padding:1px 6px;white-space:nowrap;cursor:pointer}'
+        + '.mc-bcl.mc-hascat{grid-template-columns:10px max-content max-content minmax(0,1fr) var(--mc-allw) var(--mc-pillw)}.mc-bcl>.mc-cats.none{display:none}.mc-bcl>.mc-cats.none+.mc-bcl-ic{grid-column:span 2}.mc-cats{display:flex;gap:4px;font:600 12px/1.5 ui-monospace,Consolas,monospace}.mc-cat{display:inline-block;font:inherit;color:var(--mbu-text);border:1px dotted var(--mbu-border-strong);border-radius:5px;padding:1px 6px;white-space:nowrap;cursor:pointer}'
         + '.mc-cat:hover{background:var(--mbu-bg-hover)}.mc-cat.on{border-style:solid;border-color:var(--mbu-accent);color:var(--mbu-accent-text);background:var(--mbu-accent-soft)}'
         + '.mc-bcl{--mc-allw:128px;--mc-pillw:64px;display:grid;grid-template-columns:10px max-content minmax(0,1fr) var(--mc-allw) var(--mc-pillw);gap:8px;align-items:center;padding:4px 10px;border-bottom:1px solid var(--mbu-divider);cursor:pointer}.mc-bcl:hover{background:var(--mbu-bg-hover)}.mc-bcl.empty{cursor:default;opacity:.75}.mc-bcl.empty:hover{background:none}'
         + '.mc-tri{font-size:9px;color:var(--mbu-text-weak)}.mc-bcl-ic{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;min-width:0}#mc-root .mc-bcl>.mc-all,#mc-root .mc-sub .mc-all{width:var(--mc-allw);box-sizing:border-box;text-align:center}.mc-bcl>.mc-pill{justify-self:end}[data-card="pc"] .mc-line:not(.mc-hassize):not(.mc-hassrc){--mc-pillw:64px;grid-template-columns:16px 16px minmax(0,1fr) var(--mc-pillw)}[data-card="pc"] .mc-line>.mc-pill{justify-self:end}.mc-sub{--mc-allw:128px;--mc-pillw:64px}.mc-all-sp{width:var(--mc-allw)}.mc-pill-sp{width:var(--mc-pillw)}.mc-sub .mc-linked{margin-right:-8px}.mc-sub .mc-lk{order:-1;margin:0 3px 0 0}.mc-bcl-no{font-size:11px;color:var(--mbu-text-weak)}'
@@ -1354,7 +1354,7 @@ function mcStyle() {
         + '#mc-root .mc-all:has(.mc-all-ic){display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%}#mc-root .mc-all-ic{display:block}#mc-root .mc-all-t{display:none}'
         // a barcode's lane: the barcode and its state on the first line, the platforms and "take all" under it
         + '.mc-bcl,.mc-bcl.mc-hascat{grid-template-columns:10px max-content minmax(0,1fr) auto;grid-template-areas:"t c k p" ". i i a";row-gap:4px}'
-        + '.mc-bcl>.mc-tri{grid-area:t}.mc-bcl>.mc-bc,.mc-bcl>.mc-ename{grid-area:c}.mc-bcl>.mc-cats{grid-area:k;width:auto!important}.mc-bcl>.mc-bcl-ic{grid-area:i;justify-content:flex-start}.mc-all-sp,.mc-pill-sp{display:none}.mc-bcl>.mc-all{grid-area:a;justify-self:end}.mc-bcl>:last-child{grid-area:p;justify-self:end}.mc-bcl>span:empty:not(.mc-tri):not(:last-child){display:none}'
+        + '.mc-bcl>.mc-tri{grid-area:t}.mc-bcl>.mc-bc,.mc-bcl>.mc-ename{grid-area:c}.mc-bcl>.mc-cats{grid-area:k;width:auto!important}.mc-bcl>.mc-bcl-ic,.mc-bcl>.mc-cats.none+.mc-bcl-ic{grid-area:i;justify-content:flex-start}.mc-all-sp,.mc-pill-sp{display:none}.mc-bcl>.mc-all{grid-area:a;justify-self:end}.mc-bcl>:last-child{grid-area:p;justify-self:end}.mc-bcl>span:empty:not(.mc-tri):not(:last-child){display:none}'
         + '.mc-main,#mc-root.no-left .mc-main,#mc-root.no-right .mc-main{display:flex;flex-direction:column;overflow:auto}'
         + '.mc-center{order:-1;flex:none;overflow:visible;padding:8px}'
         + '.mc-side{flex:none;overflow:visible;border:0;border-top:1px solid var(--mbu-border)}.mc-side.right{border-left:0}'
@@ -2359,7 +2359,9 @@ function paintCards() {
             // the platform icons still line up
             const catsOf = l => r.findings.filter(x => isLaneCat(x) && x.barcodes.includes(l.k));
             const catW = Math.max(0, ...order.map(l => catsOf(l).reduce((n, x) => n + String(x.code).length + 4, 0)));
-            const catCell = l => catW ? '<span class="mc-cats" style="width:' + catW + 'ch">' + catChips(l) + '</span>' : '';
+            // a lane without catalog numbers lends their column to its icons: held empty at the widest lane's width, it left the
+            // icons a sliver, one per line
+            const catCell = l => !catW ? '' : catsOf(l).length ? '<span class="mc-cats">' + catChips(l) + '</span>' : '<span class="mc-cats none"></span>';
             const catChips = l => catsOf(l).map(x => {
                 placedCats.add(x.key);
                 const on = picked[id] && picked[id].has(x.key);
