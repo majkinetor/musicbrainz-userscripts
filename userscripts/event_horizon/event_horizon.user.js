@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.19.190143
+// @version      2026.12.19.190522
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7129,7 +7129,8 @@ const colWSet = (sc, w) => { const { [sc]: _, ...rest } = S.colW || {}; S.colW =
 const COL_DEF = { tpos: 52, track: 220, tlen: 72, artist: 200, comment: 180 };
 const colWk = (sc, w, k) => w[k] || COL_DEF[k] || 120;
 const COL_TITLE = 160;    // the least the title is left with, so a narrow window scrolls before it folds away
-const colMin = (sc, st) => { const w = colWs(sc); return w ? st.order.filter(k => !st.off.has(k) && k !== COLS[sc].keys[0]).reduce((a, k) => a + colWk(sc, w, k), (w._t || 0) + COL_TITLE) : 0; };
+// _tt: the title's width when a widened column pushed the table past its place, so the title holds and the columns after it move
+const colMin = (sc, st) => { const w = colWs(sc); return w ? st.order.filter(k => !st.off.has(k) && k !== COLS[sc].keys[0]).reduce((a, k) => a + colWk(sc, w, k), (w._t || 0) + Math.max(COL_TITLE, w._tt || 0)) : 0; };
 const colW1 = (sc, k) => { const w = colWs(sc); return w && k !== COLS[sc].keys[0] && (w[k] || k !== '_t') ? ` style="width:${k === '_t' ? w[k] : colWk(sc, w, k)}px"` : ''; };
 const colTbl = (sc, st, cls = '') => `class="ed-t${cls}${colWs(sc) ? ' fix' : ''}"${colWs(sc) ? ` style="min-width:${colMin(sc, st)}px"` : ''}`;
 const colGroup = (sc, st, sk) => `<colgroup><col data-w="_t"${colW1(sc, '_t')}>${st.order.map(k => `<col${k === sk ? ' class="sc"' : ''}${colAttr(st, k)}${colW1(sc, k)}>`).join('')}</colgroup>`;
@@ -13445,15 +13446,23 @@ function colWire(root) {
         // the room is taken from the nearest column on the far side, then the next: the edge stays under the pointer, and no column goes below its content
         const spare = c => Math.max(0, w0[c] - lo[c]), left = shown.slice(0, at + 1).reverse(), right = shown.slice(at + 1);
         const room = l => l.reduce((a, c) => a + spare(c), 0);
+        const tw = t.closest('.ed-tw'), box = tw ? tw.clientWidth : Infinity, T0 = Object.values(w0).reduce((a, v) => a + v, 0);
         let w = null, raf = 0, x = x0;
         const paint = () => {
             raf = 0;
             const dx = Math.max(-room(left), x - x0);   // past what the columns on the right can give, the table grows and scrolls
             if (!w && !dx) return;
             w = { ...was, ...w0 };
-            let more = Math.abs(dx);
-            for (const c of dx > 0 ? right : left) { const d = Math.min(more, spare(c)); w[c] = w0[c] - d; more -= d; }   // what is left of a widening goes to the table
-            const gain = (dx > 0 ? left : right)[0]; w[gain] = w0[gain] + Math.abs(dx);
+            // widening pushes the columns after it and the table grows; narrowing a table wider than its place pulls
+            // them back until it fits, and past that the next column takes what is given up
+            let more = Math.abs(dx), T = T0;
+            if (dx > 0) { w[k] = w0[k] + dx; T += dx; }
+            else {
+                for (const c of left) { const d = Math.min(more, spare(c)); w[c] = w0[c] - d; more -= d; }
+                const pull = Math.min(-dx, Math.max(0, T0 - box)); T -= pull;
+                if (right[0]) w[right[0]] = w0[right[0]] - dx - pull;
+            }
+            if (T > box + 1) w._tt = w[title]; else delete w._tt;   // the first column keeps what it was dragged to
             delete w[title]; delete w._l;
             colWSet(sc, w); colSize(sc);
         };
