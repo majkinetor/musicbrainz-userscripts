@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Mission Control
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.19.121500
+// @version      2026.12.19.122703
 // @description  One window on the release page that asks the other scripts (Platform Check, ISRC Scout, Art Station, Fusion, Credit Hoarder) what is missing, shows it all in one review, and applies the selected changes in order.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5NaXNzaW9uIENvbnRyb2w8L3RpdGxlPgo8ZGVmcz48ZmlsdGVyIGlkPSJtY28xMy1oIiB4PSItMTAlIiB5PSItMTAlIiB3aWR0aD0iMTIwJSIgaGVpZ2h0PSIxMjAlIj48ZmVNb3JwaG9sb2d5IGluPSJTb3VyY2VBbHBoYSIgb3BlcmF0b3I9ImRpbGF0ZSIgcmFkaXVzPSIxLjUiIHJlc3VsdD0iZCIvPjxmZUZsb29kIGZsb29kLWNvbG9yPSIjZmZmIiBmbG9vZC1vcGFjaXR5PSIuNyIvPjxmZUNvbXBvc2l0ZSBpbjI9ImQiIG9wZXJhdG9yPSJpbiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZS8+PGZlTWVyZ2VOb2RlIGluPSJTb3VyY2VHcmFwaGljIi8+PC9mZU1lcmdlPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWx0ZXI9InVybCgjbWNvMTMtaCkiPjxwYXRoIGQ9Ik03NyAzNS41IEw2NCA0MyBMNTEgMzUuNSBMNTEgMjAuNSBMNjQgMTMgTDc3IDIwLjVaIiBmaWxsPSIjN2E1N2U4IiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01OS43IDc3LjUgTDQ2LjcgODUgTDMzLjcgNzcuNSBMMzMuNyA2Mi41IEw0Ni43IDU1IEw1OS43IDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik05NC4zIDc3LjUgTDgxLjMgODUgTDY4LjMgNzcuNSBMNjguMyA2Mi41IEw4MS4zIDU1IEw5NC4zIDYyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik00Mi4zIDEwNy41IEwyOS40IDExNSBMMTYuNCAxMDcuNSBMMTYuNCA5Mi41IEwyOS40IDg1IEw0Mi4zIDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NyAxMDcuNSBMNjQgMTE1IEw1MSAxMDcuNSBMNTEgOTIuNSBMNjQgODUgTDc3IDkyLjVaIiBmaWxsPSIjZmZjOTRhIiBzdHJva2U9IiMyMjIyM2IiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMTEuNiAxMDcuNSBMOTguNiAxMTUgTDg1LjcgMTA3LjUgTDg1LjcgOTIuNSBMOTguNiA4NSBMMTExLjYgOTIuNVoiIGZpbGw9IiNmZmM5NGEiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9nPgo8L3N2Zz4K
@@ -473,13 +473,13 @@ function bestHtml(b) {
             + '</div><div class="mc-best-what">Already the best cover: nothing to do</div></div>';
     // a front still 0×0 couldn't be measured: the Cover Art Archive hasn't processed it yet (#715)
     const unknown = c && !c.w;
-    // #1209: taken out of the gallery, it isn't entered, whatever the sizes say
-    const what = asSaid() && !asPlan.best ? 'Not in the gallery: Execute leaves it out'
+    // #1209: taken out of the gallery, it isn't entered, whatever the sizes say; one that gains nothing starts out
+    const gain = !c || (!unknown && b.larger), notIn = asSaid() ? !asPlan.best : !gain;
+    const what = gain && notIn ? 'Not in the gallery: Execute leaves it out'
         : !c ? 'Execute enters it as the front cover'
-        : unknown ? "Size unknown: the Cover Art Archive hasn't processed the current front yet; probe again later (select a source to add it anyway)"
-        : b.replace ? 'Larger than the current front: Execute enters it and removes the current one'
-        : b.larger ? 'Larger than the current fronts: Execute adds it beside them'
-        : 'Not larger than the current front: nothing to gain (select a source to add it anyway)';
+        : !notIn ? (gain ? (b.replace ? 'Larger than the current front: Execute enters it and removes the current one' : 'Larger than the current fronts: Execute adds it beside them') : 'Not larger than the current front, but taken into the gallery: Execute adds it')
+        : unknown ? "Size unknown: the Cover Art Archive hasn't processed the current front yet; probe again later (take it into the gallery to add it anyway)"
+        : 'Not larger than the current front: nothing to gain (take it into the gallery to add it anyway)';
     return '<div class="mc-best' + (c && !b.larger ? ' no' : '') + '"><div class="mc-best-row">'
         + fig(b.thumb, b.full, 'Best cover', [b.provider || '?', b.w + ' × ' + b.h + (b.bytes ? ' · ' + kb(b.bytes) : ''), b.of > 1 ? 'the largest of ' + b.of + ' found' : 'the only one found'])
         + (c ? '<span class="mc-best-vs">' + (unknown ? '?' : b.larger ? '>' : '≤') + '</span>' + fig(c.thumb, c.full, 'Current front', [(unknown ? '? × ?' : c.w + ' × ' + c.h) + (c.bytes ? ' · ' + kb(c.bytes) : ''), unknown ? 'not processed yet' : '']) : '')
@@ -559,7 +559,10 @@ const asOps = () => providerOff('as') ? [] : asPlan.ops;
 const asHas = () => asSaid() ? asOps().length > 0 : !!((picked.as && picked.as.size) || asMore());
 // the best front in the gallery as its source rows are taken in
 function asStage() {
-    const on = !providerOff('as');   // #1209: no rows to unselect any more; the gallery decides
+    // #1209: no rows to unselect any more; the gallery decides. A best cover that gains nothing (not larger than the
+    // current front, or that front not measured yet) starts out of the gallery: taking it in there adds it anyway
+    const b = results.as && results.as.best, c = b && b.current;
+    const on = !providerOff('as') && !!b && (!c || (!!c.w && !!b.larger));
     if (on === asStaged || !(results.as && results.as.best)) return;
     asStaged = on;
     document.dispatchEvent(new CustomEvent('mc:stage', { detail: JSON.stringify({ id: 'as', release: RELEASE, front: on }) }));
