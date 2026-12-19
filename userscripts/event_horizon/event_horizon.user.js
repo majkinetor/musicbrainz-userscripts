@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.19.190522
+// @version      2026.12.19.190739
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -7134,7 +7134,7 @@ const colMin = (sc, st) => { const w = colWs(sc); return w ? st.order.filter(k =
 const colW1 = (sc, k) => { const w = colWs(sc); return w && k !== COLS[sc].keys[0] && (w[k] || k !== '_t') ? ` style="width:${k === '_t' ? w[k] : colWk(sc, w, k)}px"` : ''; };
 const colTbl = (sc, st, cls = '') => `class="ed-t${cls}${colWs(sc) ? ' fix' : ''}"${colWs(sc) ? ` style="min-width:${colMin(sc, st)}px"` : ''}`;
 const colGroup = (sc, st, sk) => `<colgroup><col data-w="_t"${colW1(sc, '_t')}>${st.order.map(k => `<col${k === sk ? ' class="sc"' : ''}${colAttr(st, k)}${colW1(sc, k)}>`).join('')}</colgroup>`;
-const colGrip = (sc, st, k) => `<span class="col-rs" data-colrs="${sc}\t${k}"${k === st.order.filter(x => !st.off.has(x)).pop() ? ' hidden' : ''} data-tip="Drag to resize&#10;Double-click: ${k === COLS[sc].keys[0] ? 'auto fit every column' : 'fit to its content'}"></span>`;
+const colGrip = (sc, st, k) => `<span class="col-rs" data-colrs="${sc}\t${k}"${k === st.order.filter(x => !st.off.has(x)).pop() ? ' hidden' : ''} data-tip="Drag to resize&#10;Double-click: fit to its content"></span>`;
 const colAttr = (st, k) => ` data-c="${k}"${st.off.has(k) ? ' hidden' : ''}`;
 const colTd = (st, k, html, cls) => `<td${cls ? ` class="${cls}"` : ''}${colAttr(st, k)}>${html}</td>`;
 const colsOf = st => st.order.length - st.off.size;
@@ -13482,13 +13482,15 @@ function colWire(root) {
         const g = ev.target.closest && ev.target.closest('.col-rs');
         if (!g) return;
         const [sc, k] = g.dataset.colrs.split('\t'), th = g.parentNode, t = th.closest('table'), title = COLS[sc].keys[0];
-        if (k === title) { colWSet(sc); save(); colSize(sc); return; }
-        const w = { ...measured(t), ...colWs(sc) }, room = measured(t)[title] - COL_TITLE + th.getBoundingClientRect().width;
+        // the column takes its content's width, the first one too; the others keep theirs, and a table that no longer fits scrolls
+        const m0 = measured(t), was = colWs(sc), w = { ...m0, ...was }, tw = t.closest('.ed-tw'), box = tw ? tw.clientWidth : Infinity;
         delete w[title];
-        colWSet(sc); colSize(sc); t.classList.add('col-meas');
+        colWSet(sc); colSize(sc); t.classList.add('col-meas', 'col-least');
         const fit = Math.ceil(th.getBoundingClientRect().width) + 2;
-        t.classList.remove('col-meas');
-        w[k] = Math.max(48, Math.min(fit, Math.round(room)));
+        t.classList.remove('col-meas', 'col-least');
+        const now = Math.max(48, fit), T = Object.values(m0).reduce((a, v) => a + v, 0) - m0[k] + now;
+        if (k !== title) w[k] = now;
+        if (T > box + 1) w._tt = k === title ? now : m0[title]; else delete w._tt;
         colWSet(sc, w); save(); colSize(sc);
     });
     const orderOf = list => [...list.children].map(r => r.dataset.colk);
