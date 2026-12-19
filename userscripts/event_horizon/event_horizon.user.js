@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.18.181432
+// @version      2026.12.19.173842
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4962,7 +4962,7 @@ body.col-dragging,body.col-dragging *{cursor:grabbing!important;user-select:none
 .sk-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px;margin-top:40px}.sk-f{display:grid;gap:10px}.sk-f .l{width:70px;height:10px}.sk-f .v{width:120px;height:18px}
 .sk-st{margin-top:36px;color:var(--muted);font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sk-st b{color:var(--text);font-weight:600}
 .sk-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:skp 1s ease-in-out infinite}@keyframes skp{50%{opacity:.25}}
-.sk-st.err{color:var(--warn)}.sk-busy{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;cursor:default}.sk-busy:hover{color:var(--text)}
+.sk-st.err{color:var(--warn);row-gap:10px}.sk-st.err>span{flex:1 0 100%}.sk-st .sk-b{flex:none;white-space:nowrap}.sk-busy{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;cursor:default}.sk-busy:hover{color:var(--text)}
 .sk-busy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sk-slot{display:inline-flex;align-items:center;gap:8px}.sk-slot.sk-wait{visibility:hidden}.sk-busy>span{min-width:2ch}
 .sk-b{font:600 13px Manrope,system-ui,sans-serif;height:30px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}.sk-b:hover{border-color:var(--accent)}
