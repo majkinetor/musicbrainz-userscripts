@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-20 11:17 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-20 11:26 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1250,6 +1250,10 @@ On a series page, **+ Add from series** queues its release groups (optionally ev
 #### From a label
 
 On a label page, **+ Add from label** queues its releases and their release groups. Choose either or both, then use [renaming](#attributes) to edit their titles together.
+
+#### By MBID
+
+On any page, **# Paste MBIDs** queues entities by their MBIDs, with empty fields. Choose their type, then paste the MBIDs, one per line; the box starts with the ones on the clipboard. A MusicBrainz link on a line keeps its own type.
 
 ### Editing the queue
 

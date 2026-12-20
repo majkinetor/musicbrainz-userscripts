@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.20.101632
+// @version      2026.12.20.102516
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -3797,6 +3797,9 @@
     // #663: the locale a typed alias gets when it carries no @locale of its own ('' = none)
     get aliasLang() { return String(GM_getValue('falcon:aliasLang', '') || ''); },
     set aliasLang(v) { GM_setValue('falcon:aliasLang', String(v || '').trim()); },
+    // #1226: the type Paste MBIDs picked last
+    get pasteMbidType() { return String(GM_getValue('falcon:pasteMbidType', 'release') || 'release'); },
+    set pasteMbidType(v) { GM_setValue('falcon:pasteMbidType', String(v || 'release')); },
     get queueView() { return GM_getValue('falcon:queueView', 'list') === 'grid' ? 'grid' : 'list'; },
     set queueView(v) { GM_setValue('falcon:queueView', v === 'grid' ? 'grid' : 'list'); },
     set hideLauncher(v) { GM_setValue('falcon:hideLauncher', !!v); },
@@ -9203,6 +9206,8 @@
           <button type="button" id="falcon-add-page" data-tip="Add this release's entities to the queue\nAs empty rows, to edit" style="padding:2px 8px;cursor:pointer;display:none"><span class="falcon-bi">+</span><span class="falcon-bt">Add from release</span></button>
           <button type="button" id="falcon-import" data-tip="Load a queue from a JSON file
 Ctrl+V: paste its JSON, anywhere in this window" style="padding:2px 8px;cursor:pointer"><span class="falcon-bi">↓</span><span class="falcon-bt">Import</span></button>
+          <button type="button" id="falcon-paste-mbids" data-tip="Add entities by their MBIDs
+One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><span class="falcon-bi">#</span><span class="falcon-bt">Paste MBIDs</span></button>
           <button type="button" id="falcon-export" data-tip="Save the queue to a JSON file\nWith each item's outcome" style="margin-left:auto;padding:2px 8px;cursor:pointer"><span class="falcon-bi">↑</span><span class="falcon-bt">Export</span></button>
           <input type="file" id="falcon-import-file" accept="application/json,.json" style="display:none" />
         </div>
@@ -9568,6 +9573,59 @@ Ctrl+V: paste its JSON, anywhere in this window" style="padding:2px 8px;cursor:p
       wireAddFromPage();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mbu-page'] });
     document.getElementById('falcon-import').onclick = () => document.getElementById('falcon-import-file').click();
+    // #1226: entities by their MBIDs, one per line, as rows of the type picked. A MusicBrainz link on a line
+    // brings its own type. The box starts with what the clipboard holds, when the browser lets it be read.
+    document.getElementById('falcon-paste-mbids').onclick = async () => {
+      const btn = document.getElementById('falcon-paste-mbids');
+      if (document.querySelector('.falcon-addmenu.falcon-pastemenu')) { document.querySelectorAll('.falcon-addmenu').forEach(m => m.remove()); return; }
+      document.querySelectorAll('.falcon-addmenu').forEach(m => m.remove());
+      const TYPES = [['release', 'Releases'], ['release_group', 'Release groups'], ['recording', 'Recordings'], ['artist', 'Artists'], ['label', 'Labels']];
+      const last = TYPES.some(t => t[0] === cfg.pasteMbidType) ? cfg.pasteMbidType : 'release';
+      const menu = document.createElement('div');
+      menu.className = 'falcon-addmenu falcon-pastemenu';
+      const r = btn.getBoundingClientRect();
+      menu.style.cssText = `position:fixed;left:${Math.round(r.left)}px;top:${Math.round(r.bottom + 4)}px;z-index:2147483647;`
+        + 'background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:8px 10px;font:12px var(--mbu-font);color:var(--mbu-text);min-width:260px';
+      menu.innerHTML = '<div style="font-weight:600;margin-bottom:6px">Paste MBIDs</div>'
+        + TYPES.map(([t, l]) => `<label style="display:block;margin:3px 0"><input type="radio" name="falcon-paste-type" value="${t}"${t === last ? ' checked' : ''}> ${l}</label>`).join('')
+        + '<textarea class="falcon-paste-ta" rows="6" spellcheck="false" placeholder="one MBID per line" style="display:block;box-sizing:border-box;width:100%;margin-top:6px;font:11px var(--mbu-font-mono);padding:4px 6px;border:1px solid var(--mbu-border);border-radius:4px;resize:vertical"></textarea>'
+        + '<div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end">'
+        + '<button type="button" data-a="cancel" style="padding:2px 8px;cursor:pointer">Cancel</button>'
+        + '<button type="button" data-a="ok" style="padding:2px 10px;cursor:pointer;font-weight:600">Add</button></div>';
+      document.body.appendChild(menu);
+      const ta = menu.querySelector('.falcon-paste-ta');
+      const MBID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+      try {
+        const clip = await navigator.clipboard.readText();
+        const lines = String(clip || '').split(/\r?\n/).map(l => l.trim()).filter(l => MBID.test(l));
+        if (lines.length && !ta.value) ta.value = lines.join('\n');
+        dbg('[paste]', `clipboard read: ${lines.length} line(s) with an MBID`);
+      } catch (e) { dbg('[paste]', `clipboard not readable — ${e.message || e}`); }
+      ta.focus();
+      const close = () => { menu.remove(); document.removeEventListener('mousedown', off, true); };
+      const off = e => { if (!menu.contains(e.target) && !btn.contains(e.target)) close(); };
+      setTimeout(() => document.addEventListener('mousedown', off, true), 0);
+      menu.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Enter' && e.ctrlKey) menu.querySelector('[data-a="ok"]').click(); });
+      menu.querySelector('[data-a="cancel"]').onclick = close;
+      menu.querySelector('[data-a="ok"]').onclick = () => {
+        const type = (menu.querySelector('input[name="falcon-paste-type"]:checked') || {}).value || 'release';
+        cfg.pasteMbidType = type;
+        const tuples = [], seen = new Set();
+        let bad = 0;
+        ta.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(l => {
+          const m = l.match(MBID); if (!m) { bad++; return; }
+          const u = l.match(/musicbrainz\.org\/(artist|label|recording|release|release-group)\/[0-9a-f-]{36}/i);
+          const t = u ? u[1].toLowerCase().replace('-', '_') : type;
+          const k = t + ':' + m[0].toLowerCase(); if (seen.has(k)) return; seen.add(k);
+          tuples.push({ entityType: t, mbid: m[0].toLowerCase(), name: null, note: '' });
+        });
+        close();
+        if (!tuples.length) { log('warn', `nothing added — no MBID in what was pasted${bad ? ` (${bad} line(s) without one)` : ''}`); return; }
+        const res = addToQueue(tuples);
+        log('info', `added ${res.added} row(s) by MBID` + (tuples.length > res.added ? ` — ${tuples.length - res.added} already queued` : '') + (bad ? ` — ${bad} line(s) without an MBID left out` : ''));
+        renderQueue();
+      };
+    };
     document.getElementById('falcon-import-file').onchange = function () {
       const file = this.files && this.files[0];
       this.value = '';                    // so re-picking the same file still fires

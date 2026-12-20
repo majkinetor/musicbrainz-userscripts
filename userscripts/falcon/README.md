@@ -55,6 +55,10 @@ On a series page, **+ Add from series** queues its release groups (optionally ev
 
 On a label page, **+ Add from label** queues its releases and their release groups. Choose either or both, then use [renaming](#attributes) to edit their titles together.
 
+### By MBID
+
+On any page, **# Paste MBIDs** queues entities by their MBIDs, with empty fields. Choose their type, then paste the MBIDs, one per line; the box starts with the ones on the clipboard. A MusicBrainz link on a line keeps its own type.
+
 ## Editing the queue
 
 **List** / **Grid** switches the view.
