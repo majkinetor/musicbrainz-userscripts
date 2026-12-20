@@ -256,6 +256,11 @@ function stPalCommands() {
     if (st && st.opens && !st.soStarted()) st.open();
   }); } });
 
+  // Falcon: its panel, where it runs (every MusicBrainz page)
+  if (ST_ON_MB && off.indexOf('falcon') < 0) add({ id: 'fa:open', cat: 'Falcon', label: 'Open Falcon', run: function () { stPalSoon(function () {
+    document.dispatchEvent(new CustomEvent('mbu-open-window', { detail: 'falcon', cancelable: true }));
+  }); } });
+
   // String Theory
   add({ id: 'st:copy', cat: 'String Theory', label: 'Copy versions as Markdown', run: function () {
     stCopy(stVersionsText(), function (ok) { toast(ok ? '✓ Versions copied as Markdown' : '⚠ Couldn’t copy the versions'); });
