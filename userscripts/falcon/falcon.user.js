@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.18.232239
+// @version      2026.12.20.101632
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -4102,7 +4102,8 @@
   const MBID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   // #713: a release item's barcode, digits only ('' for none)
   // #919: zeros alone (000000000000, Discogs' placeholder) are no barcode
-  const barcodeOf = v => { const d = String(v == null ? '' : v).replace(/\D/g, ''); return /[1-9]/.test(d) ? d : ''; };
+  // #1225: `none` marks a release as having no barcode
+  const barcodeOf = v => { if (/^\s*none\s*$/i.test(String(v == null ? '' : v))) return 'none'; const d = String(v == null ? '' : v).replace(/\D/g, ''); return /[1-9]/.test(d) ? d : ''; };
   // #727: a release item's labels: [{ mbid, name, catno, add }], a catalog number for a label the release has, or
   // (add) a label to add, with its catalog number if any
   const catnosOf = v => (Array.isArray(v) ? v : []).filter(l => l && MBID_RE.test(String(l.mbid || '')) && (String(l.catno || '').trim() || l.add === true))
@@ -4389,7 +4390,7 @@
     (item.urls || []).forEach(u => out.push(`link ${u.url}${u.linkTypeId ? ` (${linkTypeName(u.linkTypeId)})` : ''}`));
     if ((item.rename || '').trim()) out.push(`name "${item.rename}"`);
     if ((item.disambiguation || '').trim()) out.push(`disambiguation "${item.disambiguation}"`);
-    if (item.barcode) out.push(`barcode ${item.barcode}`);
+    if (item.barcode) out.push(item.barcode === 'none' ? 'no barcode' : `barcode ${item.barcode}`);
     if ((item.labels || []).length) out.push(`${item.labels.length} label(s)/catalog number(s)`);
     if (item.event) out.push('release event');
     if ((item.tracks || []).length) out.push(`${item.tracks.length} track(s)`);
@@ -6450,6 +6451,7 @@
   async function setReleaseBarcode(iframe, value) {
     const digits = v => String(v || '').replace(/\D/g, '');
     const bc = digits(value);
+    if (value === 'none') return setReleaseNoBarcode(iframe);
     const ready = await waitFor(() => {
       const d = frameDoc(iframe); if (!d || !d.getElementById('barcode')) return null;
       const api = releaseEditorApi(frameWin(iframe));
@@ -6496,6 +6498,49 @@
       return { ok: true, before, after: bc, staged };
     }
     return { ok: true, before, after: bc, staged: null };
+  }
+  // #1225: "This release does not have a barcode", ticked for a release that has no barcode. One that
+  // has a barcode keeps it ({ ok: false, other }); one already marked as having none is unchanged.
+  // The editor ticks the box back off over an early click, so it is clicked until it holds.
+  async function setReleaseNoBarcode(iframe) {
+    const digits = v => String(v || '').replace(/\D/g, '');
+    const ready = await waitFor(() => {
+      const d = frameDoc(iframe); if (!d || !d.getElementById('no-barcode')) return null;
+      const api = releaseEditorApi(frameWin(iframe));
+      if (api) { try { return api.rootField.release() ? true : null; } catch (e) { return null; } }
+      return d.querySelector('#enter-edit') ? true : null;
+    }, 20000);
+    const doc = frameDoc(iframe), win = frameWin(iframe);
+    if (!ready || !doc) return { ok: false, why: 'the release editor never finished loading its barcode field' };
+    await wait(300);
+    const read = () => ({ input: doc.getElementById('barcode'), none: doc.getElementById('no-barcode') });
+    const first = read(), before = digits(first.input && first.input.value);
+    if (before) return { ok: false, other: before, why: `the release has barcode ${before} — "no barcode" left out` };
+    if (first.none.checked) return { ok: true, unchanged: true, before: 'none' };
+    const t0 = Date.now();
+    let since = 0;
+    try {
+      while (Date.now() - t0 < 15000) {
+        const { input, none } = read(), cur = digits(input && input.value);
+        if (cur) return { ok: false, other: cur, why: `the release has barcode ${cur} by now — "no barcode" left out` };
+        if (none.checked) {
+          if (!since) since = Date.now();
+          else if (Date.now() - since >= 1200) break;
+        } else { since = 0; none.click(); }
+        await wait(150);
+      }
+    } catch (e) { return { ok: false, why: `could not tick "no barcode" — ${e.message || e}` }; }
+    if (!since) return { ok: false, why: 'the "no barcode" box kept unticking' };
+    const api = releaseEditorApi(win);
+    if (api) {
+      let ko = null, staged = null;
+      try { ko = api.rootField.release().barcode.value(); } catch (e) {}
+      try { staged = api.allEdits().length; } catch (e) {}
+      if (ko != null && ko !== '') return { ok: false, why: `the release editor's own barcode still reads ${JSON.stringify(ko)}` };
+      if (staged === 0) return { ok: false, why: 'MusicBrainz staged no edit for "no barcode"' };
+      return { ok: true, before: '', after: 'none', staged };
+    }
+    return { ok: true, before: '', after: 'none', staged: null };
   }
   // #727: catalog numbers, each into the release label row of its label (by MBID) in the KO model, where
   // the editor keeps it (release().labels()[i].catalogNumber). Only an empty one is filled: a row that has
@@ -7125,6 +7170,7 @@
       const r = await setReleaseBarcode(iframe, item.barcode);
       releaseBarcodeSet = !!r.ok && !r.unchanged;
       if (r.ok && r.unchanged) dbg(tag, `barcode already reads ${r.before} — nothing to change`);
+      else if (r.ok && r.after === 'none') log('info', `${tag} "This release does not have a barcode" ticked in the release editor${r.staged != null ? ` (MB staged ${r.staged} edit(s))` : ''}`);
       else if (r.ok) log('info', `${tag} barcode typed into the release editor: ${r.before || '(none)'} → ${r.after}${r.staged != null ? ` (MB staged ${r.staged} edit(s))` : ''}`);
       else log('warn', `${tag} BARCODE NOT SET — ${r.why}`);
       if (!r.ok) results.push({ url: '(barcode)', ok: false, error: r.why });
@@ -9058,6 +9104,9 @@
       '.falcon-lt span{font-size:9.5px;padding:0 7px;border-radius:9px;background:var(--mbu-ok-bg);color:var(--mbu-ok);white-space:nowrap}',
       '.falcon-more{border:none;background:none!important;color:var(--mbu-accent-text);cursor:pointer;font-size:10.5px;padding:0;align-self:flex-start}',
       '.falcon-video-lbl{display:inline-flex;align-items:center;gap:6px;color:var(--mbu-text-dim);cursor:pointer}',
+      // #1225: the barcode field and its none box
+      '.falcon-bc{display:flex;align-items:center;gap:8px;min-width:0}.falcon-bc>input[type=text]{flex:1}',
+      '.falcon-nobc-lbl{display:inline-flex;align-items:center;gap:4px;color:var(--mbu-text-dim);cursor:pointer;white-space:nowrap;font-size:11px}',
       '.falcon-grid{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}',
       '.falcon-grid th{position:sticky;top:0;z-index:1;background:var(--mbu-bg);text-align:left;font-weight:500;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mbu-text-weak);padding:6px 4px;border-bottom:1px solid var(--mbu-border);white-space:nowrap}',
       '.falcon-grid td{overflow:hidden;padding:2px 4px;border-bottom:1px solid var(--mbu-border-soft);vertical-align:middle}',
@@ -9779,7 +9828,10 @@ Ctrl+V: paste its JSON, anywhere in this window" style="padding:2px 8px;cursor:p
       }
       // #713: a release's barcode, digits only
       const bcInp = e.target.closest('.falcon-barcode-input');
-      if (bcInp) { const it = queue.find(i => i.id === bcInp.dataset.id); if (it) { it.barcode = barcodeOf(bcInp.value); bcInp.value = it.barcode; } return; }
+      if (bcInp) { const it = queue.find(i => i.id === bcInp.dataset.id); if (it) { it.barcode = barcodeOf(bcInp.value); if (it.barcode === 'none') renderQueue(); else bcInp.value = it.barcode; } return; }
+      // #1225: "no barcode"; unticked, the field is empty again
+      const nbInp = e.target.closest('.falcon-nobc-input');
+      if (nbInp) { const it = queue.find(i => i.id === nbInp.dataset.id); if (it) { it.barcode = nbInp.checked ? 'none' : ''; renderQueue(); } return; }
       // #783: a release event, track changes, a recording's length; what doesn't read as one is put back as it was
       const fldInp = e.target.closest('.falcon-event-input, .falcon-tracks-input, .falcon-length-input');
       if (fldInp) {
@@ -10162,7 +10214,8 @@ Ctrl+V: paste its JSON, anywhere in this window" style="padding:2px 8px;cursor:p
           data-tip="A new name for this entity\nLeave it as it is to keep the current one"
           placeholder="${esc(it.name || 'new name')}" value="${esc(it.rename || it.name || '')}" ${dis} />`;
     if (col === 'disambig') return `<input type="text" class="falcon-disambiguation-input" data-id="${it.id}" data-col="disambig" placeholder="${short ? 'disambiguation' : 'disambiguation comment'}" value="${esc(it.disambiguation || '')}" ${dis} />`;
-    if (col === 'barcode') return `<input type="text" class="falcon-barcode-input" data-id="${it.id}" data-col="barcode" inputmode="numeric" placeholder="barcode, for a release that has none" data-tip="A barcode, for a release that has none\nA release with a barcode keeps its own." value="${esc(it.barcode || '')}" ${dis} />`;
+    if (col === 'barcode') { const none = it.barcode === 'none';   // #1225: or none, MusicBrainz's "no barcode" box
+      return `<span class="falcon-bc"><input type="text" class="falcon-barcode-input" data-id="${it.id}" data-col="barcode" inputmode="numeric" placeholder="${none ? 'no barcode' : 'barcode, for a release that has none'}" data-tip="A barcode, for a release that has none\nA release with a barcode keeps its own." value="${none ? '' : esc(it.barcode || '')}" ${none ? 'disabled' : dis} /><label class="falcon-nobc-lbl" data-tip="This release does not have a barcode\nTicks MusicBrainz's box, for a release that has no barcode yet. A release with a barcode keeps it."><input type="checkbox" class="falcon-nobc-input" data-id="${it.id}" ${none ? 'checked' : ''} ${dis} /> none</label></span>`; }
     // #783: a release event, for a release that has none; track titles and lengths; a recording's own length
     if (col === 'event') return `<input type="text" class="falcon-event-input" data-id="${it.id}" data-col="event" placeholder="${short ? 'date country' : 'date and country, for a release that has none: 2014-02-20 XW'}" data-tip="A release event, for a release that has none\nThe date (\`YYYY\`, \`YYYY-MM\` or \`YYYY-MM-DD\`), then the country's code (\`XW\` for [Worldwide]). A release with an event keeps its own." value="${esc(it.event ? eventText(it.event) : '')}" spellcheck="false" ${dis} />`;
     if (col === 'tracks') return `<input type="text" class="falcon-tracks-input" data-id="${it.id}" data-col="tracks" placeholder="${short ? 'medium.track "title" length' : 'track titles and lengths: 1.2 "New title" 5:02; 1.3 6:58'}" data-tip="Track titles and lengths\nEach as \`medium.track\`, a quoted title, then a length, separated by \`;\`, as in \`1.2 &quot;New title&quot; 5:02\`\n\`+rec\` after the title: the recording gets that title too\nA track that changed since these were set keeps what it has." value="${esc(tracksText(it.tracks))}" spellcheck="false" ${dis} />`;

@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-19 18:39 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-20 11:17 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1307,7 +1307,7 @@ The last 10 runs' logs are kept in this browser, so a run whose tab crashed can 
 - **Aliases**: one row per alias, with its name, its language and **✕**; the **+** by the *Aliases* label adds one, or use [JSON](../falcon/examples/aliases.json) for many. A new alias takes the language last typed; `name@locale` typed in the name box sets the language too. Enter on a filled alias opens the next one, on an empty one moves on to the next row's aliases; Esc drops a new, still empty row.
 - **Tags**: comma-separated, voted for as you: a release's recordings each get their own from the release page. A tag is a vote, not an edit, so it takes no edit note; one you already voted for is left as it is.
 - **Video** is only ever set, never cleared.
-- **Barcode** fills a release that has none and unticks *This release does not have a barcode*. A different barcode is kept, and the row says so.
+- **Barcode** fills a release that has none and unticks *This release does not have a barcode*. A different barcode is kept, and the row says so. Its **none** box (or `none` typed) ticks that box instead, for a release that has no barcode yet.
 - **Event** gives a release that has no release event one: the date (`2014`, `2014-02` or `2014-02-20`), then the country's code, `2014-02-20 XW`. Only `XW` ([Worldwide]) is known so far; another code leaves the country empty. An existing event is kept, and the row says so.
 - **Tracks** changes a release's track titles and lengths, each as medium.track, a quoted title, a length, separated by `;`: `1.2 "New title" 5:02; 1.3 6:58`. `+rec` after the title gives the recording that title too. A track that has changed since, or a length on a medium with a disc ID, is kept, and the row says so. In the grid, barcode, event and tracks are in the row's opened part.
 - **Length** sets a recording's own length (`m:ss`). MusicBrainz takes it only for a recording without tracks; any other's comes from its tracks, and the row says so.
@@ -1367,7 +1367,7 @@ What **Import** reads (or Ctrl+V in Falcon's window, for JSON on the clipboard),
 | `video`                         | recordings; only `true` does anything                                                                                                                                       |
 | `length`                        | recordings: the length in ms, for a recording without tracks                                                                                                                |
 | `cover[]`                       | releases: `{ url, type, comment, candidates }`, type defaulting to Front                                                                                                    |
-| `barcode`                       | releases: a barcode for a release that has none                                                                                                                             |
+| `barcode`                       | releases: a barcode for a release that has none, or `none` to mark it as having no barcode                                                                                  |
 | `labels[]`                      | releases: `{ mbid, name, catno, add }`: an empty catalog number to fill, or a label to add                                                                                  |
 | `event`                         | releases: `{ date: { year, month, day }, country }` for a release without an event                                                                                          |
 | `tracks[]`                      | releases: track titles and lengths, `{ medium, position, title, recording, ms, was }` ([below](#track-changes))                                                             |
