@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-20 11:31 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-20 11:36 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1241,7 +1241,7 @@ On a release or release group page, **+ Add from** fills the queue with its enti
 
 <img src="../falcon/screenshots/add-from-release.png" width="520">
 
-Ticking the *Video* camera on a selected recording ticks it on every selected recording.
+Ticking the *Video* camera on a selected recording ticks it on every selected recording, and a selected release's Barcode **none** box does the same for every selected release.
 
 #### From a series
 

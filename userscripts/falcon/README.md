@@ -45,7 +45,7 @@ On a release or release group page, **+ Add from** fills the queue with its enti
 
 <img src="./screenshots/add-from-release.png" width="520">
 
-Ticking the *Video* camera on a selected recording ticks it on every selected recording.
+Ticking the *Video* camera on a selected recording ticks it on every selected recording, and a selected release's Barcode **none** box does the same for every selected release.
 
 ### From a series
 
