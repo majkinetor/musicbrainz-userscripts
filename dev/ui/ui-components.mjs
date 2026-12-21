@@ -267,9 +267,14 @@ const CSS = [
     'font-size:15px;line-height:1;cursor:pointer;color:var(--mbu-text-dim);background:none;border:none;border-radius:var(--mbu-radius)}',
     '.mbu-ov-x:hover{background:var(--mbu-bg-hover);color:var(--mbu-text)}',
     '.mbu-ov-body{flex:1 1 auto;overflow:auto;scrollbar-gutter:stable;padding:14px 16px}',
-    // one scrollbar look in every window: thin, a soft thumb on no track (Falcon's queue had it first);
-    // :where keeps it at zero specificity, so a window's own scrollbar rule still wins
-    ':where(' + ROOTS.join(',') + '),' + scoped('*') + '{scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}',
+    // one scrollbar look in every window: thin, a soft thumb on no track (Falcon's queue had it first).
+    // NOT scoped('*'): a `:where(<list>) :where(*)` keys on every element of the page and walks each one's
+    // ancestors against the whole list, which the browser can't shortcut; on a 2,400-row page one restyle
+    // took 4.4 s instead of 0.24 s (#1229). One plain `<root> *` per container is rejected at once outside
+    // our windows. Those selectors carry weight (`#tc-bar *` is an id), so the layer is what makes the rule
+    // a default: any unlayered rule, a window's own scrollbar rule included, wins whatever its specificity.
+    '@layer mbu-scroll{' + ROOTS.join(',') + ',' + ROOTS.map((r) => r + ' *').join(',')
+        + '{scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}}',
 
 
     // Placeholders — muted AND italic, so a hint can never be mistaken for typed
@@ -412,10 +417,39 @@ const CSS = [
     '.mbu-step:not(#mbu-0):not(#mbu-1):has(>input:disabled)>button{cursor:default;color:var(--mbu-text-weak)}',
 ].join('');
 
+// The id of the page's one copy of this sheet: named after its content, so two scripts carrying the
+// same build share one <style>, and a script on an older build adds its own rather than lose rules.
+let cssHash = 5381;
+for (let i = 0; i < CSS.length; i++) cssHash = ((cssHash * 33) ^ CSS.charCodeAt(i)) >>> 0;
+const CSS_ID = 'mbu-ui-css-' + cssHash.toString(36);
+
 // ── JS ──────────────────────────────────────────────────────────────────────
 // Emitted verbatim. Keep it dependency-free and defensive: these run inside ten
 // different scripts on pages none of them control.
 const JS = `
+// The shared sheet (MBU_UI_CSS), added to the page once however many scripts and windows want it (#1229).
+// Every script used to paste it into each of its own <style>s: six copies on one page, each one more set
+// of rules to match on every restyle. Returns '' so it drops in where MBU_UI_CSS was concatenated:
+// \`s.textContent = MBU_TOKENS + mbuUiCss() + MY_CSS\`. Call it before adding your own <style>, so your
+// rules come after the shared ones and win a tie, as they did in one sheet.
+// A script that starts with the document adds it before MusicBrainz's own stylesheets have loaded,
+// and the first script to ask now places it for all of them. Some shared rules tie with MusicBrainz's
+// (\`input\` against our scoped \`input\`), and a tie goes to the later sheet, so once the page is parsed
+// the sheet moves to just after the page's last stylesheet when it sits ahead of one.
+function mbuUiCss() {
+    if (!document.getElementById('${CSS_ID}')) {
+        var s = document.createElement('style');
+        s.id = '${CSS_ID}';
+        s.textContent = MBU_UI_CSS;
+        (document.head || document.documentElement).appendChild(s);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () {
+            var links = document.querySelectorAll('link[rel~="stylesheet"]'), last = links[links.length - 1];
+            if (last && s.isConnected && (s.compareDocumentPosition(last) & 4)) last.after(s);   // 4: last follows s
+        }, { once: true });
+    }
+    return '';
+}
+
 // Help link markup. Every script's help link is this, pointing at its own README.
 // \`name\` is the userscript folder, e.g. mbuHelpHref('art_station').
 function mbuHelpHref(name) {

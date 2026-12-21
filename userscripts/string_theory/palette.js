@@ -322,7 +322,7 @@ function stBarcodeAsk() {
   if (!document.getElementById('st-bc-css')) {
     var css = document.createElement('style');
     css.id = 'st-bc-css';
-    css.textContent = T.MBU_TOKENS + U.MBU_UI_CSS + ST_BC_CSS;
+    css.textContent = T.MBU_TOKENS + U.mbuUiCss() + ST_BC_CSS;
     (document.head || document.documentElement).appendChild(css);
   }
   var ov = document.createElement('div');
@@ -485,7 +485,7 @@ function stPalette() {
   if (!document.getElementById('st-pal-css')) {
     var css = document.createElement('style');
     css.id = 'st-pal-css';
-    css.textContent = T.MBU_TOKENS + U.MBU_UI_CSS + ST_PAL_CSS;
+    css.textContent = T.MBU_TOKENS + U.mbuUiCss() + ST_PAL_CSS;
     (document.head || html).appendChild(css);
   }
   var cmds = stPalCommands(), byId = {};
@@ -888,7 +888,7 @@ function stThemeChooser() {
   if (!document.getElementById('st-tc-css')) {
     var css = document.createElement('style');
     css.id = 'st-tc-css';
-    css.textContent = T.MBU_TOKENS + U.MBU_UI_CSS + ST_TC_CSS;
+    css.textContent = T.MBU_TOKENS + U.mbuUiCss() + ST_TC_CSS;
     (document.head || html).appendChild(css);
   }
   var th = __stTheme.read(), cur = __stTheme.variant(), all = [], only = was && /^(light|dark)$/.test(was.only) ? was.only : 'all', i = 0;

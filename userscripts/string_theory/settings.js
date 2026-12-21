@@ -335,7 +335,7 @@ function stSettings(tab) {
   if (!document.getElementById('st-cfg-css')) {
     var css = document.createElement('style');
     css.id = 'st-cfg-css';
-    css.textContent = T.MBU_TOKENS + U.MBU_UI_CSS + ST_CSS;
+    css.textContent = T.MBU_TOKENS + U.mbuUiCss() + ST_CSS;
     (document.head || html).appendChild(css);
   }
   var h = U.mbuCfgHeader({ icon: '<img src="' + ST_ICON + '" alt="">', name: 'String Theory', version: ST_VERSION, script: 'string_theory' });

@@ -261,7 +261,7 @@ function stNewsOpen() {
   var U = stUI(), T = stTokens();
   if (!document.getElementById('st-news-css')) {
     var css = document.createElement('style'); css.id = 'st-news-css';
-    css.textContent = T.MBU_TOKENS + U.MBU_UI_CSS + ST_NEWS_CSS;
+    css.textContent = T.MBU_TOKENS + U.mbuUiCss() + ST_NEWS_CSS;
     (document.head || document.documentElement).appendChild(css);
   }
   var v = stNewsRead(), items = v.items, at = 0, focusBack = document.activeElement;

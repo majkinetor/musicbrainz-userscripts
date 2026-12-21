@@ -26,7 +26,7 @@ other call site — then prepend `MBU_TOKENS` to the script's stylesheet:
 // <ST-TOKENS>
 // </ST-TOKENS>
 …
-style.textContent = MBU_TOKENS + MBU_UI_CSS + '…the script's own rules…';
+style.textContent = MBU_TOKENS + mbuUiCss() + '…the script's own rules…';   // mbuUiCss(): ../ui/README.md
 ```
 
 `verify-tokens.mjs` checks all of that, including that a bundled script

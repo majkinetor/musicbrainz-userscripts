@@ -25,6 +25,18 @@ node dev/ui/verify-contrast-live.mjs --userstyle
 
 The live checks run against `test.musicbrainz.org` and abort every POST.
 
+## The shared stylesheet
+
+`MBU_UI_CSS` is the components' stylesheet. A script never pastes it into its own `<style>`: it calls `mbuUiCss()`, which adds the sheet to the page once, however many scripts and windows ask, and returns `''`, so it sits where the sheet used to be concatenated:
+
+```js
+style.textContent = MBU_TOKENS + mbuUiCss() + '…the script\'s own rules…';
+```
+
+Call it before adding the script's own `<style>`, so the script's rules come later and win a tie. The sheet's id is named after its content (`mbu-ui-css-<hash>`): scripts on the same build share one copy, and one on an older build adds its own. A script that starts with the document adds it before MusicBrainz's stylesheets have loaded, so once the page is parsed the sheet moves to just after the page's last stylesheet: some shared rules tie with MusicBrainz's (`input`), and the later sheet wins a tie.
+
+Six copies, one per script, and a scrollbar rule that matched every element of the page made one restyle of a 2,400-row page take 4.4 s instead of 0.24 s (#1229). Keep rules out of the sheet that key on every element: a `:where(<roots>) :where(*)` makes the browser check every element's ancestors against the whole root list. The thin scrollbar is one plain `<root> *` per container instead, inside `@layer mbu-scroll`, so any unlayered rule still wins.
+
 ## The log window and the toast
 
 Every script's activity log is `mbuLog()`: the last 20,000 lines of the session (about 4 MB), in a floating window you drag by its title bar and resize from its corner, with **Clear** (empties it, counts and all), **⛶** full screen (or double-click the title bar) and **⧉ Copy** (the whole log as Markdown, ready for a GitHub issue). Older lines past the limit are dropped, and the Markdown says how many.

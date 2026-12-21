@@ -1009,7 +1009,7 @@ function stGateReopen() {
 function stGateCss() {
   if (document.getElementById('st-gate-css')) return;
   var css = document.createElement('style'); css.id = 'st-gate-css';
-  css.textContent = stTokens().MBU_TOKENS + stUI().MBU_UI_CSS + ST_GATE_CSS;
+  css.textContent = stTokens().MBU_TOKENS + stUI().mbuUiCss() + ST_GATE_CSS;
   (document.head || document.documentElement).appendChild(css);
 }
 // the HUD: the lanes in a small strip at the bottom right, on screen without the window
