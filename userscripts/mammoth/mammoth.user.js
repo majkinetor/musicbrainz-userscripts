@@ -4354,7 +4354,8 @@
       };
       const bump = () => { if (revealed) return; clearTimeout(quietT); quietT = setTimeout(reveal, 300); };
       settleCap = setTimeout(reveal, 1500);
-      let st = 0; mo = new MutationObserver(() => { syncDialog(); clearTimeout(st); st = setTimeout(scan, 150); bump(); }); mo.observe(document.documentElement, { childList: true, subtree: true });
+      // #1231: no syncDialog() here: the page observer already runs it, throttled to 60 ms
+      let st = 0; mo = new MutationObserver(() => { clearTimeout(st); st = setTimeout(scan, 150); bump(); }); mo.observe(document.documentElement, { childList: true, subtree: true });
       bump();
       scan();
     }
