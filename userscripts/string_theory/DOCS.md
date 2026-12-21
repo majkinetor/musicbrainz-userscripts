@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-20 12:40 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-21 15:39 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -405,6 +405,8 @@ Apollo lists a button another userscript adds to the page like one of its own, o
 <img width="1200" src="../apollo_editor/screenshots/duplicates.png" />
 
 On the Add release *Duplicates* tab, a **Similarity** score for each existing release, from the titles, the artist and the track count. Click a score for a track-by-track comparison. Once artists are matched, the *Seeded* artists there are links, and the unmatched ones are underlined in amber.
+
+Right-click a *Seeded* title or artist to take the existing release's one, with its linked artists. The gestures are the [Recordings](#recordings) tab's: Ctrl for both fields of the row, Alt for that field in every row, Ctrl+Alt for both in every row, a right-drag for every cell it passes over.
 
 ### Annotation editor
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.17.182424
+// @version      2026.12.21.153937
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -14395,6 +14395,113 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
     const media = await dupTracklist(gid);
     if (!dr.isConnected) return;   // collapsed again before the fetch returned
     td.querySelector('.tc-dd-wrap').innerHTML = media ? buildDupDetail(media, enteredTracklist()) : '<div class="tc-dd-wrap">could not load the existing release tracklist</div>';
+    if (media) { td._tcDup = { media, tr, gid, cell }; wireDupCopy(td); }
+  }
+  /* #1228 — right-click a SEEDED title or artist in the comparison to take the existing
+     release's (left) value, the Recordings tab's gestures: plain = that cell, Ctrl = both
+     fields of the row, Alt = that field in every row, Ctrl+Alt = both in every row, a
+     right-drag = every seeded cell it passes over. Rows pair by position, as the comparison
+     does; the existing release is never changed. A credit's linked artists stay linked. */
+  const DUP_COPY_TIP = (f, v) => `Right-click: take the existing release's ${f}, “${v}”\nCtrl+right-click: the row\nAlt+right-click: the column\nCtrl+Alt+right-click: every row`;
+  // the seeded credit already the existing one: same names, joins and (where both have one) artists
+  function dupSameCredit(ac, names) {
+    ac = ac || []; names = names || [];
+    return ac.length === names.length && ac.every((n, k) => {
+      const m = names[k], g = n.artist && n.artist.id;
+      return (n.name || (n.artist && n.artist.name) || '') === m.name && (n.joinphrase || '') === m.join && (!g || g === m.gid);
+    });
+  }
+  function dupSeededAt(gi) {   // the comparison's flat position → the seeded track
+    let k = gi;
+    const meds = mediums();
+    for (let mi = 0; mi < meds.length; mi++) { const n = (u(meds[mi].tracks) || []).length; if (k < n) return { mi, ti: k }; k -= n; }
+    return null;
+  }
+  async function dupCopyCells(td, cells) {   // cells: [{ gi, field }]
+    const st = td._tcDup; if (!st) return;
+    const left = []; st.media.forEach(m => (m.tracks || []).forEach(t => left.push(t)));
+    let n = 0;
+    for (const { gi, field } of cells) {
+      const L = left[gi], at = dupSeededAt(gi), t = at && koTrack(at.mi, at.ti);
+      if (!L || !t) { Log.cat('Duplicates').debug(`copy: position ${gi + 1} has no ${L ? 'seeded' : 'existing'} track — skipped`); continue; }
+      if (field === 'title') {
+        if (!L.title || u(t.name) === L.title) continue;
+        _selfEdit = true; try { t.name(L.title); n++; } catch (x) { Log.cat('Duplicates').warn(`copy: track ${at.mi}.${at.ti} title setter threw: ${x && x.message}`); } finally { _selfEdit = false; }
+        continue;
+      }
+      const ac = L.artistAc || [];
+      if (!ac.length) continue;
+      const seeded = liveNames(t).map(x => { const a = u(x.artist) || null; return { name: u(x.name) || (a && u(a.name)) || '', join: u(x.joinPhrase) || '', gid: (a && u(a.gid)) || null }; });
+      if (dupSameCredit(ac, seeded)) continue;
+      const names = [];
+      for (const c of ac) {
+        const gid = c.artist && c.artist.id, text = c.name || (c.artist && c.artist.name) || '';
+        const full = gid ? await fetchEntity(gid) : null;   // the full entity keeps the link (#348)
+        if (gid && !full) Log.cat('Duplicates').warn(`copy: could not load artist ${gid} — "${text}" copied unlinked`);
+        names.push({ artist: full || { name: text }, name: text, joinPhrase: c.joinphrase || '' });
+      }
+      _selfEdit = true; try { t.artistCredit({ names }); n++; } catch (x) { Log.cat('Duplicates').warn(`copy: track ${at.mi}.${at.ti} artist setter threw: ${x && x.message}`); } finally { _selfEdit = false; }
+    }
+    Log.cat('Duplicates').info(`copied ${n} of ${cells.length} cell(s) from the existing release ${st.gid}`);
+    if (n) { _tlRefreshed = false; scheduleSync(); }
+    // redraw the comparison and its score from the seeded tracklist as it is now
+    const wrap = td.querySelector('.tc-dd-wrap'); if (wrap && td.isConnected) wrap.innerHTML = buildDupDetail(st.media, enteredTracklist());
+    if (st.cell && st.cell.isConnected) {
+      const candTracks = st.media.reduce((k, m) => k + ((m.tracks || []).length || 0), 0);
+      paintDupCell(st.cell, st.tr, st.gid, dupTrackScore(st.media, enteredTracklist()), candTracks);
+      st.cell.classList.add('tc-dd-open');
+    }
+  }
+  function dupCopyCell(el) {
+    const cell = el && el.closest && el.closest('td.tc-dd-st, td.tc-dd-sa'), row = cell && cell.closest('tr.tc-dd-row[data-gi]');
+    return row ? { td: cell, gi: +row.dataset.gi, field: cell.classList.contains('tc-dd-st') ? 'title' : 'artist' } : null;
+  }
+  function wireDupCopy(td) {
+    if (td._tcDupWired) return; td._tcDupWired = true;
+    let swallow = false;
+    td.addEventListener('contextmenu', e => {
+      if (swallow) { e.preventDefault(); swallow = false; return; }
+      const c = dupCopyCell(e.target); if (!c) return;
+      if (e.shiftKey) return;   // Shift+right-click: the browser's own menu
+      e.preventDefault();
+      const rows = [...td.querySelectorAll('tr.tc-dd-row[data-gi]')].map(r => +r.dataset.gi);
+      const fields = e.ctrlKey ? ['title', 'artist'] : [c.field];
+      const gis = e.altKey ? rows : [c.gi];
+      const cells = []; gis.forEach(gi => fields.forEach(field => cells.push({ gi, field })));
+      dupCopyCells(td, cells);
+    });
+    // a right-button drag copies every seeded cell it passes over, once released
+    td.addEventListener('mousedown', e => {
+      if (e.button !== 2 || e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+      const start = dupCopyCell(e.target); if (!start) return;
+      const touched = new Map(), key = c => c.gi + '.' + c.field;
+      let moved = false, menuSeen = false;
+      const sawMenu = ev => { if (ev.isTrusted) menuSeen = true; };
+      window.addEventListener('contextmenu', sawMenu, true);
+      const touch = c => { touched.set(key(c), { gi: c.gi, field: c.field }); c.td.classList.add('tc-dd-drag'); };
+      const move = ev => {
+        if (!(ev.buttons & 2)) return end();
+        const c = dupCopyCell(document.elementFromPoint(ev.clientX, ev.clientY));
+        if (!c || !td.contains(c.td) || (!moved && key(c) === key(start))) return;
+        if (!moved) { moved = true; touch(start); }
+        touch(c);
+      };
+      const end = () => {
+        window.removeEventListener('mousemove', move, true); window.removeEventListener('mouseup', end, true);
+        setTimeout(() => window.removeEventListener('contextmenu', sawMenu, true), 0);
+        if (!moved) return;   // one cell: the contextmenu does it
+        if (!menuSeen) {   // Windows sends the menu after the release, wherever the pointer is: swallow it
+          swallow = true;
+          const sw = ev => { ev.preventDefault(); ev.stopPropagation(); swallow = false; window.removeEventListener('contextmenu', sw, true); };
+          window.addEventListener('contextmenu', sw, true);
+          setTimeout(() => { swallow = false; window.removeEventListener('contextmenu', sw, true); }, 400);
+        }
+        td.querySelectorAll('.tc-dd-drag').forEach(x => x.classList.remove('tc-dd-drag'));
+        Log.cat('Duplicates').info(`right-drag over ${touched.size} seeded cell(s)`);
+        dupCopyCells(td, [...touched.values()]);
+      };
+      window.addEventListener('mousemove', move, true); window.addEventListener('mouseup', end, true);
+    });
   }
   function enteredTracklist() {
     const out = [];
@@ -14546,9 +14653,12 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         const sh = (has && t.len && s.len) ? dupLenShade(t.len - s.len) : null;
         const lenSt = sh ? ` style="background:${sh.bg};color:${sh.fg}"` : '';
         // title-then-artist column order, to match the rest of the UI (#187)
-        rows += `<tr class="tc-dd-row"><td class="tc-dd-pos">${esc(String(t.pos || gi))}</td>`
+        // #1228: a seeded cell takes the existing release's value on a right-click (as on Recordings)
+        const tTip = has && !literalEq(t.title || '', s.title || '') ? ` data-tip="${esc(DUP_COPY_TIP('title', t.title || ''))}"` : '';
+        const aTip = has && !dupSameCredit(t.artistAc, s.names) ? ` data-tip="${esc(DUP_COPY_TIP('artist', t.artist || ''))}"` : '';
+        rows += `<tr class="tc-dd-row"${has ? ` data-gi="${gi - 1}"` : ''}><td class="tc-dd-pos">${esc(String(t.pos || gi))}</td>`
           + `<td>${titleEx}</td><td>${artEx}</td><td class="tc-dd-len"${lenSt}>${dupFmtLen(t.len)}</td>`
-          + `<td>${titleSe}</td><td>${artSe}</td><td class="tc-dd-len"${lenSt}>${has ? dupFmtLen(s.len) : ''}</td></tr>`;
+          + `<td${has ? ' class="tc-dd-st"' + tTip : ''}>${titleSe}</td><td${has ? ' class="tc-dd-sa"' + aTip : ''}>${artSe}</td><td class="tc-dd-len"${lenSt}>${has ? dupFmtLen(s.len) : ''}</td></tr>`;
       });
     });
     return `<table class="tc-dd-tbl"><thead><tr><th>Pos</th><th>Release title</th><th>Release artist</th><th>Len</th><th>Seeded title</th><th>Seeded artist</th><th>Len</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -14563,6 +14673,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
       .tc-dd-tbl th { text-align: left; font-weight: 600; color: var(--mbu-ok); border-bottom: 1px solid var(--mbu-border); padding: 3px 10px; }
       .tc-dd-tbl td { padding: 2px 10px; vertical-align: top; }
       .tc-dd-unres { color: var(--mbu-warn); text-decoration: underline dotted; text-underline-offset: 3px; }
+      .tc-dd-tbl td.tc-dd-drag { box-shadow: inset 0 0 0 2px var(--mbu-accent); }
       .tc-dd-tbl .tc-dd-medhdr td { font-weight: 700; background: var(--mbu-ok-bg); color: var(--mbu-ok); }
       .tc-dd-tbl .tc-dd-pos { color: var(--mbu-text-weak); text-align: right; width: 34px; }
       .tc-dd-tbl .tc-dd-len { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 48px; }
