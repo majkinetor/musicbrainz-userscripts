@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.21.162020
+// @version      2026.12.22
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -14059,7 +14059,8 @@ const cxAge = () => { const d = +S.collEvery; return d > 0 ? d * 864e5 : Infinit
 const CX_ENT = ['release-group', 'release', 'recording', 'artist', 'label', 'work', 'area', 'instrument', 'place', 'series', 'event'];
 const CX_HREF = new RegExp('^/(' + CX_ENT.join('|') + ')/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/?$', 'i');
 // the player has its own collect buttons, with the count, so its covers and titles carry no marker
-const CX_SKIP = '#eh-ply,#eh-ply-menu,.eh-collections,#pop-collections,.eh-cmw,[role=tooltip],[role=dialog],.mbu-ov,.mbu-tip,#eh-cfg';
+// #1230: EH's own controls, then other scripts' UI (a [data-mbu-foreign] copy such as SAED's tables, Platform Check's panel and HUD, the suite's toasts)
+const CX_SKIP = '#eh-ply,#eh-ply-menu,.eh-collections,#pop-collections,.eh-cmw,[role=tooltip],[role=dialog],.mbu-ov,.mbu-tip,#eh-cfg,[data-mbu-foreign],[id^="mb-pc-"],[id^="pc-"],.mbu-toast';
 let CX = null, cxMap = null, cxBusy = false, cxObs = null, cxT = 0, clMine = false, cxIts = [];
 // the build's progress: items read of the items to read
 let cxProg = { done: 0, total: 0 };
@@ -14257,6 +14258,7 @@ function cxScan() {
     try {
         for (const w of document.querySelectorAll('.eh-cmw')) {
             if (w.classList.contains('hd')) continue;
+            if (w.parentElement && w.parentElement.closest(CX_SKIP)) { w.remove(); continue; }   // #1230: a marker left inside a skipped region
             if (w.classList.contains('cv') ? !w.parentElement.closest('a[href]') : !(w.previousElementSibling && w.previousElementSibling.tagName === 'A')) w.remove();
         }
         const put = (w, h, make) => { if (!h) { if (w) w.remove(); return; } if (w && cxHtml.get(w) === h) return; if (!w) w = make(); w.innerHTML = h; cxHtml.set(w, h); };
@@ -14402,6 +14404,7 @@ function cxStart() {
     cxObs = new MutationObserver(rs => {
         if (cxT || !S.collMarks) return;
         for (const r of rs) {
+            if (r.target.nodeType === 1 && r.target.closest(CX_SKIP)) continue;   // #1230: a skipped region re-rendering is not a reason to rescan
             for (const n of r.addedNodes) if (n.nodeType === 1 && !n.matches('.eh-cmw') && (n.tagName === 'A' || n.tagName === 'IMG' || n.querySelector('a[href]'))) return cxSoon();
             for (const n of r.removedNodes) if (n.nodeType === 1 && (n.matches('.eh-cmw') || n.querySelector('.eh-cmw'))) return cxSoon();
         }
