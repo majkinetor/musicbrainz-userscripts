@@ -3773,7 +3773,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
                   html = await this.openPage(u.href);
               }
               const out = [], seen = new Set();
-              const gallery = (html.match(/id="cover_gallery"[\s\S]*?(?=<div id="(?!cover|thumb)|$)/) || [''])[0];
+              const gallery = (html.match(/id="cover_gallery"[\s\S]*?(?=<\/table>|<div id="(?!cover)|$)/) || [''])[0];
               for (const m of gallery.matchAll(/<a[^>]*id="thumb_\d+"[^>]*href="([^"]+)"[^>]*>[\s\S]*?class="label"[^>]*>([^<]*)</g)) {
                   const url = ImageMaximizer.decode(m[1]);
                   if (seen.has(url)) continue; seen.add(url);
