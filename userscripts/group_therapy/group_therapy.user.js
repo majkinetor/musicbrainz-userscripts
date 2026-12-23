@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Group Therapy
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.21.162020
+// @version      2026.12.23.075151
 // @description  MusicBrainz relationship helpers: batch-delete rel groups from a right-click menu, page-wide hover highlight with a count tooltip, and copy/move credits between recordings & clone release credits. Chrome-light — context menus + hover, no toolbar.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM1YjZiN2EiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9Ijk0IiB5Mj0iNDIiLz48bGluZSB4MT0iMzQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48bGluZSB4MT0iOTQiIHkxPSI0MiIgeDI9IjY0IiB5Mj0iOTQiLz48L2c+PGcgZmlsbD0iIzJlOWU1YiIgc3Ryb2tlPSIjMjU2ZjQzIiBzdHJva2Utd2lkdGg9IjQiPjxjaXJjbGUgY3g9IjM0IiBjeT0iNDIiIHI9IjE2Ii8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0MiIgcj0iMTYiLz48Y2lyY2xlIGN4PSI2NCIgY3k9Ijk0IiByPSIxNiIvPjwvZz48L3N2Zz4=
@@ -1244,6 +1244,9 @@
     if (recCb) { const tr = recCb.closest('tr.track'); if (tr) { ev.preventDefault(); openCopyMenu(tr, ev.clientX, ev.clientY); } return; }
     const workCb = ev.target.closest && ev.target.closest('input.work');
     if (workCb) { ev.preventDefault(); openWorkMenu(workCb, ev.clientX, ev.clientY); return; }
+    // right-click "Add related work" → a new work for that track, without the dialog
+    const newWorkBtn = ev.target.closest && ev.target.closest(GT_RC_SEL.newWork);
+    if (newWorkBtn) { ev.preventDefault(); addNewWork(newWorkBtn.closest('tr.track')); return; }
     // #399 right-click an entity NAME (or anywhere in a rel item that isn't an action control) → open that
     // rel's edit dialog by clicking its pencil. Runs FIRST (before the recording-of / copy menus below) so a
     // name always opens the dialog — previously a recording→work rel's work name fell to openRecOfMenu, and a
@@ -4289,7 +4292,7 @@
       .gt-pop .gt-pop-hdr{padding:4px 8px 6px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mbu-text-dim);text-transform:uppercase}
       .gt-pop .gt-pop-list{max-height:44vh;overflow-y:auto}
       .gt-rc-tbl{border-collapse:collapse;margin:0 8px;font-size:13px}.gt-rc-tbl td{padding:5px 8px 5px 0;border:0;border-top:1px solid var(--mbu-border);vertical-align:top;line-height:1.4}.gt-rc-tbl tr:first-child td{border-top:0}.gt-rc-tbl td:first-child{white-space:nowrap;font-weight:600;padding-right:14px}.gt-rc-pop{max-width:560px}.gt-rc-ft{padding:6px 8px 2px;color:var(--mbu-text-dim);font-size:12px}
-      #content :is(tr.track input.recording, tr.track input.work, button.icon.remove-item, button.icon.edit-item, tr.track button.add-item.add-another-entity){cursor:context-menu}
+      #content :is(tr.track input.recording, tr.track input.work, button.icon.remove-item, button.icon.edit-item, tr.track button.add-item.add-another-entity, tr.track td.works button.add-item:not(.add-another-entity, td.works :is(table, li) *)){cursor:context-menu}
       .gt-pop .gt-pop-note{padding:8px;color:var(--mbu-text-weak);font-size:12px}
       .gt-pop .gt-pop-rel{display:flex;align-items:center;gap:4px;border-radius:5px}
       .gt-pop .gt-pop-rel:hover{background:var(--mbu-info-bg)}
@@ -4307,7 +4310,8 @@
          checkboxes → copy/move; the × → group delete; the +/pencil → scoped copy #373) get a green ring on hover */
       tr.track input.recording, tr.track input.work { accent-color:#2e9e5b; }
       tr.track input.recording:hover, tr.track input.work:hover, button.icon.remove-item:hover,
-      tr.track button.add-item.add-another-entity:hover, button.icon.edit-item:hover {
+      tr.track button.add-item.add-another-entity:hover, button.icon.edit-item:hover,
+      tr.track td.works button.add-item:not(.add-another-entity, td.works :is(table, li) *):hover {
         outline:2px solid rgba(46,158,91,.55); outline-offset:1px; border-radius:3px; }
       /* Consolidate RG (#349) — the release×role matrix modal */
       .gt-cons-ov{position:fixed;inset:0;z-index:var(--mbu-z-modal);background:rgba(15,12,28,.45);display:flex;align-items:center;justify-content:center}
@@ -5927,6 +5931,17 @@
     gtRegisterWork(w);
     if (key) wmNewWorks.set(key, w);
     return w;
+  }
+  // right-click "Add related work": a new work named after the track's recording, linked to it as its
+  // "recording of". Same-title tracks share one new work, as in Match works.
+  function addNewWork(tr) {
+    const re = RE(), ltId = performanceLtId(), rec = recordingEntity(tr);
+    if (!re || ltId == null || !rec) { toast('Cannot add a work — editor not ready'); return; }
+    const work = wmMakeNewWork(val(rec.name)), pos = posLabel(tr) || '?';
+    if (recordingRels(tr).some(r => !r.removed && r.other && r.other.entityType === 'work' && r.other.id === work.id)) { toast(`Track ${pos} already has the new work “${work.name}”`); return; }
+    dispatchRelationship(re, rec, work, ltId, '', null, null);
+    markUsed(`Added a new work to track ${pos}`);
+    toast(`✓ New work “${work.name}” on track ${pos} — review & save`);
   }
   // #363 the "New work options" controls in the matcher toolbar — a Type <select> and a searchable,
   // multi-select Lyrics-language combo (common languages first). Both catalogues are already on the page.
@@ -11136,11 +11151,14 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
   // them on re-render, so we re-set via the data flag). Kept out of `title` when MB already set one.
   // the right-click menus made findable: each control that has one gets our tip with a "Right-click:" line
   // and the context-menu pointer (CSS), and the toolbar's "Right-click ▾" lists them all
-  const GT_RC_SEL = { rec: 'tr.track input.recording', work: 'tr.track input.work', del: 'button.icon.remove-item', edit: 'button.icon.edit-item', add: 'button.add-item.add-another-entity' };
+  const GT_RC_SEL = { rec: 'tr.track input.recording', work: 'tr.track input.work', del: 'button.icon.remove-item', edit: 'button.icon.edit-item', add: 'button.add-item.add-another-entity',
+    // the track's own "Add related work", not the "Add relationship" of a work under it
+    newWork: 'tr.track td.works button.add-item:not(.add-another-entity, td.works :is(table, li) *)' };
   const GT_RC_ALL = Object.values(GT_RC_SEL).join(', ');
   function gtRcTip(c) {
     if (c.matches(GT_RC_SEL.rec)) return 'Tick this recording\nRight-click: copy or move its credits to the ticked recordings';
     if (c.matches(GT_RC_SEL.work)) return 'Tick this work\nRight-click: copy or move its relationships to the ticked works';
+    if (c.matches(GT_RC_SEL.newWork)) return 'Add a related work\nRight-click: add a new work named after this recording';
     if (c.matches(GT_RC_SEL.del)) return 'Remove this relationship\nRight-click: remove this role on every track, this name everywhere, or both';
     if (c.matches(GT_RC_SEL.add)) {
       const it0 = c.closest('tr') && c.closest('tr').querySelector('.relationship-item'); let rc = null; try { rc = it0 && relClass(it0); } catch (e) {}
@@ -11171,6 +11189,7 @@ Created this ${kind} while adding credits parsed from text to ${relUrl}`;
       ['✎ Edit', 'Copy or move the credit, replace its role, set “Credited as”, its attributes or dates'],
       ['✎ on “recording of”', 'Copy its attributes and dates to the ticked recordings'],
       ['＋ beside a role', 'Copy or move every credit in that role'],
+      ['Add related work', 'Add a new work named after the recording'],
       ['A name', 'Open the relationship’s edit window'],
       ['A credit in a copy menu', 'Keep only its role; Shift + right-click adds it'],
       ['Text parser', 'Name: use MusicBrainz’s name · ＋: create in the background · ✓: pick for this credit only'],

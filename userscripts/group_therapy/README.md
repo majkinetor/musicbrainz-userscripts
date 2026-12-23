@@ -95,6 +95,8 @@ Right-clicking a dated relationship (a *recorded at* with a date) offers **Set d
 
 **⚡ Match** selects the rows at or above the **Cutoff**. ✎ on a row searches, takes a pasted work MBID or URL, creates a work, or picks a new work already set for another track, so a part II or an edit shares it. **＋ New work for unresolved** creates one for every unmatched recording. **Apply** stages the performance relationships.
 
+**One track**: right-click its **Add related work** to add a new work named after the recording, without the dialog. Tracks with the same title share one new work.
+
 **Medleys**: a title of several works [split by " / "](https://musicbrainz.org/doc/Style/Titles#Extra_title_information_(ETI)), like `Land of Hope and Dreams / People Get Ready`, gets a row per work, and **Apply** links the recording to all of them. `AC/DC`, without spaces, stays whole. **Split on /** (on) turns this off.
 
 ## Text parser
@@ -211,14 +213,14 @@ Group Therapy adds its signature and a line per action to the edit note (*Copied
 
 ## Settings
 
-| Setting                   | Default |                                                 |
-| ------------------------- | ------- | ----------------------------------------------- |
+| Setting                   | Default |                                                                                                           |
+| ------------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
 | Interface                 | HUD     | the toolbar, or *Dock icon*: the launcher in the bottom-right corner, whose click shows the toolbar there |
-| Hide help text            | on      | hide MusicBrainz's help above the relationships |
-| Hide native batch tools   | off     | hide MusicBrainz's own batch-tools table        |
-| Auto-match on start       | off     | open the work matcher and match on page load    |
-| Auto-match on open        | on      | match when the work matcher opens               |
-| Uncollapse media on start | on      | expand every medium on load                     |
+| Hide help text            | on      | hide MusicBrainz's help above the relationships                                                           |
+| Hide native batch tools   | off     | hide MusicBrainz's own batch-tools table                                                                  |
+| Auto-match on start       | off     | open the work matcher and match on page load                                                              |
+| Auto-match on open        | on      | match when the work matcher opens                                                                         |
+| Uncollapse media on start | on      | expand every medium on load                                                                               |
 
 A right-click on the launcher opens the settings.
 
@@ -228,6 +230,7 @@ A right-click on the launcher opens the settings.
 | -------------------------------------------- | ----------------------------------------- |
 | right-click a relationship's **×**           | [batch delete](#batch-delete)             |
 | right-click a recording's or work's checkbox | [copy / move](#copy-and-move) its credits |
+| right-click a track's **Add related work**   | [new work](#work-matching) named after it |
 | right-click an entity name                   | open that relationship's edit dialog      |
 | right-click a credit's pencil                | replace role, or set dates                |
 | right-click a credit in the copy list        | keep only that role (Shift adds it)       |
