@@ -1,5 +1,11 @@
 # Mission Control Changelog
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Features
+
+1. Duration warning chip ([#1223](https://github.com/majkinetor/musicbrainz-userscripts/issues/1223))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### Features

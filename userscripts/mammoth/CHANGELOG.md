@@ -1,5 +1,11 @@
 # Mammoth Changelog
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Features
+
+1. MutationObserver performance enhacement ([#1231](https://github.com/majkinetor/musicbrainz-userscripts/issues/1231))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 - Small improvements

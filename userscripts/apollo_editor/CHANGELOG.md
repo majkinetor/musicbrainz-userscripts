@@ -1,5 +1,12 @@
 # Apollo Editor Changelog
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Features
+
+1. Right-click  in duplicates comparison ([#1228](https://github.com/majkinetor/musicbrainz-userscripts/issues/1228))
+1. Import aliases from VIAF ([#1219](https://github.com/majkinetor/musicbrainz-userscripts/issues/1219))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### Features

@@ -1,5 +1,12 @@
 # Falcon 
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Features
+
+1. Add entities by pasting their MBIDs ([#1226](https://github.com/majkinetor/musicbrainz-userscripts/issues/1226))
+1. Mark a release as having no barcode ([#1225](https://github.com/majkinetor/musicbrainz-userscripts/issues/1225))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### Features

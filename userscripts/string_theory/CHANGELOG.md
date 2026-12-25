@@ -1,5 +1,80 @@
 # String Theory Changelog
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Features
+
+1. Improved performance for scrollbar restyling ([#1229](https://github.com/majkinetor/musicbrainz-userscripts/issues/1229))
+
+### [Apollo Editor](../apollo_editor/README.md)
+
+#### Features
+
+1. Right-click  in duplicates comparison ([#1228](https://github.com/majkinetor/musicbrainz-userscripts/issues/1228))
+1. Import aliases from VIAF ([#1219](https://github.com/majkinetor/musicbrainz-userscripts/issues/1219))
+
+### [Art Station](../art_station/README.md)
+
+1. Small improvements
+
+### [Credit Hoarder](../credit_hoarder/README.md)
+
+1. Small improvements
+
+### [Event Horizon](../event_horizon/README.md)
+
+#### Fixes
+
+1. Programatically disable collection markers ([#1230](https://github.com/majkinetor/musicbrainz-userscripts/issues/1230))
+1. Remaining voting time does not match native ([#1220](https://github.com/majkinetor/musicbrainz-userscripts/issues/1220))
+
+### [Falcon](../falcon/README.md)
+
+#### Features
+
+1. Add entities by pasting their MBIDs ([#1226](https://github.com/majkinetor/musicbrainz-userscripts/issues/1226))
+1. Mark a release as having no barcode ([#1225](https://github.com/majkinetor/musicbrainz-userscripts/issues/1225))
+
+### [First Contact](../first_contact/README.md)
+
+1. Small improvements
+
+### [Fusion](../fusion/README.md)
+
+1. Small improvements
+
+### [Fuzzy Logic](../fuzzy_logic/README.md)
+
+1. Small improvements
+
+### [Group Therapy](../group_therapy/README.md)
+
+#### Features
+
+1. Right click "Add related work" to create new work ([#1232](https://github.com/majkinetor/musicbrainz-userscripts/issues/1232))
+
+### [ISRC Scout](../isrc_scout/README.md)
+
+#### Fixes
+
+1. ISRC widget on Bad Gateway ([#1224](https://github.com/majkinetor/musicbrainz-userscripts/issues/1224))
+
+### [Mammoth](../mammoth/README.md)
+
+#### Features
+
+1. MutationObserver performance enhacement ([#1231](https://github.com/majkinetor/musicbrainz-userscripts/issues/1231))
+
+### [Mission Control](../mission_control/README.md)
+
+#### Features
+
+1. Duration warning chip ([#1223](https://github.com/majkinetor/musicbrainz-userscripts/issues/1223))
+
+### [Platform Check](../platform_check/README.md)
+
+1. Small improvements
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### [Apollo Editor](../apollo_editor/README.md)

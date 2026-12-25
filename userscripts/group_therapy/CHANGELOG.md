@@ -1,5 +1,11 @@
 # Group Therapy
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Features
+
+1. Right click "Add related work" to create new work ([#1232](https://github.com/majkinetor/musicbrainz-userscripts/issues/1232))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### Features

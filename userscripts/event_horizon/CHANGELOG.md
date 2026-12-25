@@ -1,5 +1,12 @@
 # Event Horizon Changelog
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Fixes
+
+1. Programatically disable collection markers ([#1230](https://github.com/majkinetor/musicbrainz-userscripts/issues/1230))
+1. Remaining voting time does not match native ([#1220](https://github.com/majkinetor/musicbrainz-userscripts/issues/1220))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### Features

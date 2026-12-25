@@ -1,5 +1,11 @@
 # ISRC Scout Changelog
 
+## [2026.12.25](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.25)
+
+### Fixes
+
+1. ISRC widget on Bad Gateway ([#1224](https://github.com/majkinetor/musicbrainz-userscripts/issues/1224))
+
 ## [2026.12.16](https://github.com/majkinetor/musicbrainz-userscripts/releases/tag/2026.12.16)
 
 ### Fixes
