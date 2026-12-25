@@ -153,7 +153,9 @@ function chUiScope() {
             var s = document.createElement('style');
             s.id = 'mbu-ui-css-99h2hp';
             s.textContent = MBU_UI_CSS;
-            (document.head || document.documentElement).appendChild(s);
+            // a script that starts with the document can run before it has a root element: add it once there is one
+            var put = function () { var r = document.head || document.documentElement; if (r) r.appendChild(s); return !!r; };
+            if (!put()) new MutationObserver(function (_, mo) { if (put()) mo.disconnect(); }).observe(document, { childList: true, subtree: true });
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () {
                 var links = document.querySelectorAll('link[rel~="stylesheet"]'), last = links[links.length - 1];
                 if (last && s.isConnected && (s.compareDocumentPosition(last) & 4)) last.after(s);   // 4: last follows s
