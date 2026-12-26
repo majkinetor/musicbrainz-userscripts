@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-26 16:42 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-26 16:50 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -730,7 +730,7 @@ Release art that couldn't be entered is kept in your browser until it goes in or
 - A release whose commit window is still open in another tab is listed as such, and its changes are staged once that window closes.
 - Change anything before you submit: it is saved in the queue.
 - **Enter edit** enters everything. Each release keeps its own edit note, after what you type. What goes in leaves the queue.
-- The bin on a row, or **Drop** with rows selected, removes releases from the queue.
+- The bin on a row, or **Drop** with rows selected, removes releases from the queue. **Clear** in ⚙ empties it.
 
 If someone changed the release meanwhile in a way that clashes with yours (added a cover of the same type, changed the same types or comment, reordered too), the row says so and **Enter edit** skips that release until you choose: **Continue** applies your change all the same, **Ignore** drops it. A change that is already there, or whose cover is gone, leaves the queue by itself.
 

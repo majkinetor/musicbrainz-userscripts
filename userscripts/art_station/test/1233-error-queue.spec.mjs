@@ -183,6 +183,48 @@ test('#1233: a release whose commit window is open in another tab is in the queu
   await wipe(page);
 });
 
+test('#1233: Clear in the settings empties the queue, all but what another tab is committing', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
+  await hooks(page); await blockPosts(page);
+  await openArtStation(page, inject); await wipe(page);
+  await page.evaluate(async here => {
+    for (const id of [here, 'aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000002']) await window.__asTest.eq.put({ id, title: id, at: Date.now(), tries: 1, base: [], failed: true, note: '', set: '', votable: false, removes: [], edits: [], moved: false, order: ['+k'],
+      adds: [{ k: 'k' + id, fid: 'f' + id, types: ['Front'], comment: '', p: { bytes: 1000 }, replaces: '', sent: '', err: 'x' }] }, [['f' + id, new File(['x'], 'x.png')]]);
+  }, RELEASE);
+  await openArtStation(page, inject);
+  await page.waitForSelector('.as-eqbar');
+  const other = await page.context().newPage(); await other.goto(`${SANDBOX}/robots.txt`);
+  await other.evaluate(() => new Promise(ok => { navigator.locks.request('mbu-art-queue:aaaaaaaa-0000-4000-8000-000000000002', () => new Promise(done => { window.__done = done; ok(); })); }));
+  const settings = () => page.evaluate(() => document.dispatchEvent(new CustomEvent('mbu-open-settings', { detail: 'art_station', cancelable: true })));
+  const row = () => page.evaluate(() => document.querySelector('#as-setup .as-setup-eq').textContent);
+  const files = () => page.evaluate(() => new Promise(res => { const q = indexedDB.open('mbu-art-queue'); q.onsuccess = () => { const r = q.result.transaction('files').objectStore('files').getAllKeys(); r.onsuccess = () => { q.result.close(); res(r.result.length); }; }; }));
+  let asked = [], yes = false; page.on('dialog', d => { asked.push(d.message()); return yes ? d.accept() : d.dismiss(); });
+  await settings();
+  await attachShot(testInfo, page, 'settings');
+  check(/3 releases/.test(await row()), `the settings count it (${await row()})`);
+  await page.click('#as-setup [data-eq="clear"]');
+  await until(() => asked.length, n => n === 1);
+  check((await queue(page)).length === 3, 'cancelled, nothing goes');
+  yes = true; await page.click('#as-setup [data-eq="clear"]');
+  const left = await until(() => queue(page), x => x.length === 1);
+  check(left.length === 1 && /2$/.test(left[0].id) && /1 release being committed in another tab stays/.test(asked[1]), `only the one another tab commits stays, as it says (${asked[1]})`);
+  check(/1 release,/.test(await until(row, t => /1 release,/.test(t))) && await files() === 1, 'the line says so, and the images are gone');
+  check(await page.locator('.as-eqbar').count() === 0, 'the page no longer offers its changes');
+  await other.evaluate(() => window.__done()); await other.close();
+  await page.click('#as-setup [data-eq="clear"]');
+  check(/empty/.test(await until(row, t => /empty/.test(t))) && await files() === 0, 'and then all is gone');
+  // empty, it is still in the palette
+  const cmd = await page.evaluate(() => { const c = window.__mbuPalette['Art Station']().find(x => x.id === 'queue'); document.getElementById('as-setup').remove(); if (c) c.run(); return c && c.label; });
+  check(cmd === 'Error queue (empty)', `the palette has it, empty (${cmd})`);
+  check(await until(() => page.evaluate(() => (document.querySelector('#as-set .as-rr-none') || {}).textContent), t => /Nothing waits/.test(t)) === 'Nothing waits in the error queue', 'and it opens, saying so');
+  await attachShot(testInfo, page, 'empty queue');
+});
+
+test('#1233: the settings open where Art Station is started for them only', { tag: '@sandbox' }, async ({ page, inject }) => {
+  await page.goto(`${SANDBOX}/doc/About`, { waitUntil: 'domcontentloaded' });
+  await inject('art_station', { transform: s => 'var MBU_SETTINGS_ONLY = true;\n' + s });
+  check(await until(() => page.locator('#as-setup .as-setup-uptimeout').count(), n => n === 1) === 1, 'they open');
+});
+
 test('#1233: what someone changed since is told from what doesn\'t matter', { tag: ['@sandbox'] }, async ({ page, inject }) => {
   await hooks(page);
   await openArtStation(page, inject);

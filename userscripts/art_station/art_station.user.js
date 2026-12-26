@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.26.164248
+// @version      2026.12.26.165011
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -2146,7 +2146,7 @@
       + `<label class="as-setup-optlbl"><input type="checkbox" class="as-setup-autorepeat"${SETTINGS.autoRepeat ? ' checked' : ''}> Automatically repeat failures up to`
       + ` <input type="number" class="as-setup-ar-min" min="1" max="${AR_MIN_MAX}" step="1" value="${esc(String(arMinutes()))}"> minutes or`
       + ` <input type="number" class="as-setup-ar-times" min="1" max="${AR_TIMES_MAX}" step="1" value="${esc(String(arTimes()))}"> times</label></div>`
-      + `<div class="as-setup-opt as-setup-eq" data-tip="Error queue\nWhat Art Station could not enter is kept in this browser until it goes in or you drop it">Error queue: ${eqStat().n ? `${eqN(eqStat().n)}, ${fmtBytes(eqStat().bytes)} of images` : 'empty'}${eqStat().n ? ' <button type="button" class="as-btn" data-eq="open">Open</button>' : ''}</div>`
+      + (SETTINGS_ONLY ? '' : `<div class="as-setup-opt as-setup-eq" data-tip="Error queue\nWhat Art Station could not enter is kept in this browser until it goes in or you drop it">${eqSetRow()}</div>`)   // #1233 started for its settings only, the queue's code hasn't run
       + `</div>`;
     document.body.appendChild(panel);
     mbuControls(panel);   // the shared drop-down and steppers
@@ -11561,7 +11561,7 @@ Paste release or release group links or MBIDs">+ Releases</button>${pk}</div>`
     const rf = EQ.on ? eqRf().filter(([v]) => v === 'all' || v === f || R_.count(v)) : GRP_RF.filter(([v]) => v === f || !['notfound', 'excluded'].includes(v) || R_.count(v));
     const html = `<div class="as-rr-grip" data-tip="Drag: the rail's width
 Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddBox() : ''}<div class="as-rr-f">${rf.map(([v, l, tip]) => `<button type="button" data-grprf="${v}" class="${f === v ? 'on' : ''}" aria-pressed="${f === v}" data-tip="${esc(tip)}">${esc(l)}<b>${R_.count(v)}</b></button>`).join('')}</div>
-      <div class="as-rr-l">${shown.map(row).join('') || '<div class="as-rr-none">No release here</div>'}${f === 'all' && out.length ? `<button type="button" class="as-rr-xg${GV.xOpen ? ' open' : ''}" data-grpxg>${GRP_X_SVG}Excluded<b>${out.length}</b></button>${GV.xOpen ? out.map(row).join('') : ''}` : ''}</div>`;
+      <div class="as-rr-l">${shown.map(row).join('') || `<div class="as-rr-none">${EQ.on && !EQ.mem.size && !(GV.d && GV.d.wait) ? 'Nothing waits in the error queue' : 'No release here'}</div>`}${f === 'all' && out.length ? `<button type="button" class="as-rr-xg${GV.xOpen ? ' open' : ''}" data-grpxg>${GRP_X_SVG}Excluded<b>${out.length}</b></button>${GV.xOpen ? out.map(row).join('') : ''}` : ''}</div>`;
     if (html === el._asHtml && el.querySelector('.as-rr-l')) return;   // unchanged: not written again, so it doesn't flicker
     el._asHtml = html; el.innerHTML = html;
     el.querySelector('.as-rr-l').scrollTop = y;
@@ -12487,10 +12487,29 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     if (eqEmpty(e)) EQ.mem.delete(rid);
     if (_grp) { eqUnstage(rid); await eqStage(rid); render(); } else await eqRestore();
   }
-  async function eqDrop(rids) {
+  // the settings' line: how much is kept, and Clear for all of it
+  const eqSetRow = () => { const { n, bytes } = eqStat(); return n ? `Error queue: ${eqN(n)}, ${fmtBytes(bytes)} of images <button type="button" class="as-btn" data-eq="open">Open</button> <button type="button" class="as-btn" data-eq="clear" data-tip="Clear the error queue\nDeletes every change and image kept there">Clear</button>` : 'Error queue: empty'; };
+  async function eqClear() {
+    if (EQ.run) { toast('The error queue can\'t be cleared during a commit', 6000); return; }
+    let es, held;
+    try { await EQ.wr; held = await eqHeld(); es = (await eqTx('readonly', E => E.getAll())) || []; } catch (e) { toast(`The error queue could not be read: ${(e && e.message) || e}`, 8000); return; }
+    const all = es.length; es = es.filter(e => !held.has(EQ_LOCK + e.id));
+    const busy = all - es.length, but = busy ? `${eqN(busy)} being committed in another tab ${busy === 1 ? 'stays' : 'stay'}` : '';
+    if (!es.length) { if (but) toast(but, 8000); await eqIndex().catch(() => {}); }
+    else if (confirm(`Clear the error queue: ${eqN(es.length)}, ${es.reduce((n, e) => n + eqCount(e), 0)} change(s)?\nThe images kept there are deleted.${but ? `\n${but}.` : ''}`)) {
+      if (EQ.on) await eqDrop(es.map(e => e.id), true);
+      else {
+        for (const e of es) { EQ.mem.delete(e.id); await eqSave(Object.assign({}, e, { adds: [], removes: [], edits: [], moved: false })); }
+        if (es.some(e => e.id === EQ.here)) { EQ.here = ''; EQ.clash.delete(MBID); render(); }
+        asLog.info(`Error queue: cleared, ${eqN(es.length)}`);
+      }
+    }
+    const row = document.querySelector('#as-setup .as-setup-eq'); if (row) row.innerHTML = eqSetRow();
+  }
+  async function eqDrop(rids, sure) {
     if (rids.some(r => EQ.held.has(r))) { toast('A release being committed in another tab can\'t be dropped here: close its commit window first', 8000); rids = rids.filter(r => !EQ.held.has(r)); }
     const n = rids.reduce((s, r) => s + (EQ.mem.has(r) ? eqCount(EQ.mem.get(r)) : 0), 0);
-    if (!n || !confirm(`Drop ${n} change${n === 1 ? '' : 's'} on ${eqN(rids.length)} from the error queue?\nThe images kept there are deleted.`)) return;
+    if (!sure && (!n || !confirm(`Drop ${n} change${n === 1 ? '' : 's'} on ${eqN(rids.length)} from the error queue?\nThe images kept there are deleted.`))) return;
     clearTimeout(EQ.timer); EQ.timer = 0;
     for (const rid of rids) {
       const e = EQ.mem.get(rid); if (!e) continue;
@@ -12624,6 +12643,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     e.preventDefault(); e.stopPropagation();
     if (a === 'menu') { EQ.menu = !EQ.menu; const m = root.querySelector('.as-eqm'); if (m) m.hidden = !EQ.menu; }
     else if (a === 'open') { const s = document.getElementById('as-setup'); if (s) s.remove(); eqGo(); }
+    else if (a === 'clear') eqClear();
     else if (a === 'restore') eqRestore();
     else if (a === 'drophere') eqDrop([MBID]);
     else if (a === 'drop') eqDrop([rid]);
@@ -12926,7 +12946,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   if (/(^|\.)musicbrainz\.org$/.test(location.hostname) && !SETTINGS_ONLY) {
     // String Theory's palette (Ctrl+K): a release set on any page, the page's own where it has one
     const setGo = () => { if (_grp || document.getElementById('as-set')) return; if (location.hash !== SET_HASH) history.pushState(null, '', SET_HASH); setOpen(true); };
-    try { (window.__mbuPalette = window.__mbuPalette || {})['Art Station'] = () => (document.getElementById('as-set') || _grp ? [] : [{ id: 'set', label: setPage() ? `Artwork of this ${SET_KIND[setPage()[1].toLowerCase()].toLowerCase()}'s releases` : 'Release set: artwork of releases you add', hint: setPage() ? '' : '+ Releases', run: setGo }]).concat(EQ.on || !eqStat().n ? [] : [{ id: 'queue', label: `Error queue (${eqN(eqStat().n)})`, hint: 'artwork that failed', run: eqGo }]); } catch (e) { /* no palette */ }
+    try { (window.__mbuPalette = window.__mbuPalette || {})['Art Station'] = () => (document.getElementById('as-set') || _grp ? [] : [{ id: 'set', label: setPage() ? `Artwork of this ${SET_KIND[setPage()[1].toLowerCase()].toLowerCase()}'s releases` : 'Release set: artwork of releases you add', hint: setPage() ? '' : '+ Releases', run: setGo }]).concat(EQ.on ? [] : [{ id: 'queue', label: `Error queue (${eqStat().n ? eqN(eqStat().n) : 'empty'})`, hint: 'artwork that failed', run: eqGo }]); } catch (e) { /* no palette */ }
     document.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('.as-set-btn'); if (!b || !setPage()) return;
       e.preventDefault(); e.stopPropagation();
