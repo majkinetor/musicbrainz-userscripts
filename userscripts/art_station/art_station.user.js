@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.26.161657
+// @version      2026.12.26.164248
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -12199,7 +12199,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   // lasts an hour. An entry is written before the run starts and loses each change as it goes in, so a closed tab or a
   // crash loses nothing. It is staged again on the release's own page, or with all the others in a release set of its own.
   const EQ_DB = 'mbu-art-queue', EQ_LS = 'artstation:queue', EQ_LOCK = 'mbu-art-queue:', EQ_KEY = 'queue:errors', EQ_HASH = '#as-queue';
-  const EQ = { mem: new Map(), staged: new Set(), clash: new Map(), info: new Map(), sig: new Map(), on: false, run: null, here: '', timer: 0, wr: Promise.resolve(), menu: false };
+  const EQ = { mem: new Map(), staged: new Set(), clash: new Map(), info: new Map(), sig: new Map(), held: new Set(), on: false, run: null, here: '', timer: 0, wr: Promise.resolve(), menu: false };
   // what a new image keeps beside its file, types and comment
   const EQ_PROPS = ['w', 'h', 'bytes', 'fmt', '_provider', '_provIcon', '_provUrl', '_provImageUrl', '_provMaxFrom', '_bestOf', '_rotatedFrom', '_rotDeg', '_trim', '_crop', '_contentKey', '_uploadName'];
   let _eqDb = null;
@@ -12488,6 +12488,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     if (_grp) { eqUnstage(rid); await eqStage(rid); render(); } else await eqRestore();
   }
   async function eqDrop(rids) {
+    if (rids.some(r => EQ.held.has(r))) { toast('A release being committed in another tab can\'t be dropped here: close its commit window first', 8000); rids = rids.filter(r => !EQ.held.has(r)); }
     const n = rids.reduce((s, r) => s + (EQ.mem.has(r) ? eqCount(EQ.mem.get(r)) : 0), 0);
     if (!n || !confirm(`Drop ${n} change${n === 1 ? '' : 's'} on ${eqN(rids.length)} from the error queue?\nThe images kept there are deleted.`)) return;
     clearTimeout(EQ.timer); EQ.timer = 0;
@@ -12560,12 +12561,15 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   async function eqLoad() {
     const gen = ++SET.gen, name = 'Error queue'; SET.paused = false; SET.more = null;
     const send = (rels, p) => { if (gen === SET.gen) { SET.d = setSnap(EQ_KEY, name, rels, p); setSend(SET.d); } };
-    Object.assign(EQ, { on: true, here: '', mem: new Map(), staged: new Set(), clash: new Map(), info: new Map(), sig: new Map() });
+    Object.assign(EQ, { on: true, here: '', mem: new Map(), staged: new Set(), clash: new Map(), info: new Map(), sig: new Map(), held: new Set() });
     send([], { wait: true });
-    let es = [];
-    try { const held = await eqHeld(); es = (await eqList()).filter(e => !held.has(EQ_LOCK + e.id)); } catch (e) { send([], { err: `The error queue could not be read (${(e && e.message) || e})` }); return; }
+    if (EQ.run && !EQ.run.isConnected) EQ.run.remove();   // its window went with the page: let its releases go
+    let es = [], held = new Set();
+    try { await EQ.wr; held = await eqHeld(); es = await eqList(); } catch (e) { send([], { err: `The error queue could not be read (${(e && e.message) || e})` }); return; }
     es.sort((a, b) => (b.last || b.at) - (a.last || a.at));
-    asLog.info(`Error queue: ${eqN(es.length)}`);
+    // one whose commit window is still open is listed, as the count has it, and staged once that closes
+    es.forEach(e => { if (held.has(EQ_LOCK + e.id)) EQ.held.add(e.id); });
+    asLog.info(`Error queue: ${eqN(es.length)}${EQ.held.size ? `, ${EQ.held.size} being committed in another tab` : ''}`);
     const rels = es.map(e => ({ id: e.id, title: e.title || e.id, rel: e.title || '', artist: e.artist || '', date: e.date || '', country: e.country || '', catno: e.catno || '', label: e.label || '', format: e.format || '', kind: e.kind || '', images: [] }));
     // MusicBrainz's own page, not the archive's listing: that one lags, or is missing, just when uploads fail
     const read = new Set(); let n = 0;
@@ -12579,13 +12583,23 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
     es.forEach(e => EQ.mem.set(e.id, e));
     send(rels, { read: rels.length, total: rels.length });
     if (!_grp && GV.d && GV.d.setKey === EQ_KEY) grpEnter();
-    for (const r of rels) if (read.has(r.id) && gen === SET.gen && _grp) { try { await eqStage(r.id); } catch (e) { EQ.info.set(r.id, 'could not be staged'); asLog.err(`Error queue: ${r.id} not staged: ${(e && e.message) || e}`); } }
-    if (gen === SET.gen) render();
+    for (const r of rels) if (read.has(r.id) && !EQ.held.has(r.id) && gen === SET.gen && _grp) { try { await eqStage(r.id); } catch (e) { EQ.info.set(r.id, 'could not be staged'); asLog.err(`Error queue: ${r.id} not staged: ${(e && e.message) || e}`); } }
+    if (gen !== SET.gen) return;
+    render();
+    for (const rid of EQ.held) navigator.locks.request(EQ_LOCK + rid, () => {}).then(() => eqAgain(gen, rid), () => {});
+  }
+  // the other tab is done with a release: the queue is read again, once nothing is open over it
+  function eqAgain(gen, rid) {
+    if (gen !== SET.gen || !EQ.on) return;
+    if (EQ.run || _lb || document.querySelector('#as-commit, #as-setup, .as-pop') || !eqEmpty(eqState(rid, null, []))) { setTimeout(eqAgain, 1500, gen, rid); return; }
+    asLog.info(`Error queue: ${(EQ.mem.get(rid) || {}).title || rid} is no longer being committed in another tab, reading the queue again`);
+    setOpen(false); setOpen(true, true);
   }
   // leaving it: saved, not dropped
-  function eqLeave() { if (!EQ.on) return; eqFlush(); Object.assign(EQ, { on: false, mem: new Map(), staged: new Set(), clash: new Map(), info: new Map(), sig: new Map() }); }
+  function eqLeave() { if (!EQ.on) return; eqFlush(); Object.assign(EQ, { on: false, mem: new Map(), staged: new Set(), clash: new Map(), info: new Map(), sig: new Map(), held: new Set() }); }
   function eqSub(rid) {   // a rail row's second line
     const e = EQ.mem.get(rid), info = EQ.info.get(rid);
+    if (EQ.held.has(rid)) return `<span data-tip="Its commit window is open in another tab\nIts changes are staged here once that closes">Being committed in another tab</span>`;
     if (!e) return `<span>${esc(info || 'Nothing waiting')}</span>`;
     const er = eqErrs(e), all = [...e.adds, ...e.removes, ...e.edits].map(x => x.err).concat(e.orderErr || '').filter(Boolean);
     return `<span data-tip="${esc([`Last tried ${new Date(e.last || e.at).toLocaleString()}`, `${e.tries} ${e.tries === 1 ? 'try' : 'tries'}`, ...new Set(all)].join('\n'))}">${esc([eqWhat(e), er[0], e.tries > 1 && `${e.tries} tries`, eqAsked(e), info].filter(Boolean).join(' · '))}</span>`;

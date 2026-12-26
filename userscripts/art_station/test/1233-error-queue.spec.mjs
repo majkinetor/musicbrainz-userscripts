@@ -151,6 +151,38 @@ test('#1233: the uploads stop after 5 failures in a row, all of them kept', { ta
   await wipe(page);
 });
 
+test('#1233: a release whose commit window is open in another tab is in the queue, and staged once that closes', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  test.setTimeout(200000);
+  await hooks(page);
+  await blockPosts(page);
+  await archive(page);
+  await openArtStation(page, inject);
+  await wipe(page);
+  await drop(page, ['back.png']);
+  await until(() => page.evaluate(() => document.querySelectorAll('.as-card.new').length), n => n === 1);
+  await submit(page);
+  // the other tab, held open: the lock its commit window has
+  const other = await page.context().newPage();
+  await other.goto(`${SANDBOX}/robots.txt`);
+  await page.click('#as-commit .as-cm-cancel');
+  await until(() => page.evaluate(() => navigator.locks.query().then(q => q.held.filter(l => /^mbu-art-queue:/.test(l.name)).length)), n => n === 0);
+  await other.evaluate(id => new Promise(ok => { navigator.locks.request('mbu-art-queue:' + id, () => new Promise(done => { window.__done = done; ok(); })); }), RELEASE);
+  await openArtStation(page, inject);
+  check(await until(() => page.evaluate(() => (document.querySelector('.as-eqm') || {}).textContent), t => t === 'Error queue (1)') === 'Error queue (1)', 'the menu counts it');
+  await page.click('[data-eq="menu"]');
+  await page.click('.as-eqm [data-eq="open"]');
+  const sub = () => page.evaluate(() => [...document.querySelectorAll('#as-set .as-rr')].map(x => x.textContent));
+  const held = await until(sub, x => x.length === 1 && /another tab/.test(x[0]));
+  check(held.length === 1 && /another tab/.test(held[0]), `the queue lists it and says why it isn't staged (${JSON.stringify(held)})`);
+  check(await page.evaluate(() => document.querySelectorAll('#as-set .as-card.new').length) === 0, 'nothing of it is staged');
+  await other.evaluate(() => window.__done());
+  const n = await until(() => page.evaluate(() => document.querySelectorAll('#as-set .as-card.new').length), x => x === 1, { timeout: 60000 });
+  check(n === 1, `its image is staged once the other tab is done (${n})`);
+  check(!/another tab/.test((await sub()).join()), 'and the row no longer says so');
+  await other.close();
+  await wipe(page);
+});
+
 test('#1233: what someone changed since is told from what doesn\'t matter', { tag: ['@sandbox'] }, async ({ page, inject }) => {
   await hooks(page);
   await openArtStation(page, inject);

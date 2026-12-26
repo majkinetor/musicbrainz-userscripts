@@ -175,6 +175,7 @@ Release art that couldn't be entered is kept in your browser until it goes in or
 - **On the release's cover-art page** a line says what didn't go in: **Restore** stages it there again, **Drop** deletes it.
 - **All of them** are in the error queue, a [release set](#release-sets) of those releases with their changes staged. Open it from the **▾** on **Enter edit**, from ⚙, or from String Theory's palette (Ctrl+K).
 - Each release's row says what waits (`+2` new, `−1` removed, `✎1` edited, `⇅` reordered), the last error, the tries and the day; each image says its own error. The filters list the releases by error.
+- A release whose commit window is still open in another tab is listed as such, and its changes are staged once that window closes.
 - Change anything before you submit: it is saved in the queue.
 - **Enter edit** enters everything. Each release keeps its own edit note, after what you type. What goes in leaves the queue.
 - The bin on a row, or **Drop** with rows selected, removes releases from the queue.
