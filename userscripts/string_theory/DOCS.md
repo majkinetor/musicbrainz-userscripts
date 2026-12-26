@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-26 15:32 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-26 15:53 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -573,6 +573,7 @@ A cover and event art editor for MusicBrainz: one gallery to view, sort, reorder
 - **[File names ⇄ types](#file-names--types)**: a downloaded archive re-adds with its types and comments.
 - **[AI scan](#ai-scan)** reads a cover's printed credits for Group Therapy's Text parser.
 - **[Applying changes](#applying-changes)** as parallel edits, with automatic retries.
+- **[Error queue](#error-queue)**: what couldn't be entered is kept, to enter later in bulk
 
 ### Gallery
 
@@ -712,11 +713,28 @@ The answer is the credits as printed, each line with its [pattern](../group_ther
 - A removed cover that a new one replaces (its rotated copy, or the larger front [Mission Control](../mission_control/README.md) brings) says so in its edit note: the new image's address, size and source, the edit that added it, and the removed one's size.
 - A cover whose replacement failed to upload isn't removed: its removal waits (⏸) and goes in with the replacement on **Repeat**.
 - **Repeat** re-runs only the failed operations, and the reorder after them.
-- _Automatically repeat failures_ (⚙, on) repeats them up to 10 times or 10 minutes, counting down in the footer; **Close** stops it.
+- _Automatically repeat failures_ (⚙, on) repeats them up to 10 times or 10 minutes, counting down in the footer; **Later** stops it and closes the window. What didn't go in waits in the [error queue](#error-queue).
+- After 5 failed uploads in a row the rest isn't tried until the next repeat.
 - The log of a page where edits were submitted is kept in this browser, so it can still be read after the page reloads: the log window lists the last 10, by date and release. **Clear history** deletes Art Station's.
 
 > [!NOTE]
 > _Upload timeout_ (⚙, default 10 minutes, at most 120) is how long one file may take to reach the Internet Archive. Raise it for large PDF booklets when the Archive is slow; the failure message says when this limit was hit.
+
+### Error queue
+
+Release art that couldn't be entered is kept in your browser until it goes in or you drop it: the images as you cropped, trimmed or rotated them, their types, comments and order, removals, and the edit note. A closed tab or a crash loses nothing.
+
+- **On the release's cover-art page** a line says what didn't go in: **Restore** stages it there again, **Drop** deletes it.
+- **All of them** are in the error queue, a [release set](#release-sets) of those releases with their changes staged. Open it from the **▾** by **Enter edit**, from ⚙, or from String Theory's palette (Ctrl+K).
+- Each release's row says what waits (`+2` new, `−1` removed, `✎1` edited, `⇅` reordered), the last error, the tries and the day; each image says its own error. The filters list the releases by error.
+- Change anything before you submit: it is saved in the queue.
+- **Enter edit** enters everything. Each release keeps its own edit note, after what you type. What goes in leaves the queue.
+- The bin on a row, or **Drop** with rows selected, removes releases from the queue.
+
+If someone changed the release meanwhile in a way that clashes with yours (added a cover of the same type, changed the same types or comment, reordered too), the row says so and **Enter edit** skips that release until you choose: **Continue** applies your change all the same, **Ignore** drops it. A change that is already there, or whose cover is gone, leaves the queue by itself.
+
+> [!NOTE]
+> The queue belongs to one browser and one site: musicbrainz.org and beta.musicbrainz.org each have their own. Clearing the site's data deletes it. Event art isn't kept.
 
 ### Shortcuts
 

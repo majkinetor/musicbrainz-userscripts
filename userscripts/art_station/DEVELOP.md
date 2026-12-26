@@ -51,6 +51,17 @@ Every edit body also carries `.edit_note` (crediting Art Station and the image's
 - **An add whose answer was lost** may have gone in. `_sent` holds the signed upload from the register POST until MusicBrainz refuses it; a repeat then reads `<release>/cover-art` once and looks for that image id. There: done. Not there: signed, uploaded and registered anew. Page unreadable: the add stays failed.
 - **An unchanged order isn't sent**: MusicBrainz refuses a reorder that changes nothing.
 
+## Error queue
+
+[#1233](https://github.com/majkinetor/musicbrainz-userscripts/issues/1233). The `eq*` functions and `EQ`. Releases only.
+
+- **Storage**: IndexedDB `mbu-art-queue`, per origin. `entries` holds one entry per release MBID, `files` the images as `{ buf, name, type }` (an ArrayBuffer, not a Blob). `localStorage['artstation:queue']` is `{ n, bytes }`, read synchronously by the palette and the toolbar.
+- **Entry**: `adds` (key `k`, file `fid`, types, comment, `p` = the item's `EQ_PROPS`, `replaces`, `sent` = the image id of a register whose answer is missing), `removes`, `edits` (`from`, `to`), `moved` and `order` (image ids, `+k` for a new one), `base` (the covers as they were at submit), `note`, `set`, `votable`, `tries`, `last`. It keeps state, not requests: MusicBrainz's upload nonce lasts an hour.
+- **A run**: `eqBegin` writes the entries before anything is sent and holds a Web Lock per release (`mbu-art-queue:<mbid>`) until the commit window closes, so a run under way isn't listed and two tabs can't enter one release at once. `eqOp` takes each operation out as its row ends, `eqRound` counts the try. A change the person cancels leaves the entry unless it had failed or was queued before.
+- **Staging**: `eqStage` compares with the gallery (`eqCompare`: already there, gone, or a clash), then puts the changes on `MODEL`. `eqDecide` settles a clash by moving `base` / `from` to what is there now (Continue) or dropping the change (Ignore), so the choice needs no record.
+- **The gallery** is a release set with the key `queue:errors` (`#as-queue`). Each release is read from its cover-art page on MusicBrainz, once, as the archive's listing lags. While `EQ.on`, the model is never rebuilt from a snapshot, and `eqTouch` saves what changes.
+- **Test hook**: `window.__asTest.eq`.
+
 ## Upscaled images
 
 [#972](https://github.com/majkinetor/musicbrainz-userscripts/issues/972). The `up*` functions after `flatHash`. Nothing runs until the toolbar's **Upscaled?** button (`upBtn`, `upScan`); a second click sets `_upStop`, which the pass and the tile loop of `upRb` read.
