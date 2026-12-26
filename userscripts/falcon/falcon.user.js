@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.26.181737
+// @version      2026.12.26.190000
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -4942,10 +4942,11 @@
     const links = trLinks(rel), own = new Map();
     trTracks(rel).forEach(t => { if (!own.has(t.rec.id)) own.set(t.rec.id, t.pos); });
     const lists = otherTracklists(data, lang), sent = lists.slice(0, TR_MAX_LISTS);
-    const shape = { translate: rel.id, note: '', items: [{ entityType: 'recording', mbid: '<mbid from the list>', name: '<current title>', note: `${L} title: official, https://…`,
-      aliases: [{ name: '<translated title>', locale: lang, type: 'Recording name', primary: true }] }] };
+    const item = (entityType, type) => ({ entityType, mbid: '<mbid from the list>', name: '<current title>', note: `${L} title: official, https://…`,
+      aliases: [{ name: '<translated title>', locale: lang, type, primary: true }] });
+    const shape = { translate: rel.id, note: '', items: [item('release', 'Release name'), item('recording', 'Recording name')] };
     return [
-      `Find the ${L} titles of this music release and return them as JSON for a MusicBrainz tool.`,
+      `Find the ${L} titles of this music release (the release itself, its release group and its tracks) and return them as JSON for a MusicBrainz tool.`,
       '',
       `Release: "${rel.title}"${artist ? ` by ${artist}` : ''}, ${url(rel.id)}`,
       ...(facts ? [`Label, catalog number, barcode, country and date: ${facts}`] : []),
@@ -4953,14 +4954,14 @@
       '',
       'For each title below use the first source that has it:',
       `1. OFFICIAL: published by the artist, label or distributor. Search the web: their sites and shops, Bandcamp, the ${L} storefronts of Apple Music and other stores (look up the same album there), the official YouTube channel, scans of the booklet or obi. VGMdb, Discogs, wikis, fan and lyrics sites are not official; use them only to find an official source.`,
-      `2. MUSICBRAINZ: the other releases listed below, then any other MusicBrainz release with the same song. Match by "same recording" first, then by meaning, position and length; the order and the number of tracks may differ. A romanized tracklist is not a translation: skip it.`,
+      `2. MUSICBRAINZ: the other releases listed below, then any other MusicBrainz release of the same album or with the same song. For the release and release group, the title of another release of the album. For a track, match by "same recording" first, then by meaning, position and length; the order and the number of tracks may differ. A romanized tracklist is not a translation: skip it.`,
       '3. AI: your own translation, only when 1 and 2 have nothing.',
       '',
       'Rules:',
       '- Decide title by title; one release may mix sources.',
       `- Never claim a source you did not open. If you can't browse the web, skip 1 and say so in the root "note".`,
       `- Copy an official or MusicBrainz title as it is there, even when it isn't literal. If the official ${L} title is a romanized one, use it.`,
-      `- Your own translation is short and natural, as a song title, in ${L} title capitalization. Keep names, and keep parts such as (Instrumental), (Live) or (feat. X) in the same place. Use the artist and the song's theme to settle an ambiguous title.`,
+      `- Your own translation is short and natural, as an album or song title, in ${L} title capitalization. Keep names, and keep parts such as (Instrumental), (Live) or (feat. X) in the same place. Use the artist and the album's or song's theme to settle an ambiguous title.`,
       `- Leave out a title that is already in ${L}.`,
       '- Copy each mbid exactly. Never add, change or guess one.',
       '',
