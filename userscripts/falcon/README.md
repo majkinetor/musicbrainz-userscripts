@@ -81,9 +81,10 @@ A title that has an alias in the language already isn't asked for. Anything in t
 
 ## Editing the queue
 
-**List** / **Grid** switches the view.
+**List** / **Grid** switches the view. **Remove selected** drops the selected rows; right-click it to clear the queue. Items in progress stay.
 
 - **List**: click a row to expand it and edit it as a form; right-click a row to expand or collapse them all. Each link shows its types; the mark before it (✓ done, ✗ failed, ↗ not run yet) opens it.
+- A closed row shows its aliases by name, as many as fit, then **+N**; hover them for the full list.
 - Edit a URL in its box (empty drops it). A type badge picks another type or **✕** drops it; **+** after the types adds one, **+** by *Links* adds a link, the link's **✕** removes it. A link without a type shows *auto*, left for MusicBrainz to guess.
 - **Grid**: one line per row, with its name, disambiguation and ISRCs editable in place. **▸** opens the row's links, aliases and tags (and a release's cover art) beneath it, lined up under *Name*; aliases and tags are added and edited only there.
 

@@ -101,21 +101,47 @@ test("#547: queue summary", { tag: ['@sandbox', '@login'] }, async ({ context, p
   ck(!/no links/i.test(allText), 'no row says "no links" any more');
   ck(!/\u2014 \u2014/.test(allText), 'and the "— —" placeholder is gone');
   ck(at('empty').text === '', 'a genuinely empty row says nothing at all');
-  ck(at('alias').text === 'alias', 'his exact case — an alias-only row now says "alias" — ' + JSON.stringify(at('alias').text));
-  ck(at('aliases x2').text === '2 aliases', 'and two of them are counted — ' + JSON.stringify(at('aliases x2').text));
+  ck(at('alias').text === 'Affairs Of Today en', 'his exact case — an alias-only row shows the alias and its language — ' + JSON.stringify(at('alias').text));
+  ck(at('aliases x2').text === 'A alias B de', 'and two of them are both shown — ' + JSON.stringify(at('aliases x2').text));
   ck(at('blank alias only').text === '', 'a whitespace-only alias is not something present (it is never submitted either)');
   ck(at('disambiguation').text === 'disambiguation', 'disambiguation on its own');
   ck(at('isrc').text === 'ISRC', 'one ISRC');
   ck(at('isrcs x2').text === '2 ISRCs', 'two ISRCs are counted — ' + JSON.stringify(at('isrcs x2').text));
   ck(at('video').text === 'video', 'video — which the summary never mentioned before');
-  ck(at('alias + isrc + video').text === 'ISRC + video + alias', 'and they combine in a fixed order — ' + JSON.stringify(at('alias + isrc + video').text));
+  ck(at('alias + isrc + video').text === 'ISRC + videoX alias', 'and they combine in a fixed order — ' + JSON.stringify(at('alias + isrc + video').text));
   ck(at('one link').link && /example\.com\/a/.test(at('one link').text), 'a single link is still shown as the link itself');
-  ck(/\+ alias/.test(at('one link + alias').text), 'with its extras appended — ' + JSON.stringify(at('one link + alias').text));
-  ck(at('two links + alias').text === '2 links + alias', 'and several links collapse to a count — ' + JSON.stringify(at('two links + alias').text));
+  ck(/example\.com\/aX alias$/.test(at('one link + alias').text), 'with its alias after it — ' + JSON.stringify(at('one link + alias').text));
+  ck(at('two links + alias').text === '2 linksX alias', 'and several links collapse to a count — ' + JSON.stringify(at('two links + alias').text));
   ck(at('cover').text === 'cover', 'a cover-only release row says "cover"');
   ck(at('cover, already has one').text === 'cover \u26a0', 'flagged when the release already has cover art — ' + JSON.stringify(at('cover, already has one').text));
   ck(/already has 2 cover images/.test(at('cover, already has one').title || ''), 'and the warning still explains itself on hover — ' + JSON.stringify(at('cover, already has one').title));
   ck(!summaries.some(s => s.italic), 'nothing is rendered in the old greyed-out italic "nothing here" style');
+
+  // aliases that don't fit are counted, and come back when the window is wider
+  const fit = await page.evaluate(async item => {
+    window.__falconTest.setQueue([item]);
+    const p = document.getElementById('falcon-panel'), out = [];
+    for (const w of [560, 1300, 560]) {
+      p.style.width = w + 'px';
+      await new Promise(r => setTimeout(r, 150));
+      const box = document.querySelector('.falcon-sals'), more = box.querySelector('.falcon-sal-more');
+      out.push({ shown: [...box.querySelectorAll('.falcon-sal')].filter(a => !a.hidden).length, more: more.hidden ? '' : more.textContent, over: box.scrollWidth > box.clientWidth });
+    }
+    return out;
+  }, mk(90, { aliases: ['en', 'de', 'fr', 'pl', 'it'].map(l => ({ name: 'A translated title', locale: l })) }));
+  console.log(JSON.stringify(fit));
+  ck(fit[0].shown < 5 && fit[0].more === `+${5 - fit[0].shown}` && !fit[0].over, 'a narrow row shows what fits, then +N');
+  ck(fit[1].shown === 5 && !fit[1].more, 'a wide one shows them all');
+  ck(JSON.stringify(fit[2]) === JSON.stringify(fit[0]), 'and narrow again, the same');
+  if (process.env.SHOT) {
+    await page.evaluate(items => { document.getElementById('falcon-panel').style.width = '760px'; window.__falconTest.setQueue(items); }, [
+      mk(91, { name: '青い背広', aliases: [{ name: 'Blue Suit', locale: 'en' }] }),
+      mk(92, { name: 'デメントス', aliases: [{ name: 'Dementos', locale: 'en' }, { name: 'Demenz', locale: 'de' }, { name: 'Les Démentos', locale: 'fr' }, { name: 'Dementos po polsku', locale: 'pl' }, { name: 'Dementos in italiano', locale: 'it' }] }),
+      mk(93, { name: '大好きなアナコンダ', isrcs: ['JPVI08818410'], video: true, aliases: [{ name: 'My Beloved Anaconda', locale: 'en' }] }),
+      mk(94, { name: '普通の日', urls: [{ url: 'https://www.youtube.com/watch?v=7SmS7NvhQ9c&list=averyveryverylonglink' }], aliases: [{ name: 'An Ordinary Day With A Rather Long Title That Cannot Possibly Fit In This Row At All', locale: 'en' }, { name: 'X' }] }),
+    ]);
+    await frames(page); await page.locator('#falcon-panel').screenshot({ path: process.env.SHOT });
+  }
 
   /* ── half two: the worker card header ───────────────────────────────────── */
   const phases = await page.evaluate(() => {

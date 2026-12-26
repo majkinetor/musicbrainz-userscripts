@@ -107,6 +107,14 @@ test("#467: review ux", { tag: ['@sandbox', '@login'] }, async ({ context, page 
     const remaining = await page.evaluate(() => window.__falconTest.getQueue().map(i => i.id));
     console.log('after bulk-remove:', remaining);
     ck(remaining.length === 1 && remaining[0] === 'z', `bulk remove deletes both checked items, leaves the active one untouched (got ${JSON.stringify(remaining)})`);
+    // nothing selected: a click does nothing, a right-click clears all but the active item
+    await page.evaluate(() => window.__falconTest.setQueue(['p', 'q', 'z'].map(id => (
+      { id, entityType: 'artist', mbid: 'd31f76d2-1d8e-4271-8027-148f375979d7', urls: [], name: id, urlResults: null, status: id === 'z' ? 'active' : 'queued', error: '' }))));
+    const ids = () => page.evaluate(() => window.__falconTest.getQueue().map(i => i.id).join());
+    await page.click('#falcon-remove-selected', { force: true });
+    ck(await ids() === 'p,q,z', `a click with nothing selected removes nothing (got ${await ids()})`);
+    await page.click('#falcon-remove-selected', { button: 'right', force: true });
+    ck(await ids() === 'z', `a right-click clears the queue, the active item stays (got ${await ids()})`);
     ck(errs.length === 0, 'no page errors: ' + JSON.stringify(errs.slice(0, 3)));
     await page.close();
   }

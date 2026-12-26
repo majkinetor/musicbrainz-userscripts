@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.26.180805
+// @version      2026.12.26.181737
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -9277,6 +9277,24 @@
   function fitBars() {
     if (!panel) return;
     panel.querySelectorAll('.falcon-bar').forEach(fitBar);
+    fitAliases();
+  }
+  // A closed row's aliases: those that fit whole, then +N. The first always stays, cut when it has to be.
+  // All are measured before any is changed, so a long queue is laid out once.
+  function fitAliases() {
+    const rows = [...panel.querySelectorAll('.falcon-sals')];
+    rows.forEach(r => { r.classList.remove('falcon-cut'); [...r.children].forEach(c => { c.hidden = c.className === 'falcon-sal-more'; }); });
+    const GAP = 10, MORE = 26;
+    rows.map(r => ({ r, w: r.clientWidth, ws: [...r.querySelectorAll('.falcon-sal')].map(a => a.offsetWidth) })).forEach(({ r, w, ws }) => {
+      if (!w) return;   // hidden: fitted when shown
+      const fits = k => ws.slice(0, k).reduce((a, x) => a + x + GAP, -GAP) + (k < ws.length ? GAP + MORE : 0) <= w;
+      let k = ws.length;
+      while (k > 1 && !fits(k)) k--;
+      r.classList.toggle('falcon-cut', !fits(k));
+      r.querySelectorAll('.falcon-sal').forEach((a, i) => { a.hidden = i >= k; });
+      const more = r.querySelector('.falcon-sal-more');
+      more.hidden = k === ws.length; more.textContent = k < ws.length ? `+${ws.length - k}` : '';
+    });
   }
 
   function ensurePanel() {
@@ -9384,7 +9402,7 @@
       '.falcon-bar button:hover:not(:disabled){background:rgba(0,0,0,.08)}',
       '.falcon-bar button:active:not(:disabled){background:rgba(0,0,0,.14)}',
       // disabled used to read as a greyed box; with no box it has to fade instead
-      '.falcon-bar button:disabled{opacity:.4;cursor:default}',
+      '.falcon-bar button:disabled,.falcon-bar button[aria-disabled="true"]{opacity:.4;cursor:default}',
       '.falcon-bar .falcon-bi{display:inline-flex;line-height:1}',
       // with the label gone the button would shrink to a sliver of glyph, so
       // give the icon-only state a real hit area (no tiny targets — #419).
@@ -9405,6 +9423,11 @@
       // as "not available", not as "working" — so a busy toolbar button spins.
       // The glyph is hidden with font-size:0 rather than replaced, so the
       // icon-only collapsed state (#419/toolbar rule) keeps its hit area.
+      // a closed row's aliases (fitAliases)
+      '.falcon-sum{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}.falcon-sum>span:not(.falcon-sals){flex:0 1 auto!important;max-width:60%}',
+      '.falcon-sals{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:10px;overflow:hidden;white-space:nowrap;color:var(--mbu-text)}.falcon-sals [hidden]{display:none}',
+      '.falcon-sal{flex:0 0 auto}.falcon-sal i{font-style:normal;font-size:9.5px;color:var(--mbu-text-weak)}.falcon-sal-more{flex:0 0 auto;color:var(--mbu-text-dim)}',
+      '.falcon-cut .falcon-sal{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}',
       // #1236: the Translate menu
       '.falcon-aimenu{position:fixed;z-index:2147483647;box-sizing:border-box;width:230px;background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:8px 10px;font:12px var(--mbu-font);color:var(--mbu-text)}',
       '.falcon-ai-h{display:flex;align-items:baseline;justify-content:space-between;font-weight:600;margin-bottom:6px}',
@@ -9470,7 +9493,7 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
         </div>
         <div id="falcon-type-chips" class="falcon-bar" style="display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--mbu-border);font-size:11px;flex:0 0 auto">
           <span id="falcon-type-chips-in" style="display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;min-width:0"></span>
-          <button type="button" id="falcon-remove-selected" disabled data-tip="Remove the selected rows from the queue" style="margin-left:auto;padding:2px 8px;cursor:pointer"><span class="falcon-bi">🗑</span><span class="falcon-bt">Remove selected</span></button>
+          <button type="button" id="falcon-remove-selected" data-tip="Click: remove the selected rows from the queue\nRight-click: clear the queue" style="margin-left:auto;padding:2px 8px;cursor:pointer"><span class="falcon-bi">🗑</span><span class="falcon-bt">Remove selected</span></button>
           <button type="button" id="falcon-view-toggle" style="padding:2px 8px;cursor:pointer" data-tip="Switch between the list and the grid"><span class="falcon-bi">▦</span><span class="falcon-bt">Grid</span></button>
         </div>
         <div id="falcon-queue-list" style="overflow:auto;flex:1;padding:0 10px"></div>
@@ -10023,14 +10046,18 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
     document.getElementById('falcon-run-more').onclick = e => { e.stopPropagation(); runMenu.style.display = runMenu.style.display === 'none' ? 'block' : 'none'; };
     document.addEventListener('click', e => { if (runMenu.style.display !== 'none' && !runMenu.contains(e.target)) runMenu.style.display = 'none'; });
     document.getElementById('falcon-retry-failed').addEventListener('click', () => { runMenu.style.display = 'none'; });
-    document.getElementById('falcon-remove-selected').onclick = () => {
-      const removable = [..._selectedIds].filter(id => { const it = queue.find(q => q.id === id); return it && it.status !== 'active'; });
-      if (!removable.length) return;
-      queue = queue.filter(i => !removable.includes(i.id));
-      removable.forEach(id => _selectedIds.delete(id));
-      log('info', `removed ${removable.length} item(s) from the queue`);
+    // Neither removes an item a worker is on.
+    const removeItems = pick => {
+      const gone = new Set(queue.filter(i => i.status !== 'active' && pick(i)).map(i => i.id));
+      if (!gone.size) return;
+      queue = queue.filter(i => !gone.has(i.id));
+      gone.forEach(id => _selectedIds.delete(id));
+      log('info', `removed ${gone.size} item(s) from the queue`);
       renderQueue();
     };
+    const removeSelBtn = document.getElementById('falcon-remove-selected');
+    removeSelBtn.onclick = () => removeItems(i => _selectedIds.has(i.id));
+    removeSelBtn.oncontextmenu = e => { e.preventDefault(); removeItems(() => true); };
     // #467 (majkinetor): toggles between expanding every row's url detail at
     // once and collapsing them all — its own label reflects which action is
     // next, kept in sync from renderQueue() since expanding/collapsing an
@@ -10914,7 +10941,7 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
             // entirely — a row could show an alias chip in its own detail and
             // still summarise itself as "no links".
             const isrcN = (it.isrcs || []).filter(Boolean).length;
-            const aliasN = (it.aliases || []).filter(a => a && String(a.name || '').trim()).length;
+            const als = (it.aliases || []).filter(a => a && String(a.name || '').trim()), aliasN = als.length;
             const hasCover = (it.cover || []).some(c => c.url || (c.candidates || []).length);
             const extras = [
               it.rename ? 'rename' : '',
@@ -10927,7 +10954,7 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
               it.event ? 'event' : '',
               (it.tracks || []).length ? ((it.tracks || []).length === 1 ? 'track' : `${it.tracks.length} tracks`) : '',
               it.length ? 'length' : '',
-              aliasN ? (aliasN === 1 ? 'alias' : `${aliasN} aliases`) : '',
+              aliasN && expanded ? (aliasN === 1 ? 'alias' : `${aliasN} aliases`) : '',   // a closed row shows them by name, below
               tagsOf(it.tags).length ? 'tags: ' + tagsOf(it.tags).join(', ') : '',
               hasCover ? (it.coverExistingCount ? 'cover ⚠' : 'cover') : '',
             ].filter(Boolean).join(' + ');
@@ -10936,11 +10963,16 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
             // Count distinct URLs, as the grid does — urls[] holds one entry
             // per URL × link type, so a URL with two types counted twice.
             const linkN = groupedLinks(it).length;
-            if (linkN > 1) return `<span style="color:var(--mbu-text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" data-tip="${coverTitle}">${linkN} links${extras ? ' + ' + esc(extras) : ''}</span>`;
-            if (linkN === 1) return `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" data-tip="${coverTitle}"><a href="${esc(it.urls[0].url)}" target="_blank" rel="noopener" style="color:var(--mbu-info);text-decoration:none">${esc(it.urls[0].url)}</a>${extras ? ` <span style="color:var(--mbu-text-dim)">+ ${esc(extras)}</span>` : ''}</span>`;
+            let text = '';
+            if (linkN > 1) text = `<span style="color:var(--mbu-text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" data-tip="${coverTitle}">${linkN} links${extras ? ' + ' + esc(extras) : ''}</span>`;
+            else if (linkN === 1) text = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" data-tip="${coverTitle}"><a href="${esc(it.urls[0].url)}" target="_blank" rel="noopener" style="color:var(--mbu-info);text-decoration:none">${esc(it.urls[0].url)}</a>${extras ? ` <span style="color:var(--mbu-text-dim)">+ ${esc(extras)}</span>` : ''}</span>`;
             // #494/#496: release rows never carry a urls[] entry — cover art
             // is their whole payload — so they always land here.
-            if (extras) return `<span style="color:var(--mbu-text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" data-tip="${coverTitle}">${esc(extras)}</span>`;
+            else if (extras) text = `<span style="color:var(--mbu-text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" data-tip="${coverTitle}">${esc(extras)}</span>`;
+            // The aliases by name, as many as fit, then +N (fitAliases)
+            if (aliasN && !expanded) return `<span class="falcon-sum">${text}<span class="falcon-sals" data-tip="${als.map(a => esc([a.name, a.locale, a.type, a.primary ? 'primary' : ''].filter(Boolean).join(' · '))).join('&#10;')}">`
+              + als.map(a => `<span class="falcon-sal"><span>${esc(String(a.name).trim())}</span> <i>${esc(a.locale || 'alias')}</i></span>`).join(' ') + '<span class="falcon-sal-more" hidden></span></span></span>';
+            if (text) return text;
             // Genuinely empty — an "Add from release" row waiting to be filled
             // in. The spacer holds the status column where it sits on every
             // other row; it deliberately says nothing.
@@ -10960,7 +10992,7 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
     const selCount = document.getElementById('falcon-select-count');
     if (selCount) selCount.textContent = _selectedIds.size || '';
     const removeBtn = document.getElementById('falcon-remove-selected');
-    if (removeBtn) removeBtn.disabled = _selectedIds.size === 0;
+    if (removeBtn) removeBtn.setAttribute('aria-disabled', String(_selectedIds.size === 0));   // dimmed only: a disabled button gets no right-click (clear)
     const retryBtn = document.getElementById('falcon-retry-failed');
     if (retryBtn) retryBtn.disabled = !queue.some(i => i.status === 'failed' || i.status === 'partial');
     const moreBtn = document.getElementById('falcon-run-more');
