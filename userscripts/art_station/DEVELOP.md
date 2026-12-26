@@ -127,6 +127,8 @@ A new image knows its release from `meta.rel` (`newItem` → `grpTag`). A source
 
 The ✦ menu prepares the image and the prompt as it opens, so a provider's click only has to write the clipboard and open the tab, inside the click's activation. The image goes on the clipboard as PNG (the one image type every browser's clipboard takes), at most 2400 px on its long side; the prompt goes in the chat's `?q=`, or with the image on the clipboard for Gemini, which has none. The release's title, artist credit and tracklist come from one ws/2 `release?inc=recordings+artist-credits` read per page, through the gate.
 
+The chats, and whether a prompt fits in a chat's link or goes on the clipboard with the image, are the shared block `dev/ai/ai-chat.mjs`, used by Falcon's Translate too.
+
 The prompt's rules (`aiScanPrompt`) restate [Group Therapy's Text parser](../group_therapy/README.md#text-parser) format, `{{…}}` patterns included: a change to that format changes them too.
 
 ## Zips

@@ -61,6 +61,7 @@ Nothing here ships. A script belongs in its subsystem's folder, next to that fol
 | [`ui/`](dev/ui/README.md)                                   | the shared components and platform icons, with their live checks                                         |
 | `match/`                                                    | the shared artist matcher (Apollo, Group Therapy, Credit Hoarder)                                        |
 | `archive/`                                                  | the shared Wayback Machine saving (First Contact, Apollo)                                                |
+| `ai/`                                                       | the shared AI chat list and prompt links (Art Station, Falcon)                                           |
 | [`guesscase/`](dev/guesscase/README.md)                     | the shared guess case (Apollo, Mission Control)                                                          |
 | `mbpage/`                                                   | the shared helpers for reading MusicBrainz's pages in any language (Art Station, Falcon, Credit Hoarder) |
 | [`net/`](#shared-request-gate-protocol)                     | the shared MusicBrainz request gate, `mbnFetch` (every script)                                           |
@@ -125,6 +126,7 @@ Code several scripts need is written once and copied into each between marker co
 | `// <ST-NET>` | `dev/net/mb-gate.mjs` | the MusicBrainz request gate (`mbnFetch`): ws/2 paced for every script and tab, a page being drawn (Event Horizon) let ahead of background work, and MusicBrainz's browser check passed again when it answers a website request |
 | `// <ST-MBPAGE>` | `dev/mbpage/mb-page.mjs` | MusicBrainz's page read in any language: cover-art type ids, the release's own external links |
 | `// <ST-ARCHIVE>` | `dev/archive/wayback.mjs` | saving pages on the Wayback Machine, and the archive.org keys (GM `mbu.archive`) with their settings fields |
+| `// <ST-AI>` | `dev/ai/ai-chat.mjs` | the AI chats: how each takes a prompt, in its link or on the clipboard, and their menu rows |
 
 **Tokens**
 

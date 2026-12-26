@@ -166,6 +166,16 @@ if printf '%s\n' "$STAGED" | grep -qE '^dev/archive/(wayback|sync-archive)\.mjs$
     STAGED=$(git diff --cached --name-only)
 fi
 
+# shared AI chat helpers (#1236) — dev/ai/ai-chat.mjs, re-inlined into every script
+# carrying a `// <ST-AI>` marker.
+if printf '%s\n' "$STAGED" | grep -qE '^dev/ai/(ai-chat|sync-ai)\.mjs$'; then
+    echo "[pre-commit] syncing the shared AI chat helpers…"
+    node dev/ai/sync-ai.mjs >/dev/null
+    AI_FILES=$(grep -rl '// <ST-AI>' userscripts --include='*.js' 2>/dev/null || true)
+    [ -n "$AI_FILES" ] && git add $AI_FILES
+    STAGED=$(git diff --cached --name-only)
+fi
+
 # credit_hoarder — esbuild bundle. It was
 # missing here, so a shared-component sync (which rewrites src/ui-bar.js) left
 # the committed dist/ — the file people actually install — one build behind.

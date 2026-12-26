@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-26 16:50 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-26 18:08 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -1232,6 +1232,7 @@ An importer like [Harmony](https://harmony.pulsewidth.org.uk) hands you 20–50 
 ### Features
 
 - **[Queue from anywhere](#filling-the-queue)**: a [Harmony](#from-harmony) import, [the page you're on](#from-the-current-page), [a series](#from-a-series), [a label](#from-a-label), a [JSON file or pasted JSON](#json-model) or [another script](#from-another-script).
+- **[Translate the titles](#translate-the-titles)** of a release with an AI chat, as aliases.
 - **[Editing the queue](#editing-the-queue)** as a list of forms or a spreadsheet-like grid.
 - **[Failures you can inspect](#the-run)**: MusicBrainz's own error on the row, the worker left where it stopped, retry in place.
 - **[Attributes](#attributes)**: links, names, disambiguations, aliases, tags, ISRCs, the video flag, cover art.
@@ -1276,6 +1277,25 @@ On a label page, **+ Add from label** queues its releases and their release grou
 #### By MBID
 
 On any page, **# Paste MBIDs** queues entities by their MBIDs, with empty fields. Choose their type, then paste the MBIDs, one per line; the box starts with the ones on the clipboard. A MusicBrainz link on a line keeps its own type.
+
+### Translate the titles
+
+On a release page, **✦ Translate** asks an AI chat for the titles of the release, its release group and its recordings in another language, and queues them as aliases. The titles themselves stay as they are.
+
+1. Press **✦ Translate**, set the language (`en`, `de`, `pt_BR`; remembered) and pick a chat: ChatGPT, Claude, Gemini, Perplexity, Grok or Copilot. It opens with the prompt; when the prompt is too long for a link, or the chat takes none, it is on the clipboard to paste there. **Copy prompt** only copies it, for another AI. Right-click **✦ Translate** to go straight to the last chat used.
+2. Copy the chat's answer and press Ctrl+V in Falcon's window. Titles already queued get the alias on their row.
+3. Look the rows over and press **Start**.
+
+The chat takes each title from the first source that has it, and the row's edit note says which:
+
+- **Official**: the artist's, label's or a store's own.
+- **MusicBrainz**: another release of the group, whose tracklists go along with the prompt, or any other with the same song.
+- **Its own translation**, added as a non-primary alias.
+
+A title that has an alias in the language already isn't asked for. Anything in the answer that wasn't asked for is left out, and the log says so.
+
+> [!WARNING]
+> A chat can be wrong, and can name a source it didn't open: check the links in the edit notes before you start.
 
 ### Editing the queue
 
@@ -1365,7 +1385,7 @@ A partial run can be topped up later; what went through isn't repeated. *Reload 
 
 ### JSON model
 
-What **Import** reads (or Ctrl+V in Falcon's window, for JSON on the clipboard), **Export** writes, and Harmony and other scripts produce: a bare array of items, or `{ "items": [...] }` with an optional root `note` (the [batch edit note](#batch-edit-note)) and `name` (the run's name in the log history, for a queue with no release in it to be named after).
+What **Import** reads (or Ctrl+V in Falcon's window, for JSON on the clipboard, alone or in a code block), **Export** writes, and Harmony and other scripts produce: a bare array of items, or `{ "items": [...] }` with an optional root `note` (the [batch edit note](#batch-edit-note)) and `name` (the run's name in the log history, for a queue with no release in it to be named after).
 
 ```json
 {

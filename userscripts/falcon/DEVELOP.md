@@ -47,6 +47,15 @@ The label import browses releases in pages of 100 with `inc=release-groups`, col
 
 Each alias is its own MusicBrainz edit, submitted through `/<entity>/<mbid>/add-alias`; localising a 20-track release is 40 edits, which is why the bulk path is a JSON file. Before each item Falcon reads the entity's aliases and skips any whose name, locale and type already match: MusicBrainz accepts exact duplicates without complaint. When that read fails, the aliases are held back rather than risking duplicates, and **Retry failed** picks them up later. `type` is matched against the form's own list, as MusicBrainz names it for that entity (`Recording name`, `Search hint`, `Legal name` on artists).
 
+## Translate
+
+**✦ Translate** calls no AI: it opens a chat with a prompt and reads the answer back on paste. The chats, how each takes a prompt and the longest link it answers are the shared block's, `dev/ai/ai-chat.mjs`, which Art Station's AI scan uses too.
+
+- **Requests**: the release with its aliases and links, then its group's releases with their tracklists. Asked for recordings, MusicBrainz returns fewer releases per page than the limit, so the paging steps by what came; it stops after `TR_MAX_READS` pages. Read when the menu opens, once per page and again after a run.
+- **Prompt** (`translatePrompt`): other releases with exactly our titles are left out, and at most `TR_MAX_LISTS` tracklists are sent, the target language's first.
+- **Answer** (`readTranslation`): its root `translate` is the release's MBID, which finds the request in GM `falcon:translateReq` (the last 10). The entity type, name, alias type and locale come from the request, never from the chat; an MBID not asked for, and an alias equal to the current title, are dropped. An alias whose note says *AI translation* is never primary. The root `note` is the chat's remark and goes to the log, not to the batch note.
+- An answer to a request this browser doesn't know is imported as any other queue JSON, with a warning.
+
 ## Harmony
 
 **Auto send** holds back when the page isn't a completed import (no `release_mbid` in the URL: the release doesn't exist in MusicBrainz yet), while Harmony is still rendering its actions (it waits for the count to stop changing, as the *Send N to Falcon* label does), and when there is nothing to send. Its countdown on the button matters most with *Open from Harmony in new tab* off, where a send navigates the tab away.

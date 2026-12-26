@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Falcon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.25
+// @version      2026.12.26.180805
 // @description  Edit a BATCH of MusicBrainz artists/labels/recordings at once — add external links, ISRCs, names, aliases, disambiguations and cover art — no popup-per-entity, no tab churn. A small pool of persistent worker iframes churns through a queue, each submitting its own edit and moving straight to the next entity. Paste a list, hand it a queue via a `?falcon=` URL param, or click "Send to Falcon" on a Harmony actions page to import its suggestions directly.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5GYWxjb248L3RpdGxlPgo8Y2lyY2xlIGN4PSI2NCIgY3k9IjY0IiByPSI1OCIgZmlsbD0iI2Y2ZWZlMiIgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2Utd2lkdGg9IjYiLz48cGF0aCBkPSJNMTA1LjYgNDAuMCBBNDggNDggMCAwIDEgMTA1LjYgODguMCIgc3Ryb2tlPSIjZDYyODI4IiBzdHJva2Utd2lkdGg9IjciIGZpbGw9Im5vbmUiLz4KPGcgc3Ryb2tlPSIjMWIyYTRhIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMC43IDg5LjAgTDI5LjQgODQuMCIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTE0LjMgNjkuMiBMMjQuMiA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTYuNCA0OC41IEwyNi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0yNi44IDMwLjUgTDM0LjMgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTQzLjcgMTguMyBMNDcuNyAyNy41IiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNjQuMCAxNC4wIEw2NC4wIDI0LjAiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik04NC4zIDE4LjMgTDgwLjMgMjcuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTEwMS4yIDMwLjUgTDkzLjcgMzcuMiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHBhdGggZD0iTTExMS42IDQ4LjUgTDEwMi4wIDUxLjYiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xMTMuNyA2OS4yIEwxMDMuOCA2OC4yIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNMTA3LjMgODkuMCBMOTguNiA4NC4wIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgOTQpIHJvdGF0ZSgwKSBzY2FsZSgwLjE2KSB0cmFuc2xhdGUoLTY0IC02NCkiPjxwYXRoIGQ9Ik02NCAyNiBDNjcgMjYgNzAgMzAgNzAgMzYgQzcyIDQwIDc0IDQyIDc2IDQ0IEM5MiA0MiAxMDggMzYgMTI0IDM0IEMxMTIgNDQgOTYgNTQgNzggNjIgQzc2IDY4IDc0IDc0IDc0IDgwIEw4MCAxMDAgQzc0IDEwNCA2OCAxMDQgNjQgMTA0IFoiIGZpbGw9IiM0YTVhNzgiLz48cGF0aCBkPSJNNjQgMjYgQzY3IDI2IDcwIDMwIDcwIDM2IEM3MiA0MCA3NCA0MiA3NiA0NCBDOTIgNDIgMTA4IDM2IDEyNCAzNCBDMTEyIDQ0IDk2IDU0IDc4IDYyIEM3NiA2OCA3NCA3NCA3NCA4MCBMODAgMTAwIEM3NCAxMDQgNjggMTA0IDY0IDEwNCBaIiBmaWxsPSIjNGE1YTc4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMCkgc2NhbGUoLTEgMSkiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQgNjQpIHJvdGF0ZSgxMTIpIj48cGF0aCBkPSJNMCAtNDYgTDQgMCBMLTQgMFoiIGZpbGw9IiMxYjJhNGEiLz48L2c+CjxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjciIGZpbGw9IiMxYjJhNGEiLz4KPC9zdmc+Cg==
@@ -3825,6 +3825,11 @@
     // #1226: the type Paste MBIDs picked last
     get pasteMbidType() { return String(GM_getValue('falcon:pasteMbidType', 'release') || 'release'); },
     set pasteMbidType(v) { GM_setValue('falcon:pasteMbidType', String(v || 'release')); },
+    // #1236: the language Translate asks for, and the AI chat used last
+    get translateLang() { return String(GM_getValue('falcon:translateLang', 'en') || 'en'); },
+    set translateLang(v) { GM_setValue('falcon:translateLang', String(v || 'en')); },
+    get aiLast() { return String(GM_getValue('falcon:aiLast', '') || ''); },
+    set aiLast(v) { GM_setValue('falcon:aiLast', String(v || '')); },
     get queueView() { return GM_getValue('falcon:queueView', 'list') === 'grid' ? 'grid' : 'list'; },
     set queueView(v) { GM_setValue('falcon:queueView', v === 'grid' ? 'grid' : 'list'); },
     set hideLauncher(v) { GM_setValue('falcon:hideLauncher', !!v); },
@@ -4807,8 +4812,11 @@
           reItem.labels.forEach(l => { same.labels = same.labels || []; if (!same.labels.some(x => x.mbid === l.mbid)) same.labels.push(l); });
           if (reItem.event && !same.event) same.event = reItem.event;
           reItem.tracks.forEach(l => { same.tracks = same.tracks || []; if (!same.tracks.some(x => x.medium === l.medium && x.position === l.position)) same.tracks.push(l); });
-          merged += same.urls.length - before;
-          dbg('[import]', `${type}:${r.mbid} is queued already — ${same.urls.length - before} new url(s) merged into it`);
+          const newAliases = reItem.aliases.filter(a => !isDuplicateAlias(a, same.aliases || []));
+          same.aliases = [...(same.aliases || []), ...newAliases];
+          if (reItem.note && !String(same.note || '').includes(reItem.note)) same.note = [same.note, reItem.note].filter(Boolean).join('\n');
+          merged += same.urls.length - before + newAliases.length;
+          dbg('[import]', `${type}:${r.mbid} is queued already — ${same.urls.length - before} new url(s) and ${newAliases.length} new alias(es) merged into it`);
           return;
         }
         queue.push(reItem);
@@ -4826,9 +4834,217 @@
     // (fetchEntityName's own _namesSuspended check still applies here).
     resolveMissingNames();
     log('info', `${sourceName || 'import'}: added ${added} item(s)`
-      + (merged ? `, merged ${merged} url(s)` : '')
+      + (merged ? `, merged ${merged} url(s) and alias(es)` : '')
       + (skipped ? `, skipped ${skipped} unusable row(s)` : ''));
     return { added, merged, skipped };
+  }
+
+  /* ── #1236: translate the titles with an AI chat ─────────────────────────
+     Falcon calls no AI itself: it writes a prompt from what MusicBrainz has (the release, and
+     the tracklists of its group's other releases), opens it in the chat picked, and reads
+     the answer back as queue JSON on Ctrl+V. The result is aliases only: the titles stay
+     as printed. The chats are the shared block's (dev/ai/ai-chat.mjs). */
+  // <ST-AI> — generated by dev/ai/sync-ai.mjs from dev/ai/ai-chat.mjs — DO NOT EDIT
+  const MBAI_CHATS = [{"name":"ChatGPT","dom":"chatgpt.com","q":"https://chatgpt.com/?q=","home":"https://chatgpt.com/","max":30000},{"name":"Claude","dom":"claude.ai","q":"https://claude.ai/new?q=","home":"https://claude.ai/new","max":14000},{"name":"Gemini","dom":"gemini.google.com","q":"","home":"https://gemini.google.com/app","max":0},{"name":"Perplexity","dom":"perplexity.ai","q":"https://www.perplexity.ai/search?q=","home":"https://www.perplexity.ai/","max":14000},{"name":"Grok","dom":"grok.com","q":"https://grok.com/?q=","home":"https://grok.com/","max":6000},{"name":"Copilot","dom":"copilot.microsoft.com","q":"https://copilot.microsoft.com/?q=","home":"https://copilot.microsoft.com/","max":14000}];
+  function mbaiChat(name) { return MBAI_CHATS.find(p => p.name === name) || null; }
+  function mbaiTarget(chat, prompt) {
+      const url = chat.q ? chat.q + encodeURIComponent(prompt) : '';
+      return url && url.length <= chat.max ? { url, inLink: true } : { url: chat.home, inLink: false };
+  }
+  function mbaiRows(last, c, icon, esc) {
+      return MBAI_CHATS.slice().sort((a, b) => (b.name === last) - (a.name === last))
+          .map(p => `<button type="button" class="${c.row}${p.name === last ? ' ' + c.last : ''}" data-n="${esc(p.name)}"><img class="${c.icon}" src="${esc(icon(p.dom))}" alt="" width="16" height="16">${esc(p.name)}</button>`).join('');
+  }
+  // </ST-AI>
+  const TR_ALIAS_TYPE = { recording: 'Recording name', release: 'Release name', release_group: 'Release group name' };
+  const TR_MAX_LISTS = 10, TR_MAX_READS = 5;   // other tracklists in the prompt; requests for a big group
+  // 'en', 'pt_BR' → the language's English name; '' when it isn't one
+  function langName(loc) {
+    const tag = String(loc || '').trim().replace('_', '-');
+    if (!/^[a-z]{2,3}(-[a-z0-9]{2,4})?$/i.test(tag)) return '';
+    try { const n = new Intl.DisplayNames(['en'], { type: 'language', fallback: 'none' }).of(tag); return n || ''; } catch (e) { return ''; }
+  }
+  function normLocale(v) {
+    const [l, r] = String(v || '').trim().split(/[-_]/);
+    return (l || '').toLowerCase() + (r ? '_' + (r.length === 4 ? r[0].toUpperCase() + r.slice(1).toLowerCase() : r.toUpperCase()) : '');
+  }
+  const baseLang = v => { try { return Intl.getCanonicalLocales(String(v || '').replace('_', '-'))[0].split('-')[0]; } catch (e) { return ''; } };   // MusicBrainz's own 'jpn' → 'ja'
+  // An alias answers for a language when it is that locale's, or either one is the plain language
+  function aliasInLang(a, lang) {
+    const l = normLocale(a.locale);
+    if (!l || /search hint/i.test(a.type || '') || baseLang(l) !== baseLang(lang)) return false;
+    return l === lang || !l.includes('_') || !lang.includes('_');
+  }
+  const trLen = ms => ms ? `${Math.floor(Math.round(ms / 1000) / 60)}:${String(Math.round(ms / 1000) % 60).padStart(2, '0')}` : '';
+  const trTracks = rel => (rel.media || []).flatMap((m, mi) => [...(m.pregap ? [m.pregap] : []), ...(m.tracks || []), ...(m['data-tracks'] || [])]
+    .filter(t => t && t.recording).map(t => ({ pos: `${m.position || mi + 1}.${t.position}`, title: t.title, rec: t.recording, len: trLen(t.length || t.recording.length) })));
+  const trLinks = rel => [...new Set((rel.relations || []).map(r => r.url && r.url.resource).filter(Boolean))];
+
+  // The release with its aliases and links, then its group's releases with their tracklists.
+  // The group failing leaves a prompt without them, said in it and in the log.
+  async function readForTranslation(mbid) {
+    const rel = await mbThrottle.fetchJson(`${MB_ORIGIN}/ws/2/release/${mbid}?inc=recordings+artist-credits+labels+release-groups+media+aliases+url-rels&fmt=json`, undefined, true);
+    if (!rel || !rel.id) throw new Error('MusicBrainz did not return the release');
+    const rg = rel['release-group'], others = [], seen = new Set([rel.id]);
+    let missing = '';
+    try {
+      // with recordings asked for, a page holds fewer releases than its limit: step by what came
+      for (let offset = 0, n = 0; rg; n++) {
+        if (n === TR_MAX_READS) { missing = 'the group has more releases than were read'; break; }
+        const j = await mbThrottle.fetchJson(`${MB_ORIGIN}/ws/2/release?release-group=${rg.id}&inc=recordings+media+url-rels&limit=100&offset=${offset}&fmt=json`, undefined, true);
+        if (!j || !Array.isArray(j.releases)) throw new Error('no answer');
+        j.releases.forEach(r => { if (!seen.has(r.id)) { seen.add(r.id); others.push(r); } });
+        offset += j.releases.length;
+        if (!j.releases.length || offset >= (j['release-count'] || 0)) break;
+      }
+    } catch (e) { missing = 'MusicBrainz did not return all of them'; log('warn', `translate: the other releases of the group could not be read — ${e.message || e}`); }
+    dbg('[translate]', `${rel.title}: ${trTracks(rel).length} track(s), ${others.length} other release(s) in the group${missing ? ` (${missing})` : ''}`);
+    return { rel, others, missing };
+  }
+
+  // What still needs a title in the language: [{ entityType, mbid, title, pos, len }]
+  function titlesToTranslate(data, lang) {
+    const { rel } = data, rg = rel['release-group'], out = [], seen = new Set();
+    const add = (entityType, e, pos, len) => {
+      if (!e || seen.has(e.id)) return;
+      seen.add(e.id);
+      if ((e.aliases || []).some(a => aliasInLang(a, lang))) return;
+      out.push({ entityType, mbid: e.id, title: e.title, pos: pos || '', len: len || '' });
+    };
+    add('release_group', rg); add('release', rel);
+    trTracks(rel).forEach(t => add('recording', t.rec, t.pos, t.len));
+    return out;
+  }
+
+  // The other tracklists worth sending: those with other titles than ours, each once, the language's own first
+  function otherTracklists(data, lang) {
+    const key = r => [r.title, ...trTracks(r).map(t => t.title)].join('\n');
+    const seen = new Set([key(data.rel)]), out = [];
+    const rank = r => {
+      const t = r['text-representation'] || {}, l = baseLang(t.language);
+      return l && l === baseLang(lang) ? 0 : !l ? 1 : 2;
+    };
+    data.others.slice().sort((a, b) => rank(a) - rank(b)).forEach(r => {
+      if (!trTracks(r).length || seen.has(key(r))) return;
+      seen.add(key(r)); out.push(r);
+    });
+    return out;
+  }
+
+  function translatePrompt(data, lang) {
+    const { rel, missing } = data, L = langName(lang), items = titlesToTranslate(data, lang);
+    const artist = (rel['artist-credit'] || []).map(c => (c.name || '') + (c.joinphrase || '')).join('');
+    const url = id => `https://musicbrainz.org/release/${id}`;
+    const facts = [
+      ...(rel['label-info'] || []).map(l => [l.label && l.label.name, l['catalog-number']].filter(Boolean).join(' ')).filter(Boolean),
+      rel.barcode && `barcode ${rel.barcode}`, [rel.country, rel.date].filter(Boolean).join(' '),
+    ].filter(Boolean).join(', ');
+    const links = trLinks(rel), own = new Map();
+    trTracks(rel).forEach(t => { if (!own.has(t.rec.id)) own.set(t.rec.id, t.pos); });
+    const lists = otherTracklists(data, lang), sent = lists.slice(0, TR_MAX_LISTS);
+    const shape = { translate: rel.id, note: '', items: [{ entityType: 'recording', mbid: '<mbid from the list>', name: '<current title>', note: `${L} title: official, https://…`,
+      aliases: [{ name: '<translated title>', locale: lang, type: 'Recording name', primary: true }] }] };
+    return [
+      `Find the ${L} titles of this music release and return them as JSON for a MusicBrainz tool.`,
+      '',
+      `Release: "${rel.title}"${artist ? ` by ${artist}` : ''}, ${url(rel.id)}`,
+      ...(facts ? [`Label, catalog number, barcode, country and date: ${facts}`] : []),
+      ...(links.length ? [`Links: ${links.join(' ')}`] : []),
+      '',
+      'For each title below use the first source that has it:',
+      `1. OFFICIAL: published by the artist, label or distributor. Search the web: their sites and shops, Bandcamp, the ${L} storefronts of Apple Music and other stores (look up the same album there), the official YouTube channel, scans of the booklet or obi. VGMdb, Discogs, wikis, fan and lyrics sites are not official; use them only to find an official source.`,
+      `2. MUSICBRAINZ: the other releases listed below, then any other MusicBrainz release with the same song. Match by "same recording" first, then by meaning, position and length; the order and the number of tracks may differ. A romanized tracklist is not a translation: skip it.`,
+      '3. AI: your own translation, only when 1 and 2 have nothing.',
+      '',
+      'Rules:',
+      '- Decide title by title; one release may mix sources.',
+      `- Never claim a source you did not open. If you can't browse the web, skip 1 and say so in the root "note".`,
+      `- Copy an official or MusicBrainz title as it is there, even when it isn't literal. If the official ${L} title is a romanized one, use it.`,
+      `- Your own translation is short and natural, as a song title, in ${L} title capitalization. Keep names, and keep parts such as (Instrumental), (Live) or (feat. X) in the same place. Use the artist and the song's theme to settle an ambiguous title.`,
+      `- Leave out a title that is already in ${L}.`,
+      '- Copy each mbid exactly. Never add, change or guess one.',
+      '',
+      'Answer with one JSON code block and nothing else, in this shape:',
+      JSON.stringify(shape, null, 1),
+      '- "translate": as it is above.',
+      '- "type": "Recording name" for a recording, "Release name" for a release, "Release group name" for a release_group.',
+      `- item "note": "${L} title: official, <page URL>", or "${L} title: from https://musicbrainz.org/release/<mbid>", or "${L} title: AI translation, no official title found".`,
+      '- "primary": true for sources 1 and 2, false for 3.',
+      '',
+      'Titles to translate (entityType | mbid | position | length | title):',
+      ...items.map(i => [i.entityType, i.mbid, i.pos, i.len, i.title].join(' | ')),
+      '',
+      ...(sent.length ? ['Other releases in this release group:'] : ['No other release in this release group has other titles.']),
+      ...sent.flatMap(r => {
+        const t = r['text-representation'] || {}, ln = t.language ? langName(baseLang(t.language)) || t.language : '';
+        const li = trLinks(r);
+        return [
+          [`"${r.title}"`, [ln, t.script].filter(Boolean).join('/'), r.status, [r.country, r.date].filter(Boolean).join(' '), url(r.id)].filter(Boolean).join(', '),
+          ...(li.length ? [`Links: ${li.join(' ')}`] : []),
+          ...trTracks(r).map(x => [x.pos, x.len, x.title].join(' | ') + (own.has(x.rec.id) ? ` | same recording as ${own.get(x.rec.id)}` : '')), '',
+        ];
+      }),
+      ...(missing || lists.length > sent.length ? [`This list of releases is not complete${missing ? `: ${missing}` : ''}. The rest: https://musicbrainz.org/release-group/${(rel['release-group'] || {}).id}`] : []),
+    ].join('\n').trim();
+  }
+
+  // What was asked, kept over reloads: the answer is checked against it (the last 10 releases)
+  function translateRequests() { try { return JSON.parse(GM_getValue('falcon:translateReq', '{}')) || {}; } catch (e) { return {}; } }
+  function rememberTranslateRequest(mbid, lang, items) {
+    const all = translateRequests();
+    delete all[mbid];
+    all[mbid] = { lang, items: Object.fromEntries(items.map(i => [i.mbid, [i.entityType, i.title]])) };
+    Object.keys(all).slice(0, -10).forEach(k => delete all[k]);
+    GM_setValue('falcon:translateReq', JSON.stringify(all));
+  }
+
+  // An answer to one of our prompts, as queue rows. Only what was asked for gets through, and
+  // only as aliases in the language asked for: a chat can invent an MBID or add a field.
+  function readTranslation(data) {
+    if (!data || Array.isArray(data) || !data.translate) return null;
+    const req = translateRequests()[String(data.translate).toLowerCase()];
+    if (!req) { log('warn', 'translation: this browser did not ask for it, so its MBIDs are not checked'); return null; }
+    let out = 0;
+    const drop = why => { out++; log('warn', `translation: left out ${why}`); };
+    const items = [];
+    data.items.forEach(r => {
+      const id = String((r && r.mbid) || '').trim().toLowerCase(), asked = req.items[id];
+      if (!asked) { drop(`${id || 'a row without an MBID'} (${JSON.stringify((r && r.name) || '')}) — it was not in the request`); return; }
+      const [entityType, title] = asked;
+      const ai = /AI translation/i.test(r.note || '');
+      const aliases = normalizeAliases(r.aliases).filter(a => {
+        if (a.name !== title) return true;
+        drop(`"${title}" — it is the current title`); return false;
+      }).map(a => ({ name: a.name, locale: req.lang, type: TR_ALIAS_TYPE[entityType], primary: a.primary && !ai }));
+      if (aliases.length) items.push({ entityType, mbid: id, name: title, note: String(r.note || '').trim(), aliases });
+      else if (!normalizeAliases(r.aliases).length) drop(`"${title}" — no translation in the answer`);
+    });
+    if (typeof data.note === 'string' && data.note.trim()) log('info', `translation: the chat's note: ${data.note.trim()}`);   // a remark to you, not an edit note
+    return { items, out };
+  }
+
+  // A queue's JSON out of a text: the whole of it, a code block in it, or from its first bracket to its last
+  function queueJsonIn(text) {
+    const t = String(text || '').trim(), tries = [t];
+    for (const m of t.matchAll(/```[^\n]*\n([\s\S]*?)```/g)) tries.push(m[1]);
+    const cut = (a, b) => { const i = t.indexOf(a), j = t.lastIndexOf(b); if (i >= 0 && j > i) tries.push(t.slice(i, j + 1)); };
+    cut('{', '}'); cut('[', ']');
+    for (const s of tries) {
+      let d; try { d = JSON.parse(s); } catch (e) { continue; }
+      if (d && Array.isArray(d.items)) return { json: s, data: d };
+      if (Array.isArray(d) && (s === t || d.some(r => r && r.mbid))) return { json: s, data: d };
+    }
+    return null;
+  }
+  function importQueueText(text, source) {
+    const q = queueJsonIn(text);
+    if (!q) return false;
+    const tr = readTranslation(q.data);
+    if (!tr) { importQueueJson(q.json, source); return true; }
+    const n = tr.items.length;
+    if (n) importQueueJson(JSON.stringify({ items: tr.items }), 'translation', { merge: true });
+    mbuToast(`${n} translated title${n === 1 ? '' : 's'} queued${tr.out ? `, ${tr.out} left out: see the Log` : ''}`, { ms: 5000, kind: tr.out || !n ? 'warn' : 'ok' });
+    return true;
   }
 
   // `?falcon=` accepts TWO schemes:
@@ -9189,6 +9405,14 @@
       // as "not available", not as "working" — so a busy toolbar button spins.
       // The glyph is hidden with font-size:0 rather than replaced, so the
       // icon-only collapsed state (#419/toolbar rule) keeps its hit area.
+      // #1236: the Translate menu
+      '.falcon-aimenu{position:fixed;z-index:2147483647;box-sizing:border-box;width:230px;background:var(--mbu-bg);border:1px solid var(--mbu-border);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:8px 10px;font:12px var(--mbu-font);color:var(--mbu-text)}',
+      '.falcon-ai-h{display:flex;align-items:baseline;justify-content:space-between;font-weight:600;margin-bottom:6px}',
+      '.falcon-aimenu button{background:none!important;border:none;color:inherit;font:inherit;cursor:pointer;border-radius:4px}.falcon-aimenu button:disabled{opacity:.4;cursor:default}',
+      '.falcon-aimenu .falcon-ai-copy{font-weight:400;font-size:11px;color:var(--mbu-accent-text);padding:2px 0}',
+      '.falcon-ai-lang{display:flex;align-items:center;gap:6px;margin-bottom:6px;color:var(--mbu-text-dim)}.falcon-ai-lang input{width:6ch;box-sizing:content-box;font:inherit;padding:2px 5px;border:1px solid var(--mbu-border);border-radius:4px;background:var(--mbu-bg);color:var(--mbu-text)}',
+      '.falcon-aimenu .falcon-ai-row{display:flex;align-items:center;gap:8px;width:100%;padding:5px 6px;text-align:left}.falcon-aimenu .falcon-ai-row:hover:not(:disabled){background:var(--mbu-bg-sunken)!important}.falcon-aimenu .falcon-ai-last{font-weight:600}',
+      '.falcon-ai-ic{width:16px;height:16px;border-radius:3px}.falcon-ai-foot{margin-top:6px;font-size:11px;color:var(--mbu-text-weak)}',
       '@keyframes falcon-spin{to{transform:rotate(360deg)}}',
       '.falcon-bar button.falcon-busy{opacity:1;cursor:progress}',
       '.falcon-bar button.falcon-busy .falcon-bi{font-size:0;width:11px;height:11px;box-sizing:border-box;'
@@ -9236,6 +9460,7 @@
       <div id="falcon-body-queue" style="padding:0;overflow:hidden;flex:1;display:flex;flex-direction:column">
         <div id="falcon-queue-toolbar" class="falcon-bar" style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--mbu-border);font-size:11px;color:var(--mbu-text);flex:0 0 auto">
           <button type="button" id="falcon-add-page" data-tip="Add this release's entities to the queue\nAs empty rows, to edit" style="padding:2px 8px;cursor:pointer;display:none"><span class="falcon-bi">+</span><span class="falcon-bt">Add from release</span></button>
+          <button type="button" id="falcon-translate" data-tip="Translate this release's titles with an AI chat\nThe answer becomes aliases\nClick: pick the chat and the language\nRight-click: the last chat used" style="padding:2px 8px;cursor:pointer;display:none"><span class="falcon-bi">✦</span><span class="falcon-bt">Translate</span></button>
           <button type="button" id="falcon-import" data-tip="Load a queue from a JSON file
 Ctrl+V: paste its JSON, anywhere in this window" style="padding:2px 8px;cursor:pointer"><span class="falcon-bi">↓</span><span class="falcon-bt">Import</span></button>
           <button type="button" id="falcon-paste-mbids" data-tip="Add entities by their MBIDs
@@ -9600,9 +9825,94 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
         };
       };
     }
+    // #1236: ✦ Translate, on a release page. The menu opens at once and its chats work when the
+    // release is read, so the chat's tab opens straight from the click (a later one is blocked).
+    wireTranslate();
+    function wireTranslate() {
+      const btn = document.getElementById('falcon-translate'); if (!btn) return;
+      const ctx = pageEntityContext(), on = !!ctx && ctx.kind === 'release';
+      btn.style.display = on ? '' : 'none';
+      btn.onclick = btn.oncontextmenu = null;
+      if (!on) return;
+      let read = null, readAt = '';
+      // read once per page, and again after a run: it may have added the aliases
+      const prep = () => {
+        const at = String(queue.filter(i => i.status === 'done' || i.status === 'partial').length);
+        if (read && readAt === at) return read;
+        readAt = at;
+        log('info', 'translate: reading this release and its group from MusicBrainz…');
+        const waiting = beginWait('this release and its group');
+        const mine = read = readForTranslation(ctx.mbid);
+        mine.catch(() => { if (read === mine) read = null; }).then(() => waiting.done());
+        return mine;
+      };
+      const promptFor = data => {
+        const lang = cfg.translateLang;
+        rememberTranslateRequest(data.rel.id, lang, titlesToTranslate(data, lang));
+        return translatePrompt(data, lang);
+      };
+      const copy = async text => {
+        try { await navigator.clipboard.writeText(text); return true; }
+        catch (e) { log('warn', `translate: the clipboard refused the prompt — ${e.message || e}`); mbuToast('The browser refused the clipboard', { kind: 'warn' }); return false; }
+      };
+      const send = async (chat, data) => {
+        const prompt = promptFor(data), to = mbaiTarget(chat, prompt);
+        cfg.aiLast = chat.name;
+        if (!to.inLink && !(await copy(prompt))) return;
+        log('info', `translate: ${titlesToTranslate(data, cfg.translateLang).length} title(s) to ${langName(cfg.translateLang)} with ${chat.name}, a prompt of ${prompt.length} characters${to.inLink ? '' : ' on the clipboard'}`);
+        window.open(to.url, '_blank', 'noopener,noreferrer');
+        if (!to.inLink) mbuToast('Prompt copied: press Ctrl+V in the chat, then Enter', { ms: 6000 });
+      };
+      const openMenu = () => {
+        document.querySelectorAll('.falcon-addmenu').forEach(m => m.remove());
+        const menu = document.createElement('div');
+        menu.className = 'falcon-addmenu falcon-aimenu';
+        const r = btn.getBoundingClientRect();
+        menu.style.left = `${Math.round(r.left)}px`; menu.style.top = `${Math.round(r.bottom + 4)}px`;
+        menu.innerHTML = '<div class="falcon-ai-h">Translate titles<button type="button" class="falcon-ai-copy" data-tip="Copy only the prompt\nFor another AI, or to paste it by hand">Copy prompt</button></div>'
+          + `<label class="falcon-ai-lang">to <input type="text" spellcheck="false" maxlength="7" value="${esc(cfg.translateLang)}" data-tip="The language\nAs MusicBrainz writes a locale: en, de, pt_BR"> <span></span></label>`
+          + mbaiRows(cfg.aiLast, { row: 'falcon-ai-row', last: 'falcon-ai-last', icon: 'falcon-ai-ic' }, d => `https://www.google.com/s2/favicons?sz=64&domain=${d}`, esc)
+          + '<div class="falcon-ai-foot"></div>';
+        document.body.appendChild(menu);
+        menu.style.left = `${Math.max(4, Math.min(Math.round(r.left), innerWidth - menu.offsetWidth - 4))}px`;
+        const inp = menu.querySelector('.falcon-ai-lang input'), nm = menu.querySelector('.falcon-ai-lang span'), foot = menu.querySelector('.falcon-ai-foot');
+        let data = null, failed = '';
+        const draw = () => {
+          const name = langName(inp.value), n = data && name ? titlesToTranslate(data, normLocale(inp.value)).length : 0;
+          nm.textContent = name || 'not a language';
+          foot.textContent = failed || (!data ? 'Reading the release…' : !name ? '' : !n ? `Every title has a name in ${name} already.`
+            : `${n} title${n === 1 ? '' : 's'}. Paste the answer in this window with Ctrl+V.`);
+          menu.querySelectorAll('.falcon-ai-row, .falcon-ai-copy').forEach(b => { b.disabled = !n; });
+        };
+        const close = () => { menu.remove(); document.removeEventListener('mousedown', off, true); };
+        const off = e => { if (!menu.contains(e.target) && !btn.contains(e.target)) close(); };
+        setTimeout(() => document.addEventListener('mousedown', off, true), 0);
+        menu.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+        inp.oninput = () => { if (langName(inp.value)) cfg.translateLang = normLocale(inp.value); draw(); };
+        menu.querySelectorAll('.falcon-ai-ic').forEach(i => { i.onerror = () => { i.style.visibility = 'hidden'; }; });
+        menu.querySelectorAll('.falcon-ai-row').forEach(b => { b.onclick = () => { close(); send(mbaiChat(b.dataset.n), data); }; });
+        menu.querySelector('.falcon-ai-copy').onclick = async () => { close(); if (await copy(promptFor(data))) mbuToast('Prompt copied'); };
+        draw();
+        prep().then(d => { data = d; draw(); }, e => { failed = 'The release could not be read. See the Log.'; log('error', `translate: ${e.message || e}`); draw(); });
+      };
+      btn.onclick = () => { if (document.querySelector('.falcon-aimenu')) document.querySelectorAll('.falcon-addmenu').forEach(m => m.remove()); else openMenu(); };
+      btn.oncontextmenu = async e => {
+        e.preventDefault();
+        const chat = mbaiChat(cfg.aiLast);
+        if (!chat) { openMenu(); return; }
+        setBtnBusy(btn, true, { label: 'Reading…' });
+        let data;
+        try { data = await prep(); } catch (err) { log('error', `translate: ${err.message || err}`); mbuToast('The release could not be read. See the Log.', { kind: 'warn' }); return; }
+        finally { setBtnBusy(btn, false); }
+        const ua = navigator.userActivation;
+        // nothing to translate, or read too slowly for the browser to still allow a new tab: the menu says it
+        if (!titlesToTranslate(data, cfg.translateLang).length || (ua && !ua.isActive)) { openMenu(); return; }
+        send(chat, data);
+      };
+    }
     new MutationObserver(() => {
       document.querySelectorAll('.falcon-addmenu').forEach(m => m.remove());
-      wireAddFromPage();
+      wireAddFromPage(); wireTranslate();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-mbu-page'] });
     document.getElementById('falcon-import').onclick = () => document.getElementById('falcon-import-file').click();
     // #1226: entities by their MBIDs, one per line, as rows of the type picked. A MusicBrainz link on a line
@@ -9663,26 +9973,24 @@ One per line, as empty rows, to edit" style="padding:2px 8px;cursor:pointer"><sp
       this.value = '';                    // so re-picking the same file still fires
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => importQueueJson(String(reader.result || ''), file.name);
+      reader.onload = () => { const text = String(reader.result || ''); if (!importQueueText(text, file.name)) importQueueJson(text, file.name); };   // the second says what is wrong with it
       reader.onerror = () => log('error', `could not read ${file.name}`);
       reader.readAsText(file);
     };
     // Paste a queue's JSON (Ctrl+V) anywhere in the window: the same as Import, without a
-    // file. A paste into a text field stays that field's, and text that isn't a queue
-    // (no {"items":[…]} or array) is left alone.
+    // file. A paste into a text field stays that field's, and text without a queue in it
+    // (no {"items":[…]} or array, bare or in a code block) is left alone.
     document.addEventListener('paste', e => {
       if (!panel || panel.style.display === 'none') return;
       const t = e.target;
       if (t && t.closest && (t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))) return;
       if (t && t !== document.body && t !== document.documentElement && !panel.contains(t)) return;
       const text = (e.clipboardData && e.clipboardData.getData('text/plain') || '').trim();
-      if (!/^[[{]/.test(text)) return;
-      let data; try { data = JSON.parse(text); } catch { return; }
-      if (!(Array.isArray(data) || (data && Array.isArray(data.items)))) return;
+      if (!queueJsonIn(text)) return;
       e.preventDefault();
       dbg('paste', `${text.length} chars of queue JSON`);
       setTab('queue');
-      importQueueJson(text, 'paste');
+      importQueueText(text, 'paste');
     });
     // #467 (majkinetor): "Do not switch to worker tab on start" — the queue list
     // (with its progress bar) is the more useful view during a run; the Workers
