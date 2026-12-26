@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-26 15:53 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2026-12-26 16:17 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -725,7 +725,7 @@ The answer is the credits as printed, each line with its [pattern](../group_ther
 Release art that couldn't be entered is kept in your browser until it goes in or you drop it: the images as you cropped, trimmed or rotated them, their types, comments and order, removals, and the edit note. A closed tab or a crash loses nothing.
 
 - **On the release's cover-art page** a line says what didn't go in: **Restore** stages it there again, **Drop** deletes it.
-- **All of them** are in the error queue, a [release set](#release-sets) of those releases with their changes staged. Open it from the **▾** by **Enter edit**, from ⚙, or from String Theory's palette (Ctrl+K).
+- **All of them** are in the error queue, a [release set](#release-sets) of those releases with their changes staged. Open it from the **▾** on **Enter edit**, from ⚙, or from String Theory's palette (Ctrl+K).
 - Each release's row says what waits (`+2` new, `−1` removed, `✎1` edited, `⇅` reordered), the last error, the tries and the day; each image says its own error. The filters list the releases by error.
 - Change anything before you submit: it is saved in the queue.
 - **Enter edit** enters everything. Each release keeps its own edit note, after what you type. What goes in leaves the queue.

@@ -73,7 +73,7 @@ test('the palette opens a release set anywhere, filled with + Releases', { tag: 
   await inject('art_station', { atStart: true, transform: whenHtml });
   await page.goto('https://test.musicbrainz.org/search?query=radiohead&type=artist', { waitUntil: 'domcontentloaded' });
   await idle(page);
-  const cmds = await until(() => page.evaluate(() => window.__mbuPalette && window.__mbuPalette['Art Station'] && window.__mbuPalette['Art Station']().map(c => c.label)), c => c && c.length === 1);
+  const cmds = await until(() => page.evaluate(() => window.__mbuPalette && window.__mbuPalette['Art Station'] && window.__mbuPalette['Art Station']().map(c => c.label)), c => c && c.length);   // an error queue, if any, comes after it
   check(/Release set/.test(cmds[0]), `the palette offers a release set (${cmds[0]})`);
   await page.evaluate(() => window.__mbuPalette['Art Station']()[0].run());
   check(await until(() => page.locator('#as-set').count(), n => n === 1) === 1, 'the set opens');

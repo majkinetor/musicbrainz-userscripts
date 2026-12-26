@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.26.155306
+// @version      2026.12.26.161657
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -2335,7 +2335,7 @@
       ${upBtn()}
       ${!canReorder() ? `<span class="as-dragwarn" data-tip="Dragging to reorder is off\nIt works only ${_grp ? 'grouped by release, ' : ''}sorted by Position, in the grid view.\nClick: change the view">⚠</span>` : ''}
       <span class="as-selbox">${selBox()}</span>
-      <button class="as-btn as-commit" data-tip="Review and apply the staged changes as MusicBrainz edits\nRight-click: start at once, without the Run click"${n?'':' disabled'}>${commitInner(n)}</button>${eqBtn()}
+      <button class="as-btn as-commit${eqBtn() ? ' as-eqj' : ''}" data-tip="Review and apply the staged changes as MusicBrainz edits\nRight-click: start at once, without the Run click"${n?'':' disabled'}>${commitInner(n)}</button>${eqBtn()}
     </div>`;
   }
   const commitInner = n => `<span class="as-bi">✓</span><span class="mbu-bt">Enter edit</span>${n ? ` <span class="as-cnt2">(${n})</span>` : ''}`;
@@ -10231,8 +10231,8 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-ia{margin:0 0 8px;padding:9px 13px;border-radius:8px;font-size:13px;line-height:1.45;border:1px solid}
   .as-ia-warn{background:var(--mbu-warn-bg);border-color:var(--mbu-warn-border);color:var(--mbu-warn)}
   .as-ia-dark{background:var(--mbu-error-bg);border-color:var(--mbu-error-border);color:var(--mbu-error);font-weight:600}
-  .as-darkened .as-add,.as-darkened .as-mh,.as-darkened .as-src,.as-darkened .as-commit,.as-darkened .as-tbtn,.as-darkened .as-bk-rm{opacity:.4;pointer-events:none}
-  .as-bar{position:sticky;top:0;z-index:var(--mbu-z-panel);display:flex;align-items:center;gap:8px 11px;padding:8px 12px;background:var(--mbu-bg);border:1px solid var(--mbu-border-soft);border-radius:9px;box-shadow:var(--mbu-shadow);flex-wrap:wrap;margin-bottom:6px}
+  .as-darkened .as-add,.as-darkened .as-mh,.as-darkened .as-src,.as-darkened .as-commit,.as-darkened .as-eqw,.as-darkened .as-tbtn,.as-darkened .as-bk-rm{opacity:.4;pointer-events:none}
+  .as-bar{position:sticky;top:0;z-index:var(--mbu-z-panel);display:flex;align-items:center;--as-bar-gap:11px;gap:8px var(--as-bar-gap);padding:8px 12px;background:var(--mbu-bg);border:1px solid var(--mbu-border-soft);border-radius:9px;box-shadow:var(--mbu-shadow);flex-wrap:wrap;margin-bottom:6px}
   .as-bar>*{flex:0 0 auto}
   /* "Original" (Apollo-style switch): hide the whole Art Station UI, MB's native page shows through */
   #as-root.as-orig{display:none}
@@ -10240,7 +10240,7 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   html.as-embed,html.as-embed body{margin:0!important;padding:0!important;min-width:0!important;background:var(--mbu-bg)!important}
   /* only the page clips, not the body: the type pills hang below the last row of cards by a transform, outside the body's box */
   html.as-embed{overflow:hidden!important}html.as-embed body{overflow:visible!important}
-  html.as-embed .as-embed-hide,html.as-embed #as-switch,html.as-embed #as-switch-wrap,html.as-embed #as-root .as-commit{display:none!important}
+  html.as-embed .as-embed-hide,html.as-embed #as-switch,html.as-embed #as-switch-wrap,html.as-embed #as-root .as-commit,html.as-embed #as-root .as-eqw{display:none!important}
   html.as-embed .as-embed-keep{display:block!important;margin:0!important;padding:0!important;float:none!important;width:auto!important;min-width:0!important;max-width:none!important;border:0!important;box-shadow:none!important}
   html.as-embed #as-root{margin:0!important;padding:6px 10px 8px}
   html.as-embed .as-bar{position:static}
@@ -10692,17 +10692,17 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   }
   /* a phone: a compact toolbar, so it pins without eating the screen (taps still ≈34px) */
   @media (max-width: 760px) {
-    #as-root .as-bar{gap:5px;padding:5px 6px;border-radius:8px}
+    #as-root .as-bar{--as-bar-gap:5px;gap:5px;padding:5px 6px;border-radius:8px}
     #as-root .as-bar .as-btn,#as-root .as-bar .as-ic,#as-root .as-bar select{min-height:34px;padding:4px 5px;font-size:13px}
     #as-root .as-bar .as-size button{padding:4px 6px}
     #as-root .as-bar .as-selcnt.none{display:none}
     #as-root .as-bar .as-size{display:none}
-    #as-root .as-bar>.as-commit{order:1;margin-left:auto}#as-root .as-bar>.as-selbox{order:2}
+    #as-root .as-bar>.as-commit{order:1;margin-left:auto}#as-root .as-bar>.as-eqw{order:1}#as-root .as-bar>.as-selbox{order:2}
     #as-root .as-bar .as-selbox{flex-wrap:wrap;justify-content:flex-start;gap:5px;min-width:0;max-width:100%}
     #as-root .as-bar :is(.as-btn:not(.as-commit),.as-ic,select){border-color:transparent;background:none}
     #as-root .as-bar :is(.as-btn:not(.as-commit),.as-ic,select):hover:not(:disabled){border-color:var(--mbu-border)}
     /* one row: icons only, View an icon with its caret */
-    #as-root .as-bar{flex-wrap:nowrap;box-sizing:border-box;max-width:100%;gap:1px;padding:4px}
+    #as-root .as-bar{flex-wrap:nowrap;box-sizing:border-box;max-width:100%;--as-bar-gap:1px;gap:1px;padding:4px}
     #as-root .as-bar>*{flex-shrink:1;min-width:0}
     #as-root .as-bar .mbu-bt,#as-root .as-bar .as-selclr{display:none}
     /* with a selection the whole bar becomes the selection bar: ← count Type ✎ ⬇ 📋 🗑 ⋯ */
@@ -10983,7 +10983,11 @@ Click: copy the link` : ''))}"><img src="${esc(it._provIcon)}" alt="">${it._prov
   .as-eqbar .as-eqc{margin:6px 0 0;border:0;padding:0}
   .as-eqerr{position:absolute;left:6px;right:6px;bottom:6px;z-index:5;width:fit-content;max-width:calc(100% - 12px);box-sizing:border-box;padding:1px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;background:var(--mbu-bg);font:600 11px var(--mbu-font);color:var(--mbu-error)}
   .as-rmopen ~ .as-eqerr{bottom:28px}
-  .as-eqw{position:relative;display:inline-flex}
+  /* the ▾ is the right end of the Enter edit button, as Submit edits' is; it stays usable while nothing is staged */
+  .as-eqw{position:relative;display:inline-flex;align-self:stretch;margin-left:calc(-1 * var(--as-bar-gap))}
+  .as-commit.as-eqj{border-top-right-radius:0;border-bottom-right-radius:0;border-right:0}
+  .as-eqb{min-width:28px;padding:0 8px;border:1px solid var(--as-acc);border-left-color:rgba(0,0,0,.25);border-radius:0 var(--mbu-radius) var(--mbu-radius) 0;background:var(--as-acc);color:var(--mbu-text-on-accent);font-size:14px;line-height:1;cursor:pointer}
+  .as-eqb:hover{background:var(--mbu-accent-hover);border-color:var(--mbu-accent-hover)}
   .as-eqm{position:absolute;right:0;top:100%;z-index:30;margin-top:4px;padding:4px;border:1px solid var(--mbu-border);border-radius:var(--mbu-radius);background:var(--mbu-bg)}
   .as-eqm[hidden]{display:none}
   .as-eqm button{display:block;width:100%;padding:5px 10px;border:0;border-radius:var(--mbu-radius);background:transparent;color:var(--mbu-text);font:13px var(--mbu-font);text-align:left;white-space:nowrap;cursor:pointer}
@@ -12596,8 +12600,8 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   const eqNoteOf = (m, rid) => [...new Set([m.note && m.note.trim(), EQ.on && EQ.mem.has(rid) && EQ.mem.get(rid).note].filter(Boolean))].join('\n\n');
   const eqVote = (m, rid) => m.votable || !!(EQ.on && EQ.mem.has(rid) && EQ.mem.get(rid).votable);
   // the ▾ by Enter edit
-  const eqBtn = () => { const n = _grp || IS_EVENT || MC_FRAME ? 0 : eqStat().n; return n ? `<span class="as-eqw"><button type="button" class="as-btn as-eqb" data-eq="menu" aria-haspopup="menu" aria-expanded="${EQ.menu}" aria-label="More">▾</button><span class="as-eqm" role="menu"${EQ.menu ? '' : ' hidden'}><button type="button" role="menuitem" data-eq="open">Error queue (${n})</button></span></span>` : ''; };
-  function eqBtnPaint() { const c = root.querySelector('.as-bar > .as-commit'); if (!c) return; const o = root.querySelector('.as-eqw'); if (o) o.remove(); c.insertAdjacentHTML('afterend', eqBtn()); fitToolbar(); }
+  const eqBtn = () => { const n = _grp || IS_EVENT || MC_FRAME ? 0 : eqStat().n; return n ? `<span class="as-eqw"><button type="button" class="as-eqb" data-eq="menu" aria-haspopup="menu" aria-expanded="${EQ.menu}" aria-label="More">▾</button><span class="as-eqm" role="menu"${EQ.menu ? '' : ' hidden'}><button type="button" role="menuitem" data-eq="open">Error queue (${n})</button></span></span>` : ''; };
+  function eqBtnPaint() { const c = root.querySelector('.as-bar > .as-commit'); if (!c) return; const o = root.querySelector('.as-eqw'); if (o) o.remove(); const b = eqBtn(); c.classList.toggle('as-eqj', !!b); c.insertAdjacentHTML('afterend', b); fitToolbar(); }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-eq]');
     if (EQ.menu && !(b && b.dataset.eq === 'menu')) { EQ.menu = false; const m = root.querySelector('.as-eqm'); if (m) m.hidden = true; }
@@ -12908,7 +12912,7 @@ In a new tab; this view reads it again when you come back">${GV_SVG.edit}</a>` :
   if (/(^|\.)musicbrainz\.org$/.test(location.hostname) && !SETTINGS_ONLY) {
     // String Theory's palette (Ctrl+K): a release set on any page, the page's own where it has one
     const setGo = () => { if (_grp || document.getElementById('as-set')) return; if (location.hash !== SET_HASH) history.pushState(null, '', SET_HASH); setOpen(true); };
-    try { (window.__mbuPalette = window.__mbuPalette || {})['Art Station'] = () => (EQ.on || !eqStat().n ? [] : [{ id: 'queue', label: `Error queue (${eqN(eqStat().n)})`, hint: 'artwork that failed', run: eqGo }]).concat(document.getElementById('as-set') || _grp ? [] : [{ id: 'set', label: setPage() ? `Artwork of this ${SET_KIND[setPage()[1].toLowerCase()].toLowerCase()}'s releases` : 'Release set: artwork of releases you add', hint: setPage() ? '' : '+ Releases', run: setGo }]); } catch (e) { /* no palette */ }
+    try { (window.__mbuPalette = window.__mbuPalette || {})['Art Station'] = () => (document.getElementById('as-set') || _grp ? [] : [{ id: 'set', label: setPage() ? `Artwork of this ${SET_KIND[setPage()[1].toLowerCase()].toLowerCase()}'s releases` : 'Release set: artwork of releases you add', hint: setPage() ? '' : '+ Releases', run: setGo }]).concat(EQ.on || !eqStat().n ? [] : [{ id: 'queue', label: `Error queue (${eqN(eqStat().n)})`, hint: 'artwork that failed', run: eqGo }]); } catch (e) { /* no palette */ }
     document.addEventListener('click', e => {
       const b = e.target.closest && e.target.closest('.as-set-btn'); if (!b || !setPage()) return;
       e.preventDefault(); e.stopPropagation();
