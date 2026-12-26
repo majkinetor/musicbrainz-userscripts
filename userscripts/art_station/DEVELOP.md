@@ -43,6 +43,14 @@ It runs **last**, after every register, and is **re-run whenever a failed upload
 
 Every edit body also carries `.edit_note` (crediting Art Station and the image's source, if any) and `.make_votable=1` when that box is ticked. **Dry run** (the ▾ menu on **Submit edits**) prints each request's method / URL / body instead of POSTing.
 
+### Replacements and lost answers
+
+[#1234](https://github.com/majkinetor/musicbrainz-userscripts/issues/1234).
+
+- **A removal waits** (`removalWaitsFor`) while the upload that replaces it is failed: its own replacement (`replacementOf`), else a failed upload to the same release with a type in common. It isn't sent, its row counts as failed, so **Repeat** and auto-repeat take it again, and the cover (`_held`) keeps its place in the reorder.
+- **An add whose answer was lost** may have gone in. `_sent` holds the signed upload from the register POST until MusicBrainz refuses it; a repeat then reads `<release>/cover-art` once and looks for that image id. There: done. Not there: signed, uploaded and registered anew. Page unreadable: the add stays failed.
+- **An unchanged order isn't sent**: MusicBrainz refuses a reorder that changes nothing.
+
 ## Upscaled images
 
 [#972](https://github.com/majkinetor/musicbrainz-userscripts/issues/972). The `up*` functions after `flatHash`. Nothing runs until the toolbar's **Upscaled?** button (`upBtn`, `upScan`); a second click sets `_upStop`, which the pass and the tile loop of `upRb` read.

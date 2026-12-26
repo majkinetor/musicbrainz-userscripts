@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Art Station
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.25
+// @version      2026.12.26.153211
 // @description  Cover/event-art editor for MusicBrainz — one gallery to view, group, sort, reorder, retype, comment, remove, download and source (MH Covers) a release's cover art (or an event's event art), staged and applied on Enter edit. PoC (discussion #230).
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcnQgU3RhdGlvbjwvdGl0bGU+CjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjM4IiBmaWxsPSIjMWIwZjNiIiBzdHJva2U9IiNiOTY3ZmYiIHN0cm9rZS13aWR0aD0iMyIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIyOC44OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIwLjkwMDAwMDAwMDAwMDAwMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGEzNDgwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8Y2lyY2xlIGN4PSI4NiIgY3k9IjY0IiByPSIxMS4wMiIgZmlsbD0iI2ZmNzFjZSIvPjxjaXJjbGUgY3g9Ijg2IiBjeT0iNjQiIHI9IjIuNTA4IiBmaWxsPSIjMWIwZjNiIi8+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1za3ljIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwLjAwIiBzdG9wLWNvbG9yPSIjN2ZlN2ZmIi8+PHN0b3Agb2Zmc2V0PSIwLjUwIiBzdG9wLWNvbG9yPSIjZDlhNmZmIi8+PHN0b3Agb2Zmc2V0PSIxLjAwIiBzdG9wLWNvbG9yPSIjZmY3MWNlIi8+PC9saW5lYXJHcmFkaWVudD48Y2xpcFBhdGggaWQ9ImFzLWNjIj48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiLz48L2NsaXBQYXRoPjwvZGVmcz4KPGcgY2xpcC1wYXRoPSJ1cmwoI2FzLWNjKSI+PHJlY3QgeD0iMTAiIHk9IjIyIiB3aWR0aD0iNzgiIGhlaWdodD0iODQiIGZpbGw9InVybCgjYXMtc2t5YykiLz4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcy1nczIiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmY2YTgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjhhNWMiLz48L2xpbmVhckdyYWRpZW50Pgo8bWFzayBpZD0iYXMtbXMyIj48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgZmlsbD0iI2ZmZiIvPjxyZWN0IHg9IjI1LjYiIHk9IjY3LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuMiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjY5LjgiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuNSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjczLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjEuOCIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijc3LjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuMyIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9IjgyLjAiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjIuOSIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijg4LjMiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjMuNiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjI1LjYiIHk9Ijk2LjIiIHdpZHRoPSI0Ni44IiBoZWlnaHQ9IjQuNSIgZmlsbD0iIzAwMCIvPjwvbWFzaz48L2RlZnM+CjxjaXJjbGUgY3g9IjQ5IiBjeT0iNzYuMDgiIHI9IjIzLjQiIGZpbGw9InVybCgjYXMtZ3MyKSIgbWFzaz0idXJsKCNhcy1tczIpIi8+PHJlY3QgeD0iMTAiIHk9Ijc0LjA4IiB3aWR0aD0iNzgiIGhlaWdodD0iMzEuOTIiIGZpbGw9IiNiOTY3ZmYiLz48cGF0aCBkPSJNMTAgNzQuMDhIODhNMTAgNzcuOUg4OE0xMCA4My4ySDg4TTEwIDkxLjRIODhNMTAgMTA0LjJIODhNMzQuOCA3NC4wOEwtNDguNSAxMDZNMzguNCA3NC4wOEwtMjQuMSAxMDZNNDEuOSA3NC4wOEwwLjMgMTA2TTQ1LjUgNzQuMDhMMjQuNiAxMDZNNDkuMCA3NC4wOEw0OS4wIDEwNk01Mi41IDc0LjA4TDczLjQgMTA2TTU2LjEgNzQuMDhMOTcuOCAxMDZNNTkuNiA3NC4wOEwxMjIuMSAxMDZNNjMuMiA3NC4wOEwxNDYuNSAxMDYiIHN0cm9rZT0iI2ZmZmI5NiIgc3Ryb2tlLXdpZHRoPSIxLjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvZz48cmVjdCB4PSIxMCIgeT0iMjIiIHdpZHRoPSI3OCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMTQ1OCIgc3Ryb2tlLXdpZHRoPSIzIi8+Cjwvc3ZnPgo=
@@ -5632,6 +5632,15 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
   // #819 the new cover that takes a removed one's place: its rotated copy (#678), or the best front Mission Control
   // put in for the smaller one (#784)
   const replacementOf = old => MODEL.find(x => x._new && !x._del && !x._sourcing && (x._rotatedFrom === old.id || (x === _mcBest && _mcReplaced === old)));
+  // #1234 the failed upload a removal waits for, or null: its own replacement's, else (replaced by hand) one on the same
+  // release with a type in common. Removed all the same, the release was left with no such cover at all
+  function removalWaitsFor(op, plan) {
+    const old = op._it, adds = plan.filter(o => o.kind === 'add' && o._rid === op._rid), nu = old && replacementOf(old);
+    const own = nu && adds.find(o => o.it === nu);
+    if (own) return own._err ? own : null;
+    const types = (old && old._origTypes) || [];
+    return adds.find(o => o._err && o.it.types.some(t => types.includes(t))) || null;
+  }
   // #819 a removal that a new cover replaces says by what, in its own edit note. The uploads register before the
   // removes run, so the new image's id is known; the dry run shows a stand-in for it.
   const replacedLine = (old, dry) => {
@@ -5811,7 +5820,20 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     return done;
   }
   let _regGate = Promise.resolve();
+  // #1234 whether the release has the image already: an add whose answer was lost may have gone in, and sending it again
+  // made a second copy. A page that can't be read is an error, so the add stays failed and isn't sent blindly
+  async function addWentIn(it, ctl) {
+    const url = `${it._R || R}/${ART}`, r = await mbnFetch(url, { credentials: 'same-origin', cache: 'no-store', signal: ctl && ctl.ac.signal }, { log: (l, m) => asLog[l === 'warn' ? 'warn' : 'info'](m) });
+    if (!r || !r.ok) throw new Error(`the last try may have gone in, and the release's page can't be read to see (HTTP ${r ? r.status : 'failed'})`);
+    const html = await r.text(), doc = new DOMParser().parseFromString(html, 'text/html');
+    if (/<title>\s*Verifying your browser\s*<\/title>/i.test(html) || !doc.querySelector('#content, #page')) throw new Error("the last try may have gone in, and MusicBrainz didn't show the release's page to see");
+    const id = String(it._sent.image_id), re = new RegExp(`/${id}(?:-\\d+)?(?:\\.\\w+)?$`);
+    const on = [...doc.querySelectorAll('a[href]')].some(a => re.test((a.getAttribute('href') || '').replace(/[?#].*$/, '')));
+    asLog.info(`Upload: image ${id} of the last try ${on ? 'is on the release: not sent again' : 'is not on the release: sending again'}`);
+    return on;
+  }
   async function registerPost(it, p, ctl) {
+    it._sent = it._signed;   // #1234 until MusicBrainz answers, it may or may not have the image
     // #772: through the gate, which passes MusicBrainz's browser check and asks again
     const add = await mbnFetch(`${it._R || R}/add-${ART}`, { method: 'POST', body: p, credentials: 'same-origin', signal: ctl && ctl.ac.signal }, { log: (l, m) => asLog[l === 'warn' ? 'warn' : 'info'](m) });
     if (!add || !add.ok) throw new Error('add ' + (add ? add.status : 'failed'));
@@ -5819,6 +5841,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     // is a 200 too, which counted as entered while nothing was
     if (!add.redirected || /\/add-[a-z-]+$/.test(new URL(add.url).pathname)) {
       const why = await formError(add);
+      it._sent = null;   // it said no: nothing to look for
       asLog.warn(`Upload: MusicBrainz didn't save the edit (HTTP ${add.status}, ${add.url})${why ? ': ' + why : ''}`);
       throw new Error("MusicBrainz didn't save the edit" + (why ? ': ' + why : ''));
     }
@@ -5862,7 +5885,8 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     // after the uploads register). MB's add `position` only places the whole upload as a
     // group, so without this the relative order of multiple new covers (or a new cover
     // slotted among existing ones) isn't preserved.
-    const seq = MODEL.filter(it => mine(it) && !it._del && !it._sourcing).sort((a, b) => a.order - b.order);
+    // #1234 a cover whose removal waits for its replacement stays, in its place
+    const seq = MODEL.filter(it => mine(it) && (!it._del || it._held) && !it._sourcing).sort((a, b) => a.order - b.order);
     let ids = seq.map(it => it._new ? (it._signed && it._signed.image_id) : it.id).filter(Boolean).map(String);   // a new cover whose upload failed is left out
     // #784: every image the form lists goes in, the ones the gallery drops (a removal still open for votes) last:
     // MusicBrainz takes no reorder that leaves one out, nor one naming an image it no longer has (removed just now,
@@ -5872,6 +5896,10 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
       const gone = ids.filter(id => !has.includes(id));
       if (gone.length) { asLog.info(`Reorder: ${gone.join(', ')} no longer on the release, left out`); ids = ids.filter(id => has.includes(id)); }
       has.forEach(id => { if (!ids.includes(id)) ids.push(id); });
+      // #1234 with the uploads failed nothing moved: MusicBrainz refuses a reorder that changes nothing
+      const at = id => { const h = [...form.querySelectorAll('input[name$=".id"]')].find(x => String(x.value) === id), p = h && form.querySelector(`input[name="${h.name.replace(/\.id$/, '.position')}"]`); return p ? +p.value || 0 : 0; };
+      const now = has.map((id, i) => [id, at(id), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]);
+      if (ids.join() === now.join()) { asLog.info('Reorder: already in this order, not sent'); return { noop: true, note: 'already in this order' }; }
     }
     asLog.info(`Reorder: ${ids.join(', ')}`);
     if (ids.length < 2) return one;
@@ -5888,7 +5916,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     if (_grp) return grpPlan();
     const plan = [];
     MODEL.filter(it => it._new && !it._del && !it._sourcing).forEach(it => plan.push({ label: `Add ${it.types[0] || 'new image'}${it.comment ? ` “${it.comment}”` : ''} (upload)`, kind: 'add', it, run: (m, dry, report) => runAdd(it, m, dry, report) }));
-    MODEL.filter(it => it._del && !it._new).forEach(it => plan.push({ label: `Remove ${it.types[0] || ITEM}`, id: it.id, kind: 'remove', build: m => buildRemove(it, m) }));
+    MODEL.filter(it => it._del && !it._new).forEach(it => plan.push({ label: `Remove ${it.types[0] || ITEM}`, id: it.id, kind: 'remove', _it: it, build: m => buildRemove(it, m) }));
     MODEL.filter(it => !it._del && !it._new && (it.comment !== it._origComment || it.types.join('|') !== it._origTypes.join('|')))
       .forEach(it => {
         // readable description of what changed on this cover (the panel list now
@@ -6181,6 +6209,13 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
       const sz = (op.it && op.it._fileObj && op.it._fileObj.size) ? ` (${fmtBytes(op.it._fileObj.size)})` : '';
       asLog.info(`Upload: ${op.label}${sz} — uploading to archive.org…`);
       try {
+        if (op.it._sent) {
+          if (await addWentIn(op.it, ctl)) {
+            op.it._signed = op.it._sent; up.size[op._i] = 0;
+            rowOf(op).querySelector('.as-cm-payload').textContent = 'already on the release'; setSt(op, '✅'); setRowBar(rowOf(op), 100, 'done'); return;
+          }
+          op.it._sent = null;
+        }
         const t0 = performance.now();
         await uploadStep(op.it, (l, t) => { up.sent[op._i] = l; up.size[op._i] = t; setSt(op, '⏫'); setRowBar(rowOf(op), l / t * 100, ''); }, ctl);
         up.sent[op._i] = up.size[op._i]; up.tEnd = performance.now();
@@ -6277,7 +6312,7 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
        first (see above), so it climbs back through the same numbers. */
     const tickOverall = () => {
       let done = 0;
-      for (const op of plan) { const r = ov.querySelector(`.as-cm-op[data-i="${op._i}"]`); const s = r ? r.querySelector('.as-cm-st').textContent : ''; if ('✅👁❌⛔⏭'.includes(s)) done++; }
+      for (const op of plan) { const r = ov.querySelector(`.as-cm-op[data-i="${op._i}"]`); const s = r ? r.querySelector('.as-cm-st').textContent : ''; if ('✅👁❌⛔⏭⏸'.includes(s)) done++; }
       const total = plan.length, pct = total ? Math.round(done / total * 100) : 100;
       progFill.style.width = pct + '%';
       progTxt.textContent = `${done} / ${total} · ${pct}%${upRateText(ctl.up)}`;
@@ -6289,7 +6324,15 @@ Staged there as new images"><span class="as-bi">${GRP_COPY_SVG}</span><span clas
     // uploads + register run in parallel; edits/removes parallel; the reorder edit runs LAST and sets order.
     try {
       await runAdds(ov, ops.filter(o => o.kind === 'add'), meta, ctl);
-      if (!ctl.aborted) await runPool(ops.filter(o => o.kind === 'edit' || o.kind === 'remove'), CONC, ov, meta, ctl);
+      // #1234 a removal whose replacement didn't go in waits for it: failed with it, and repeated with it
+      const held = meta.dry ? [] : ops.filter(o => { if (o.kind !== 'remove') return false; const w = removalWaitsFor(o, plan); if (o._it) o._it._held = !!w; return w; });
+      if (!ctl.aborted) held.forEach(op => {
+        const row = ov.querySelector(`.as-cm-op[data-i="${op._i}"]`);
+        op._err = true; row.classList.add('err'); row.querySelector('.as-cm-st').textContent = '⏸';
+        row.querySelector('.as-cm-payload').textContent = 'waits for its replacement, which failed to upload'; setRowBar(row, 100, 'cancel');
+        asLog.warn(`Edit: ${op.label} #${op.id}: not sent, its replacement failed to upload`);
+      });
+      if (!ctl.aborted) await runPool(ops.filter(o => o.kind === 'edit' || (o.kind === 'remove' && !held.includes(o))), CONC, ov, meta, ctl);
       if (!ctl.aborted) await runPool(ops.filter(o => o.kind === 'reorder'), 1, ov, meta, ctl);
     } finally {
       clearInterval(progTimer); tickOverall();   // settle the overall bar on the final tally
@@ -11774,7 +11817,7 @@ Double-click: back to the default"></div>${head}${_grp.addOpen && !run ? grpAddB
       else if (o.kind === 'reorder') {
         const seq = MODEL.filter(it => it._rel === o._rid).sort((a, b) => a.order - b.order);
         seq.forEach(it => { it._origOrder = it.order; });
-        done.ord.set(o._rid, seq.filter(it => !it._del).map(it => String(it.id)));
+        done.ord.set(o._rid, seq.filter(it => !it._del || it._held).map(it => String(it.id)));
       }
     }
     asLog.info(`Group gallery: committed on ${rels.size} release${rels.size === 1 ? '' : 's'}, reading them again`);
