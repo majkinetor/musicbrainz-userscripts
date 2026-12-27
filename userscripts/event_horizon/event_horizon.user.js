@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.27
+// @version      2026.12.27.182243
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6518,7 +6518,7 @@ function facts(r) {
     const areas = a => a.length > 4 ? `${a.slice(0, 3).map(aA).join(', ')} <span class="popwrap"><button class="chip pn" type="button" data-pop="ra-${++an}" aria-expanded="false" data-tip="${a.length - 3} more countries">+${a.length - 3}</button><div class="pop ra-pop" id="pop-ra-${an}" hidden><div class="h label">${a.length} countries</div>${a.map(aA).join(', ')}</div></span>` : a.map(aA).join(', ');
     const fold = (id, what, rows, row) => rows.length > 2 ? row(rows[0], ` <span class="popwrap"><button class="chip pn" type="button" data-pop="${id}" aria-expanded="false" data-tip="${rows.length - 1} more ${what}">+${rows.length - 1}</button><div class="pop fold-pop" id="pop-${id}" hidden>${rows.slice(1).map(x => row(x, '', true)).join('')}</div></span>`) : rows.map(x => row(x, '')).join('');
     const F = {
-        released: [`Released${r.events.length > 1 ? ` <span class="count">${r.events.length}</span>` : ''}`, fold('rel-dates', 'dates', byDate, (l, more, inPop) => (as => `<div><span>${fdate(l.date)}</span> <span class="sub">${inPop ? as.map(aA).join(', ') : areas(as)}</span>${more}</div>`)(l.ev.map(v => v.area).filter(Boolean)))],
+        released: ['Released', fold('rel-dates', 'dates', byDate, (l, more, inPop) => (as => `<div><span>${fdate(l.date)}</span> <span class="sub">${inPop ? as.map(aA).join(', ') : areas(as)}</span>${more}</div>`)(l.ev.map(v => v.area).filter(Boolean)))],
         labels: [`Label${r.labels.length > 1 ? 's' : ''}`, fold('rel-labels', 'labels', r.labels, (l, more) => `<div class="lab">${labA(l)} ${l.catno ? copyB(l.catno, 'mono cat') : ''}${more}</div>`)],
         barcode: ['Barcode', r.barcode && `<span>${copyB(r.barcode)}</span>`],
         length: ['Length', `<span>${total(tracks)} <span class="sub">${total(tracks) ? '· ' : ''}${tracks.length} track${tracks.length === 1 ? '' : 's'}</span></span>`],
