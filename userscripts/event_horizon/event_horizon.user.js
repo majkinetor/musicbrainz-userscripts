@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.25
+// @version      2026.12.27
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -4546,7 +4546,6 @@ button.tx[data-colplay] svg{width:14px;height:14px;vertical-align:middle}
 button.tx.plcfg{font-size:17px;line-height:1;margin-left:4px}
 button.tx[aria-pressed=true]{color:var(--text);border-bottom-color:var(--accent)}
 button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.more>summary{cursor:pointer;color:var(--muted);font-size:14px}
 .cp{border:0;background:none;padding:0;cursor:copy;font:inherit;color:inherit;border-bottom:1px dashed transparent;text-align:left}
 .cp:hover{border-bottom-color:var(--accent);color:var(--link)}
 .cp.mono{font:500 14px 'JetBrains Mono',ui-monospace,monospace}
@@ -4689,7 +4688,7 @@ button.tx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .ed-t tr.gh th{padding-top:18px;font-size:12px;color:var(--soft)}
 .ed-t tbody tr:not(.gh):hover{background:color-mix(in srgb,var(--hover) 60%,transparent)}
-.ra-pop{width:320px;max-height:360px;overflow:auto;line-height:1.6;color:var(--text);font-weight:400}.ev-pop{max-width:340px;max-height:360px;overflow:auto}.ev-pop .evs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.chip.pn{height:22px;padding:0 9px;font-size:12px;cursor:pointer;vertical-align:middle}.chip.pn:hover,.chip.pn[aria-expanded="true"]{border-color:var(--accent)}.ed-t caption{text-align:left;padding:4px 0 8px}
+.fold-pop{max-height:360px;color:var(--text);scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent}.fold-pop:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:10px 12px}.ra-pop{width:320px;max-height:360px;overflow:auto;line-height:1.6;color:var(--text);font-weight:400}.ev-pop{max-width:340px;max-height:360px;overflow:auto}.ev-pop .evs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.chip.pn{height:22px;padding:0 9px;font-size:12px;cursor:pointer;vertical-align:middle}.chip.pn:hover,.chip.pn[aria-expanded="true"]{border-color:var(--accent)}.ed-t caption{text-align:left;padding:4px 0 8px}
 .ed-t tr.cur td{background:color-mix(in srgb,var(--chip) 60%,transparent)}
 .ed-t tr.dg-r td{padding-top:3px;padding-bottom:3px;font-size:13px;border-bottom-style:dashed}.ed-t tr.dg-w>td{padding:0 0 6px;border-bottom:0}.dg-sc{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--mbu-border) transparent;padding-left:12px}.dg-in{border-collapse:collapse;width:100%;min-width:760px;table-layout:fixed}.dg-in th:nth-child(1){width:40px}.dg-in th:nth-child(2){width:28%}.dg-in th:nth-child(3){width:10%}.dg-in th:nth-child(4){width:7%}.dg-in th:nth-child(5){width:11%}.dg-in th:nth-child(6){width:16%}.dg-in th:nth-child(7){width:11%}.dg-in th:nth-child(8){width:14%}.dg-in td.dc{position:relative;padding:2px 6px 2px 0}.ed-t .dg-in a.tt{width:32px;height:32px}.dg-in td.dc .cvp>button.tx[data-colplay]{width:26px;height:26px}.dg-w:hover .dg-in tr:not(:hover) .cvp>button.tx[data-colplay]{visibility:hidden}.tile:hover .cvp>button.tx[data-colplay]{visibility:visible}.ed-t .dg-in th,.dg-in th{border:0!important;position:static!important;top:auto!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;z-index:auto!important;text-align:left;font-weight:500;font-size:11px;opacity:.7;padding:3px 6px;white-space:nowrap}.dg-in td{overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:3px 6px;border-bottom:1px dashed var(--mbu-border);vertical-align:middle}.dg-in td.mono{white-space:nowrap;font-variant-numeric:tabular-nums}.dg-in .lk{display:inline-flex;gap:6px;flex-wrap:wrap}.ed-t .ed-tr{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;font:inherit}
 .ed-t .ed-tr:hover{background:var(--chip)}
@@ -6511,16 +6510,16 @@ function facts(r) {
     for (const v of r.events) { const l = byDate.find(x => x.date === v.date); l ? l.ev.push(v) : byDate.push({ date: v.date, ev: [v] }); }
     const tracks = r.media.flatMap(m => m.tracks);
     const labA = l => entA('label', l.id, l.name || '[no label]');
-    // past two rows, the first stays and the rest fold behind "+N more"
+    // past two rows, the first stays with "+N" at its end, and the rest are in a popover
     // a date's countries past three go behind +N, in a popover like the links'
     let an = 0;
     const aIds = {}; for (const v of r.events) if (v.area && v.aid) aIds[v.area] = v.aid;
     const aA = n => aIds[n] ? `<a href="${MB}/area/${esc(aIds[n])}">${esc(n)}</a>` : esc(n);
     const areas = a => a.length > 4 ? `${a.slice(0, 3).map(aA).join(', ')} <span class="popwrap"><button class="chip pn" type="button" data-pop="ra-${++an}" aria-expanded="false" data-tip="${a.length - 3} more countries">+${a.length - 3}</button><div class="pop ra-pop" id="pop-ra-${an}" hidden><div class="h label">${a.length} countries</div>${a.map(aA).join(', ')}</div></span>` : a.map(aA).join(', ');
-    const fold = rows => rows.length > 2 ? `${rows[0]}<details class="more"><summary>+${rows.length - 1} more</summary>${rows.slice(1).join('')}</details>` : rows.join('');
+    const fold = (id, what, rows, row) => rows.length > 2 ? row(rows[0], ` <span class="popwrap"><button class="chip pn" type="button" data-pop="${id}" aria-expanded="false" data-tip="${rows.length - 1} more ${what}">+${rows.length - 1}</button><div class="pop fold-pop" id="pop-${id}" hidden>${rows.slice(1).map(x => row(x, '', true)).join('')}</div></span>`) : rows.map(x => row(x, '')).join('');
     const F = {
-        released: [`Released${r.events.length > 1 ? ` <span class="count">${r.events.length}</span>` : ''}`, fold(byDate.map(l => `<div><span>${fdate(l.date)}</span> <span class="sub">${areas(l.ev.map(v => v.area).filter(Boolean))}</span></div>`))],
-        labels: [`Label${r.labels.length > 1 ? 's' : ''}`, fold(r.labels.map(l => `<div class="lab">${labA(l)} ${l.catno ? copyB(l.catno, 'mono cat') : ''}</div>`))],
+        released: [`Released${r.events.length > 1 ? ` <span class="count">${r.events.length}</span>` : ''}`, fold('rel-dates', 'dates', byDate, (l, more, inPop) => (as => `<div><span>${fdate(l.date)}</span> <span class="sub">${inPop ? as.map(aA).join(', ') : areas(as)}</span>${more}</div>`)(l.ev.map(v => v.area).filter(Boolean)))],
+        labels: [`Label${r.labels.length > 1 ? 's' : ''}`, fold('rel-labels', 'labels', r.labels, (l, more) => `<div class="lab">${labA(l)} ${l.catno ? copyB(l.catno, 'mono cat') : ''}${more}</div>`)],
         barcode: ['Barcode', r.barcode && `<span>${copyB(r.barcode)}</span>`],
         length: ['Length', `<span>${total(tracks)} <span class="sub">${total(tracks) ? '· ' : ''}${tracks.length} track${tracks.length === 1 ? '' : 's'}</span></span>`],
         asin: ['ASIN', r.asin && `<span>${copyB(r.asin)}</span>`],
