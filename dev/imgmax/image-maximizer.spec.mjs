@@ -86,8 +86,8 @@ test('resolvers: each store page gives its cover, maximised and downloaded', { t
     // Discogs: the full-size GraphQL refused (Cloudflare), the public API used instead
     'https://api.discogs.com/releases/1': { json: { images: [{ type: 'primary', uri: 'https://i.discogs.com/sig/rs:fit/g:sm/q:90/h:600/w:597/czM6.jpeg' }] } },
     'https://i.discogs.com/sig/rs:fit/g:sm/q:90/h:600/w:597/czM6.jpeg': { image: [597, 600] },
-    // VGMdb: the scan gallery, with captions → types
-    'https://vgmdb.net/album/79': { text: '<div id="coverart" style="background-image: url(\'https://medium-media.vgm.io/albums/97/79/79-1.jpg\')"></div><div id="cover_gallery"><a id="thumb_1" href="https://media.vgm.io/albums/97/79/79-1.jpg"><div class="label">Front</div></a><a id="thumb_2" href="https://media.vgm.io/albums/97/79/79-2.jpg"><div class="label">Back</div></a><a id="thumb_3" href="https://media.vgm.io/albums/97/79/79-3.jpg"><div class="label">Disc 2</div></a></div></table>' },
+    // VGMdb: the scan gallery, one table per row of three, with captions → types
+    'https://vgmdb.net/album/79': { text: '<div id="coverart" style="background-image: url(\'https://medium-media.vgm.io/albums/97/79/79-1.jpg\')"></div><div id="cover_gallery"><table><tr><a id="thumb_1" href="https://media.vgm.io/albums/97/79/79-1.jpg"><div class="label">Front</div></a><a id="thumb_2" href="https://media.vgm.io/albums/97/79/79-2.jpg"><div class="label">Back</div></a></tr></table><table><tr><a id="thumb_3" href="https://media.vgm.io/albums/97/79/79-3.jpg"><div class="label">Disc 2</div></a></tr></table></div>' },
     'https://media.vgm.io/albums/97/79/79-1.jpg': { image: [1000, 1000] },
     'https://media.vgm.io/albums/97/79/79-2.jpg': { image: [1000, 1000] },
     'https://media.vgm.io/albums/97/79/79-3.jpg': { image: [800, 800] },
