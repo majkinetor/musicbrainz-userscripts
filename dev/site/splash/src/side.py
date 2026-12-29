@@ -80,7 +80,8 @@ COATE=edge.copy(); COATE[940:986]=edge[930:940].mean(0)*(1-np.linspace(0,1,46)[:
 # ---- shapes
 hemO=[(8,298),(-10,306),(-22,313.5),(-38,325),(-68,355),(-99,404),(-115,462),(-112,524),(-90,578),(-52,622),(-18,652)]
 hemI=[(8,325),(-8,335),(-18,341.5),(-34,353),(-58,378),(-81,418),(-94,464),(-91,518),(-70,562),(-36,604),(-8,632)]
-arm=[(-6,553),(-20,569),(-36,602),(-47,652),(-55,716),(-55,772),(-48,810),(-34,835),(-14,843)]
+arm=[(6,559),(-14,576),(-29,592),(-35,629),(-40,632),(-42,685),(-37,690),(-39,738),(-32,792),(-11,843)]      # the sleeve: straight edges and corners, as in the line art; its plates end at the two steps
+bandT=[(6,650),(-14,641.5),(-44,627)]; bandB=[(6,694),(-15,697.5),(-46,683)]                                 # the band between the upper and the lower plate: a V, its corner under the light
 def lining(img):
     m=mask(np.vstack([cr(hemO),[[6,652]]])); img=shadow(img,m,-7,9,13,.55)
     c=cloth(m,-.12,11); c=carry(c,20); 
@@ -91,23 +92,22 @@ def lining(img):
     q=np.stack([v*112,v*52,v*17],2); ee=edge.copy(); ee[509:]=edge[500:508].mean(0); kk=np.exp(-(D/26)**1.5)[...,None]; q=q*(1-kk)+gf1(ee,2,axis=0)[:,None]*kk
     c=c*(1-t[...,None])+q*t[...,None]; img=over(img,0,m)+c*m[...,None]
     img=over(img,INK,ink([hemO],5.5)); img=over(img,INK,ink([hemI],3.6)*.95)
-    tk=[(-6,515),(-20,517),(-38,525),(-50,543),(-58,574)]; w=mask(np.vstack([cr(tk),[[-6,640]]])); cc=np.ones((H,W,3))*np.array([17,42,64])*(1.15-.5*np.clip((YY-520)/60,0,1))[...,None]
-    img=over(img,0,w)+cc*w[...,None]; img=over(img,INK,ink([tk],3.6,(0,14)))
+    tk=[(-6,515),(-20,517),(-38,525),(-50,543),(-58,574)]; w=mask(np.vstack([cr(tk),[[-6,640]]])); cc=np.ones((H,W,3))*np.array([17,42,64])*(1.15-.5*np.clip((YY-520)/60,0,1))[...,None]; kk=np.exp(-(D/16)**1.5)[...,None]; ec=edge.copy(); ec[526:548]=ec[522:526].mean(0)*(1-np.linspace(0,1,22)[:,None])+ec[549:552].mean(0)*np.linspace(0,1,22)[:,None]; cc=cc*(1-kk)+gf1(ec,3,axis=0)[:,None]*kk
+    img=over(img,0,w)+cc*w[...,None]; img=over(img,INK,ink([tk],3.6,(0,14))); img=over(img,INK,ink([[(-8,531),(-20,531),(-34,536)],[(-8,541),(-19,547),(-30,549)]],4.2,(0,22))*.9)
     img=over(img,(70,130,170),hatch([hemO[:6]],58,9,5,8)*.38*m*(1-t))
     return img,m
+def ruled(lines,width): return np.clip(sum(ink([[p,q]],width) for L in lines for p,q in zip(L,L[1:])),0,1)      # straight lines with sharp corners
 def armour(img):
-    m=mask(cr(arm)); s=np.interp(ys,[560,600,645,697,770,840],[.9,.2,-.5,.12,.05,-.06]); y0=YY.astype(np.float32).copy()
-    for _ in range(30): y0=.5*y0+.5*(YY-np.interp(y0,ys,s)*D)
-    e=gf1(edge,.7,axis=0); e2=e.copy(); 
-    for u,v in((653,690),(768,806)): t=np.linspace(0,1,v-u)[:,None]; e2[u:v]=e[u-2]*(1-t)+e[v+1]*t      # the light and the dark band end here, the metal goes on
-    pick=lambda e:np.stack([np.interp(y0,ys,e[:,i]) for i in range(3)],2); j=np.clip((D-.5)/3,0,1)[...,None]; c=pick(e)*(1-j)+pick(e2)*j
-    ed=edt(m>.5); lx=np.interp(ys,*np.array(sorted([(y,x) for x,y in cr(arm)[:-60]])).T); f=np.clip((XX-lx[:,None])/50,0,1)
-    c*=np.maximum(.55+.5*np.clip(f*1.5,0,1),np.exp(-(D/26.)**1.5))[...,None]; c+=(np.exp(-((ed-7)/2.2)**2)*np.clip(D/14,0,1)*26)[...,None]*np.array([.75,1,1.05])
-    img=over(img,0,m)+c*m[...,None]; 
-    img=over(img,(205,226,226),hatch([[(-24,704),(-36,705),(-50,705)]],96,16,5,4)*.30*m)
-    img=over(img,(20,34,52),ink([[(-14,697.5),(-36,700),(-64,702)]],3)*m); img=over(img,(196,216,216),ink([[(-16,702),(-34,704.5),(-51,706)]],1.6)*.75*m)
-    cy=mask([(-13,654),(-20,655),(-25,677),(-13,681)]); img=over(img,(30,60,72),np.clip(gf(cy,1.6)*1.5,0,1)*.7); img=over(img,(92,226,224),cy)
-    img=over(img,INK,ink([arm[:-1]],5.5)); return img,m
+    m=mask(arm+[(8,843),(8,559)]); y=lambda L:np.interp(X,*np.array(sorted(L)).T); up,lo=(np.clip(k*(YY-y(L))+.5,0,1) for k,L in((-1,bandT),(1,bandB)))
+    e=edge.copy(); e[650:686]=np.median(e[684:690],0); tone=lambda a,b:np.median(e[a:b],0); lx=np.interp(ys,*np.array([(q,p) for p,q in arm]).T)[:,None]; f=np.clip((XX-lx)/(-4-lx),0,1); f=f*f*(3-2*f)      # f: 0 at the outline, 1 where the picture begins
+    v=np.clip((YY-694)/140,0,1)[...,None]; U,N,L=tone(585,625),tone(680,690),tone(700,714)*(1-v)+tone(790,815)*v
+    c=U*(up*(.62+.38*f))[...,None]+L*(lo*(.60+.40*f))[...,None]+N*((1-up-lo).clip(0,1)*(.68+.32*f))[...,None]; c=c*(.95+.10*noise(26,41))[...,None]
+    bv=mask([(-14,576),(-29,592),(-35,628),(-29,627),(-23.5,594),(-10,580)])+mask([(-42,683),(-37,688),(-39,738),(-32,792),(-11,843),(-13,832),(-27,790),(-33,738),(-31,691)])*lo; c=c*(1-.30*np.clip(bv,0,1))[...,None]      # the side that turns away
+    e[762:792]=e[759]*(1-np.linspace(0,1,30)[:,None])+e[794]*np.linspace(0,1,30)[:,None]; e[706:750]=e[704]*(1-np.linspace(0,1,44)[:,None])+e[750]*np.linspace(0,1,44)[:,None]; k=np.exp(-(np.clip(XE-XX,0,None)/13.)**2)[...,None]; c=c*(1-k)+gf1(e,3,axis=0)[:,None]*k                      # the picture's own colours, only where it begins
+    lt=ruled([[(-10,580),(-23.5,594),(-29,626)]],1.5)*.35+ruled([[(-31,692),(-33,738),(-27,790),(-13,830)]],1.5)*.45; c=c+(lt*np.clip((XE+3-XX)/5,0,1))[...,None]*np.array([70,92,92])
+    sh=lambda P,d:[(x,q+d) for x,q in P]; n=np.clip((XE+3-XX)/4,0,1)
+    c=over(c,(178,202,200),ruled([sh(bandT,3.2)],1.8)*.8*n); c=over(c,(150,176,174),ruled([sh(bandB,3.4)],1.5)*.7*n)
+    img=over(img,0,m)+c*m[...,None]; img=over(img,INK,ruled([bandT,bandB],3.2)*m*n); return over(img,INK,ruled([arm],5)),m
 def cable(img,P,r=8.2):
     L=ink([P],2*r+5); img=over(img,INK,np.clip(L,0,1)); m=ink([P],2*r-2); ed=edt(m>.5)
     up=np.roll(m,4,0)*0+np.clip((gf(m,2.5)-np.roll(gf(m,2.5),7,0)),0,1)
@@ -131,20 +131,30 @@ def rim():                                               # the mirror of the rig
 def sky():                                               # the stars tile, placed as on the page: its middle is at x 2388, it repeats sideways
     t=np.asarray(Image.open(ART/'sky.webp').convert('RGB')).astype(np.float32); return np.pad(t[:,(X-(2388-t.shape[1]//2))%t.shape[1]],((0,EXTRA),(0,0),(0,0)),mode='edge')
 RIM=[(-150,-12),(-262,170),(-352,420),(-392,700),(-396,960),(-384,1192),(-380,1240)]
-COAT=[(-46,800),(-72,834),(-106,872),(-122,914),(-118,946),(-146,984),(-176,1034),(-182,1086),(-206,1132),(-214,1192),(-218,1230)]
+COAT=[(-24,806),(-48,818),(-76,842),(-106,872),(-122,914),(-118,946),(-146,984),(-176,1034),(-182,1086),(-206,1132),(-214,1192),(-218,1230)]
 FOLDS=[[(-26,892),(-46,886),(-74,892),(-100,908)],[(-14,1073),(-44,1078),(-92,1066),(-138,1040)],[(-14,1105),(-32,1098),(-56,1100),(-82,1112)],[(-24,1186),(-60,1150),(-116,1130),(-168,1122)],[(-64,850),(-56,872),(-36,884)],[(-112,952),(-84,980),(-48,996)]]
 CABLE=[(0,957),(-18,963),(-52,975),(-97,1001),(-128,1056),(-138,1120),(-132,1192),(-128,1230)]
 def her(img): img,_=lining(img); img,_=drape(img,COAT,FOLDS); img=cable(img,CABLE); return armour(img)[0]
 B,W_=her(np.zeros((H,W,3),np.float32)),her(np.full((H,W,3),255.,np.float32)); PIC=np.dstack([B,255-(W_-B).mean(2)]).astype(np.float32)      # on black and on white: her colours and how much she covers, shadow included
 k=np.clip((XX-XE+3)/5.,0,1)[...,None]; PIC=PIC*(1-k)+OWN*k
+def finish(p):                                           # the last pixels of the picture on the sleeve (x < 0): its outline, the light, and tone without the bands the cut left
+    q=p[...,:3].copy(); g=np.clip((XX-XE+6)/5.,0,1)*np.clip((1-XX)/3.,0,1)
+    t=np.clip((YY-704)/44,0,1)[...,None]; b=gf(q,(0,1,0)); w=b[702:706].mean(0)[None]*(1-t)+b[748:752].mean(0)[None]*t; z=g*np.clip((YY-702)/3,0,1)*np.clip((751-YY)/3,0,1)*(XX<2); q=q*(1-z[...,None])+w*z[...,None]
+    cy=np.clip((q[...,1]-q[...,0]-34)/16,0,1)*(YY>644)*(YY<688)*(XX<1); cy=np.clip(gf((cy>.3).astype(np.float32),1.4)*2.4,0,1)*(XX<1); q=over(q,np.median(q[684:689,-XL-14:-XL],axis=(0,1)),cy)
+    L=mask([(-20,653.5),(.5,662.5),(-6.5,682),(-25,674)]); q=over(q,(24,50,62),np.clip(gf(L,1.2)*1.7,0,1)*.85); q=over(q,(92,226,224),L)
+    q=over(q,(168,246,240),gf(mask([(-17,658),(-9,661.5),(-14,674),(-20,671)]),2.2)*.55)
+    o=ruled([[(4,559),(-14,576),(-18,580)]],5)*np.clip((3-XX)/3,0,1); q=over(q,INK,o); a=np.maximum(p[...,3],255*o); return np.dstack([q,a])
+PIC=finish(PIC).astype(np.float32)
 WALL=grooves(WALL,G); THROUGH,ADD,IN=rim(); SKY=sky(); M0,O0=matrix(REF)
 V=np.s_[:VH,-XL-WIDE:-XL]; J=np.s_[:VH,-XL:-XL+3]; FALL,NEAR=(np.exp(-(np.clip(-XX[V],0,None)/f)**1.5)[...,None] for f in(60.,1.2))
 HERS=np.clip((ys[:VH,None]-268)/24,0,1)                   # only where she is: above her is just the wall and the screens, and those match as they are
-def strip(i,e):                                          # e: the left edge of frame i
+def strip(i,e,parts=False):                                          # e: the left edge of frame i
     M,o=matrix(i); A=np.linalg.inv(M0); L=A@M; f=A@(o-O0)+L@np.array([0,XL])-np.array([0,XL])
     h=PIC if i==REF else np.stack([affine_transform(PIC[...,k],L,f,order=3,mode='nearest',output=np.float32) for k in range(4)],-1)
     img=WALL.copy(); img[:,-XL-MORE:-XL+3]+=holo(i)*255; img=img*(1-np.clip(h[...,3:]/255,0,1))+h[...,:3]
     r=e[:,0]-(1.5*img[J][:,0]-.5*img[J][:,1]); r=r*HERS; q=gf1(r,14,axis=0)*HERS; v=img[V]+q[:,None]*FALL+(r-q)[:,None]*NEAR      # what still differs at the edge (light on her) fades out to the left, fine detail (grain) at once
+    if parts:                                            # for see_through.py: without the sky, and how much of the wall can be seen
+        lit=np.pad(np.abs(holo(i)).max(2)[:VH,:MORE]*255,((0,0),(WIDE-MORE,0))); t=(1-np.clip(h[V][...,3:]/255,0,1))*(1-np.clip(lit/90,0,1))[...,None]; return v*THROUGH[V]+ADD[V],t,THROUGH[V],ADD[V],IN[V]
     v=v*THROUGH[V]+ADD[V]; v=v*IN[V]+SKY[V]*(1-IN[V]); return (np.clip(v,0,255)+.5).astype(np.uint8)
 if __name__=='__main__':
     if sys.argv[1]=='f':

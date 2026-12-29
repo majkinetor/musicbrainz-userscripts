@@ -37,6 +37,22 @@ A full build takes about 20 minutes on a 16-core laptop with an RTX 3060. It sto
 
 `work/` is ignored by git and can be deleted at any time.
 
+## The homepage's version
+
+The homepage plays a longer loop with music. She nods on the beat, stars twinkle behind the see-through wall, and the picture goes on to both sides, 2608×1178. To make it, in Git Bash:
+
+```
+LOOP=64 .venv/Scripts/python build.py
+cd homepage
+./encode.sh master
+./encode.sh wide & ./encode.sh cut & ./encode.sh small & ./encode.sh posters & wait
+python edge.py
+```
+
+`LOOP=64` builds 64 seconds at 30 frames a second into `work64/`. `encode.sh` plays them at 31.25, which makes 61.44 seconds: 32 bars of the music at 125 beats a minute. It writes the videos the page uses to `docs/assets/video`, and `edge.py` the strip that fades the picture into the stars below it.
+
+`python audio_loop.py <track> <folder>` cuts the music out of the track as a seamless loop. The track is not in the repo; the finished loop is `docs/assets/audio/loop.mp3`.
+
 ## Stages
 
 | Stage     | What it makes                                             | Time     |
@@ -50,6 +66,7 @@ A full build takes about 20 minutes on a 16-core laptop with an RTX 3060. It sto
 | `clean`   | the same with the hands and the strings, as video         | 2 min    |
 | `final`   | the face and the head movements, `splash.mp4`             | 1.5 min  |
 | `wide`    | the painted left side, `wide.mp4`                         | 3 min    |
+| `see`     | the see-through wall, twinkling stars, both sides         | 5 min    |
 | `web`     | `splash.webm`                                             | 1 min    |
 
 ## Where to change what
@@ -72,10 +89,12 @@ The code is in `src/`. Each file starts with a line on what it does, and its set
 | Words she mouths                      | [`gpu_bop.py`](src/gpu_bop.py)       | `WORDS`                        | `final`  |
 | Smile                                 | [`smile.py`](src/smile.py)           | `LIFT`, `WIDE`                 | `final`  |
 | The painted left side                 | [`side.py`](src/side.py)             | `COAT`, `CABLE`, `RIM`, `arm`  | `wide`   |
+| Stars behind the wall                 | [`see_through.py`](src/see_through.py) | `CLEAR`, `STAR`, `TWINKLE`   | `see`    |
+| Strings left out                      | [`strings.py`](src/strings.py)       | `OFF`                          | `parts`  |
 | Small head movements between the bops | [`gpu_final.py`](src/gpu_final.py)   | `MV`                           | `final`  |
 
 - The logos are read from the userscripts in this repo, so a changed icon changes the video. A new logo has to be drawn in [`logos.py`](src/logos.py) first.
-- The picture repeats every 16 seconds and the logos every 48. Keep both, or the loop will show a jump.
+- The picture repeats every 16 seconds and the logos every 48 (64 with `LOOP=64`). Keep both, or the loop will show a jump.
 - Keep the names and the numbers of the layers: the code finds them by both.
 
 The layers were painted in Krita. The Krita file is not in the repo because of its size (53 MB). To bring in a repainted one, run `python src/from_krita.py <file.kra>`: it replaces the pictures in `art/layers/`. Then build from `unpack`.

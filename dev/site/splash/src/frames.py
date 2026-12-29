@@ -25,7 +25,8 @@ def alpha(i,M,off):                            # how much of her covers the robo
 def add(co,b,d,o=(0,0)):
     d=np.clip(d,0,1) if False else d; d=np.pad(d,((PD,PD),(PD,PD),(0,0))); y0,x0=b.y0+P-PD-o[0],b.x0+P-PD-o[1]; cy0,cx0=max(0,-y0),max(0,-x0)
     for k in range(4): z=ndi.spline_filter(d[...,k],3,output=np.float32)[cy0:,cx0:]; t_=co[k][y0+cy0:y0+cy0+z.shape[0],x0+cx0:x0+cx0+z.shape[1]]; t_+=z[:t_.shape[0],:t_.shape[1]]
-def frames(i,which=(0,1,2)):                     # frame i (0-479) and frame i+480; the part without the hologram is kept in base/ (delete it when another step changes)
+ROUNDS=range(BG.NF//480)
+def frames(i,which=ROUNDS):                     # frame i (0-479) and frame i+480; the part without the hologram is kept in base/ (delete it when another step changes)
     fn=f'base/{i:03d}'
     if os.path.exists(fn+'.ok'): f=np.load(fn+'f.npy'); sub=np.load(fn+'s.npy').astype(np.float32); bw=np.load(fn+'b.npy').astype(np.float32); M,off=np.load(fn+'m.npy')[:,:2],np.load(fn+'m.npy')[:,2]
     else:
@@ -52,7 +53,7 @@ KD={}
 def robots9(i,F):                              # the robots are the same in every version
     if i not in KD:
         KD.clear(); d=delta(i/FPS,(True,True,'blue')); o=[]
-        for w in(0,1,2): f=F[0][w].copy(); f[WR]=(np.clip(f[WR]/255.+d*(1-F[1][w][...,None]),0,1)*255+.5).astype(np.uint8); o.append(f)
+        for w in ROUNDS: f=F[0][w].copy(); f[WR]=(np.clip(f[WR]/255.+d*(1-F[1][w][...,None]),0,1)*255+.5).astype(np.uint8); o.append(f)
         KD[i]=o
     return KD[i]
 if AR[0]=='hs':                               # her with the moving hair round the raised hand, before she floats: hs/ (delete when the hair changes)

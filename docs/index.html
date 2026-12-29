@@ -13,10 +13,10 @@
   /* One image does all the work: a full-bleed band of the actual UI across the
      top, then plain centred text under it. No cards, no panels, no second
      colour. */
-  :root{ --f:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --bg:#ffffff; --ink:#141618; --dim:#5f6469; --faint:#9ba1a6; --rule:#ececef; --accent:#1f6feb; }
+  :root{ --f:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; --bg:#0b1524; --ink:#e8eaec; --dim:#b8c2ce; --faint:#93a0b0; --rule:rgba(160,190,230,.2); --card:rgba(16,32,56,.62); --accent:#6ea8ff; }
   @media (prefers-color-scheme: dark){ :root:not([data-t=light]){
-    --bg:#0d0f11; --ink:#e8eaec; --dim:#98a0a6; --faint:#666d73; --rule:#1b1f23; --accent:#6ea8ff; } }
-  :root[data-t=dark]{ --bg:#0d0f11; --ink:#e8eaec; --dim:#98a0a6; --faint:#666d73; --rule:#1b1f23; --accent:#6ea8ff; }
+    --bg:#0b1524; --ink:#e8eaec; --dim:#b8c2ce; --faint:#93a0b0; --rule:rgba(160,190,230,.2); --card:rgba(16,32,56,.62); --accent:#6ea8ff; } }
+  :root[data-t=dark]{ --bg:#0b1524; --ink:#e8eaec; --dim:#b8c2ce; --faint:#93a0b0; --rule:rgba(160,190,230,.2); --card:rgba(16,32,56,.62); --accent:#6ea8ff; }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{background:var(--bg);color:var(--ink);
@@ -24,19 +24,75 @@
        -webkit-font-smoothing:antialiased}
   a{color:var(--accent)}
 
-  /* A fixed band rather than a vh one: the crop should not change shape with
-     the window, and the caption sits under the image, never on top of it.
-     The slides are stacked and cross-faded, so the band never reflows and
-     nothing below it moves while they change. */
-  .band{height:clamp(220px,34vw,400px);overflow:hidden;position:relative;background:var(--rule)}
+  /* The splash: the animation fills the first screen. --u is one pixel of the 1776x1178 artwork as
+     drawn (it covers the screen from its top left), so the text is placed on the artwork itself: on the
+     bare wall right of the robot, above the jacket, whatever the window's size. The wall is
+     light in both themes, so the text here has its own colours. */
+  .splash{--u:max(100vw / 1776,100svh / 1178);--navy:#14243f;position:relative;height:100svh;min-height:480px;overflow:hidden;
+          background:#bfbfc1;color:var(--navy)}
+  .splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
+  .intro{position:absolute;left:calc(1135 * var(--u));right:max(24px,calc(50 * var(--u)));top:min(calc(304 * var(--u)),100svh - 350px)}
+  /* the strings pass behind the text: the wall's own colour, thinned out, keeps them from crossing the letters */
+  .intro::before{content:"";position:absolute;inset:-14% -16% -16% -12%;z-index:0;
+                 background:radial-gradient(closest-side,rgba(190,190,193,.6) 40%,rgba(190,190,193,0))}
+  .intro>*{position:relative}
+  .splash h1{font:700 clamp(38px,calc(84 * var(--u)),128px)/1 var(--f);letter-spacing:-.035em;margin:0;white-space:nowrap}
+  .splash .tag{font-size:clamp(16px,calc(27 * var(--u)),38px);line-height:1.35;margin:.65em 0 0;color:#3a4a66;text-wrap:balance}
+  .splash .hero{margin:clamp(20px,calc(34 * var(--u)),48px) 0 0}
+  .splash .hero .go{background:var(--navy);box-shadow:none}
+  .splash .hero .go:hover{filter:none;background:#22395f}
+  .splash .hero .mgr,.splash .hero .sub{justify-content:flex-start}
+  .splash .hero .go{font-size:clamp(16px,calc(17.5 * var(--u)),26px);padding:.55em 1.6em .55em .65em;gap:.65em}
+  .splash .hero .go img{width:2em;height:2em}
+  .splash .hero .mgr{color:#55617a;font-size:clamp(12.5px,calc(12.5 * var(--u)),18px);margin-top:clamp(12px,calc(18 * var(--u)),28px);gap:6px 12px}
+  .splash .hero .mgr span{gap:6px 12px}
+  .splash .hero .sub{font-size:clamp(14px,calc(14 * var(--u)),20px);margin-top:clamp(8px,calc(12 * var(--u)),20px)}
+  .splash .hero .mgr a,.splash .hero .sub a{color:#2c3c58}
+  .splash .hero .mgr a:hover,.splash .hero .sub a:hover{color:#a84f00}
+  .splash .hero .mgr img.tm{filter:none!important}
+  .splash .hero .sub a{font-weight:600}
+  .wall-under .gh{color:#14243f} .over .gh{color:#fff} .over .gh:hover{color:#ffb45e}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  /* a small landscape window: the managers go without their label, or the last row reaches the jacket */
+  @media (max-width:1280px) and (min-aspect-ratio:7/5){ .splash .hero .mgr{font-size:0;margin-left:-12px} .splash .hero .mgr span{font-size:12.5px} }
+  /* no room beside her: the artwork on top, the text under it */
+  @media (max-width:900px),(max-aspect-ratio:7/5){
+    .splash{height:auto;min-height:100svh;display:flex;flex-direction:column}
+    .splash video{position:relative;inset:auto;flex:1 0 54svh;height:54svh;-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+    .intro{position:relative;inset:auto;padding:6px 24px 60px;text-align:center}
+    .intro::before{display:none}
+    .splash h1{font-size:clamp(40px,11vw,76px)} .splash .tag{font-size:clamp(16px,4.2vw,24px);margin-top:.4em}
+    .splash .hero .mgr,.splash .hero .sub{justify-content:center}
+    /* theme and GitHub under the links, so nothing lies on the artwork */
+    .splash .gh{position:absolute;top:auto;right:auto;bottom:14px;left:calc(50% + 26px);width:36px;height:36px;color:var(--navy);background:none;opacity:.65}
+    .splash .gh{left:calc(50% + 4px)} .splash .gh.snd{left:calc(50% - 40px)} .splash .gh:hover{color:var(--navy);opacity:1}
+  }
+  #more-below{padding-top:44px}
+
+  /* Screenshots: one large, the rest as a strip under it. */
+  #screenshots{margin-top:64px}
+  .band{margin-top:18px;aspect-ratio:2/1;overflow:hidden;position:relative;background:var(--rule);border:1px solid var(--rule);border-radius:12px}
   .band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;
             display:block;opacity:0;transition:opacity .7s ease}
   .band img.on{opacity:1}
-  .band::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;z-index:1;
-               background:linear-gradient(to bottom,transparent,var(--bg))}
-  /* Step controls: a bare chevron with a shadow, no disc. Hidden until the band is
-     hovered or something inside it is focused, so they stay off the screenshot
-     without being a secret. */
+  /* full view */
+  .band img.on{cursor:zoom-in}
+  #lb{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:30px;background:rgba(15,12,28,.92);color:#eee;user-select:none;touch-action:pinch-zoom}
+  #lb[hidden]{display:none}
+  #lb img{height:min(84vh,46vw,1002px);aspect-ratio:2;flex:none;object-fit:contain;border-radius:4px;box-shadow:0 8px 40px rgba(0,0,0,.6);background:#fff;transition:opacity .15s;cursor:default}
+  #lb img.z{cursor:grab}#lb img.loading{opacity:.35}
+  #lb button{position:fixed;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer}
+  #lb button:hover{background:rgba(255,255,255,.25)}
+  #lb .x{top:16px;right:20px;width:42px;height:42px;border-radius:8px;font-size:24px}
+  #lb .nav{top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;font-size:42px;line-height:1;z-index:2}
+  #lb .prev{left:18px}#lb .next{right:18px}#lb .nav[hidden]{display:none}
+  #lb .cap{margin:0;min-height:0;color:#eee;position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;max-width:84vw;font-size:13px;text-align:center}
+  #lb .cap a{color:#cfc6f5}
+  body.lb{overflow:hidden}
+  @media (pointer:coarse){ #lb{padding:0} #lb img{height:min(100vh,50vw);border-radius:0;box-shadow:none} #lb .nav{display:none} #lb .cap{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));padding:4px 12px;border-radius:12px;background:rgba(15,12,28,.7)} }
+  /* full view end */
+  .band img.whole{object-fit:contain;object-position:top}
   .band .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
              width:32px;height:44px;display:flex;align-items:center;justify-content:center;
              border:0;border-radius:8px;cursor:pointer;color:#fff;background:none;padding:0;
@@ -47,13 +103,16 @@
   .band:hover .nav,.band:focus-within .nav{opacity:.8}
   .band .nav:hover{opacity:1;background:rgba(0,0,0,.25)}
   .band .nav svg{width:22px;height:22px;display:block}
-  .band:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-  /* touch has no hover to reveal them: shown, but faint, so they don't sit on the screenshot */
+  .band:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   @media (hover:none){ .band .nav{opacity:.55} }
-  .cap{margin:10px 0 0;text-align:center;font-size:12px;color:var(--faint);
-       transition:opacity .35s ease}
+  .cap{margin:10px 0 0!important;text-align:center;font-size:13.5px;color:var(--dim);transition:opacity .35s ease}
+  @media (max-width:700px){ #cap{height:2lh} }
   .cap.fade{opacity:0}
-  /* Motion is decoration here; the first slide alone says the same thing. */
+  .thumbs{position:relative;display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding:3px;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+  .thumbs button{flex:0 0 84px;height:46px;padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;opacity:.55;background:var(--rule)}
+  .thumbs button:hover{opacity:1}
+  .thumbs button[aria-current=true]{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
+  .thumbs img{width:100%;height:100%;object-fit:cover;object-position:left top;display:block}
   @media (prefers-reduced-motion: reduce){ .band img,.cap{transition:none} }
 
   .w{max-width:660px;margin:0 auto;padding:0 26px;text-align:center}
@@ -90,11 +149,12 @@
       background:none}
   .gh:hover{color:var(--accent)}
   .gh svg{width:19px;height:19px;display:block;fill:currentColor}
-  /* light/dark switch, left of the GitHub mark: shows the theme it switches TO */
-  .gh.tt{right:54px;border:0;padding:0;cursor:pointer}
-  .gh.tt svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .tt .sun{display:none}
-  .dark .tt .sun{display:block} .dark .tt .moon{display:none}
+  /* music on/off, left of the theme switch: the waves while it plays, a cross while it does not */
+  .gh.snd{right:54px;border:0;padding:0;cursor:pointer}
+  .gh.snd svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .snd .on{display:none} .snd[aria-pressed=true] .on{display:block} .snd[aria-pressed=true] .off{display:none}
+  .snd[aria-busy=true]{opacity:.5}
+  .snd.wait .on{display:block;animation:sndwait 1.6s ease-in-out infinite} .snd.wait .off{display:none} @keyframes sndwait{50%{opacity:.15}}
 
   hr{border:0;border-top:0px solid var(--rule);margin:26px 0}
 
@@ -143,7 +203,8 @@
   /* Praise: one quote rotating under the install, and all of them as cards after the scripts.
      The quotes are shortened from https://github.com/majkinetor/musicbrainz-userscripts/wiki/Praise */
   .praise{margin:34px 0 0;width:min(900px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%);
-          min-height:5.2em;transition:opacity .5s;text-wrap:balance}
+          display:grid;align-items:center;transition:opacity .5s;text-wrap:balance}
+  .praise div{grid-area:1/1;visibility:hidden}.praise .on{visibility:visible}
   .praise q,.wall q{display:block;color:var(--ink);quotes:"“" "”"}
   .praise q{font-size:17px;font-style:italic}
   .praise .by,.wall .by{display:block;margin-top:8px;font-size:12.5px;color:var(--faint)}
@@ -196,44 +257,128 @@
   .faq .cp svg{width:15px;height:15px}
   .faq .cp.ok{opacity:1;color:var(--accent)}
   .faq .cp.ok::after{content:"Copied";margin-left:6px;font-size:12.5px;font-weight:400}
+
+  /* The name and subtitle: Jost, light, everything on one centre line. */
+  @font-face{font-family:"Jost";src:url(assets/fonts/jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
+  .intro{width:calc(560 * var(--u));right:auto;text-align:center}
+  /* the padding evens out the space that letter-spacing leaves after the last letter */
+  .splash h1{font:300 calc(57 * var(--u))/1.1 "Jost","Futura","Century Gothic",sans-serif;letter-spacing:.135em;padding-left:.135em;text-transform:uppercase}
+  .splash .tag{font-family:"Jost","Futura","Century Gothic",sans-serif;font-size:clamp(16px,calc(29 * var(--u)),44px);letter-spacing:.02em;color:var(--navy);opacity:.86}
+  .splash .hero .mgr,.splash .hero .sub{justify-content:center}
+  @media (max-width:900px),(max-aspect-ratio:7/5){
+    .intro{width:auto;padding-top:16px}
+    .splash h1{font-size:min(8.6vw,68px)} .splash .tag{font-size:clamp(16px,4.2vw,24px)}
+  }
+  /* Beside the text (not in the stacked layout) the video has 464 more pixels on the left and 368 on the right. --k is one artwork pixel, --x the left edge of the
+     artwork itself; what is left of it only shows when the window is wider than the artwork. */
+  
+  @media (min-width:901px) and (min-aspect-ratio:1401/1000){
+    .splash{--k:var(--u);--x:0px}
+    .splash video{left:calc(var(--x) - 464 * var(--k));right:auto;width:calc(2608 * var(--k));height:calc(1178 * var(--k));max-width:none}
+  }
+  /* Wider than the artwork: all of it at the window's height, seen through an opening in the hull, with stars outside. */
+  @media (min-width:901px) and (min-aspect-ratio:1776/1178){
+    .splash{--k:calc(max(100svh,480px) / 1178);--u:var(--k);--x:calc(50% - 888 * var(--k));
+            background:#0a1a30 url(assets/video/sky_base.webp) calc(50% + 1500 * var(--k)) 0/auto 100% repeat-x}
+    .splash video{-webkit-mask:linear-gradient(90deg,transparent,#000 calc(50 * var(--k)),#000 calc(100% - 50 * var(--k)),transparent);mask:linear-gradient(90deg,transparent,#000 calc(50 * var(--k)),#000 calc(100% - 50 * var(--k)),transparent)}
+    .intro{left:calc(var(--x) + 1135 * var(--k));top:calc(304 * var(--k))}
+    /* only windows wider than the video show this: the same stars outside it, in three groups that fade slowly */
+      .splash video{z-index:1} .intro{z-index:2}
+    
+      
+  }
+  @media (min-width:901px) and (min-aspect-ratio:1776/1178) and (max-height:860px){ .splash .hero .mgr{font-size:0;margin-left:-12px} .splash .hero .mgr span{font-size:12.5px} }
+  html{color-scheme:dark} img{color-scheme:dark}
+  body{position:relative;isolation:isolate}
+  .splash,.deep{--k:calc(max(100svh,480px) / 1178)}
+  .splash{background:none} 
+  .deep{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--at:calc(50% + 1500 * var(--k)) 0/auto calc(1178 * var(--k));background:#0a1a30}
+  .deep>*{position:absolute;inset:0}
+  .deep .space{background:url(assets/video/sky_base.webp) var(--at) repeat-x}
+  .deep .space::after{content:"";position:absolute;inset:calc(1178 * var(--k)) 0 0;background:url(assets/video/sky_down.webp) var(--at) repeat}
+  .deep .stars i{position:absolute;inset:0;background:var(--at) repeat;animation:flick 4s ease-in-out infinite}
+  .deep .stars i:nth-child(1){background-image:url(assets/video/flick0.webp);animation-duration:4.9s;animation-delay:-0s} .deep .stars i:nth-child(2){background-image:url(assets/video/flick1.webp);animation-duration:6.7s;animation-delay:-1.7s} .deep .stars i:nth-child(3){background-image:url(assets/video/flick2.webp);animation-duration:4.1s;animation-delay:-0.9s} .deep .stars i:nth-child(4){background-image:url(assets/video/flick3.webp);animation-duration:8.1s;animation-delay:-3.1s} .deep .stars i:nth-child(5){background-image:url(assets/video/flick4.webp);animation-duration:5.8s;animation-delay:-2.2s} .deep .stars i:nth-child(6){background-image:url(assets/video/flick5.webp);animation-duration:7.3s;animation-delay:-0.4s}
+  @keyframes flick{0%,100%{opacity:1}16%{opacity:.7}28%{opacity:.92}46%{opacity:.45}64%{opacity:.95}76%{opacity:.75}88%{opacity:1}}
+  /* the stars behind what is read stay quiet */
+  .deep .veil{top:var(--hero,100svh);left:50%;right:auto;width:min(1240px,100%);transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0a1a30 14%,#0a1a30 86%,transparent);opacity:.5;-webkit-mask:linear-gradient(transparent,#000 260px);mask:linear-gradient(transparent,#000 260px)}
+  .deep .edge{display:none}
+  /* stacked: no stars behind her while the video fades: she goes into plain dark, and they come up below her */
+  .deep .plain{top:calc(var(--vid,100svh) * .8);bottom:auto;height:calc(var(--vid,100svh) * .28);background:#081528;--v:linear-gradient(#000 72%,transparent);-webkit-mask:var(--v);mask:var(--v)}
+  @media (min-width:901px) and (min-aspect-ratio:1401/1000){
+    /* the video stays whole; below it its bottom is mirrored into a short shadow that dissolves into the stars (edge.py) */
+    .deep .plain{display:none}
+    .deep .edge{display:block;top:calc(1178 * var(--k) - 1px);bottom:auto;height:calc(100 * var(--k));left:calc(var(--x) - 464 * var(--k));right:auto;width:calc(2608 * var(--k));background:url(assets/video/edge-wide.webp) 0 0/100% 100%}
+    .splash,.deep{--x:0px}
+    /* scrolled, the wall, the rim and the sky all pass behind the corner icons: white on a navy disc shows on each */
+    html:not(.over) .gh{color:#fff;background:rgba(16,30,54,.82)} html:not(.over) .gh:hover{color:#ffb45e}
+  }
+  @media (min-width:901px) and (min-aspect-ratio:1776/1178){
+    .splash,.deep{--x:calc(50% - 888 * var(--k))}
+    .deep .edge{-webkit-mask:var(--side);mask:var(--side);--side:linear-gradient(90deg,transparent,#000 calc(50 * var(--k)),#000 calc(100% - 50 * var(--k)),transparent)}
+  }
+  /* the text under the artwork stands on the sky there */
+  @media (max-width:900px),(max-aspect-ratio:7/5){
+    .deep{--k:.7px}
+    .splash,.splash .tag{color:#f1f4f8} .splash .hero .mgr{color:var(--dim)} .splash .hero .mgr a,.splash .hero .sub a{color:#dbe3ee} .splash .hero .mgr a:hover,.splash .hero .sub a:hover{color:#ffb45e}
+    .splash .hero .go{background:#f1f4f8;color:#14243f} .splash .hero .go:hover{background:#fff}
+    .splash .hero .mgr img.tm{filter:invert(1)!important}
+    .splash .gh,.splash .gh:hover{color:#fff}
+    .splash video{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+  }
+  #more-below{padding-top:48px}
+  /* the title's font below the picture too: headings, script names, the introduction and the quotes; running text stays in the system's */
+  h2,ul.idx .n,.lede,.praise q{font-family:"Jost","Futura","Century Gothic",sans-serif}
+  h2{font-size:17px;font-weight:400;letter-spacing:.135em}
+  ul.idx .n{font-size:18px;letter-spacing:.01em}
+  .lede{font-size:17px;line-height:1.55;text-wrap:balance;max-width:none;width:min(780px,calc(100vw - 52px));position:relative;left:50%;transform:translateX(-50%)}
+  .praise q{font-size:19px}
+  ul.idx li{background:rgba(16,32,56,.36)}
+  @media (prefers-reduced-motion:reduce){.deep .stars i{animation:none}}
+  @keyframes twinkle{from{opacity:1}to{opacity:.62}}
 </style>
+<link rel="preload" href="assets/fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // The theme picked with the switch; without one the system's applies.
-try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.t = t; } catch (e) { /* storage blocked */ }
+
 </script>
 </head>
 <body>
 
-  <button class="gh tt" id="tt" type="button" aria-label="Switch light/dark theme">
-    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-  </button>
-  <a class="gh" href="https://github.com/majkinetor/musicbrainz-userscripts" title="Source on GitHub" aria-label="Source on GitHub">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-  </a>
-
-  <div class="band" id="band" tabindex="0" aria-roledescription="carousel" aria-label="Screenshots">
-    <button class="nav prev" id="prev" type="button" aria-label="Previous screenshot" title="Previous">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <button class="nav next" id="next" type="button" aria-label="Next screenshot" title="Next">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </div>
-
-  <div class="w">
-    <p class="cap" id="cap"></p>
-
-    <h1>Space age tools for MusicBrainz editors</h1>
-
-    <p class="lede">Import releases, credits, covers, ISRCs and links from the streaming platforms; match artists and recordings in one pass; fix what a release is missing from one dashboard; batch-edit and merge hundreds of entities at once, in parallel, with retries.</p>
-
+  <div class="deep" aria-hidden="true"><div class="space"></div><div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="plain"></div><div class="edge"></div><div class="veil"></div></div>
+  <header class="splash" id="splash">
+    <video id="vid" muted loop playsinline autoplay poster="assets/video/poster-music.webp" aria-label="An alien with headphones, looking at a hologram of the String Theory scripts">
+      <source media="(max-width:900px)" src="assets/video/music-small.webm" type='video/webm; codecs="av01.0.08M.08"'>
+      <source media="(max-aspect-ratio:7/5)" src="assets/video/music.webm" type='video/webm; codecs="av01.0.08M.08"'>
+      <source src="assets/video/music-wide.webm" type='video/webm; codecs="av01.0.12M.08"'>
+    </video>
+    <script>
+    { // the stacked layout has the video cut at the artwork's edge: take the other one when the window changes to it or back
+      const v=document.getElementById('vid'), m=matchMedia('(max-width:900px),(max-aspect-ratio:7/5)'), poster=()=>{ v.poster='assets/video/'+(m.matches?'poster-music':'poster-music-wide')+'.webp'; };
+      { const st=document.documentElement.style, o=new ResizeObserver(()=>{ st.setProperty('--hero',v.parentElement.offsetHeight+'px'); st.setProperty('--vid',v.offsetHeight+'px'); }); o.observe(v.parentElement); o.observe(v); }
+      poster(); m.addEventListener('change',()=>{ const p=v.paused; poster(); v.load(); if(!p) v.play().catch(()=>{}); });
+    }
+    </script>
+    <div class="intro">
+      <h1>String Theory</h1>
+      <p class="tag">Space age tools for MusicBrainz editors</p>
     <div class="hero"><a class="go" href="https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/refs/heads/stable/userscripts/string_theory/string_theory.user.js"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5TdHJpbmcgVGhlb3J5PC90aXRsZT4KPHBhdGggZD0iTTY0IDEwIEw2Ni40IDEwLjIgTDY4LjcgMTAuNiBMNzAuOSAxMS40IEw3My4xIDEyLjQgTDc1LjIgMTMuNyBMNzcuMSAxNS4yIEw3OC44IDE3IEw4MC40IDE4LjkgTDgxLjggMjEgTDgzLjEgMjMuMSBMODQuMSAyNS40IEw4NSAyNy42IEw4NS43IDI5LjkgTDg2LjMgMzIuMSBMODYuOCAzNC4zIEw4Ny4xIDM2LjQgTDg3LjQgMzguNCBMODcuNyA0MC4zIEw4Ny45IDQyLjEgTDg4LjIgNDMuNyBMODguNSA0NS4yIEw4OC45IDQ2LjYgTDg5LjQgNDcuOCBMOTAgNDkgTDkwLjcgNTAuMSBMOTEuNiA1MS4xIEw5Mi42IDUyLjIgTDkzLjcgNTMuMiBMOTUgNTQuMiBMOTYuNCA1NS4zIEw5Ny45IDU2LjUgTDk5LjUgNTcuNyBMMTAxLjEgNTkuMSBMMTAyLjcgNjAuNiBMMTA0LjQgNjIuMiBMMTA2IDY0IEwxMDcuNSA2NS45IEwxMDguOSA2Ny45IEwxMTAuMiA3MC4xIEwxMTEuMyA3Mi4zIEwxMTIuMSA3NC43IEwxMTIuOCA3Ny4xIEwxMTMuMSA3OS41IEwxMTMuMiA4MS45IEwxMTMgODQuMyBMMTEyLjYgODYuNiBMMTExLjggODguOSBMMTEwLjggOTEgTDEwOS41IDkzIEwxMDcuOSA5NC43IEwxMDYuMSA5Ni4zIEwxMDQuMSA5Ny43IEwxMDIgOTguOCBMOTkuNyA5OS43IEw5Ny4zIDEwMC40IEw5NC45IDEwMC44IEw5Mi40IDEwMSBMODkuOSAxMDAuOSBMODcuNCAxMDAuNyBMODUgMTAwLjQgTDgyLjcgOTkuOSBMODAuNCA5OS4zIEw3OC4zIDk4LjYgTDc2LjMgOTcuOCBMNzQuNCA5Ny4xIEw3Mi43IDk2LjQgTDcxIDk1LjcgTDY5LjUgOTUuMSBMNjggOTQuNiBMNjYuNyA5NC4zIEw2NS4zIDk0LjEgTDY0IDk0IEw2Mi43IDk0LjEgTDYxLjMgOTQuMyBMNjAgOTQuNiBMNTguNSA5NS4xIEw1NyA5NS43IEw1NS4zIDk2LjQgTDUzLjYgOTcuMSBMNTEuNyA5Ny44IEw0OS43IDk4LjYgTDQ3LjYgOTkuMyBMNDUuMyA5OS45IEw0MyAxMDAuNCBMNDAuNiAxMDAuNyBMMzguMSAxMDAuOSBMMzUuNiAxMDEgTDMzLjEgMTAwLjggTDMwLjcgMTAwLjQgTDI4LjMgOTkuNyBMMjYgOTguOCBMMjMuOSA5Ny43IEwyMS45IDk2LjMgTDIwLjEgOTQuNyBMMTguNSA5MyBMMTcuMiA5MSBMMTYuMiA4OC45IEwxNS40IDg2LjYgTDE1IDg0LjMgTDE0LjggODEuOSBMMTQuOSA3OS41IEwxNS4yIDc3LjEgTDE1LjkgNzQuNyBMMTYuNyA3Mi4zIEwxNy44IDcwLjEgTDE5LjEgNjcuOSBMMjAuNSA2NS45IEwyMiA2NCBMMjMuNiA2Mi4yIEwyNS4zIDYwLjYgTDI2LjkgNTkuMSBMMjguNSA1Ny43IEwzMC4xIDU2LjUgTDMxLjYgNTUuMyBMMzMgNTQuMiBMMzQuMyA1My4yIEwzNS40IDUyLjIgTDM2LjQgNTEuMSBMMzcuMyA1MC4xIEwzOCA0OSBMMzguNiA0Ny44IEwzOS4xIDQ2LjYgTDM5LjUgNDUuMiBMMzkuOCA0My43IEw0MC4xIDQyLjEgTDQwLjMgNDAuMyBMNDAuNiAzOC40IEw0MC45IDM2LjQgTDQxLjIgMzQuMyBMNDEuNyAzMi4xIEw0Mi4zIDI5LjkgTDQzIDI3LjYgTDQzLjkgMjUuNCBMNDQuOSAyMy4xIEw0Ni4yIDIxIEw0Ny42IDE4LjkgTDQ5LjIgMTcgTDUwLjkgMTUuMiBMNTIuOCAxMy43IEw1NC45IDEyLjQgTDU3LjEgMTEuNCBMNTkuMyAxMC42IEw2MS42IDEwLjJaIiBmaWxsPSJub25lIiBzdHJva2U9IiM5Yzg2ZWEiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTY0IDM0IEw2NS4zIDMzLjkgTDY2LjcgMzMuNyBMNjggMzMuNCBMNjkuNSAzMi45IEw3MSAzMi4zIEw3Mi43IDMxLjYgTDc0LjQgMzAuOSBMNzYuMyAzMC4yIEw3OC4zIDI5LjQgTDgwLjQgMjguNyBMODIuNyAyOC4xIEw4NSAyNy42IEw4Ny40IDI3LjMgTDg5LjkgMjcuMSBMOTIuNCAyNyBMOTQuOSAyNy4yIEw5Ny4zIDI3LjYgTDk5LjcgMjguMyBMMTAyIDI5LjIgTDEwNC4xIDMwLjMgTDEwNi4xIDMxLjcgTDEwNy45IDMzLjMgTDEwOS41IDM1IEwxMTAuOCAzNyBMMTExLjggMzkuMSBMMTEyLjYgNDEuNCBMMTEzIDQzLjcgTDExMy4yIDQ2LjEgTDExMy4xIDQ4LjUgTDExMi44IDUwLjkgTDExMi4xIDUzLjMgTDExMS4zIDU1LjcgTDExMC4yIDU3LjkgTDEwOC45IDYwLjEgTDEwNy41IDYyLjEgTDEwNiA2NCBMMTA0LjQgNjUuOCBMMTAyLjcgNjcuNCBMMTAxLjEgNjguOSBMOTkuNSA3MC4zIEw5Ny45IDcxLjUgTDk2LjQgNzIuNyBMOTUgNzMuOCBMOTMuNyA3NC44IEw5Mi42IDc1LjggTDkxLjYgNzYuOSBMOTAuNyA3Ny45IEw5MCA3OSBMODkuNCA4MC4yIEw4OC45IDgxLjQgTDg4LjUgODIuOCBMODguMiA4NC4zIEw4Ny45IDg1LjkgTDg3LjcgODcuNyBMODcuNCA4OS42IEw4Ny4xIDkxLjYgTDg2LjggOTMuNyBMODYuMyA5NS45IEw4NS43IDk4LjEgTDg1IDEwMC40IEw4NC4xIDEwMi42IEw4My4xIDEwNC45IEw4MS44IDEwNyBMODAuNCAxMDkuMSBMNzguOCAxMTEgTDc3LjEgMTEyLjggTDc1LjIgMTE0LjMgTDczLjEgMTE1LjYgTDcwLjkgMTE2LjYgTDY4LjcgMTE3LjQgTDY2LjQgMTE3LjggTDY0IDExOCBMNjEuNiAxMTcuOCBMNTkuMyAxMTcuNCBMNTcuMSAxMTYuNiBMNTQuOSAxMTUuNiBMNTIuOCAxMTQuMyBMNTAuOSAxMTIuOCBMNDkuMiAxMTEgTDQ3LjYgMTA5LjEgTDQ2LjIgMTA3IEw0NC45IDEwNC45IEw0My45IDEwMi42IEw0MyAxMDAuNCBMNDIuMyA5OC4xIEw0MS43IDk1LjkgTDQxLjIgOTMuNyBMNDAuOSA5MS42IEw0MC42IDg5LjYgTDQwLjMgODcuNyBMNDAuMSA4NS45IEwzOS44IDg0LjMgTDM5LjUgODIuOCBMMzkuMSA4MS40IEwzOC42IDgwLjIgTDM4IDc5IEwzNy4zIDc3LjkgTDM2LjQgNzYuOSBMMzUuNCA3NS44IEwzNC4zIDc0LjggTDMzIDczLjggTDMxLjYgNzIuNyBMMzAuMSA3MS41IEwyOC41IDcwLjMgTDI2LjkgNjguOSBMMjUuMyA2Ny40IEwyMy42IDY1LjggTDIyIDY0IEwyMC41IDYyLjEgTDE5LjEgNjAuMSBMMTcuOCA1Ny45IEwxNi43IDU1LjcgTDE1LjkgNTMuMyBMMTUuMiA1MC45IEwxNC45IDQ4LjUgTDE0LjggNDYuMSBMMTUgNDMuNyBMMTUuNCA0MS40IEwxNi4yIDM5LjEgTDE3LjIgMzcgTDE4LjUgMzUgTDIwLjEgMzMuMyBMMjEuOSAzMS43IEwyMy45IDMwLjMgTDI2IDI5LjIgTDI4LjMgMjguMyBMMzAuNyAyNy42IEwzMy4xIDI3LjIgTDM1LjYgMjcgTDM4LjEgMjcuMSBMNDAuNiAyNy4zIEw0MyAyNy42IEw0NS4zIDI4LjEgTDQ3LjYgMjguNyBMNDkuNyAyOS40IEw1MS43IDMwLjIgTDUzLjYgMzAuOSBMNTUuMyAzMS42IEw1NyAzMi4zIEw1OC41IDMyLjkgTDYwIDMzLjQgTDYxLjMgMzMuNyBMNjIuNyAzMy45WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik02NCAzNCBMNjUuMyAzMy45IEw2Ni43IDMzLjcgTDY4IDMzLjQgTDY5LjUgMzIuOSBMNzEgMzIuMyBMNzIuNyAzMS42IEw3NC40IDMwLjkgTDc2LjMgMzAuMiBMNzguMyAyOS40IEw4MC40IDI4LjcgTDgyLjcgMjguMSBMODUgMjcuNiBMODcuNCAyNy4zIEw4OS45IDI3LjEgTDkyLjQgMjcgTDk0LjkgMjcuMiBMOTcuMyAyNy42IEw5OS43IDI4LjMgTDEwMiAyOS4yIEwxMDQuMSAzMC4zIEwxMDYuMSAzMS43IEwxMDcuOSAzMy4zIEwxMDkuNSAzNSBMMTEwLjggMzcgTDExMS44IDM5LjEgTDExMi42IDQxLjQgTDExMyA0My43IEwxMTMuMiA0Ni4xIEwxMTMuMSA0OC41IEwxMTIuOCA1MC45IEwxMTIuMSA1My4zIEwxMTEuMyA1NS43IEwxMTAuMiA1Ny45IEwxMDguOSA2MC4xIEwxMDcuNSA2Mi4xIEwxMDYgNjQgTDEwNC40IDY1LjggTDEwMi43IDY3LjQgTDEwMS4xIDY4LjkgTDk5LjUgNzAuMyBMOTcuOSA3MS41IEw5Ni40IDcyLjcgTDk1IDczLjggTDkzLjcgNzQuOCBMOTIuNiA3NS44IEw5MS42IDc2LjkgTDkwLjcgNzcuOSBMOTAgNzkgTDg5LjQgODAuMiBMODguOSA4MS40IEw4OC41IDgyLjggTDg4LjIgODQuMyBMODcuOSA4NS45IEw4Ny43IDg3LjcgTDg3LjQgODkuNiBMODcuMSA5MS42IEw4Ni44IDkzLjcgTDg2LjMgOTUuOSBMODUuNyA5OC4xIEw4NSAxMDAuNCBMODQuMSAxMDIuNiBMODMuMSAxMDQuOSBMODEuOCAxMDcgTDgwLjQgMTA5LjEgTDc4LjggMTExIEw3Ny4xIDExMi44IEw3NS4yIDExNC4zIEw3My4xIDExNS42IEw3MC45IDExNi42IEw2OC43IDExNy40IEw2Ni40IDExNy44IEw2NCAxMTggTDYxLjYgMTE3LjggTDU5LjMgMTE3LjQgTDU3LjEgMTE2LjYgTDU0LjkgMTE1LjYgTDUyLjggMTE0LjMgTDUwLjkgMTEyLjggTDQ5LjIgMTExIEw0Ny42IDEwOS4xIEw0Ni4yIDEwNyBMNDQuOSAxMDQuOSBMNDMuOSAxMDIuNiBMNDMgMTAwLjQgTDQyLjMgOTguMSBMNDEuNyA5NS45IEw0MS4yIDkzLjcgTDQwLjkgOTEuNiBMNDAuNiA4OS42IEw0MC4zIDg3LjcgTDQwLjEgODUuOSBMMzkuOCA4NC4zIEwzOS41IDgyLjggTDM5LjEgODEuNCBMMzguNiA4MC4yIEwzOCA3OSBMMzcuMyA3Ny45IEwzNi40IDc2LjkgTDM1LjQgNzUuOCBMMzQuMyA3NC44IEwzMyA3My44IEwzMS42IDcyLjcgTDMwLjEgNzEuNSBMMjguNSA3MC4zIEwyNi45IDY4LjkgTDI1LjMgNjcuNCBMMjMuNiA2NS44IEwyMiA2NCBMMjAuNSA2Mi4xIEwxOS4xIDYwLjEgTDE3LjggNTcuOSBMMTYuNyA1NS43IEwxNS45IDUzLjMgTDE1LjIgNTAuOSBMMTQuOSA0OC41IEwxNC44IDQ2LjEgTDE1IDQzLjcgTDE1LjQgNDEuNCBMMTYuMiAzOS4xIEwxNy4yIDM3IEwxOC41IDM1IEwyMC4xIDMzLjMgTDIxLjkgMzEuNyBMMjMuOSAzMC4zIEwyNiAyOS4yIEwyOC4zIDI4LjMgTDMwLjcgMjcuNiBMMzMuMSAyNy4yIEwzNS42IDI3IEwzOC4xIDI3LjEgTDQwLjYgMjcuMyBMNDMgMjcuNiBMNDUuMyAyOC4xIEw0Ny42IDI4LjcgTDQ5LjcgMjkuNCBMNTEuNyAzMC4yIEw1My42IDMwLjkgTDU1LjMgMzEuNiBMNTcgMzIuMyBMNTguNSAzMi45IEw2MCAzMy40IEw2MS4zIDMzLjcgTDYyLjcgMzMuOVoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZjNDdlMCIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K">Install String Theory</a>
-      <p class="mgr">Needs one of these userscript managers:
+      <p class="mgr">Needs one of:
         <span><a href="https://violentmonkey.github.io/"><img alt="" src="./managers/violentmonkey.svg">Violentmonkey</a>
         <a href="https://www.tampermonkey.net/"><img class="tm" alt="" src="./managers/tampermonkey.png">Tampermonkey</a>
         <a href="https://docs.scriptcat.org/"><img alt="" src="./managers/scriptcat.png">ScriptCat</a></span></p>
       <p class="sub"><a href="https://github.com/majkinetor/musicbrainz-userscripts/releases/latest/download/String_Theory.pdf" title="All the scripts' docs in one PDF, from the latest release">Docs</a><a href="./stats.html">Stats</a><a href="./news.html" title="Announcements of new features and fixes">News</a><a href="#latest" title="Newest fixes and features, less tested">Latest</a></p></div>
+    </div>
+  <button class="gh snd" id="snd" type="button" aria-pressed="false" title="Play the music" aria-label="Music">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></g><g class="off"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g></svg>
+  </button>
+  <a class="gh" href="https://github.com/majkinetor/musicbrainz-userscripts" title="Source on GitHub" aria-label="Source on GitHub">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+  </a>
+  </header>
+
+  <div class="w" id="more-below">
+    <p class="lede">Import releases, credits, covers, ISRCs, links, aliases and tags from dozens of platforms. Match artists, recordings and works automatically, fix what a release is missing from one dashboard, and batch-edit or merge hundreds of entities at once. All in a modern interface with a built-in audio player and ListenBrainz integration. Requests run in parallel, are cached locally and retry on errors, so you don’t lose data or time.</p>
+
 
     <figure class="praise" id="praise"></figure>
 
@@ -243,6 +388,19 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
       <h2>What's inside</h2>
       <p class="note">Confused? See <a href="#how-it-works">how it works</a>.</p>
       <ul class="idx" id="bundled"></ul>
+    </div>
+    <div class="bundle wide-out" id="screenshots">
+      <h2>Screenshots</h2>
+  <div class="band" id="band" tabindex="0" aria-roledescription="carousel" aria-label="Screenshots">
+        <button class="nav prev" id="prev" type="button" aria-label="Previous screenshot" title="Previous">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="nav next" id="next" type="button" aria-label="Next screenshot" title="Next">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <p class="cap" id="cap"></p>
+      <div class="thumbs" id="thumbs"></div>
     </div>
     <div class="sep"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5TdHJpbmcgVGhlb3J5PC90aXRsZT4KPHBhdGggZD0iTTY0IDEwIEw2Ni40IDEwLjIgTDY4LjcgMTAuNiBMNzAuOSAxMS40IEw3My4xIDEyLjQgTDc1LjIgMTMuNyBMNzcuMSAxNS4yIEw3OC44IDE3IEw4MC40IDE4LjkgTDgxLjggMjEgTDgzLjEgMjMuMSBMODQuMSAyNS40IEw4NSAyNy42IEw4NS43IDI5LjkgTDg2LjMgMzIuMSBMODYuOCAzNC4zIEw4Ny4xIDM2LjQgTDg3LjQgMzguNCBMODcuNyA0MC4zIEw4Ny45IDQyLjEgTDg4LjIgNDMuNyBMODguNSA0NS4yIEw4OC45IDQ2LjYgTDg5LjQgNDcuOCBMOTAgNDkgTDkwLjcgNTAuMSBMOTEuNiA1MS4xIEw5Mi42IDUyLjIgTDkzLjcgNTMuMiBMOTUgNTQuMiBMOTYuNCA1NS4zIEw5Ny45IDU2LjUgTDk5LjUgNTcuNyBMMTAxLjEgNTkuMSBMMTAyLjcgNjAuNiBMMTA0LjQgNjIuMiBMMTA2IDY0IEwxMDcuNSA2NS45IEwxMDguOSA2Ny45IEwxMTAuMiA3MC4xIEwxMTEuMyA3Mi4zIEwxMTIuMSA3NC43IEwxMTIuOCA3Ny4xIEwxMTMuMSA3OS41IEwxMTMuMiA4MS45IEwxMTMgODQuMyBMMTEyLjYgODYuNiBMMTExLjggODguOSBMMTEwLjggOTEgTDEwOS41IDkzIEwxMDcuOSA5NC43IEwxMDYuMSA5Ni4zIEwxMDQuMSA5Ny43IEwxMDIgOTguOCBMOTkuNyA5OS43IEw5Ny4zIDEwMC40IEw5NC45IDEwMC44IEw5Mi40IDEwMSBMODkuOSAxMDAuOSBMODcuNCAxMDAuNyBMODUgMTAwLjQgTDgyLjcgOTkuOSBMODAuNCA5OS4zIEw3OC4zIDk4LjYgTDc2LjMgOTcuOCBMNzQuNCA5Ny4xIEw3Mi43IDk2LjQgTDcxIDk1LjcgTDY5LjUgOTUuMSBMNjggOTQuNiBMNjYuNyA5NC4zIEw2NS4zIDk0LjEgTDY0IDk0IEw2Mi43IDk0LjEgTDYxLjMgOTQuMyBMNjAgOTQuNiBMNTguNSA5NS4xIEw1NyA5NS43IEw1NS4zIDk2LjQgTDUzLjYgOTcuMSBMNTEuNyA5Ny44IEw0OS43IDk4LjYgTDQ3LjYgOTkuMyBMNDUuMyA5OS45IEw0MyAxMDAuNCBMNDAuNiAxMDAuNyBMMzguMSAxMDAuOSBMMzUuNiAxMDEgTDMzLjEgMTAwLjggTDMwLjcgMTAwLjQgTDI4LjMgOTkuNyBMMjYgOTguOCBMMjMuOSA5Ny43IEwyMS45IDk2LjMgTDIwLjEgOTQuNyBMMTguNSA5MyBMMTcuMiA5MSBMMTYuMiA4OC45IEwxNS40IDg2LjYgTDE1IDg0LjMgTDE0LjggODEuOSBMMTQuOSA3OS41IEwxNS4yIDc3LjEgTDE1LjkgNzQuNyBMMTYuNyA3Mi4zIEwxNy44IDcwLjEgTDE5LjEgNjcuOSBMMjAuNSA2NS45IEwyMiA2NCBMMjMuNiA2Mi4yIEwyNS4zIDYwLjYgTDI2LjkgNTkuMSBMMjguNSA1Ny43IEwzMC4xIDU2LjUgTDMxLjYgNTUuMyBMMzMgNTQuMiBMMzQuMyA1My4yIEwzNS40IDUyLjIgTDM2LjQgNTEuMSBMMzcuMyA1MC4xIEwzOCA0OSBMMzguNiA0Ny44IEwzOS4xIDQ2LjYgTDM5LjUgNDUuMiBMMzkuOCA0My43IEw0MC4xIDQyLjEgTDQwLjMgNDAuMyBMNDAuNiAzOC40IEw0MC45IDM2LjQgTDQxLjIgMzQuMyBMNDEuNyAzMi4xIEw0Mi4zIDI5LjkgTDQzIDI3LjYgTDQzLjkgMjUuNCBMNDQuOSAyMy4xIEw0Ni4yIDIxIEw0Ny42IDE4LjkgTDQ5LjIgMTcgTDUwLjkgMTUuMiBMNTIuOCAxMy43IEw1NC45IDEyLjQgTDU3LjEgMTEuNCBMNTkuMyAxMC42IEw2MS42IDEwLjJaIiBmaWxsPSJub25lIiBzdHJva2U9IiM5Yzg2ZWEiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTY0IDM0IEw2NS4zIDMzLjkgTDY2LjcgMzMuNyBMNjggMzMuNCBMNjkuNSAzMi45IEw3MSAzMi4zIEw3Mi43IDMxLjYgTDc0LjQgMzAuOSBMNzYuMyAzMC4yIEw3OC4zIDI5LjQgTDgwLjQgMjguNyBMODIuNyAyOC4xIEw4NSAyNy42IEw4Ny40IDI3LjMgTDg5LjkgMjcuMSBMOTIuNCAyNyBMOTQuOSAyNy4yIEw5Ny4zIDI3LjYgTDk5LjcgMjguMyBMMTAyIDI5LjIgTDEwNC4xIDMwLjMgTDEwNi4xIDMxLjcgTDEwNy45IDMzLjMgTDEwOS41IDM1IEwxMTAuOCAzNyBMMTExLjggMzkuMSBMMTEyLjYgNDEuNCBMMTEzIDQzLjcgTDExMy4yIDQ2LjEgTDExMy4xIDQ4LjUgTDExMi44IDUwLjkgTDExMi4xIDUzLjMgTDExMS4zIDU1LjcgTDExMC4yIDU3LjkgTDEwOC45IDYwLjEgTDEwNy41IDYyLjEgTDEwNiA2NCBMMTA0LjQgNjUuOCBMMTAyLjcgNjcuNCBMMTAxLjEgNjguOSBMOTkuNSA3MC4zIEw5Ny45IDcxLjUgTDk2LjQgNzIuNyBMOTUgNzMuOCBMOTMuNyA3NC44IEw5Mi42IDc1LjggTDkxLjYgNzYuOSBMOTAuNyA3Ny45IEw5MCA3OSBMODkuNCA4MC4yIEw4OC45IDgxLjQgTDg4LjUgODIuOCBMODguMiA4NC4zIEw4Ny45IDg1LjkgTDg3LjcgODcuNyBMODcuNCA4OS42IEw4Ny4xIDkxLjYgTDg2LjggOTMuNyBMODYuMyA5NS45IEw4NS43IDk4LjEgTDg1IDEwMC40IEw4NC4xIDEwMi42IEw4My4xIDEwNC45IEw4MS44IDEwNyBMODAuNCAxMDkuMSBMNzguOCAxMTEgTDc3LjEgMTEyLjggTDc1LjIgMTE0LjMgTDczLjEgMTE1LjYgTDcwLjkgMTE2LjYgTDY4LjcgMTE3LjQgTDY2LjQgMTE3LjggTDY0IDExOCBMNjEuNiAxMTcuOCBMNTkuMyAxMTcuNCBMNTcuMSAxMTYuNiBMNTQuOSAxMTUuNiBMNTIuOCAxMTQuMyBMNTAuOSAxMTIuOCBMNDkuMiAxMTEgTDQ3LjYgMTA5LjEgTDQ2LjIgMTA3IEw0NC45IDEwNC45IEw0My45IDEwMi42IEw0MyAxMDAuNCBMNDIuMyA5OC4xIEw0MS43IDk1LjkgTDQxLjIgOTMuNyBMNDAuOSA5MS42IEw0MC42IDg5LjYgTDQwLjMgODcuNyBMNDAuMSA4NS45IEwzOS44IDg0LjMgTDM5LjUgODIuOCBMMzkuMSA4MS40IEwzOC42IDgwLjIgTDM4IDc5IEwzNy4zIDc3LjkgTDM2LjQgNzYuOSBMMzUuNCA3NS44IEwzNC4zIDc0LjggTDMzIDczLjggTDMxLjYgNzIuNyBMMzAuMSA3MS41IEwyOC41IDcwLjMgTDI2LjkgNjguOSBMMjUuMyA2Ny40IEwyMy42IDY1LjggTDIyIDY0IEwyMC41IDYyLjEgTDE5LjEgNjAuMSBMMTcuOCA1Ny45IEwxNi43IDU1LjcgTDE1LjkgNTMuMyBMMTUuMiA1MC45IEwxNC45IDQ4LjUgTDE0LjggNDYuMSBMMTUgNDMuNyBMMTUuNCA0MS40IEwxNi4yIDM5LjEgTDE3LjIgMzcgTDE4LjUgMzUgTDIwLjEgMzMuMyBMMjEuOSAzMS43IEwyMy45IDMwLjMgTDI2IDI5LjIgTDI4LjMgMjguMyBMMzAuNyAyNy42IEwzMy4xIDI3LjIgTDM1LjYgMjcgTDM4LjEgMjcuMSBMNDAuNiAyNy4zIEw0MyAyNy42IEw0NS4zIDI4LjEgTDQ3LjYgMjguNyBMNDkuNyAyOS40IEw1MS43IDMwLjIgTDUzLjYgMzAuOSBMNTUuMyAzMS42IEw1NyAzMi4zIEw1OC41IDMyLjkgTDYwIDMzLjQgTDYxLjMgMzMuNyBMNjIuNyAzMy45WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjIwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik02NCAzNCBMNjUuMyAzMy45IEw2Ni43IDMzLjcgTDY4IDMzLjQgTDY5LjUgMzIuOSBMNzEgMzIuMyBMNzIuNyAzMS42IEw3NC40IDMwLjkgTDc2LjMgMzAuMiBMNzguMyAyOS40IEw4MC40IDI4LjcgTDgyLjcgMjguMSBMODUgMjcuNiBMODcuNCAyNy4zIEw4OS45IDI3LjEgTDkyLjQgMjcgTDk0LjkgMjcuMiBMOTcuMyAyNy42IEw5OS43IDI4LjMgTDEwMiAyOS4yIEwxMDQuMSAzMC4zIEwxMDYuMSAzMS43IEwxMDcuOSAzMy4zIEwxMDkuNSAzNSBMMTEwLjggMzcgTDExMS44IDM5LjEgTDExMi42IDQxLjQgTDExMyA0My43IEwxMTMuMiA0Ni4xIEwxMTMuMSA0OC41IEwxMTIuOCA1MC45IEwxMTIuMSA1My4zIEwxMTEuMyA1NS43IEwxMTAuMiA1Ny45IEwxMDguOSA2MC4xIEwxMDcuNSA2Mi4xIEwxMDYgNjQgTDEwNC40IDY1LjggTDEwMi43IDY3LjQgTDEwMS4xIDY4LjkgTDk5LjUgNzAuMyBMOTcuOSA3MS41IEw5Ni40IDcyLjcgTDk1IDczLjggTDkzLjcgNzQuOCBMOTIuNiA3NS44IEw5MS42IDc2LjkgTDkwLjcgNzcuOSBMOTAgNzkgTDg5LjQgODAuMiBMODguOSA4MS40IEw4OC41IDgyLjggTDg4LjIgODQuMyBMODcuOSA4NS45IEw4Ny43IDg3LjcgTDg3LjQgODkuNiBMODcuMSA5MS42IEw4Ni44IDkzLjcgTDg2LjMgOTUuOSBMODUuNyA5OC4xIEw4NSAxMDAuNCBMODQuMSAxMDIuNiBMODMuMSAxMDQuOSBMODEuOCAxMDcgTDgwLjQgMTA5LjEgTDc4LjggMTExIEw3Ny4xIDExMi44IEw3NS4yIDExNC4zIEw3My4xIDExNS42IEw3MC45IDExNi42IEw2OC43IDExNy40IEw2Ni40IDExNy44IEw2NCAxMTggTDYxLjYgMTE3LjggTDU5LjMgMTE3LjQgTDU3LjEgMTE2LjYgTDU0LjkgMTE1LjYgTDUyLjggMTE0LjMgTDUwLjkgMTEyLjggTDQ5LjIgMTExIEw0Ny42IDEwOS4xIEw0Ni4yIDEwNyBMNDQuOSAxMDQuOSBMNDMuOSAxMDIuNiBMNDMgMTAwLjQgTDQyLjMgOTguMSBMNDEuNyA5NS45IEw0MS4yIDkzLjcgTDQwLjkgOTEuNiBMNDAuNiA4OS42IEw0MC4zIDg3LjcgTDQwLjEgODUuOSBMMzkuOCA4NC4zIEwzOS41IDgyLjggTDM5LjEgODEuNCBMMzguNiA4MC4yIEwzOCA3OSBMMzcuMyA3Ny45IEwzNi40IDc2LjkgTDM1LjQgNzUuOCBMMzQuMyA3NC44IEwzMyA3My44IEwzMS42IDcyLjcgTDMwLjEgNzEuNSBMMjguNSA3MC4zIEwyNi45IDY4LjkgTDI1LjMgNjcuNCBMMjMuNiA2NS44IEwyMiA2NCBMMjAuNSA2Mi4xIEwxOS4xIDYwLjEgTDE3LjggNTcuOSBMMTYuNyA1NS43IEwxNS45IDUzLjMgTDE1LjIgNTAuOSBMMTQuOSA0OC41IEwxNC44IDQ2LjEgTDE1IDQzLjcgTDE1LjQgNDEuNCBMMTYuMiAzOS4xIEwxNy4yIDM3IEwxOC41IDM1IEwyMC4xIDMzLjMgTDIxLjkgMzEuNyBMMjMuOSAzMC4zIEwyNiAyOS4yIEwyOC4zIDI4LjMgTDMwLjcgMjcuNiBMMzMuMSAyNy4yIEwzNS42IDI3IEwzOC4xIDI3LjEgTDQwLjYgMjcuMyBMNDMgMjcuNiBMNDUuMyAyOC4xIEw0Ny42IDI4LjcgTDQ5LjcgMjkuNCBMNTEuNyAzMC4yIEw1My42IDMwLjkgTDU1LjMgMzEuNiBMNTcgMzIuMyBMNTguNSAzMi45IEw2MCAzMy40IEw2MS4zIDMzLjcgTDYyLjcgMzMuOVoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZjNDdlMCIgc3Ryb2tlLXdpZHRoPSIxMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4K"></div>
     <p class="usage" id="usage" hidden></p>
@@ -262,7 +420,7 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
       <details id="latest"><summary>Can I get new features sooner?</summary>
         <p>Yes, install the <a href="https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/refs/heads/main/userscripts/string_theory/string_theory.user.js">latest String Theory</a>. You get fixes and features as soon as they're done, but they're less tested. Your settings stay. To go back, install the <a href="https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/refs/heads/stable/userscripts/string_theory/string_theory.user.js">stable String Theory</a>.</p></details>
       <details id="other-userscripts"><summary>What other userscripts do I need alongside String Theory?</summary>
-        <p>Generally none. The days of userscript fragmentation are over. If something would be useful to many editors, request it as a String Theory feature rather than installing yet another userscript. There's a good chance I'll add it. The <a href="third-party-comparison/">3rd party report</a> compares other MusicBrainz userscripts with the suite and shows which ones it replaces.</p></details>
+        <p>Generally none. The days of userscript fragmentation are over. If something would be useful to many editors, request it as a String Theory feature rather than installing yet another userscript. There's a good chance I'll add it. The <a href="./third-party-comparison/">3rd party report</a> compares other MusicBrainz userscripts with the suite and shows which ones it replaces.</p></details>
       <details id="dangerous"><summary>Are these scripts dangerous?</summary>
         <p>Yes, in the wrong hands. Scripts never edit the MusicBrainz database automatically: everything they do is first proposed in some form of review, so you can check it for errors. If you are not sure something is right, double-check it, compare it with the source and leave out anything you aren't sure of. If you're new to a script, try it first on a release you know well.</p>
         <p>Some scripts carry more risk than others. Credit Hoarder can add a large number of credits at once, and it creates works without searching for existing ones, so use Group Therapy first to find them. Group Therapy can also delete wrong credits in bulk, but only once you notice them and the 7-day voting period has passed. Others, like ISRC Scout, also make a large number of edits, but their scope is limited and errors can be undone just as quickly. Be careful when merging with Fusion, as merges are harder to undo. All the other scripts are mostly harmless in this regard.</p></details>
@@ -273,7 +431,6 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
         <p>The project has hundreds of detailed issues and discussions, a large suite of automated tests and continuous integration. You may even get to chat with my bots on the issues (be nice).</p></details>
       <details id="harmony"><summary>How does it compare to Harmony?</summary>
         <p>String Theory covers most of what Harmony does, and a lot more. It runs on your own machine, so it isn't affected by Harmony's regional limitations or server outages.</p>
-        <p>Harmony's Spotify support is better. Spotify's API needs a developer subscription, which String Theory can't use. That rarely matters: String Theory still covers most Spotify use.</p>
         <p>The two also work together. <a href="https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/falcon/README.md#from-harmony">Falcon complements Harmony</a>, and First Contact can send platform releases to it.</p>
         <p>In String Theory, the same job goes like this: on a supported platform's album page, First Contact sends the release to Mission Control, which consolidates it across every other platform it can find. Adding the consolidated release opens the MusicBrainz release editor, where Apollo Editor matches the artists and recordings automatically. When you save, you're back in Mission Control to finish.</p></details>
       <details id="report"><summary>How do I report an issue?</summary>
@@ -295,116 +452,245 @@ try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark'
   </div>
 
 <script>
-const RAW='https://raw.githubusercontent.com/majkinetor/musicbrainz-userscripts/main/userscripts/';
+// The splash: plays only while it is on screen; the system's reduced motion setting leaves it still.
+(function splash() {
+  const v = document.getElementById('vid'), el = document.getElementById('splash');
+  let want = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = true, music = false;
+  const paint = () => {
+    if (want && (seen || music)) v.play().catch(() => {}); else v.pause();
+  };
+  if (!want) v.autoplay = false;
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; paint(); }).observe(el);
+  // the corner buttons are white over the stars, dark over the wall, the page's ink below
+  const corner = () => {
+    const c = document.documentElement.classList, on = el.getBoundingClientRect().bottom > 50;
+    c.toggle('over', on && scrollY < 70); c.toggle('wall-under', on && scrollY >= 70);
+  };
+  // The music: exactly as long as the video and looped to the sample by Web Audio. It starts where the video is, and the video then follows it
+  // (a little faster or slower, a jump only when it is far off), so her nods stay on the beat. On by default: it starts at once where the
+  // browser allows sound, else on the visitor's first click, tap or key (browsers block it before that). Muting it lasts until the page is loaded again.
+  const LOOP = 61.44, PRE = .5, FADE = 2, btn = document.getElementById('snd');      // the file has PRE seconds of the loop before and after it
+  let ctx, buf, src, gain, t0 = 0, timer, loading;
+  const wrap = d => d - LOOP * Math.round(d / LOOP);
+  const pos = () => (((ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0) - t0) % LOOP) + LOOP) % LOOP;
+  const follow = () => {
+    if (v.paused || v.seeking || v.readyState < 3) return;
+    const d = wrap(v.currentTime - pos());
+    if (Math.abs(d) > .4) { v.currentTime = (pos() + .08) % LOOP; v.playbackRate = 1; }
+    else v.playbackRate = Math.abs(d) < .02 ? 1 : 1 - Math.max(-.08, Math.min(.08, d * .6));
+  };
+  const load = () => fetch('assets/audio/loop.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(d => ctx.decodeAudioData(d)).then(b => { buf = b; });
+  const show = () => { btn.setAttribute('aria-pressed', music); btn.title = music ? 'Mute the music' : 'Play the music'; };
+  const setMusic = async on => {
+    if (on === music) return;
+    music = on; show();
+    if (!music) {
+      clearInterval(timer); v.playbackRate = 1; paint();
+      if (src) { const s = src; src = null; gain.gain.setTargetAtTime(0, ctx.currentTime, .08); s.stop(ctx.currentTime + .5); }
+      return;
+    }
+    try {
+      ctx = ctx || new AudioContext(); ctx.resume();
+      if (!buf) { btn.setAttribute('aria-busy', true); await (loading = loading || load()); }
+    } catch (e) { loading = null; music = false; show(); return; } finally { btn.removeAttribute('aria-busy'); }
+    if (!music || src) return;
+    paint();
+    src = ctx.createBufferSource(); gain = ctx.createGain(); const fade = ctx.createGain(); src.buffer = buf; src.loop = true; src.loopStart = PRE; src.loopEnd = PRE + LOOP;
+    const at = ctx.currentTime + .05, from = v.currentTime % LOOP; t0 = at - from;
+    fade.gain.value = 0; fade.gain.setValueAtTime(0, at); fade.gain.linearRampToValueAtTime(.25, at + FADE / 2); fade.gain.linearRampToValueAtTime(1, at + FADE);
+    src.connect(fade).connect(gain).connect(ctx.destination); src.start(at, PRE + from);
+    clearInterval(timer); timer = setInterval(follow, 200);
+  };
+  const FIRST = ['mousedown', 'click', 'touchend', 'keydown'];
+  const wake = e => { if (!btn.contains(e.target)) ctx.resume(); };        // the button does it itself
+  const begin = () => { if (ctx.state === 'running' && !document.hidden) { settled(); setMusic(true); } };
+  const settled = () => { btn.classList.remove('wait'); show(); FIRST.forEach(t => removeEventListener(t, wake, true)); ctx.removeEventListener('statechange', begin); document.removeEventListener('visibilitychange', begin); };
+  btn.onclick = () => {
+    if (ctx) settled();
+    setMusic(!music);
+  };
+  if (want) {
+    ctx = new AudioContext();
+    loading = load(); loading.catch(() => { loading = null; });            // ready by the first click
+    FIRST.forEach(t => addEventListener(t, wake, true));
+    ctx.addEventListener('statechange', begin); document.addEventListener('visibilitychange', begin);
+    btn.classList.add('wait'); btn.title = 'The music starts on your first click'; begin();
+  }
+  window.__splash = { pos: () => pos(), get buf() { return buf; }, get ctx() { return ctx; } };
+  addEventListener('scroll', corner, { passive: true }); addEventListener('resize', corner); corner();
+  paint();
+})();
 const GH='https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/';
 // [slug, name, icon file, one-liner] — the split matches string_theory/members.txt.
 // Art Station's icon is a PNG; it would 404 silently if this assumed one
 // filename for everything.
 const BUNDLED=[
- ['apollo_editor','Apollo Editor','icon.svg','A feature-rich release editor that does the matching for you. If it exists, Apollo will find it.'],
- ['art_station','Art Station','icon.png','Edit cover art, find it online and maximize it, with parallel edits retried on errors.'],
- ['credit_hoarder','Credit Hoarder','icon.svg','Import hundreds of credits from online platforms. What used to take days now takes minutes.'],
- ['event_horizon','Event Horizon','icon.svg','MusicBrainz, past the point of no return: pages fall in and come out looking great.'],
- ['falcon','Falcon','icon.svg','Batch import entity fields from Harmony or by hand; attach disc IDs from CD rip logs.'],
- ['first_contact','First Contact','icon.svg','Import a release from a platform’s album page. This one alone replaces tens of other userscripts.'],
- ['fusion','Fusion','icon.svg','Cold fusion for duplicate recordings: find them, merge them, all from one window.'],
- ['fuzzy_logic','Fuzzy Logic','icon.svg','Everyone has an opinion on genre: collect them from linked pages and cast yours in one batch.'],
- ['group_therapy','Group Therapy','icon.svg','Therapy for messy relationships: delete, copy, move and re-date credits in bulk, and turn liner notes into relationships.'],
- ['isrc_scout','ISRC Scout','icon.svg','Scouts the platforms for a release’s missing ISRCs and track links, and brings them home.'],
- ['mammoth','Mammoth','icon.svg','A mammoth never forgets: your edit notes and field values, saved and one click away on every edit form.'],
- ['mission_control','Mission Control','icon.svg','One dashboard to find and fix all a release lacks, and consolidate new ones.'],
- ['platform_check','Platform Check','icon.svg','Find a release online and link it only when the barcode, format and track count agree.'],
+ ['apollo_editor','Apollo Editor','assets/icons/apollo_editor.svg','A feature-rich release editor that does the matching for you. If it exists, Apollo will find it.'],
+ ['art_station','Art Station','assets/icons/art_station.webp','Edit cover art, find it online and maximize it, with parallel edits retried on errors.'],
+ ['credit_hoarder','Credit Hoarder','assets/icons/credit_hoarder.svg','Import hundreds of credits from online platforms. What used to take days now takes minutes.'],
+ ['event_horizon','Event Horizon','assets/icons/event_horizon.svg','MusicBrainz, past the point of no return: pages fall in and come out looking great.'],
+ ['falcon','Falcon','assets/icons/falcon.svg','Batch import entity fields from Harmony or by hand; attach disc IDs from CD rip logs.'],
+ ['first_contact','First Contact','assets/icons/first_contact.svg','Import a release from a platform’s album page. This one alone replaces tens of other userscripts.'],
+ ['fusion','Fusion','assets/icons/fusion.svg','Cold fusion for duplicate recordings: find them, merge them, all from one window.'],
+ ['fuzzy_logic','Fuzzy Logic','assets/icons/fuzzy_logic.svg','Everyone has an opinion on genre: collect them from linked pages and cast yours in one batch.'],
+ ['group_therapy','Group Therapy','assets/icons/group_therapy.svg','Therapy for messy relationships: delete, copy, move and re-date credits in bulk, and turn liner notes into relationships.'],
+ ['isrc_scout','ISRC Scout','assets/icons/isrc_scout.svg','Scouts the platforms for a release’s missing ISRCs and track links, and brings them home.'],
+ ['mammoth','Mammoth','assets/icons/mammoth.svg','A mammoth never forgets: your edit notes and field values, saved and one click away on every edit form.'],
+ ['mission_control','Mission Control','assets/icons/mission_control.svg','One dashboard to find and fix all a release lacks, and consolidate new ones.'],
+ ['platform_check','Platform Check','assets/icons/platform_check.svg','Find a release online and link it only when the barcode, format and track count agree.'],
 ];
-// Header slides: real screenshots straight out of each script's own folder.
-// The band is roughly 3:1 and the images are drawn with object-fit:cover, so a
-// tall or square screenshot gets blown up to fill it — Platform Check's 0.6:1
-// dashboard filled the whole band with two words. Everything here is about 1.8:1
-// or wider, which crops rather than magnifies; each crop was rendered at band
-// size and looked at before being kept.
-//
-// Ordered so the same script doesn't run three slides in a row — four of these
-// are Apollo, and back to back they read as one long screenshot.
 const SHOTS=[
- ['apollo_editor/screenshots/tracklist.png','Apollo Editor — the release editor’s tracklist, replaced'],
- ['mission_control/screenshots/main.png','Mission Control — everything a release lacks, found and fixed from one dashboard'],
- ['apollo_editor/screenshots/tracklist-dark.png','Apollo Editor — tracklist, dark theme'],
- ['art_station/screenshots/main-pc.png','Art Station and Platform Check on the same release — cover art, and where it exists online'],
- ['credit_hoarder/screenshots/multi.png','Credit Hoarder — credits harvested from several providers in one run'],
- ['isrc_scout/screenshots/isrc-site.png','ISRC Scout — ISRCs and streaming links per track'],
- ['apollo_editor/screenshots/release-dark.png','Apollo Editor — the release information with Mammoth babies, dark theme'],
- ['group_therapy/screenshots/consolidation-site.png','Group Therapy — release group consolidation'],
- ['apollo_editor/screenshots/recordings.png','Apollo Editor — track ↔ recording, side by side, differences marked'],
- ['fusion/screenshots/pool-groups.png','Fusion — 297 recordings pooled for merging'],
- ['falcon/screenshots/workers-falcon.png','Falcon — parallel workers chewing through a queue'],
+ ["eh-artist-releases", "Event Horizon — artist releases"],
+ ["eh-release-dark", "Event Horizon — release, dark theme"],
+ ["eh-release-white", "Event Horizon — release, light theme"],
+ ["eh-release-with-pc", "Event Horizon — release with Platform Check"],
+ ["eh-release-overview-blueprint-dark-2", "Event Horizon — release overview, Blueprint dark theme"],
+ ["eh-collection-playlist", "Event Horizon — collection & playlist"],
+ ["eh-edits", "Event Horizon — edits"],
+ ["aliases", "Aliases"],
+ ["eh-homepage-chillwave-city-effect", "Event Horizon — homepage, chillwave city effect"],
+ ["mc-new-release-consolidation", "Mission Control — new release consolidation"],
+ ["eh-homepage-rain", "Event Horizon — homepage, rain effect"],
+ ["apollo-release-overview-orchid-dark", "Apollo Editor — release overview, Orchid dark theme"],
+ ["art-station-commiting-orchid-dark", "Art Station — committing, Orchid dark theme"],
+ ["eh-homepage-solarized-dark-tron-effect", "Event Horizon — homepage, Solarized dark theme, tron effect"],
+ ["eh-player-lb-loves", "Event Horizon — player ListenBrainz loves"],
+ ["eh-player-multiple-releases-fullscreen", "Event Horizon — player multiple releases fullscreen"],
+ ["eh-playlist-releases-lighpress-dark", "Event Horizon — playlist releases, Lightpress dark theme"],
+ ["eh-relationships-with-ch-and-gt-lighpress-dark", "Event Horizon — relationships with Credit Hoarder and Group Therapy, Lightpress dark theme"],
+ ["network-log-white", "Network log, light theme"],
+ ["credit-hoarder", "Credit Hoarder"],
+ ["fusion-release-merging", "Fusion — release merging", "#0d333e"],
+ ["isrc-scout", "ISRC Scout"],
+ ["mc-tracklist", "Mission Control — tracklist", "#322b29"],
+ ["mobile-editing", "On mobile — Apollo Editor, First Contact, Event Horizon homepage"],
+ ["eh-solaraized-dark-and-hexagon-electricity-effect", "Event Horizon — Solarized dark theme, hexagon electricity effect"],
+ ["eh-tags", "Event Horizon — tags"],
+ ["apollo-tracklist", "Apollo Editor — tracklist"],
+ ["as-release-set-label", "Art Station — release set (label)"],
+ ["eh-tracklist", "Event Horizon — tracklist"],
+ ["tags-light", "Tags, light theme"],
+ ["eh-with-fl", "Event Horizon — with Fuzzy Logic"],
+ ["mission-control", "Mission Control"],
+ ["event-horizon-homepage-1", "Event Horizon — homepage"],
+ ["event-horizon-label-releases", "Event Horizon — label releases"],
+ ["mobile-event-horizon", "Event Horizon — on mobile: player, tracklist and credits, artist"],
 ];
 (function slideshow() {
-  const band = document.getElementById('band'), cap = document.getElementById('cap');
-  const prev = document.getElementById('prev'), next = document.getElementById('next');
-  // A slide that 404s would otherwise fade the band to empty, so a slide joins
-  // the rotation only once its image has actually decoded. Readiness is recorded
-  // in the slide's own slot rather than by pushing onto a list — the images
-  // finish loading in whatever order the network returns them, and a list would
-  // put the band in that order instead of the one written above.
-  const slides = SHOTS.map(([path, text]) => ({ path, text, img: null }));
-  cap.textContent = slides[0].text;   // no empty line while the first one decodes
-  let at = -1, rotated = false, timer = null;
-  const show = i => {
-    if (at >= 0) slides[at].img.classList.remove('on');
-    at = i;
-    slides[i].img.classList.add('on');
-    cap.textContent = slides[i].text;
-  };
-  slides.forEach((s, i) => {
-    const img = new Image();
-    img.alt = i ? '' : s.text;
-    img.decoding = 'async';
-    img.onload = () => {
-      s.img = img;
-      // Paint as soon as ANY slide is ready rather than staring at an empty
-      // band, but hand the opening frame back to the earlier slide if it turns
-      // up before the first rotation — otherwise the first thing anyone sees is
-      // whichever screenshot happened to be smallest.
-      if (at < 0 || (!rotated && i < at)) show(i);
-    };
-    img.src = RAW + s.path;
+  const $ = id => document.getElementById(id), band = $('band'), cap = $('cap'), thumbs = $('thumbs');
+  // Only the picture shown and its neighbours are fetched, the rest when they are reached.
+  const slides = SHOTS.map(([file, text, bg], i) => {
+    const img = new Image(); img.alt = text; img.decoding = 'async';
+    if (bg) { img.className = 'whole'; img.style.background = bg; }
     band.appendChild(img);
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = text; b.setAttribute('aria-label', text);
+    b.innerHTML = `<img alt="" loading="lazy" src="assets/gallery/${file}-s.webp">`;
+    b.addEventListener('click', () => pick(i)); thumbs.appendChild(b);
+    return { file, text, bg, img, b };
   });
-  // The next slide in a direction, skipping any that never loaded — the same
-  // readiness rule the rotation already used, so stepping by hand cannot land on
-  // an empty band either.
-  const nextLoaded = (dir) => {
-    for (let k = 1; k <= slides.length; k++) {
-      const j = (at + dir * k % slides.length + slides.length) % slides.length;
-      if (slides[j].img) return j;
+  const N = slides.length, wrap = i => (i + N) % N;
+  const load = i => { const s = slides[wrap(i)]; if (!s.img.src) s.img.src = `assets/gallery/${s.file}.webp`; return s.img.decode().then(() => true, () => false); };
+  let at = -1, want = 0, timer = null;
+  const goTo = async i => {
+    want = i = wrap(i);
+    if (!await load(i) || want !== i || at === i) return;
+    slides.forEach((s, k) => { s.img.classList.toggle('on', k === i); s.b.setAttribute('aria-current', k === i); });
+    thumbs.scrollTo({ left: slides[i].b.offsetLeft - (thumbs.clientWidth - slides[i].b.offsetWidth) / 2, behavior: at < 0 ? 'auto' : 'smooth' });
+    at = i; cap.textContent = slides[i].text; load(i + 1);
+  };
+  // Stepping by hand means you want to look at something, so the slides stop moving by themselves.
+  const pick = i => { clearInterval(timer); goTo(i); };
+  $('prev').addEventListener('click', () => pick(want - 1));
+  $('next').addEventListener('click', () => pick(want + 1));
+  band.addEventListener('keydown', e => {
+    if (lb.el && !lb.el.hidden) return;
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d) { e.preventDefault(); pick(want + d); }
+  });
+  // A click on the picture opens the full view, the same one as on the News page: ←/→ or a swipe move, the wheel or ↑/↓ zoom,
+  // a drag pans, Esc, a swipe down or a click beside the image closes; the slides then stand on the picture last seen.
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const lb = { el: null, imgs: [], i: 0, closed: null, z: { s: 1, x: 0, y: 0 } };
+  function lbZoom() { const m = lb.el.querySelector('img'); m.style.transform = `translate(${lb.z.x}px,${lb.z.y}px) scale(${lb.z.s})`; m.classList.toggle('z', lb.z.s > 1); }
+  function lbScale(f, cx, cy) {
+    const m = lb.el.querySelector('img'), r = m.getBoundingClientRect(), s = Math.min(8, Math.max(1, lb.z.s * f));
+    if (s === lb.z.s) return;
+    const ox = r.left + r.width / 2 - lb.z.x, oy = r.top + r.height / 2 - lb.z.y, rx = (cx ?? ox) - ox, ry = (cy ?? oy) - oy;
+    lb.z.x = rx - s * (rx - lb.z.x) / lb.z.s; lb.z.y = ry - s * (ry - lb.z.y) / lb.z.s; lb.z.s = s;
+    if (s === 1) lb.z.x = lb.z.y = 0;
+    lbZoom();
+  }
+  function lbShow(i) {
+    lb.i = (i + lb.imgs.length) % lb.imgs.length;
+    const it = lb.imgs[lb.i], src = it.src, m = lb.el.querySelector('img'), n = lb.imgs.length;
+    // moving on, the image shown dims until the next one is in (a big image takes seconds); a fresh open just draws it
+    const done = () => {
+      m.classList.remove('loading');
+      // every picture gets the same height, so nothing jumps from one to the next: those that are 2:1 within a hair fill the frame, a taller one is narrower, a flatter one stands on its own colour
+      const r = m.naturalWidth / m.naturalHeight || 2, near = Math.abs(r - 2) < .05;
+      m.style.aspectRatio = near || r > 2 ? 2 : r; m.style.objectFit = near ? 'fill' : ''; m.style.background = it.bg || '';
+    };
+    m.onload = m.onerror = done; m.classList.toggle('loading', !!m.getAttribute('src')); m.src = src; if (m.complete) done();
+    for (const d of [1, -1]) new Image().src = lb.imgs[(lb.i + d + n) % n].src;
+    lb.el.querySelectorAll('.nav').forEach(b => { b.hidden = n < 2; });
+    lb.el.querySelector('.cap').innerHTML = (n > 1 ? `<span>${lb.i + 1} / ${n}</span>` : '')
+      + `<span>${esc(it.title)}</span>`
+      + `<a href="${esc(src)}" target="_blank" rel="noopener">Open original</a>`;
+  }
+  function lbClose() { lb.el.hidden = true; document.body.classList.remove('lb'); lb.el.querySelector('img').removeAttribute('src'); if (lb.closed) lb.closed(lb.i); }
+  function lbOpen(imgs, i, closed) {
+    if (!lb.el) {
+      const el = lb.el = document.createElement('div'); el.id = 'lb'; el.hidden = true;
+      el.innerHTML = '<button class="x" type="button" title="Close (Esc)">✕</button><button class="nav prev" type="button" title="Previous (←)">‹</button>'
+        + '<img alt=""><button class="nav next" type="button" title="Next (→)">›</button><div class="cap"></div>';
+      document.body.append(el);
+      el.querySelector('.x').onclick = lbClose;
+      el.querySelector('.prev').onclick = () => lbShow(lb.i - 1);
+      el.querySelector('.next').onclick = () => lbShow(lb.i + 1);
+      let down = null;   // a click on the backdrop closes, a drag that ends there does not
+      el.addEventListener('mousedown', e => { down = e.target === el ? [e.clientX, e.clientY] : null; });
+      el.addEventListener('click', e => { if (e.target === el && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) lbClose(); });
+      el.addEventListener('wheel', e => { e.preventDefault(); lbScale(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); }, { passive: false });
+      const m = el.querySelector('img');
+      m.addEventListener('mousedown', e => {
+        if (lb.z.s <= 1) return; e.preventDefault();
+        const sx = e.clientX, sy = e.clientY, ox = lb.z.x, oy = lb.z.y;
+        const mv = ev => { lb.z.x = ox + ev.clientX - sx; lb.z.y = oy + ev.clientY - sy; lbZoom(); };
+        const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); };
+        addEventListener('mousemove', mv); addEventListener('mouseup', up);
+      });
+      m.addEventListener('dblclick', () => { lb.z = { s: 1, x: 0, y: 0 }; lbZoom(); });
+      // touch: a swipe left or right moves, a swipe down closes; pinching is the browser's own zoom
+      let t0 = null;
+      el.addEventListener('touchstart', e => { t0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (!t0 || e.touches.length || (window.visualViewport && visualViewport.scale > 1.05)) return;
+        const dx = e.changedTouches[0].clientX - t0[0], dy = e.changedTouches[0].clientY - t0[1]; t0 = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3 && lb.imgs.length > 1) lbShow(lb.i + (dx < 0 ? 1 : -1));
+        else if (dy > 80 && dy > Math.abs(dx) * 1.3) lbClose();
+      }, { passive: true });
+      addEventListener('keydown', e => {
+        if (lb.el.hidden) return;
+        const k = { Escape: lbClose, ArrowLeft: () => lbShow(lb.i - 1), ArrowRight: () => lbShow(lb.i + 1), ArrowUp: () => lbScale(1.2), ArrowDown: () => lbScale(1 / 1.2) }[e.key];
+        if (k) { e.preventDefault(); k(); }
+      });
     }
-    return -1;
-  };
-  const goTo = (to) => {
-    if (at < 0 || to < 0 || to === at) return;
-    rotated = true;
-    cap.classList.add('fade');
-    slides[at].img.classList.remove('on');
-    at = to;
-    slides[at].img.classList.add('on');
-    const text = slides[at].text;
-    setTimeout(() => { cap.textContent = text; cap.classList.remove('fade'); }, 350);
-  };
-
-  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduced) timer = setInterval(() => { if (!document.hidden) goTo(nextLoaded(1)); }, 5200);
-  // Stepping by hand means you want to look at something, so the carousel stops
-  // moving under you instead of yanking the slide away two seconds later. It does
-  // not restart afterwards: a page that resumes fighting the reader is worse than
-  // one that simply waits.
-  const step = (dir) => { clearInterval(timer); timer = null; goTo(nextLoaded(dir)); };
-  prev.addEventListener('click', () => step(-1));
-  next.addEventListener('click', () => step(1));
-  // Arrow keys only while the band has focus. Binding them on the document would
-  // swallow ArrowLeft/Right for everything else the reader might be doing.
-  band.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    lb.imgs = imgs; lb.closed = closed; lb.z = { s: 1, x: 0, y: 0 }; lbZoom();
+    lb.el.hidden = false; document.body.classList.add('lb');
+    lbShow(i);
+  }
+  band.addEventListener('click', e => {
+    if (at < 0 || e.target.closest('.nav')) return;
+    clearInterval(timer);
+    lbOpen(slides.map(s => ({ src: `assets/gallery/${s.file}.webp`, title: s.text, bg: s.bg })), at, pick);
   });
+  // Nothing is fetched until the section is near.
+  new IntersectionObserver((e, o) => {
+    if (!e.some(x => x.isIntersecting)) return;
+    o.disconnect(); goTo(0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { if (!document.hidden) goTo(want + 1); }, 5200);
+  }, { rootMargin: '600px' }).observe(band);
 })();
 
 // A link to a FAQ answer (the hero's "Latest" goes to #latest) opens it.
@@ -430,27 +716,16 @@ for (const d of document.querySelectorAll('.faq details[id]')) {
   d.querySelector('summary').appendChild(b);
 }
 
-(function themeSwitch() {
-  const root = document.documentElement, btn = document.getElementById('tt');
-  const sys = matchMedia('(prefers-color-scheme: dark)');
-  const dark = () => root.dataset.t ? root.dataset.t === 'dark' : sys.matches;
-  const paint = () => { const d = dark(); root.classList.toggle('dark', d); btn.title = d ? 'Light theme' : 'Dark theme'; };
-  btn.addEventListener('click', () => {
-    const t = dark() ? 'light' : 'dark';
-    root.dataset.t = t;
-    try { localStorage.setItem('theme', t); } catch (e) { /* storage blocked */ }
-    paint();
-  });
-  sys.addEventListener('change', paint);
-  paint();
-})();
 
 const row = ([s,n,i,d]) =>
- `<li><a class="ic" href="${GH}${s}/README.md" tabindex="-1" aria-hidden="true"><img loading="lazy" alt="" src="${RAW}${s}/${i}"></a>` +
+ `<li><a class="ic" href="${GH}${s}/README.md" tabindex="-1" aria-hidden="true"><img loading="lazy" alt="" src="${i}"></a>` +
  `<span class="n"><a href="${GH}${s}/README.md">${n}</a></span>` +
  `<span class="d">${d}</span></li>`;
 document.getElementById('bundled').innerHTML = BUNDLED.map(row).join('');
 
+// The usage line: totals for majkinetor's scripts, from the data stats.html carries, counted
+// the way its tiles count them (every edit; editors = tracked people). Counted from June 2026,
+// leaving May out (maintainer).
 // The usage line: totals for majkinetor's scripts, from the data stats.html carries, counted
 // the way its tiles count them (every edit; editors = tracked people). Counted from June 2026,
 // leaving May out (maintainer).
@@ -471,6 +746,7 @@ fetch('./stats.html').then(r => r.ok ? r.text() : Promise.reject(r.status)).then
     `<br>String Theory makes more MusicBrainz edits than any other tool.`;
   el.hidden = false;
 }).catch(() => {});
+document.getElementById('usage').hidden = false;
 
 // [quote, who, where, link]
 const PRAISE=[
@@ -496,12 +772,15 @@ document.getElementById('wall').innerHTML = PRAISE.map(([q,w,s,u]) =>
 (function rotate(){
   const el = document.getElementById('praise');
   let i = Math.floor(Math.random() * PRAISE.length);
-  el.innerHTML = said(PRAISE[i]);
+  // all of them lie on one another and one is seen: the place is as high as the longest, so the page under it never moves
+  el.innerHTML = PRAISE.map(p => `<div>${said(p)}</div>`).join('');
+  const show = () => [...el.children].forEach((d, k) => d.classList.toggle('on', k === i));
+  show();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   setInterval(() => {
     if (document.hidden || el.matches(':hover')) return;
     el.style.opacity = 0;
-    setTimeout(() => { i = (i + 1) % PRAISE.length; el.innerHTML = said(PRAISE[i]); el.style.opacity = 1; }, 500);
+    setTimeout(() => { i = (i + 1) % PRAISE.length; show(); el.style.opacity = 1; }, 500);
   }, 7000);
 })();
 </script>

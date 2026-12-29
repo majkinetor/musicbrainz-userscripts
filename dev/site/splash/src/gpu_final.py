@@ -7,6 +7,13 @@ E0=lambda t:float(1-ss(np.float64(t),10.6,13.1)+ss(np.float64(t),20.2,22.9))    
 S_=lambda t,T,p=0.:np.sin(W2*(t/T-p))
 # little movements now and then: each starts just before a blink, quick at first and settling softly, then she rests. (start, seconds, nod, turn, lean)
 MV=[(2.2,1.3,.32,.70,.15),(7.35,1.5,-.12,.05,-.42),(10.4,1.7,0,0,0),(23.2,1.4,-.22,-.50,-.25),(28.3,1.2,.36,.72,.18),(33.8,1.5,.05,.15,-.38),(39.1,1.3,-.18,-.45,.10),(44.3,1.4,.34,.62,.22),(46.2,1.7,0,0,0)]
+GROOVE=0.
+if MUSIC:
+    MV=[(2.2,1.3,.32,.70,.15),(5.6,1.5,-.12,.05,-.42),(7.8,1.7,0,0,0),(19.,1.4,-.22,-.50,-.25),(23.3,1.2,.36,.72,.18),(27.2,1.5,.05,.15,-.38),(29.6,1.7,0,0,0),(46.,1.3,-.18,-.45,.10),(50.4,1.4,.34,.62,.22),(55.2,1.4,-.20,-.50,-.20),(59.5,1.5,.10,.30,-.30),(62.,1.7,0,0,0)]
+    GROOVE=.9; _g=PC([0,.42,1],[0,1,0])           # degrees: between the bops she keeps nodding a little, lowest on the same beats
+def groove(t):
+    if not GROOVE: return 0.
+    e=min(min(float(ss(np.float64(b0-t),0.,1.6)) if t<b0+n*BEAT/2 else float(ss(np.float64(t-b0-n*BEAT),0.,1.6)) for b0,n in BOPS),1.); return GROOVE*e*float(np.mean([_g((t+x+.42)%1) for x in(-.03,-.015,0,.015,.03)]))
 def moves(t,k):
     p=np.zeros(3)
     for a,d,*q in MV:
@@ -16,10 +23,10 @@ SWAY={4:lambda t:moves(t,1.),5:lambda t:moves(t,1.7),0:lambda t:(0,0,0),        
  1:lambda t:(.50*S_(t,9.6)+.12*S_(t,16,.3),0,0),
  2:lambda t:(.14*S_(t,8,.2),.75*S_(t,12)+.15*S_(t,6.857,.2),.06*S_(t,12,.1)),
  3:lambda t:(.58*S_(t,12,.25),.27*S_(t,12,.1),.76*S_(t,12))}[V]
-J0=45.20; JOLT=__import__('os').environ.get('JOLT')=='1'; B.PLAN=B.PLAN[:-1]+((45.80 if JOLT else 44.6,Q.TWO),); JK=PC([0,J0,J0+.17,J0+.42,J0+.95,J0+2.7,48],[0,0,1,.72,.66,0,0]); JP=np.array([-1.25,-.25,-.12,-3.,-2.])*JOLT      # the jolt, as the first logo appears, eyes open; the quick double blink comes after it (before: 44.6): nod, turn, lean, shift x and y (full-size px)
+J0=45.20; JOLT=__import__('os').environ.get('JOLT')=='1'; B.PLAN=B.PLAN if MUSIC else B.PLAN[:-1]+((45.80 if JOLT else 44.6,Q.TWO),); JK=PC([0,J0,J0+.17,J0+.42,J0+.95,J0+2.7,48],[0,0,1,.72,.66,0,0]); JP=np.array([-1.25,-.25,-.12,-3.,-2.])*JOLT      # the jolt, as the first logo appears, eyes open; the quick double blink comes after it (before: 44.6): nod, turn, lean, shift x and y (full-size px)
 def pose(t,ls=0.,lj=0.):
-    e=lambda u:(E0(u) if V<4 else 1.)*np.array([*SWAY(u%48),0,0],float)
-    return e((t-ls)%48)+JP*float(np.mean([JK((t-lj+x)%48) for x in(-.03,-.015,0,.015,.03)]))
+    e=lambda u:(E0(u) if V<4 else 1.)*np.array([*SWAY(u%LOOP),0,0],float)+np.array([groove(u%LOOP),0,0,0,0])
+    return e((t-ls)%LOOP)+JP*float(np.mean([JK(min((t-lj+x)%LOOP,48)) for x in(-.03,-.015,0,.015,.03)]))
 BODY=G(np.load('body_sway.npy'))      # only the place behind the tip of the microphone differs
 NX,NY=700.,930.      # the neck: she leans round this point
 # how much a point follows: all of the face, then softly less outside the jaw; nothing at the front of the collar, the cuff and the shoulders
@@ -52,9 +59,9 @@ def move(g,j,H,m,scr):
     out=c1+e+(ex-exw)*(1-ed[...,None]); out=out*(1-pr)+pic*pr; r=g.copy(); r[y0:y1,x0:x1]=(cp.clip(out,0,1)*255+.5).astype(cp.uint8).get(); return r
 def load2(j):
     t=j/30; i=j%480
-    if LIVE[0]<t<LIVE[1]: return load(j)
+    if live(t): return load(j)
     return None if still(t) else (np.load(f'hb2/{i:03d}.npy').astype(np.float32),Q.M(i),HO.CLEAN+HO.screens_at(i))
-def one2(g,j,d): return one(g,j,d) if d is None or LIVE[0]<j/30<LIVE[1] else move(g,j,*d)
+def one2(g,j,d): return one(g,j,d) if d is None or live(j/30) else move(g,j,*d)
 if __name__=='__main__':
     t0=time.time()
     if A[0]=='f':

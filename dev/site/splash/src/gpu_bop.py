@@ -9,7 +9,10 @@ from concurrent.futures import ThreadPoolExecutor as E
 F,G,T=Q.F,Q.G,Q.T; LB=(0,60,1400,1760); HW=HD.Win(LB); BB=T.box(HW); PD=14; P=20; s=HD.sx
 # ---- eyes: 48 s; the third blink stays closed
 OPEN=6.98; LONG=[(0,.27,0),(.08,.55,0),(.16,1,0),(OPEN,1,-.12),(OPEN+.10,.2,0),(OPEN+.16,.07,0),(OPEN+.22,0,0)]
+LOOP=float(__import__('os').environ.get('LOOP','48')); MUSIC=LOOP==64      # 64 s: the version with music, 32 bars of 2 s. She nods once a second and is lowest on the beat
 T1=13.14; PLAN=((2.4,Q.ONE),(7.64,Q.TWO),(T1-.80,Q.ONE),(T1,LONG),(23.5,Q.ONE),(28.6,Q.TWO),(34.1,Q.ONE),(39.4,Q.ONE),(44.6,Q.TWO))
+if MUSIC:
+    T1=31.26; LONG=[(a+5.5 if a>1 else a,*b) for a,*b in LONG]; PLAN=((2.4,Q.ONE),(5.85,Q.TWO),(12.6,Q.ONE),(15.9,Q.ONE),(19.2,Q.ONE),(23.5,Q.TWO),(27.4,Q.ONE),(T1-.80,Q.ONE),(T1,LONG),(46.2,Q.ONE),(50.6,Q.ONE),(55.4,Q.ONE),(59.7,Q.TWO))
 def lid(t):
     for a,L in PLAN:
         r=[x for x in L if x[0]<=t-a+1e-6]
@@ -17,22 +20,28 @@ def lid(t):
     return 0.,0.
 # ---- nod: the head turns forward round the neck; how far a point goes down depends on how near to us it is (depth)
 BEAT,N,B0=1.30,5,T1+.32; NOD=11.                  # seconds, how many, start; most movement (full-size px, middle of the face)
-AMP=[.6,.9]+[1.]*(N-4)+[.9,.6]; kt=[B0-1]; kd=[0.]
-for n,a in enumerate(AMP): kt+=[B0+n*BEAT,B0+n*BEAT+.42*BEAT]; kd+=[0,a]
-kt+=[B0+N*BEAT,B0+N*BEAT+2]; kd+=[0,0]; NF_=PC(kt,kd); nod=lambda t:float(np.mean([NF_(t+x) for x in(-.03,-.015,0,.015,.03)]))
+BOPS=[(B0,N)]                                     # every time she bops: start, how many
+if MUSIC: BEAT=1.; BOPS=[(9.58,8),(T1+.32,12)]; B0,N=BOPS[-1]
+kt=[BOPS[0][0]-1]; kd=[0.]
+for b0,n_ in BOPS:
+    for n,a in enumerate([.6,.9]+[1.]*(n_-4)+[.9,.6]): kt+=[b0+n*BEAT,b0+n*BEAT+.42*BEAT]; kd+=[0,a]
+    kt+=[b0+n_*BEAT,b0+n_*BEAT+2]; kd+=[0,0]
+NF_=PC(kt,kd); nod=lambda t:float(np.mean([NF_(t+x) for x in(-.03,-.015,0,.015,.03)]))
 # ---- smile: comes as her eyes close, stays while she bops , goes back once she stops
-SMAX=1.; SB=T.box(SM.SW); SI=(T1+.10,T1+1.70); SO=(B0+N*BEAT-.50,B0+N*BEAT+1.20); _c={}
+SMAX=1.; SB=T.box(SM.SW); SMILES=[((b0-.22,b0+1.38),(b0+n*BEAT-.50,b0+n*BEAT+1.20)) for b0,n in BOPS]; _c={}
 def smile(t):
-    if not SI[0]<t<SO[1]: return 0.
+    r=[q for q in SMILES if q[0][0]<t<q[1][1]]
+    if not r: return 0.
+    SI,SO=r[0]
     e=lambda a,b:float(np.clip((t-a)/(b-a),0,1)); q=lambda x:x*x*x*(x*(6*x-15)+10); return round(SMAX*q(e(*SI))*(1-q(e(*SO))),3)
-_b=lambda n:B0+(n+.42)*BEAT; WORDS=(_b(2)-.65,_b(2)-.325,_b(2),_b(3),_b(3)+.65)      # !ba ba ba - - ba ba: three quick ones (the third when her head is lowest), a rest, two slow ones from the next beat on
+_b=lambda n:B0+(n+.42)*BEAT; H_=BEAT/2; WORDS=tuple(x for k in((2,6) if MUSIC else(2,)) for x in(_b(k)-H_,_b(k)-H_/2,_b(k),_b(k+1),_b(k+1)+H_))      # !ba ba ba - - ba ba: three quick ones (the third when her head is lowest), a rest, two slow ones from the next beat on
 def lips(t): w=TK.weights(t,WORDS); v=smile(t); return (v,w) if v>0 or w else None
 def mouth(v):
     if v not in _c:
         if len(_c)>40: _c.clear()
         _c[v]=SM.face(v[0],TK.mix(*v[1]) if v[1] else None)
     return _c[v]
-LIVE=(B0-.03,B0+N*BEAT+.03)
+live=lambda t:any(b0-.03<t<b0+n*BEAT+.03 for b0,n in BOPS)
 yy,xx=np.mgrid[0:HW.h,0:HW.w]; fy,fx=(yy+HW.y0+.5)/s,(xx+HW.x0+.5)/s; ss=HD.ss
 # depth in full-size px, 0 = the plane through the ears: a rounded head with its hair, nose out, eye sockets in
 TH=np.radians(float(__import__('os').environ.get('TH','4.6'))); PSI=np.radians(8.); CX,CY=760.,690.; CAM=6000.; ZB=30.; ZC=110.      # tilt, how much she faces right, turning point, camera, depth of turning point, of the ear cup
@@ -111,7 +120,7 @@ def bop(g,j,H,m,scr):
     out=out*k+c2*(1-k) if k<1 else out; out=out*(1-pr)+pic*pr; r=g.copy(); r[y0:y1,x0:x1]=(cp.clip(out,0,1)*255+.5).astype(cp.uint8).get(); return r
 def load(j):
     t=j/30; i=j%480
-    return (np.load(f'hb2/{i:03d}.npy').astype(np.float32),Q.M(i),HO.CLEAN+HO.screens_at(i)) if LIVE[0]<t<LIVE[1] else None
+    return (np.load(f'hb2/{i:03d}.npy').astype(np.float32),Q.M(i),HO.CLEAN+HO.screens_at(i)) if live(t) else None
 def one(g,j,d):
     if d: return bop(g,j,*d)
     K,l=lid(j/30)

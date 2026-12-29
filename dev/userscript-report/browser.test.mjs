@@ -120,7 +120,7 @@ test('visitor verdict, edited and deleted notes, and versioned GitHub draft',asy
   }finally{await browser.close();}
 });
 
-test('main page, comparison and Stats share the saved theme choice',{skip:!process.env.REPORT_SITE_URL},async()=>{
+test('comparison and Stats share the saved theme choice',{skip:!process.env.REPORT_SITE_URL},async()=>{
   const browser=await chromium.launch({headless:true});
   try{
     const page=await browser.newPage({viewport:{width:1536,height:1050},colorScheme:'light'});
@@ -130,8 +130,8 @@ test('main page, comparison and Stats share the saved theme choice',{skip:!proce
     await page.goto(root+'stats.html',{waitUntil:'domcontentloaded'});assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     if(process.env.REPORT_SCREENSHOT_DIR)await page.screenshot({path:process.env.REPORT_SCREENSHOT_DIR+'/926-stats-theme.png'});
     await page.locator('#themeToggle').click();assert.equal(await page.evaluate(()=>localStorage.getItem('theme')),'light');
-    await page.goto(root,{waitUntil:'domcontentloaded'});assert.equal(await page.locator('html').getAttribute('data-t'),'light');
-    await page.locator('#tt').click();await page.goto(root+'third-party-comparison/',{waitUntil:'domcontentloaded'});
+    await page.goto(root+'third-party-comparison/',{waitUntil:'domcontentloaded'});assert.equal(await page.locator('html').getAttribute('data-t'),'light');
+    await page.locator('#tt').click();
     assert.equal(await page.locator('html').getAttribute('data-t'),'dark');
     assert.equal(await page.locator('#search-panel').isVisible(),false);
     await page.locator('#toggle-search').click();assert.equal(await page.locator('#search-panel').isVisible(),true);await page.locator('#toggle-search').click();

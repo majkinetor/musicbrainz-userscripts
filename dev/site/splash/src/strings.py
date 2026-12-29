@@ -9,13 +9,17 @@ ss=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1)); g1=lambda a,q:
 def even(c):                                # smooth line, even 3 px steps
     c=np.r_[c[:1],g1(c,4)[1:-1],c[-1:]]; a=np.r_[0,np.cumsum(np.hypot(*np.diff(c,axis=0).T))]; q=np.linspace(0,a[-1],int(a[-1]/3)); return np.c_[np.interp(q,a,c[:,0]),np.interp(q,a,c[:,1])]
 C0={k:even(v) for k,v in np.load('strc.npz').items()}; R0,R1=52.,78.                   # light is taken up to R0, fading out at R1
+OFF=set(filter(None,os.environ.get('OFF','s3').split(',')))      # strings left out: s3 ran behind the text of the homepage
 over=lambda a,b:a+b*(1-a[...,3:])
 def prep():
     f=json.load(open('layers.json'))[24]; a=np.asarray(Image.open(f).convert('RGBA').crop(B)).astype(np.float32)/255; S=np.dstack([a[...,:3]*a[...,3:],a[...,3]]); H,W=S.shape[:2]
     m=np.ones((H,W),bool)
     for c in C0.values(): i=np.round(c-[B[0],B[1]]).astype(int); i=i[(i[:,0]>=0)&(i[:,0]<W)&(i[:,1]>=0)&(i[:,1]<H)]; m[i[:,1],i[:,0]]=False
     d=ndi.distance_transform_edt(m); grain=(d>5)&(a[...,3]>0)&(a[...,2]>.72*a[...,0])&(ndi.gaussian_filter(S[...,0]-S[...,2],1.5)<.05); k=(~grain).astype(np.float32); w=ndi.gaussian_filter(k,1.6); fl=np.stack([ndi.gaussian_filter(S[...,c]*k,1.6)/np.maximum(w,.02) for c in range(4)],-1)
-    L=np.where(grain[...,None],fl,S)*(1-ss(d,R0,R1))[...,None].astype(np.float32); G=S*(grain|(d>R1-10))[...,None]; und=np.load('und.npy').astype(np.float32); U=over(G,np.dstack([und,np.ones((H,W),np.float32)]))[...,:3]
+    L=np.where(grain[...,None],fl,S)*(1-ss(d,R0,R1))[...,None].astype(np.float32); G=S*(grain|(d>R1-10))[...,None]; und=np.load('und.npy').astype(np.float32)
+    if OFF:                                  # their grain goes with them
+        q=np.stack(np.mgrid[0:H,0:W][::-1],-1)[a[...,3]>0]+[B[0],B[1]]; n=np.concatenate([np.full(len(c),k in OFF) for k,c in C0.items()]); e,i=cKDTree(np.concatenate(list(C0.values()))).query(q); g=G[a[...,3]>0]; g[n[i]&(e<160)]=0; G[a[...,3]>0]=g
+    U=over(G,np.dstack([und,np.ones((H,W),np.float32)]))[...,:3]
     P=sum(np.asarray(Image.open(json.load(open('layers.json'))[i]).convert('RGBA').crop(B))[...,3]>0 for i in(25,26))>0
     z=(P|(S[...,3]>0)).astype(np.float32); z=np.clip(ndi.gaussian_filter(ndi.maximum_filter(z,9),2)*1.02,0,1)*ss(np.arange(W)+B[0],1866,1896)[None]; bg=np.load('bg.npy',mmap_mode='r')[B[1]:B[3],B[0]:B[2]].astype(np.float32); U=bg+(U-bg)*z[...,None]     # changed only by the strings and the paper
     np.save('str_light.npy',L.astype(np.float32)); np.save('str_under.npy',U.astype(np.float32)); return L,U
@@ -31,6 +35,7 @@ class Str: pass
 def tang(c,q=7): g=g1(np.gradient(c,axis=0),q); return g/np.hypot(*g.T)[:,None]
 ST={}
 for k,c in C0.items():
+    if k in OFF: continue
     o=Str(); o.c=c; o.n=len(c); o.st=np.hypot(*np.diff(c,axis=0).T).mean(); o.a=np.arange(o.n)*o.st; o.u=np.linspace(0,1,o.n); o.t=tang(c); g=g1(np.gradient(c,axis=0),2); o.th=np.unwrap(np.arctan2(g[:,1],g[:,0])); o.kap=np.gradient(g1(o.th,10)); o.env=ss(o.a,15,300); ST[k]=o
 PH=dict(s1=0.,s2=1.7,s3=3.6,s4=5.1)
 def per(*k): k=np.array(k,float); return PchipInterpolator(np.r_[k[:,0]-T,k[:,0],k[:,0]+T],np.tile(k[:,1],3))

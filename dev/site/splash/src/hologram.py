@@ -5,7 +5,7 @@ from functools import lru_cache
 from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as ndi
 import logos as G
-X0,Y0,X1,Y1=B0=G.B0; W,H=X1-X0,Y1-Y0; FPS=30; T_=48.; NF=1440; hc,wc=G.hc,G.wc; g_=ndi.gaussian_filter
+X0,Y0,X1,Y1=B0=G.B0; W,H=X1-X0,Y1-Y0; FPS=30; T_=float(os.environ.get('LOOP','48')); NF=round(T_*30); hc,wc=G.hc,G.wc; g_=ndi.gaussian_filter
 SG=.085  # each logo starts its step this much after the one before
 FLICK,DIST,LINES,BAND=.28,1.,1.,1.            # strength of: flicker, distortion, horizontal lines everywhere, extra lines in the moving bands
 TYPE,HOLD,GONE,MOVE=.075,2.28,.6,1.05 # seconds: per letter, name stays, flicker away, one step in the line
@@ -110,8 +110,8 @@ def text(n,ch,cur):
 # ---------- flicker and distortion: start, plane, depth, distortion px, brightness steps (each 2 frames)
 _r=np.random.RandomState(21); EV=[]
 for k in range(5):
-    n=8 if k<3 else 6; t0=np.sort((np.arange(n)+_r.uniform(.12,.88,n))*T_/n+k*.0)
-    for q in t0: st=tuple(_r.uniform(.1,1.,_r.randint(4,8))); EV.append((float(q%47.4),k,_r.uniform(.24,.40),_r.uniform(5,11)*(1 if _r.rand()<.75 else 0),st))
+    n=round((8 if k<3 else 6)*T_/48); t0=np.sort((np.arange(n)+_r.uniform(.12,.88,n))*T_/n+k*.0)
+    for q in t0: st=tuple(_r.uniform(.1,1.,_r.randint(4,8))); EV.append((float(q%(T_-.6)),k,_r.uniform(.24,.40),_r.uniform(5,11)*(1 if _r.rand()<.75 else 0),st))
 EV=[q for q in EV if q[1]!=0 or not any(e-.5<q[0]<f+.2 for _,_,e,f in TL)]     # the top panel stays calm while a logo leaves
 if VB: EV.append((FILL,1,.25,5.,(.3,.8,.2,.5))); EV.append((FILL+.2,2,.25,5.,(.5,.9,.2,.4)))
 _nz=_r.randn(NF,5)
