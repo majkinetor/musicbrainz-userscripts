@@ -24,6 +24,8 @@ python -m venv .venv
 
 The result is `work/splash.mp4` (best quality, 27 MB) and `work/splash.webm` (for the web, 8 MB). Copy the second one over `splash.webm` here. The first is not kept in the repo.
 
+`work/wide.mp4` is the same video with 464 more pixels on the left, 2240×1178, for windows wider than the picture. The sleeve, the collar, the coat and the cable go on there, up to a rim with stars outside it.
+
 A full build takes about 20 minutes on a 16-core laptop with an RTX 3060. It stops at the first error and shows the log; run it again and it goes on with the stage that failed.
 
 | Command                       | What it does                      |
@@ -47,6 +49,7 @@ A full build takes about 20 minutes on a 16-core laptop with an RTX 3060. It sto
 | `frames`  | floating, holograms, robots and stars, for every frame    | 12.5 min |
 | `clean`   | the same with the hands and the strings, as video         | 2 min    |
 | `final`   | the face and the head movements, `splash.mp4`             | 1.5 min  |
+| `wide`    | the painted left side, `wide.mp4`                         | 3 min    |
 | `web`     | `splash.webm`                                             | 1 min    |
 
 ## Where to change what
@@ -68,6 +71,7 @@ The code is in `src/`. Each file starts with a line on what it does, and its set
 | Head bop                              | [`gpu_bop.py`](src/gpu_bop.py)       | `BEAT`, `N`, `NOD`             | `final`  |
 | Words she mouths                      | [`gpu_bop.py`](src/gpu_bop.py)       | `WORDS`                        | `final`  |
 | Smile                                 | [`smile.py`](src/smile.py)           | `LIFT`, `WIDE`                 | `final`  |
+| The painted left side                 | [`side.py`](src/side.py)             | `COAT`, `CABLE`, `RIM`, `arm`  | `wide`   |
 | Small head movements between the bops | [`gpu_final.py`](src/gpu_final.py)   | `MV`                           | `final`  |
 
 - The logos are read from the userscripts in this repo, so a changed icon changes the video. A new logo has to be drawn in [`logos.py`](src/logos.py) first.
@@ -86,4 +90,6 @@ To look at single frames of the last stage instead of the whole video, run `pyth
 | [`lineart.webp`](art/lineart.webp)                                     | the original line art                                            |
 | [`eyes_closed.webp`](art/eyes_closed.webp)                             | the face with closed eyes                                        |
 | [`mouth_a.webp`](art/mouth_a.webp), [`mouth_b.webp`](art/mouth_b.webp) | the mouths for the words                                         |
+| [`sky.webp`](art/sky.webp)                                             | the stars outside the rim, a tile that repeats sideways          |
+| [`rim_right.webp`](art/rim_right.webp)                                 | the rim on the right, the left one mirrors it                    |
 | [`clothes_behind_hologram.npz`](art/clothes_behind_hologram.npz)       | the clothes the big hologram covers                              |

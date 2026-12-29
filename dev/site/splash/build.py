@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 SRC, WORK = HERE / 'src', HERE / 'work'
 FRAMES, FPS = 1440, 30
 CPUS = max(1, min(11, (os.cpu_count() or 4) - 5))   # each frame process takes about 1 GB of memory
+SIDES = max(k for k in (1, 2, 3, 4, 5, 6, 8, 9, 10) if k <= CPUS)   # processes that paint the side: has to divide FRAMES
 PARTS = 2                                           # processes on the graphics card at once: 6 GB holds two
 
 ENV = dict(os.environ, HV='b', SHADE='.25', OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
@@ -60,6 +61,8 @@ STAGES = [
     ('frames', ['base', 'preb'], lambda: [split('frames', 'rob')]),
     ('clean', [], lambda: [gpu('gpu_clean', 'seg'), join(clean, 'clean.mkv')]),
     ('final', [], lambda: [gpu('gpu_final', 'seg', '5'), join(final, 'splash.mp4', '-movflags', '+faststart')]),
+    ('wide', [], lambda: [[py('side', 'seg', k * FRAMES // SIDES, FRAMES // SIDES) for k in range(SIDES)], join([f'side_{k * FRAMES // SIDES}.mkv' for k in range(SIDES)], 'side.mkv'),
+                          [ffmpeg('-i', 'side.mkv', '-i', 'splash.mp4', '-filter_complex', f'[0]setpts=N/{FPS}/TB[l];[1]setpts=N/{FPS}/TB[r];[l][r]hstack', '-frames:v', FRAMES, '-r', FPS, '-an', '-c:v', 'libx264', '-crf', 14, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'wide.mp4')]]),
     ('web', [], lambda: [[webm(k) for k in range(4)], join([f'web_{k}.webm' for k in range(4)], 'splash.webm')]),
 ]
 NAMES = [s[0] for s in STAGES]
