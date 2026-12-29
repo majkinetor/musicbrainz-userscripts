@@ -2,7 +2,7 @@
 
 The animated splash of the MusicBrainz tools' homepage: a painted alien with headphones floats in front of her holograms, while the big one shows the logos of the userscripts one after another. The video is a seamless 48-second loop without sound, 1776×1178 at 30 frames a second.
 
-[`splash.webm`](splash.webm) is the finished video. This folder also holds everything it was made from: the painting, the code that moves it and the script that builds it.
+This folder holds everything the video is made from: the painting, the code that moves it and the script that builds it. The finished video is not kept here.
 
 ## Regenerate the video
 
@@ -22,7 +22,7 @@ python -m venv .venv
 .venv\Scripts\python build.py
 ```
 
-The result is `work/splash.mp4` (best quality, 27 MB) and `work/splash.webm` (for the web, 8 MB). Copy the second one over `splash.webm` here. The first is not kept in the repo.
+The result is `work/splash.mp4` (best quality, 27 MB) and `work/splash.webm` (for the web, 8 MB).
 
 `work/wide.mp4` is the same video with 464 more pixels on the left, 2240×1178, for windows wider than the picture. The sleeve, the collar, the coat and the cable go on there, up to a rim with stars outside it.
 

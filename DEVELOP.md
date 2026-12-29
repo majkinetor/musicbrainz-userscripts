@@ -77,7 +77,7 @@ Nothing here ships. A script belongs in its subsystem's folder, next to that fol
 | [`android/`](dev/android/README.md)                         | an Android emulator with Firefox, for Event Horizon's background playback tests                          |
 | [`userscript-report/`](dev/userscript-report/README.md)     | the 3rd party comparison report (the `report-update` skill)                                              |
 | [`install-links/`](dev/install-links/README.md)             | prints and checks a change's install links ([Standard 10](STANDARDS.md#standard-10))                     |
-| [`site/splash/`](dev/site/splash/README.md)                 | the homepage's animated splash: the painting, the code that animates it and the finished video           |
+| [`site/splash/`](dev/site/splash/README.md)                 | the homepage's animated splash: the painting, the code that animates it and the build of the video         |
 | `check-readme.mjs`                                          | checks a script's README against [Standard 12](STANDARDS.md#standard-12)                                 |
 | `publish.mjs`                                               | the release (run by `release.yml`)                                                                       |
 | `bump-version.mjs`                                          | raises a script's `@version` from the clock, never below what's out                                      |
