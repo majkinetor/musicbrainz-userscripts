@@ -334,9 +334,9 @@
   .praise q{font-size:19px}
   ul.idx li{background:rgba(16,32,56,.36)}
   /* the credits: low on the wall beside the EARTH tag, like a signature; stacked, a line under the links */
-  .credits{position:absolute;top:calc(746 * var(--k));transform:translateY(-100%);left:0;right:0;margin:0;display:flex;flex-direction:column;align-items:center;font:400 14px/1.5 "Jost","Futura","Century Gothic",sans-serif;letter-spacing:.04em;color:var(--navy);opacity:.75}
-  .credits b{font-weight:500}
-  @media (max-width:900px),(max-aspect-ratio:7/5){ .credits{position:static;transform:none;flex-flow:row wrap;justify-content:center;gap:0 22px;margin-top:14px;color:var(--dim);opacity:1} }
+  .credits{position:absolute;top:calc(746 * var(--k));transform:translateY(-100%);left:0;right:0;margin:0;display:flex;flex-direction:column;align-items:center;font:400 13px/1.5 "Jost","Futura","Century Gothic",sans-serif;letter-spacing:.04em;color:var(--navy);opacity:.5}
+  .credits b{font-weight:400}
+  @media (max-width:900px),(max-aspect-ratio:7/5){ .credits{position:static;transform:none;flex-flow:row wrap;justify-content:center;gap:0 22px;margin-top:14px;color:var(--faint);opacity:.75} }
   @media (prefers-reduced-motion:reduce){.deep .stars i{animation:none}}
   @keyframes twinkle{from{opacity:1}to{opacity:.62}}
 </style>
@@ -728,9 +728,6 @@ const row = ([s,n,i,d]) =>
  `<span class="d">${d}</span></li>`;
 document.getElementById('bundled').innerHTML = BUNDLED.map(row).join('');
 
-// The usage line: totals for majkinetor's scripts, from the data stats.html carries, counted
-// the way its tiles count them (every edit; editors = tracked people). Counted from June 2026,
-// leaving May out (maintainer).
 // The usage line: totals for majkinetor's scripts, from the data stats.html carries, counted
 // the way its tiles count them (every edit; editors = tracked people). Counted from June 2026,
 // leaving May out (maintainer).
