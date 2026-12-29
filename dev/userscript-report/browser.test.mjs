@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const url = process.env.REPORT_TEST_URL || new URL('./out/index.html',import.meta.url).href;
+const url = process.env.REPORT_TEST_URL || new URL('../../docs/third-party-comparison/index.html',import.meta.url).href;
 const cache = fileURLToPath(new URL('./.cache/',import.meta.url));
 mkdirSync(cache,{recursive:true});
 async function openAction(row,action){await row.locator('[data-action="'+action+'"]').click();}
@@ -94,7 +94,7 @@ test('visitor verdict, edited and deleted notes, and versioned GitHub draft',asy
   const browser=await chromium.launch({headless:true});
   try{
     const page=await browser.newPage({viewport:{width:1500,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto(url);
-    const entry=await page.evaluate(()=>JSON.parse(document.getElementById('report-data').textContent).entries.find(e=>e.name==='Harmony'));
+    const entry=await page.evaluate(()=>report.entries.find(e=>e.name==='Harmony'));
     await page.locator('#name-filter').fill('Harmony');const row=page.locator('.script[data-id="'+entry.id+'"]');await row.locator('.name').first().click();
     await row.locator('.my-verdict').selectOption('Replaceable');assert.match(await row.locator('.row-verdict option:checked').textContent(),/Fully replaceable/);
     await openAction(row,'note');await row.locator('.note').fill('Remove this note');await row.locator('.clear-note').click();assert.equal(await row.locator('.note').inputValue(),'');
@@ -113,7 +113,7 @@ test('visitor verdict, edited and deleted notes, and versioned GitHub draft',asy
     const exported=JSON.parse(body.match(/```json\n([\s\S]*?)\n```/)[1]);
     assert.equal(exported.entries[0].review.proposedVerdict,'Replaceable');assert.equal(exported.entries[0].review.comments.length,0);
     assert.equal(exported.entries[0].review.deletedComments.length,1);assert.equal(exported.entries[0].review.note,'Please use my verdict in the next report');
-    assert.ok(exported.report.permanentUrl.endsWith('/reports/'+exported.report.reportVersion+'.html'));
+    assert.match(exported.report.reportVersion,/^[a-f0-9]{64}$/);assert.ok(exported.report.permanentUrl.endsWith('/third-party-comparison/'));
     assert.equal(new URL(discussionUrl).searchParams.get('category'),'3rd-party');
 
     assert.deepEqual(errors,[]);
@@ -155,7 +155,7 @@ test('row shortcuts ignore typing, reviewers do not expand rows, and verdict fil
  await page.locator('#toggle-search').click();await page.locator('.verdict-filter>summary').click();
  await page.locator('[name="report-verdict"][value="Replaceable"]').check();await page.locator('[name="report-verdict"][value="No equivalent"]').check();
  await page.locator('#name-filter').fill('');const count=await page.locator('.script:visible').count();
- const expected=await page.evaluate(()=>JSON.parse(document.getElementById('report-data').textContent).entries.filter(e=>['Replaceable','No equivalent'].includes(e.verdict)).length);assert.equal(count,expected);
+ const expected=await page.evaluate(()=>report.entries.filter(e=>['Replaceable','No equivalent'].includes(e.verdict)).length);assert.equal(count,expected);
  await page.locator('#clear-verdicts').click();assert.equal(await page.locator('.script:visible').count(),283);
  }finally{await browser.close();}
 });
@@ -174,6 +174,6 @@ test('collapsed-row verdict and note controls persist without opening details',a
  await row.locator('.row-note').click();await page.locator('#quick-note').fill('Quick note\nSecond line');await page.locator('#quick-note-close').click();assert.equal(await row.getAttribute('open'),null);
  await row.locator('.name').first().click();assert.equal(await row.locator('.my-verdict').inputValue(),'Partial overlap');await row.locator('[data-action="note"]').click();assert.equal(await row.locator('.note').inputValue(),'Quick note\nSecond line');assert.equal(await row.locator('.action-menu').count(),0);
  await page.reload();await page.locator('#name-filter').fill('Elephant Editor');await row.locator('.row-note').click();assert.equal(await page.locator('#quick-note').inputValue(),'Quick note\nSecond line');await page.locator('#quick-note-clear').click();await page.locator('#quick-note-close').click();assert.equal(await row.locator('.row-note').textContent(),'Note');
- const excluded=await page.evaluate(()=>JSON.parse(document.getElementById('report-data').textContent).entries.filter(e=>e.kind==='Suite entry'||e.stableId.startsWith('github:majkinetor/')||e.name==='Import Discogs releases to MusicBrainz'));assert.equal(excluded.length,0);
+ const excluded=await page.evaluate(()=>report.entries.filter(e=>e.kind==='Suite entry'||e.stableId.startsWith('github:majkinetor/')||e.name==='Import Discogs releases to MusicBrainz'));assert.equal(excluded.length,0);
  }finally{await browser.close();}
 });

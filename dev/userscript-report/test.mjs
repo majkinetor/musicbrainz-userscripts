@@ -164,12 +164,17 @@ test('comments alone do not invent a verdict change',()=>{
   assert.ok(!changeSummary(item).includes('→'));
 });
 
-test('the permanent report URL identifies a byte-identical report snapshot',()=>{
-  const metadata=JSON.parse(readFileSync(new URL('./out/report.json',import.meta.url),'utf8'));
-  assert.match(metadata.version,/^[a-f0-9]{64}$/);
-  const current=readFileSync(new URL('./out/index.html',import.meta.url));
-  const archived=readFileSync(new URL('./out/reports/'+metadata.version+'.html',import.meta.url));
-  assert.deepEqual(current,archived);assert.ok(metadata.url.endsWith('/reports/'+metadata.version+'.html'));
+import { pack, unpack, reportData } from './pack.mjs';
+const publishedPage=()=>readFileSync(new URL('../../docs/third-party-comparison/index.html',import.meta.url),'utf8');
+test('report.json names the published page and its version',()=>{
+  const metadata=JSON.parse(readFileSync(new URL('../../docs/third-party-comparison/report.json',import.meta.url),'utf8')),data=reportData(publishedPage());
+  assert.match(metadata.version,/^[a-f0-9]{64}$/);assert.equal(data.reportVersion,metadata.version);assert.equal(data.permanentUrl,metadata.url);
+  assert.ok(metadata.url.endsWith('/third-party-comparison/'));
+});
+test('packed data keeps a repeated value once and unpacks to separate copies',()=>{
+  const feature={id:'one',name:'A repeated feature',weight:5},data={a:[feature],b:{features:[feature]},c:null,d:''};
+  const packed=pack(data);assert.equal(JSON.stringify(packed).split('A repeated feature').length,2);
+  const back=unpack(packed);assert.deepEqual(back,data);assert.notEqual(back.a[0],back.b.features[0]);
 });
 
 test('one contributor can have multiple accepted discussions without losing history',()=>{
@@ -212,7 +217,7 @@ test('analysis fingerprints include implementation parts and new relevant suite 
 });
 
 test('every positive accepted verdict has an analysis or an explicit unavailable source',()=>{
- const html=readFileSync(new URL('./out/index.html',import.meta.url),'utf8');const data=JSON.parse(html.match(/<script type="application\/json" id="report-data">([\s\S]*?)<\/script>/)[1]);
+ const data=reportData(publishedPage());
  const accepted=data.entries.filter(e=>e.acceptedReview);assert.equal(accepted.length,279);
  const maintainerOnly=new Set(['wiki-53f4e1b3c204c0084c4b','wiki-26be863cb99d393b8154','wiki-2a1c8c8cfb17ad51531a','wiki-13d99e013876b6a92f4c','wiki-0538f475ea22c9d9c406','wiki-a6e7dd3930919bbb327c']); // Paste-A-Date! 2.0 (#961), Power Vote (#1025), Traxsource, both Amazon and the Internet Archive importers (maintainer, 2026-11-17): maintainer verdicts, their sources were never analyzed
  assert.ok(accepted.filter(e=>!['No equivalent','Not applicable'].includes(e.verdict)&&!maintainerOnly.has(e.id)).every(e=>e.sourceAnalysis || e.assessment),'every positive verdict has an analysis');

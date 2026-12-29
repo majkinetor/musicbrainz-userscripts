@@ -43,7 +43,7 @@ export function discussionDraft(bundle){
   const url=new URL(discussionsBase);url.searchParams.set('category',discussionCategory);url.searchParams.set('title',title);
   url.searchParams.set('body',body);
   if(url.href.length>7500){
-    // The referenced immutable report contains the original full findings.
+    // The report has the original full findings.
     // Avoid repeating those findings and fingerprints in the compose URL.
     const compact={...bundle,entries:bundle.entries.map(item=>({...item,currentBasis:undefined,currentFinding:undefined,review:{...item.review,basis:{name:item.review.basis.name,hash:item.review.basis.hash,sourceIdentity:item.review.basis.sourceIdentity,baselineVerdict:item.review.basis.baselineVerdict}}}))};
     body=lines.join('\n')+'\n<details>\n<summary>Review export (JSON)</summary>\n\n```json\n'+JSON.stringify(compact)+'\n```\n\n</details>\n';

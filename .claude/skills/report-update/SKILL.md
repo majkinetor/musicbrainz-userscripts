@@ -59,7 +59,7 @@ From the repo root:
 git show HEAD:docs/third-party-comparison/index.html > $SCRATCH/old.html
 node .claude/skills/report-update/verdicts.mjs $SCRATCH/old.html $SCRATCH/v0.json
 node dev/userscript-report/build.mjs
-node .claude/skills/report-update/verdicts.mjs dev/userscript-report/out/index.html $SCRATCH/v1.json $SCRATCH/v0.json
+node .claude/skills/report-update/verdicts.mjs docs/third-party-comparison/index.html $SCRATCH/v1.json $SCRATCH/v0.json
 ```
 
 Each listed change must match the discussion's requested change: its explicit verdict, or the weighted result when it changed only capabilities. A change to a script the discussion doesn't touch is a bug. Find it before going on.
@@ -76,10 +76,10 @@ Update the README's counts and discussion links ([`docs` skill](../docs/SKILL.md
 Commit as the bot to `main` and push (small change, [AGENTS → main by default](../../../AGENTS.md)). Then wait for the live report to show the new version:
 
 ```sh
-curl -s https://milic.info/musicbrainz-userscripts/third-party-comparison/ | grep -o 'reports/[0-9a-f]\{64\}' | head -1
+curl -s https://milic.info/musicbrainz-userscripts/third-party-comparison/report.json
 ```
 
-It should match `dev/userscript-report/out/report.json`, and the immutable `reports/<version>.html` should answer 200. **Never close a discussion while publication is pending or has failed.**
+It should match `docs/third-party-comparison/report.json`. **Never close a discussion while publication is pending or has failed.**
 
 ## 6. Reply and close
 
@@ -91,7 +91,7 @@ gh api graphql -f query='mutation($id:ID!,$body:String!){addDiscussionComment(in
 
 The reply is short:
 
-- **Report**: the immutable link `…/third-party-comparison/reports/<version>.html`.
+- **Report**: the link `https://milic.info/musicbrainz-userscripts/third-party-comparison/` and the first 12 characters of its version.
 - **Applied**: how many verdicts changed, and which scripts, by name (`Harmony: Fully → Mostly replaceable`). Then the counts of notes, comments and capability changes taken in.
 - **Requests**: each free-text request and what was done.
 - **Not applied**: anything left out, with the reason (an orphaned capability kept as a note, a source that needs a recheck). Leave the section out if it is empty.

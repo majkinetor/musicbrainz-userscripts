@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
-const url=process.env.REPORT_TEST_URL || new URL('./out/index.html',import.meta.url).href;
+const url=process.env.REPORT_TEST_URL || new URL('../../docs/third-party-comparison/index.html',import.meta.url).href;
 test('Revert clears all local input and keeps published contributor evidence',async()=>{
  const browser=await chromium.launch();
  try{

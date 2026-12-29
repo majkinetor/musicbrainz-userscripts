@@ -1,11 +1,16 @@
 // Public static report: visitor drafts stay local; GitHub handles publication.
-const report = JSON.parse(document.getElementById('report-data').textContent);
+const report = unpack(JSON.parse(document.getElementById('report-data').textContent));
 const byId = new Map(report.entries.map(e=>[e.id,e]));
 const rows = new Map([...document.querySelectorAll('.script')].map(el=>[el.dataset.id,el]));
 const storageKey = 'mb-userscripts:926:reviews:v1';
 let records = new Map(), storageBlocked = false;
 const openPanels = new Map();
 const escapeText = v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+// The same on every row, so the page doesn't carry them 283 times.
+const rowTips={'analysis-badge':"Analysis coverage\nCode analyzed means important implementation paths were compared, not live tested. Source unavailable means no code-backed finding.",'people-count':"Discussion reviewers\nOpen GitHub profiles and their discussions",'review-marker':"Needs recheck\nThe report changed since your review; check it again",'row-revert':"Revert your changes\nClear this script's local verdict, notes, comments and feature edits",'row-verdict':"Verdict\nThe report's, until you choose your own",'row-note':"Review note\nWrite or edit a note without expanding the script"};
+for(const [name,tip] of Object.entries(rowTips))document.querySelectorAll('.script .'+name).forEach(el=>el.setAttribute('data-tip',tip));
+const verdictChoices=verdictOptions.map((v,i)=>'<option value="'+escapeText(v)+'">'+(i+1)+' · '+escapeText(verdictLabel(v))+'</option>').join('');
+document.querySelectorAll('.script .row-verdict').forEach(el=>el.insertAdjacentHTML('beforeend',verdictChoices));
 const textList = values=>'<ul>'+values.map(v=>'<li>'+escapeText(v)+'</li>').join('')+'</ul>';
 const safeLink = (url,label)=>/^https?:\/\//i.test(url || '') ? '<a href="'+escapeText(url)+'" target="_blank" rel="noopener noreferrer">'+escapeText(label)+' ↗</a>' : escapeText(label);
 const message = text=>{document.getElementById('message').textContent=text;};
