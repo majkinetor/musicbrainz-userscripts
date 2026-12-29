@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>ISRC Scout</title>
+  <style>.t{transform-origin:64px 64px;animation:t 5s linear infinite}@keyframes t{to{transform:rotate(360deg)}}</style>
+  <g fill="none" stroke="#6f42c1" stroke-width="6">
+    <circle cx="64" cy="64" r="40"/>
+    <circle cx="64" cy="64" r="26" stroke-width="4" stroke="#b9a3e8"/>
+    <circle cx="64" cy="64" r="13" stroke-width="4" stroke="#b9a3e8"/>
+  </g>
+  <g class="t">
+    <path d="M64 64 L64 24 A40 40 0 0 1 99 84 Z" fill="#c9b6f5" fill-opacity=".5"/>
+    <line x1="64" y1="64" x2="64" y2="24" stroke="#c9b6f5" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="86" cy="50" r="7" fill="#efe7ff"/>
+  </g>
+</svg>

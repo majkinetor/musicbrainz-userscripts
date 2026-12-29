@@ -333,6 +333,10 @@
   .lede{font-size:17px;line-height:1.55;text-wrap:balance;max-width:none;width:min(780px,calc(100vw - 52px));position:relative;left:50%;transform:translateX(-50%)}
   .praise q{font-size:19px}
   ul.idx li{background:rgba(16,32,56,.36)}
+  /* the credits: low on the wall beside the EARTH tag, like a signature; stacked, a line under the links */
+  .credits{position:absolute;top:calc(746 * var(--k));transform:translateY(-100%);left:0;right:0;margin:0;display:flex;flex-direction:column;align-items:center;font:400 14px/1.5 "Jost","Futura","Century Gothic",sans-serif;letter-spacing:.04em;color:var(--navy);opacity:.75}
+  .credits b{font-weight:500}
+  @media (max-width:900px),(max-aspect-ratio:7/5){ .credits{position:static;transform:none;flex-flow:row wrap;justify-content:center;gap:0 22px;margin-top:14px;color:var(--dim);opacity:1} }
   @media (prefers-reduced-motion:reduce){.deep .stars i{animation:none}}
   @keyframes twinkle{from{opacity:1}to{opacity:.62}}
 </style>
@@ -367,6 +371,7 @@
         <a href="https://www.tampermonkey.net/"><img class="tm" alt="" src="./managers/tampermonkey.png">Tampermonkey</a>
         <a href="https://docs.scriptcat.org/"><img alt="" src="./managers/scriptcat.png">ScriptCat</a></span></p>
       <p class="sub"><a href="https://github.com/majkinetor/musicbrainz-userscripts/releases/latest/download/String_Theory.pdf" title="All the scripts' docs in one PDF, from the latest release">Docs</a><a href="./stats.html">Stats</a><a href="./news.html" title="Announcements of new features and fixes">News</a><a href="#latest" title="Newest fixes and features, less tested">Latest</a></p></div>
+      <p class="credits"><span>Artwork: <b>nadia</b></span><span>Music: <b>majkinetor</b></span></p>
     </div>
   <button class="gh snd" id="snd" type="button" aria-pressed="false" title="Play the music" aria-label="Music">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><g class="on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.7 5.3a9.5 9.5 0 0 1 0 13.4"/></g><g class="off"><path d="m22 9-6 6"/><path d="m16 9 6 6"/></g></svg>
@@ -534,7 +539,7 @@ const BUNDLED=[
  ['fusion','Fusion','assets/icons/fusion.svg','Cold fusion for duplicate recordings: find them, merge them, all from one window.'],
  ['fuzzy_logic','Fuzzy Logic','assets/icons/fuzzy_logic.svg','Everyone has an opinion on genre: collect them from linked pages and cast yours in one batch.'],
  ['group_therapy','Group Therapy','assets/icons/group_therapy.svg','Therapy for messy relationships: delete, copy, move and re-date credits in bulk, and turn liner notes into relationships.'],
- ['isrc_scout','ISRC Scout','assets/icons/isrc_scout.svg','Scouts the platforms for a release’s missing ISRCs and track links, and brings them home.'],
+ ['isrc_scout','ISRC Scout','assets/icons/isrc_scout_live.svg','Scouts the platforms for a release’s missing ISRCs and track links, and brings them home.'],
  ['mammoth','Mammoth','assets/icons/mammoth.svg','A mammoth never forgets: your edit notes and field values, saved and one click away on every edit form.'],
  ['mission_control','Mission Control','assets/icons/mission_control.svg','One dashboard to find and fix all a release lacks, and consolidate new ones.'],
  ['platform_check','Platform Check','assets/icons/platform_check.svg','Find a release online and link it only when the barcode, format and track count agree.'],
