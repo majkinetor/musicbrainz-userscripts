@@ -1,0 +1,6 @@
+numpy==2.4.6
+scipy==1.17.1
+pillow==13.0.0
+scikit-image==0.26.0
+cupy-cuda12x==14.3.0
+cuda-toolkit[all]==12.9.2.0
