@@ -309,8 +309,9 @@
     .splash .hero .mgr img.tm{filter:invert(1)!important}
     .splash .gh,.splash .gh:hover{color:#fff}
     .splash video{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
-    /* a narrow phone: the picture moves left until the whole hologram shows (its right edge is at .885 of the picture's height) */
-    .splash video{object-position:min(0px,100vw - .885 * var(--vid,54svh)) top}
+    /* a phone: the picture moves left until the hologram and the little robot show (the robot's right edge is at 1.12 of the picture's height),
+       and is never so high that this would cut into her raised arm */
+    .splash video{max-height:calc(100vw / .96);object-position:min(0px,100vw - 1.12 * var(--vid,54svh)) top}
   }
   #more-below{padding-top:48px}
   /* the title's font below the picture too: headings, script names, the introduction and the quotes; running text stays in the system's */
