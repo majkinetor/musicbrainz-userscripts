@@ -26,7 +26,9 @@ concurrency: { group: metrics, cancel-in-progress: false }
 jobs:
   metrics:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # a normal run takes 1-3 h, but a slow MetaBrainz download alone has taken 4 (2026-12-29);
+    # GitHub ends any job at 360
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - name: The latest dump
