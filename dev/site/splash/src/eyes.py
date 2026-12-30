@@ -5,7 +5,14 @@ from scipy.interpolate import PchipInterpolator as PC
 from PIL import Image
 from cupyx.scipy import ndimage as cnd
 G=HD.G; B=(560,520,960,740); X0,Y0=B[:2]; W,H=B[2]-X0,B[3]-Y0; EW=HD.Win(B); ss=HD.ss
-O=np.load('her.npy',mmap_mode='r')[B[1]:B[3],B[0]:B[2]].astype(np.float32); AL=O[...,3:]; O=O[...,:3]; C=np.asarray(Image.open('eyeC.png').convert('RGB')).astype(np.float32)/255
+def new_eyes(O):                                   # the painted eyeballs of art/eyes_open.webp instead of the first ones: only the inside of the eyes, softly to its edge
+    from PIL import ImageDraw
+    N=np.asarray(Image.open('../art/eyes_open.webp').convert('RGB')).astype(np.float32)/255; m=Image.new('L',(W*4,H*4)); d=ImageDraw.Draw(m)
+    for p in INSIDE: d.polygon([((x-X0)*4,(y-Y0)*4) for x,y in p],fill=255)
+    m=ndi.gaussian_filter(np.asarray(m.resize((W,H),Image.BOX)).astype(np.float32)/255,1.2)[...,None]; return (O*(1-m)+N*m).astype(np.float32)
+INSIDE=([(637,646),(648,640.5),(668,634),(690,632),(712,635.5),(731,642.5),(734,648),(730,657),(721,663.5),(707,668),(690,669),(675,668),(657,663),(644,655)],
+ [(854,662.5),(862,655),(875,648.5),(890,643.5),(906,642),(920,645.5),(928,649),(924,658),(917,666.5),(907,673.5),(895,675.5),(880,674.5),(869,671),(860,665.5)])
+O=np.load('her.npy',mmap_mode='r')[B[1]:B[3],B[0]:B[2]].astype(np.float32); AL=O[...,3:]; O=O[...,:3]; OLD=O; O=new_eyes(O); C=np.asarray(Image.open('eyeC.png').convert('RGB')).astype(np.float32)/255
 # lash lines, full-size pixels: the main line, upper wing, lower wing; (x,y,half width) open and closed, same number of points
 A={'a':dict(
  o=[[(621,651,.6),(629,647,1.6),(645,638.5,2.3),(668,631.5,2.4),(690,629.5,2.4),(712,633,2.5),(735,642,2.6)],[(728,639,2.6),(737,643,2.6),(745,645.5,1.9),(753,645.3,1.3),(763,643,.5)],[(734,643,2.2),(739,648,1.9),(745,653,1.5),(750,655.5,1.),(756,657.5,.5)]],
@@ -38,7 +45,7 @@ wide=lambda L,e:[[(x,y,r+e) for x,y,r in l] for l in L]
 mo=np.zeros((H,W),bool); mc=mo.copy()
 for k in'ab':
     a=A[k]; mo|=strokes(wide([a['o'][1][1:],a['o'][2][1:],a['o'][0][:2]],2.6)).get()>.4; mc|=strokes(wide(a['c'],3.2)).get()>.3
-eye=ndi.binary_opening(O.mean(-1)<.16,iterations=5); eye=ndi.binary_dilation(eye,iterations=6)&(O.mean(-1)<.30); mo&=~eye
+eye=ndi.binary_opening(OLD.mean(-1)<.16,iterations=5); eye=ndi.binary_dilation(eye,iterations=6)&(OLD.mean(-1)<.30); mo&=~eye
 O1,C1=G(_fill(O,mo)),G(_fill(C,mc)); OG=G(O); LC=G(np.array([.012,.03,.06]))
 yy=cp.arange(H,dtype=cp.float32)[:,None]+Y0+.5; XI=cp.broadcast_to(cp.arange(W,dtype=cp.float32),(H,W))
 smp=lambda I,y:cp.stack([cnd.map_coordinates(I[...,c],cp.stack([y-Y0-.5,XI]),order=1,mode='nearest') for c in range(3)],-1)
@@ -82,7 +89,7 @@ def face3(k,j=0.,look=0,brow=0.):          # j: closed lashes a little further (
         f0=1. if look else float(ss(np.float64(k),0,.07)); z=g(gx[n])[...,None]*cp.clip((yy-(604 if n=='a' else 612))/8,0,1)[...,None]*cp.clip((700-yy)/12,0,1)[...,None]*f0; out=out*(1-z)+f*z
     return out
 def face(ks): I=[face3(*k) for k in ks]; return EW.rz(cp.concatenate([sum(I)/len(I),G(AL)],-1))   # several moments: a soft blur of the movement
-F0=EW.rz(cp.concatenate([OG,G(AL)],-1))
+F0=EW.rz(cp.concatenate([G(OLD),G(AL)],-1))     # as she is in the frames so far, with the first eyes
 if __name__=='__main__':
     s=lambda a:Image.fromarray((np.clip(a.get(),0,1)*255).astype(np.uint8)).crop((40,20,400,190)).resize((1080,510),3)
     L=[OG,face3(0,0,1,1),face3(.27,0,1,1),face3(1.,0,1,1)]; S=Image.new('RGB',(2160,1020))

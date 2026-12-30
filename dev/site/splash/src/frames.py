@@ -9,7 +9,7 @@ class Box:
         x,y=np.arange(g.w)[None],np.arange(g.h)[:,None]; g.m=np.clip(np.minimum(np.minimum(x,g.w-1-x),np.minimum(y,g.h-1-y))/6.,0,1)[...,None].astype(np.float32)
     def rz(g,a): return np.stack([np.asarray(Image.fromarray(a[...,c].astype(np.float32)).resize((g.w,g.h),Image.LANCZOS,box=g.bx)) for c in range(a.shape[-1])],-1)
 cb=Box(C.CB); HB={n:Box(g.b) for n,g in HR.G.items()}; pb=Box(BG.B0); H0=np.load('her_empty.npy',mmap_mode='r')[BG.Y0:BG.Y1,BG.X0:BG.X1].astype(np.float32)
-wd=np.zeros((nh,nw,3),np.float32); wd[cb.s]=cb.rz(C.wall()-np.load('bg.npy',mmap_mode='r')[C.CB[1]:C.CB[3],C.CB[0]:C.CB[2]].astype(np.float32))*cb.m; bgw=bg+wd[oy:oy+OH,ox:ox+OW]
+wd=np.zeros((nh,NW,3),np.float32); wd[:,LX:][cb.s]=cb.rz(C.wall()-np.load('bg.npy',mmap_mode='r')[C.CB[1]:C.CB[3],C.CB[0]:C.CB[2]].astype(np.float32))*cb.m; bgw=bg+wd[oy:oy+OH,LX+ox:LX+ox+OW]; WL=np.array([0,LX])      # her whole picture starts LX further left than the figure frame
 PD=14; XR=min(OW,int(np.where(her[...,3].max(0)>0)[0].max())-ox+30); CO=np.stack(cf)
 MG=14; WY,WX=max(pb.y0-oy-MG,0),pb.x0-ox-MG; WH_,WW_=pb.h+2*MG,pb.w+2*MG; assert WX>HO.LW,(WX,HO.LW)      # window of the hologram in the video
 rb=Box(RO.RB); RY,RX=rb.y0-oy,rb.x0-ox; RT=max(0,-RY); RBG=np.load('bg.npy',mmap_mode='r')[RO.RB[1]:RO.RB[3],RO.RB[0]:RO.RB[2]].astype(np.float32); WR=np.s_[RY+RT:RY+rb.h,RX:RX+rb.w]
@@ -20,9 +20,9 @@ def alpha(i,M,off):                            # how much of her covers the robo
     T=i/FPS; al=CO[3:4].copy(); z=[al]
     for n,b in HB.items():
         if not hit(b): continue
-        d=b.rz(HR.patch(n,T)-HR.HER[HR.G[n].b[1]:HR.G[n].b[3],HR.G[n].b[0]:HR.G[n].b[2]])*b.m; d=(np.clip(her[b.s]+d,0,1)-her[b.s])[...,3]; d=ndi.spline_filter(np.pad(d,PD),3,output=np.float32); y0,x0=b.y0+P-PD,b.x0+P-PD; c0,c1=max(0,-y0),max(0,-x0); d=d[c0:,c1:]; t_=al[0][y0+c0:y0+c0+d.shape[0],x0+c1:x0+c1+d.shape[1]]; t_+=d[:t_.shape[0],:t_.shape[1]]
-    return np.clip(ndi.affine_transform(al[0],M,off+M@np.array([RY+RT,RX]),(rb.h-RT,rb.w),np.float32,order=3,prefilter=False,mode='nearest'),0,1)
-def add(co,b,d,o=(0,0)):
+        d=b.rz(HR.patch(n,T)-HR.HER[HR.G[n].b[1]:HR.G[n].b[3],HR.G[n].b[0]:HR.G[n].b[2]])*b.m; d=(np.clip(her[b.s]+d,0,1)-her[b.s])[...,3]; d=ndi.spline_filter(np.pad(d,PD),3,output=np.float32); y0,x0=b.y0+P-PD,b.x0+P-PD+LX; c0,c1=max(0,-y0),max(0,-x0); d=d[c0:,c1:]; t_=al[0][y0+c0:y0+c0+d.shape[0],x0+c1:x0+c1+d.shape[1]]; t_+=d[:t_.shape[0],:t_.shape[1]]
+    return np.clip(ndi.affine_transform(al[0],M,off+WL+M@np.array([RY+RT,RX]),(rb.h-RT,rb.w),np.float32,order=3,prefilter=False,mode='nearest'),0,1)
+def add(co,b,d,o=(0,-LX)):
     d=np.clip(d,0,1) if False else d; d=np.pad(d,((PD,PD),(PD,PD),(0,0))); y0,x0=b.y0+P-PD-o[0],b.x0+P-PD-o[1]; cy0,cx0=max(0,-y0),max(0,-x0)
     for k in range(4): z=ndi.spline_filter(d[...,k],3,output=np.float32)[cy0:,cx0:]; t_=co[k][y0+cy0:y0+cy0+z.shape[0],x0+cx0:x0+cx0+z.shape[1]]; t_+=z[:t_.shape[0],:t_.shape[1]]
 ROUNDS=range(BG.NF//480)
@@ -43,11 +43,11 @@ def base(i):
     for b,d in D: add(co,b,np.clip(her[b.s]+d,0,1)-her[b.s])
     t=2*np.pi*(i%N)/N; dy=-AMP*s*np.sin(t); dx=DRIFT*s*np.sin(t+1.9); a=np.radians(TILT)*np.sin(t-.9); c,q=np.cos(a),np.sin(a)
     M=np.array([[c,-q],[q,c]]); o=np.array([cy,cx]); off=o-M@(o+np.array([dy,dx]))+P+M@np.array([oy,ox])
-    h=np.clip(np.stack([ndi.affine_transform(co[k],M,off,(OH,XR),np.float32,order=3,prefilter=False,mode='nearest') for k in range(4)],-1),0,1)
+    h=np.clip(np.stack([ndi.affine_transform(co[k],M,off+WL,(OH,XR),np.float32,order=3,prefilter=False,mode='nearest') for k in range(4)],-1),0,1)
     b=bgw.copy(); b[:HO.BH,:HO.BW]=HO.CLEAN+HO.screens_at(i)
     f=(np.clip(b,0,1)*255+.5).astype(np.uint8); c=h[...,:3]+b[:,:XR]*(1-h[...,3:]); f[:,:XR]=(np.clip(c,0,1)*255+.5).astype(np.uint8)
     q=c[:HO.LH,:HO.LW]; f[:HO.LH,:HO.LW]=(np.clip(q+HO.light(i,h,M,off)*(1-q),0,1)*255+.5).astype(np.uint8); out=[]
-    cy_,cx_=pb.y0+P-60,pb.x0+P-60; sub=co[:,cy_:cy_+pb.h+120,cx_:cx_+pb.w+120]; bw=b[WY:WY+WH_,WX:WX+WW_]
+    cy_,cx_=pb.y0+P-60,pb.x0+P-60; sub=co[:,cy_:cy_+pb.h+120,LX+cx_:LX+cx_+pb.w+120]; bw=b[WY:WY+WH_,WX:WX+WW_]
     return f,sub,bw,M,off
 KD={}
 def robots9(i,F):                              # the robots are the same in every version

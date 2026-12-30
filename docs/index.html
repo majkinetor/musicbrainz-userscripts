@@ -269,23 +269,12 @@
     .intro{width:auto;padding-top:16px}
     .splash h1{font-size:min(8.6vw,68px)} .splash .tag{font-size:clamp(16px,4.2vw,24px)}
   }
-  /* Beside the text (not in the stacked layout) the video has 464 more pixels on the left and 368 on the right. --k is one artwork pixel, --x the left edge of the
-     artwork itself; what is left of it only shows when the window is wider than the artwork. */
-  
+  /* Beside the text (not in the stacked layout) the picture is 2216x1178 and as high as the window. --k is one of its pixels, --x its left edge: at the window's left edge from 16:9 up,
+     so her coat is never seen cut off; narrower windows move it out to the left, up to 199 pixels, so that the text keeps its room. Right of the ship's rim there are only stars, and they go on for as long as the window does. */
   @media (min-width:901px) and (min-aspect-ratio:1401/1000){
-    .splash{--k:var(--u);--x:0px}
-    .splash video{left:calc(var(--x) - 464 * var(--k));right:auto;width:calc(2608 * var(--k));height:calc(1178 * var(--k));max-width:none}
-  }
-  /* Wider than the artwork: all of it at the window's height, seen through an opening in the hull, with stars outside. */
-  @media (min-width:901px) and (min-aspect-ratio:1776/1178){
-    .splash{--k:calc(max(100svh,480px) / 1178);--u:var(--k);--x:calc(50% - 888 * var(--k));
-            background:#0a1a30 url(assets/video/sky_base.webp) calc(50% + 1500 * var(--k)) 0/auto 100% repeat-x}
-    .splash video{-webkit-mask:linear-gradient(90deg,transparent,#000 calc(50 * var(--k)),#000 calc(100% - 50 * var(--k)),transparent);mask:linear-gradient(90deg,transparent,#000 calc(50 * var(--k)),#000 calc(100% - 50 * var(--k)),transparent)}
-    .intro{left:calc(var(--x) + 1135 * var(--k));top:calc(304 * var(--k))}
-    /* only windows wider than the video show this: the same stars outside it, in three groups that fade slowly */
-      .splash video{z-index:1} .intro{z-index:2}
-    
-      
+    .splash,.deep{--k:calc(max(100svh,480px) / 1178);--u:var(--k);--x:clamp(-199 * var(--k),(100vw - 2094 * var(--k)) * .6,0px);--side:linear-gradient(90deg,#000 calc(100% - 50 * var(--k)),transparent)}
+    .splash video{left:var(--x);right:auto;width:calc(2216 * var(--k));height:calc(1178 * var(--k));max-width:none;z-index:1;-webkit-mask:var(--side);mask:var(--side)}
+    .intro{left:calc(var(--x) + 1334 * var(--k));top:calc(304 * var(--k));z-index:2}
   }
   @media (min-width:901px) and (min-aspect-ratio:1776/1178) and (max-height:860px){ .splash .hero .mgr{font-size:0;margin-left:-12px} .splash .hero .mgr span{font-size:12.5px} }
   html{color-scheme:dark} img{color-scheme:dark}
@@ -307,14 +296,10 @@
   @media (min-width:901px) and (min-aspect-ratio:1401/1000){
     /* the video stays whole; below it its bottom is mirrored into a short shadow that dissolves into the stars (edge.py) */
     .deep .plain{display:none}
-    .deep .edge{display:block;top:calc(1178 * var(--k) - 1px);bottom:auto;height:calc(100 * var(--k));left:calc(var(--x) - 464 * var(--k));right:auto;width:calc(2608 * var(--k));background:url(assets/video/edge-wide.webp) 0 0/100% 100%}
-    .splash,.deep{--x:0px}
+    .deep .edge{display:block;top:calc(1178 * var(--k) - 1px);bottom:auto;height:calc(100 * var(--k));left:var(--x);right:auto;width:calc(2216 * var(--k));background:url(assets/video/edge-wide.webp) 0 0/100% 100%;-webkit-mask:var(--side);mask:var(--side)}
+    .deep{--at:calc(var(--x) + 1818 * var(--k)) 0/auto calc(1178 * var(--k))}      /* the same stars at the same places as in the video */
     /* scrolled, the wall, the rim and the sky all pass behind the corner icons: white on a navy disc shows on each */
     html:not(.over) .gh{color:#fff;background:rgba(16,30,54,.82)} html:not(.over) .gh:hover{color:#ffb45e}
-  }
-  @media (min-width:901px) and (min-aspect-ratio:1776/1178){
-    .splash,.deep{--x:calc(50% - 888 * var(--k))}
-    .deep .edge{-webkit-mask:var(--side);mask:var(--side);--side:linear-gradient(90deg,transparent,#000 calc(50 * var(--k)),#000 calc(100% - 50 * var(--k)),transparent)}
   }
   /* the text under the artwork stands on the sky there */
   @media (max-width:900px),(max-aspect-ratio:7/5){

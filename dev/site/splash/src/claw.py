@@ -57,15 +57,20 @@ def warp(a,d,b):
     x0,y0,x1,y1=b; x,y=X[y0:y1,x0:x1],Y[y0:y1,x0:x1]; qx,qy=x,y
     for _ in range(4): dx,dy=d(qx,qy); qx,qy=x-dx,y-dy
     return np.stack([ndi.map_coordinates(a[...,c],[qy,qx],order=1,mode='constant') for c in range(4)],-1)
+# faint blue shadow on the wall: the robot's own outline, shifted down left and blurred, so it follows every movement
+SHC,SHA=np.array([.40,.70,.74],np.float32),.25; SHO,SHB=(26,-34),12.    # colour, strength; shift (down, right), blur in px
+SHE=np.clip(np.minimum(np.minimum(X,W-1-X),np.minimum(Y,H-1-Y))/40,0,1)
+def shadow(a): return ndi.gaussian_filter(ndi.shift(a,SHO,order=1),SHB)*SHA*SHE
 def frame(t,arms):
     if abs(E_(t%T))<1e-6: p=None
-    P=pose(t,arms); o=REST.copy(); bs=(60,0,W,460); rb=(190,240,W,H)
+    P=pose(t,arms); o=REST.copy(); sil=np.zeros((H,W),np.float32); bs=(60,0,W,460); rb=(190,240,W,H)
     def put(a,d,b,m=1.):
         k=warp(a,d,b); 
         if m!=1: k[...,:3]=np.minimum(k[...,:3]*m,k[...,3:])
         s=np.s_[b[1]:b[3],b[0]:b[2]]; o[s]=k+o[s]*(1-k[...,3:])
+        if a is not SL and a is not FL: sil[s]=np.maximum(sil[s],k[...,3])
     put(SL,P['sleeve'],bs); o[:,:60]=np.where(sep[:,:60,None]>0,her[:,:60],o[:,:60])
-    put(LA,P['L'],rb); put(FL,P['flame'],(440,520,520,H),P['br']); put(Bd,P['body'],rb); put(RA,P['R'],rb); return np.clip(o,0,1)
+    put(LA,P['L'],rb); put(FL,P['flame'],(440,520,520,H),P['br']); put(Bd,P['body'],rb); put(RA,P['R'],rb); q=(shadow(sil)*(1-o[...,3]))[...,None]; o[...,:3]+=SHC*q; o[...,3:]+=q; return np.clip(o,0,1)
 def wall():
     # the wall behind the robot: old edges smoothed away
     b=np.load('bg.npy',mmap_mode='r')[CB[1]:CB[3],CB[0]:CB[2]].astype(np.float32); d=ndi.distance_transform_edt(her[...,3]<.05); near=ndi.binary_dilation(rob,iterations=13); k=(~ndi.binary_dilation(rob,iterations=12))&(d>7); k[:, :60]=True

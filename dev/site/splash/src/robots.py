@@ -1,7 +1,8 @@
-# step 8: thin robot, camera robot, bubble. Boxes turned in 3D (depth from the drawn edges), shadows follow. scene(t,shutter,pop) -> rgb of box RB (full size px)
+# step 8: thin robot, camera robot, bubble. Boxes turned in 3D (depth from the drawn edges), a soft blue shadow on the wall behind them. scene(t,shutter,pop) -> rgb of box RB (full size px)
 import os,numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as ndi
+import canvas as K
 from scipy.interpolate import PchipInterpolator
 RB=(1060,0,1860,490); T=16.; g_=ndi.gaussian_filter
 AMP,DRIFT=12.,3.                               # hover: same strength as hers, period 8 s
@@ -18,26 +19,8 @@ line=rd('lay/00_Original_line_art.png'); LY=dict(bub=rd('lay/20_Speech_bubble.pn
 D={k:ndi.distance_transform_edt(v[...,3]<.5) for k,v in LY.items()}; dm=np.min(list(D.values()),0); IM={}
 for k,v in LY.items(): m=(D[k]<=dm)*np.clip((9-D[k])/2,0,1)*(herA<.5); IM[k]=over(line*m[...,None].astype(np.float32),v)
 sol=np.max([v[...,3] for v in IM.values()],0)
-# ---------- wall without the robots, and their shadow
-bg=np.load('bg.npy',mmap_mode='r')[RB[1]:RB[3],RB[0]:RB[2]].astype(np.float32); db=ndi.distance_transform_edt(IM['bub'][...,3]<.05); dr=np.minimum(*[ndi.distance_transform_edt(IM[k][...,3]<.05) for k in('thin','cam')])
-def fillwall():
-    k=(dr>62)&(db>14)&(herA<.05)&(ndi.distance_transform_edt(herA<.05)>16); k[:,-30:]=True; kf=k.astype(np.float32); o=np.zeros_like(bg); done=np.zeros((H,W),bool)
-    for sg in(8,16,30,60,120):
-        w=g_(kf,sg); v=np.stack([g_(bg[...,c]*kf,sg) for c in range(3)],-1); m=(w>.10)&~done; o[m]=(v/np.maximum(w,1e-6)[...,None])[m]; done|=m
-    o[~done]=bg[k].mean(0); return np.stack([g_(o[...,c],14) for c in range(3)],-1)
-SM=fillwall(); grain=np.random.RandomState(5).randn(H,W,1).astype(np.float32)*.005
-free=(sol<.02)&(herA<.05)&(ndi.distance_transform_edt(sol<.02)>2.5)
-q=np.clip(np.stack([g_(np.where(free,bg[...,c]/SM[...,c],0),2.)/np.maximum(g_(free.astype(np.float32),2.),1e-3) for c in range(3)],-1),.5,1.03)
-near62=np.clip((64-dr)/22,0,1)*(1-0); q=1+(q-1)*near62[...,None]; q[~free]=1; SH={}
-_t,_c=[ndi.distance_transform_edt(IM[k][...,3]<.05) for k in('thin','cam')]
-for k,d,o in(('thin',_t,_c),('cam',_c,_t)):
-    own=np.clip((o-d)/8+.5,0,1); base=IM[k][...,3]>.02                    # behind the robot: shadow continues from its lower left edge
-    s=q.copy(); ok=free&(d<9)&(q.mean(-1)<.97); f=near(q,ok) if ok.any() else q; f=np.stack([g_(f[...,c],9) for c in range(3)],-1)
-    off=np.roll(np.roll(IM[k][...,3],9,0),-9,1); m=g_(np.maximum(off,0)*1.,5)[...,None]
-    s=np.where(base[...,None],1+(f-1)*m,s); r=ndi.binary_dilation(base,iterations=4)&~free|base; s=np.where((~free&~base)[...,None],near(s,free|base),s)
-    b=np.clip(g_((ndi.binary_dilation(base,iterations=3)).astype(np.float32),2),0,1)[...,None]; s2=np.stack([g_(s[...,c],2.5) for c in range(3)],-1); s=s*(1-b)+s2*b; SH[k]=np.minimum(1+(s-1)*own[...,None],1.).astype(np.float32)
-zone=np.clip((74-np.minimum(dr,db*3))/10,0,1); zone=g_(zone,2)[...,None]*(np.minimum(np.minimum(X-X0,X0+W-1-X),200)/12).clip(0,1)[...,None]
-CLEAN=bg*(1-zone)+(SM+grain)*zone
+# ---------- wall without the robots: as painted, its lines go on behind them and never move. The robots' shadow is made below (shade)
+bg=np.load('bg.npy',mmap_mode='r')[RB[1]:RB[3],RB[0]:RB[2]].astype(np.float32); CLEAN=K.fig(np.load('bgn.npy',mmap_mode='r'))[RB[1]:RB[3],RB[0]:RB[2]].astype(np.float32)
 # ---------- 3D: box directions from the picture (orthographic), depth z towards us
 def axes(us):
     u=np.array([np.array(v)/np.hypot(*v) for v in us],float); M=np.linalg.solve(np.array([u[:,0]**2,u[:,1]**2,u[:,0]*u[:,1]]),[1,1,0]); assert (M>0).all() and (M<1).all(),M; return np.c_[u*np.sqrt(M)[:,None],-np.sqrt(1-M)]
@@ -145,16 +128,19 @@ def bubble(t,pop,mv):
     return np.zeros((H,W,4),np.float32)
 # ---------- one picture
 cC=(1478.,232.,at(ZC,(1478,196))-95); cT=(1190.,318.,at(ZT,(1200,306))-60)
+# faint blue shadow on the wall: each robot's own outline as it is in this picture, shifted down left and blurred
+SHC,SHA=np.array([.40,.70,.74],np.float32),.25; SHO,SHB=(26,-34),12.
+def shade(b,a): q=(g_(ndi.shift(a,SHO,order=1),SHB)*SHA)[...,None]; return b*(1-q)+SHC*q
 def scene(t,shutter=False,pop=False,fl=False):
     t=t%T; ht,hc=hover(t,LAG_T),hover(t,LAG_C); L=float(t_look(t)); fw=float(c_fwd(t)); mc=(hc[0]+float(c_mx(t))+n2[0]*FWD*fw,hc[1]+float(c_my(t))+n2[1]*FWD*fw); mt=(ht[0]+2.5*L,ht[1]+5.*L)
-    b=CLEAN*move(SH['thin'],mt[0]*.8,mt[1]*.8,1.)*move(SH['cam'],mc[0]*.8,mc[1]*.8,1.)
+    b=CLEAN
     QT=Rt([0,0,1],1.5*L)@Rt(AT[2],-LOOK*L)
-    th=over(turn(SIDE,ZS,QT,cT,mt,(1062,90,1300,470)),turn(TB,ZT,QT,cT,mt,(1062,90,1300,470))); b=th[...,:3]+b*(1-th[...,3:])
+    th=over(turn(SIDE,ZS,QT,cT,mt,(1062,90,1300,470)),turn(TB,ZT,QT,cT,mt,(1062,90,1300,470)))
     QC=Rt([0,0,1],float(c_roll(t)))@Rt(AC[2],float(c_tilt(t)))@Rt(AC[0],float(c_pan(t)))*(1+GROW*fw)
-    bu=bubble(t,pop,hc); b=bu[...,:3]+b*(1-bu[...,3:])
     v=flash(t) if fl else 0.; B_=BODY
     if v>0: B_=BODY.copy(); m=(FW*min(1,1.6*v)*.8)[...,None]; B_[...,:3]=B_[...,:3]*(1-m)+m*np.array(HUE[fl][1],np.float32)
-    bd=turn(B_,ZC,QC,cC,mc,(1310,0,1850,430)); le=turn(lens(shut(t) if shutter else 0.),ZL,QC,cC,mc,(1470,100,1850,410)); r=over(le,over(turn(ANT,ZA,QC,cC,mc,(1340,0,1640,260)),bd)); o=r[...,:3]+b*(1-r[...,3:])
+    bd=turn(B_,ZC,QC,cC,mc,(1310,0,1850,430)); le=turn(lens(shut(t) if shutter else 0.),ZL,QC,cC,mc,(1470,100,1850,410)); r=over(le,over(turn(ANT,ZA,QC,cC,mc,(1340,0,1640,260)),bd))
+    b=shade(b,np.maximum(th[...,3],r[...,3])); b=th[...,:3]+b*(1-th[...,3:]); bu=bubble(t,pop,hc); b=bu[...,:3]+b*(1-bu[...,3:]); o=r[...,:3]+b*(1-r[...,3:])
     if v>0: z=at(ZC,fP)-cC[2]; p=QC[:2,:2]@(fP-np.array(cC[:2]))+QC[:2,2]*z+np.array(cC[:2])+np.array(mc); o=flare(o,p,v,float(c_roll(t)),fl)
     return np.clip(o,0,1)
 if __name__=='__main__':
@@ -162,7 +148,7 @@ if __name__=='__main__':
     from concurrent.futures import ThreadPoolExecutor
     if sys.argv[1]=='x':
         print(AC.round(2),AT.round(2)); n=lambda Z:np.dstack([(Z-Z[60:330].min())/(np.ptp(Z[60:330]))]*3); z=np.where(X<1300,ZT/90+1,np.clip(ZC/180+1,0,1.3)); zz=np.dstack([z]*3)*np.clip(sol+.2,0,1)[...,None]
-        r=scene(0); d=np.abs(r-bg); r0=np.vstack([np.hstack([CLEAN,CLEAN*SH['thin']*SH['cam']]),np.hstack([zz,np.dstack([ZL/120+1]*3)*lm[...,None]]),np.hstack([np.clip(BODY[...,:3]+.5*(1-BODY[...,3:]),0,1),bg])]); sv(r0,'rb_x.png')
+        r=scene(0); d=np.abs(r-bg); r0=np.vstack([np.hstack([CLEAN,CLEAN]),np.hstack([zz,np.dstack([ZL/120+1]*3)*lm[...,None]]),np.hstack([np.clip(BODY[...,:3]+.5*(1-BODY[...,3:]),0,1),bg])]); sv(r0,'rb_x.png')
     elif sys.argv[1]=='z':
         Ts=[float(v) for v in sys.argv[2].split(',')]; b=[int(v) for v in sys.argv[3].split(',')]; f=[v=='1' for v in sys.argv[4]]; sv(np.hstack([scene(q,*f)[b[1]:b[3],b[0]-X0:b[2]-X0] for q in Ts]),'rz.png',int(sys.argv[5]))
     else:

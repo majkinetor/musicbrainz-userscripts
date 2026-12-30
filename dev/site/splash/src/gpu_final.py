@@ -44,10 +44,7 @@ def field(t):
     n=th/TH; return ((y-GY+a[4])*s+EDY*n)*WT,((x-GX+a[3])*s+EDX*n)*WT
 still=lambda t:np.abs(pose(t)).max()<1e-4 and np.abs(pose(t,.3,.1)).max()<1e-4
 def move(g,j,H,m,scr):
-    t=j/30; K,l=lid(t); H=G(H); H1=H
-    if K>0: f=Y.face([(K,l)])-Y.F0; y,x=Y.EW.y0-HW.y0,Y.EW.x0-HW.x0; H1=H.copy(); H1[y:y+f.shape[0],x:x+f.shape[1]]+=f
-    v=lips(t)
-    if v: f=mouth(v)-SM.F0; y,x=SM.SW.y0-HW.y0,SM.SW.x0-HW.x0; H1=H1.copy(); H1[y:y+f.shape[0],x:x+f.shape[1]]+=f
+    t=j/30; H=G(H); H1=changed(H,j)
     y0,y1,x0,x1=BB; M,off=G(m[:,:2]),m[:,2]; gy,gx=cp.mgrid[y0:y1,x0:x1].astype('f4'); o=off-np.array([HW.y0+P,HW.x0+P]); cy=M[0,0]*gy+M[0,1]*gx+float(o[0]); cx=M[1,0]*gy+M[1,1]*gx+float(o[1])
     b,h0=smp(BODY,cy,cx),smp(H,cy,cx); pic=G(g[y0:y1,x0:x1])/255; pr=smp(PRI,cy,cx,1)
     q=np.array(T.BGV[:max(y1,HO.BH),:max(x1,HO.BW)]); q[:HO.BH,:HO.BW]=scr; bg=G(q[y0:y1,x0:x1]); a_=(h0+b*(1-h0[...,3:]))[...,3:]; bg=bg+(pic-bg)*HD.ss(1-a_,.9,1.)
@@ -60,13 +57,13 @@ def move(g,j,H,m,scr):
 def load2(j):
     t=j/30; i=j%480
     if live(t): return load(j)
-    return None if still(t) else (np.load(f'hb2/{i:03d}.npy').astype(np.float32),Q.M(i),HO.CLEAN+HO.screens_at(i))
+    return (np.load(f'hb2/{i:03d}.npy').astype(np.float32),Q.M(i),HO.CLEAN+HO.screens_at(i))
 def one2(g,j,d): return one(g,j,d) if d is None or live(j/30) else move(g,j,*d)
 if __name__=='__main__':
     t0=time.time()
     if A[0]=='f':
         for j in map(int,A[2].split(',')):
-            for _,g in frames(j,1): Image.fromarray(one2(g,j,load2(j))).save(f'sw{V}_{j}.png'); Image.fromarray(one(g,j,None)).save(f'sw_{j}.png')
+            for _,g in frames(j,1): Image.fromarray(one2(g,j,load2(j))).save(f'sw{V}_{j}.png')
         w=WT.get(); Image.fromarray(np.hstack([(w*255).clip(0,255),(ZZ.get()/430*255).clip(0,255)]).astype(np.uint8)).save('wsway.png')
     else:
         a,n=int(A[2]),int(A[3]); p=F.enc(f'final_{a}.mp4',F.OW,F.OH,7)

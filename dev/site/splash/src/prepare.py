@@ -1,11 +1,12 @@
-# builds bg.npy (still) and her.npy (moving), premultiplied, full size
+# builds the still background (bgw.npy, without the strings) and her (herw.npy), premultiplied, full size; bg.npy, her.npy: the same in the figure frame, bgs.npy, hers.npy in the string frame (see canvas.py)
 import json,sys,numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from concurrent.futures import ThreadPoolExecutor
 from shapes import poly,HA,HB
-F=json.load(open('layers.json')); H,W=2358,3555
-def rd(f): a=np.asarray(Image.open(f)).astype(np.float32)/255; a=a.copy(); a[...,:3]*=a[...,3:]; return a
+import glob,canvas as K
+F=sorted(glob.glob('../art/layers/*.webp')); H,W=K.CH,K.CW
+def rd(f): a=np.asarray(Image.open(f).convert('RGBA')).astype(np.float32)/255; a=a.copy(); a[...,:3]*=a[...,3:]; return a
 with ThreadPoolExecutor(8) as ex: L=list(ex.map(rd,F))
 over=lambda a,b: a+b*(1-a[...,3:])
 def stack(ids):
@@ -27,7 +28,7 @@ a=her[...,3]; hol=a<.97; lb,n=ndi.label(hol); sz=np.bincount(lb.ravel()); small=
 sol=a>=.97; idx=ndi.distance_transform_edt(~sol,return_distances=False,return_indices=True); her[small]=her[idx[0][small],idx[1][small]]
 S=her[...,3]>.02
 # holograms
-ho=L[1]; scr=(X<620)&(Y<580); prism=ho*(~scr)[...,None]; her=over(prism,her)
+ho=L[1]; scr=(X<1000)&(Y<650); prism=ho*(~scr)[...,None]; her=over(prism,her)
 # wall behind her
 wl=over(L[27],np.zeros_like(L[27])); known=(L[27][...,3]>.99)&(ds>9)&(ndi.distance_transform_edt(~(her[...,3]*(~(prism[...,3]>.02))>.3))>9)
 def fill(rgb,k):
@@ -43,20 +44,18 @@ inner=(ds<250)|~known
 kw=ndi.gaussian_filter(known.astype(np.float32),2.5); kw=np.clip(kw*2-1,0,1)[...,None]
 wall=np.dstack([L[27][...,:3]*kw+f*(1-kw),np.ones((H,W),np.float32)])
 # keep the holes under the peel as they were: space and peel lie on top
-pl=over(L[25],L[26]); bg=over(L[24],over(pl,wall))
+pl=over(L[25],L[26]); bg=over(pl,wall)
 # the wall without screens, and how matt she is, for the light of the screens behind her head
-np.save('bgn.npy',bg[:620,:700,:3].astype(np.float16))
+np.save('bgn.npy',bg[...,:3].astype(np.float16))
 v=np.zeros((H,W),np.float32); wt={18:1.,19:.5,17:.6,3:1.,2:1.,5:.45}
 for i in [23,19,18,17,16,15,14,12,11,10,9,8,7,6,5,4,3,2]: v=v*(1-L[i][...,3])+wt.get(i,0)*L[i][...,3]
-np.save('mat.npy',v[:1300,:1300].astype(np.float16))
-# screens: the painted ones wherever they can be seen, the complete drawn ones behind the hair
-from back_screens import full
-sc=ho*scr[...,None]; U,A,cov=full(bg[...,:3]); h,w=A.shape; ar=ndi.binary_dilation(A,iterations=8)
-dsr=ndi.distance_transform_edt(~S[:h,:w]); own=np.clip((dsr-9)/5,0,1)*ar; own=own[...,None].astype(np.float32); b=bg[:h,:w,:3]
-drawn=b*(1-cov[...,None])+U*cov[...,None]; painted=sc[:h,:w,:3]+b*(1-sc[:h,:w,3:]); near=(ar&(dsr<60))[...,None]
-bg[:h,:w,:3]=np.where(ar[...,None],painted*own+drawn*(1-own),b)
+np.save('mat.npy',v.astype(np.float16))
+# screens: as painted (she has none of them in front of her)
+sc=ho*scr[...,None]; h,w=650,1000; A=sc[:h,:w,3]>.5; lb,n=ndi.label(A); sz=np.bincount(lb.ravel()); A&=sz[lb]>2000; A=ndi.binary_fill_holes(A); np.save('scrA.npy',A); ar=ndi.binary_dilation(A,iterations=8)[...,None]; b=bg[:h,:w,:3]
+bg[:h,:w,:3]=np.where(ar,sc[:h,:w,:3]+b*(1-sc[:h,:w,3:]),b)
 bg=over(rob,bg)
-np.save('bg.npy',bg[...,:3].astype(np.float16)); np.save('her.npy',her.astype(np.float16))
+bg,her=bg[...,:3].astype(np.float16),her.astype(np.float16); np.save('bgw.npy',bg); np.save('herw.npy',her); np.save('bg.npy',K.fig(bg)); np.save('her.npy',K.fig(her,False)); np.save('bgs.npy',K.strf(bg)); np.save('hers.npy',K.strf(her[...,3])); st=L[24]; bg,her=bg.astype(np.float32),her.astype(np.float32)
 sv=lambda n,a: Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).save(n,compress_level=1)
-c=her[...,:3]+bg[...,:3]*(1-her[...,3:]); sv('rest.png',c); sv('bg.png',bg[...,:3])
-r=np.asarray(Image.open('flat.png').convert('RGB')).astype(np.float32)/255; e=np.abs(c-r).max(-1); print('changed vs painting: px>.06',int((e>.06).sum())); sv('diff.png',e*3)
+c=her[...,:3]+bg[...,:3]*(1-her[...,3:]); sv('restw.png',c); sv('rest.png',K.fig(c)); sv('bg.png',bg)
+c=her[...,:3]+(st[...,:3]+bg*(1-st[...,3:]))*(1-her[...,3:])
+r=np.asarray(Image.open('flatw.png').convert('RGB')).astype(np.float32)/255; e=np.abs(c-r).max(-1); print('changed vs painting: px>.06',int((e>.06).sum())); sv('diff.png',e*3)

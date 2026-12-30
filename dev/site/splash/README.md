@@ -1,6 +1,6 @@
 # Splash animation
 
-The animated splash of the MusicBrainz tools' homepage: a painted alien with headphones floats in front of her holograms, while the big one shows the logos of the userscripts one after another. The video is a seamless 48-second loop without sound, 1776×1178 at 30 frames a second.
+The animated splash of the MusicBrainz tools' homepage: a painted alien with headphones floats in front of her holograms, while the big one shows the logos of the userscripts one after another. The video is a seamless 48-second loop without sound, 1848×1178 at 30 frames a second.
 
 This folder holds everything the video is made from: the painting, the code that moves it and the script that builds it. The finished video is not kept here.
 
@@ -24,8 +24,6 @@ python -m venv .venv
 
 The result is `work/splash.mp4` (best quality, 27 MB) and `work/splash.webm` (for the web, 8 MB).
 
-`work/wide.mp4` is the same video with 464 more pixels on the left, 2240×1178, for windows wider than the picture. The sleeve, the collar, the coat and the cable go on there, up to a rim with stars outside it.
-
 A full build takes about 20 minutes on a 16-core laptop with an RTX 3060. It stops at the first error and shows the log; run it again and it goes on with the stage that failed.
 
 | Command                       | What it does                      |
@@ -39,19 +37,20 @@ A full build takes about 20 minutes on a 16-core laptop with an RTX 3060. It sto
 
 ## The homepage's version
 
-The homepage plays a longer loop with music. She nods on the beat, stars twinkle behind the see-through wall, and the picture goes on to both sides, 2608×1178. To make it, in Git Bash:
+The homepage plays a longer loop with music. She nods on the beat, the light of the hologram flickers on her face and stars twinkle behind the see-through wall. Wide windows get a picture that goes on to the right, 2216×1178, with the rest of the hull and the stars outside it. To make it all, in Git Bash:
 
 ```
-LOOP=64 .venv/Scripts/python build.py
-cd homepage
-./encode.sh master
-./encode.sh wide & ./encode.sh cut & ./encode.sh small & ./encode.sh posters & wait
-python edge.py
+bash homepage/make.sh
 ```
 
-`LOOP=64` builds 64 seconds at 30 frames a second into `work64/`. `encode.sh` plays them at 31.25, which makes 61.44 seconds: 32 bars of the music at 125 beats a minute. It writes the videos the page uses to `docs/assets/video`, and `edge.py` the strip that fades the picture into the stars below it.
+It writes the videos and first pictures the page uses to `docs/assets/video`, takes about 1.5 hours and needs 60 GB of free disk. What it does:
 
-`python audio_loop.py <track> <folder>` cuts the music out of the track as a seamless loop. The track is not in the repo; the finished loop is `docs/assets/audio/loop.mp3`.
+1. Builds 64 seconds at 30 frames a second into `work64/`. The page plays them at 31.25, which makes 61.44 seconds: 32 bars of the music at 125 beats a minute.
+2. Builds the same into `half64/` with the wall at half its brightness. The difference between the two is exactly the wall that can be seen, and there the stars show through.
+3. Builds both again for the wide picture, without the fourth string. The painting cuts that one off, so [`long_string.py`](src/long_string.py) draws it whole.
+4. Puts the stars in, adds the right side and encodes.
+
+`python homepage/audio_loop.py <track> <folder>` cuts the music out of the track as a seamless loop. The track is not in the repo; the finished loop is `docs/assets/audio/loop.mp3`.
 
 ## Stages
 
@@ -65,8 +64,6 @@ python edge.py
 | `frames`  | floating, holograms, robots and stars, for every frame    | 12.5 min |
 | `clean`   | the same with the hands and the strings, as video         | 2 min    |
 | `final`   | the face and the head movements, `splash.mp4`             | 1.5 min  |
-| `wide`    | the painted left side, `wide.mp4`                         | 3 min    |
-| `see`     | the see-through wall, twinkling stars, both sides         | 5 min    |
 | `web`     | `splash.webm`                                             | 1 min    |
 
 ## Where to change what
@@ -88,11 +85,15 @@ The code is in `src/`. Each file starts with a line on what it does, and its set
 | Head bop                              | [`gpu_bop.py`](src/gpu_bop.py)       | `BEAT`, `N`, `NOD`             | `final`  |
 | Words she mouths                      | [`gpu_bop.py`](src/gpu_bop.py)       | `WORDS`                        | `final`  |
 | Smile                                 | [`smile.py`](src/smile.py)           | `LIFT`, `WIDE`                 | `final`  |
-| The painted left side                 | [`side.py`](src/side.py)             | `COAT`, `CABLE`, `RIM`, `arm`  | `wide`   |
-| Stars behind the wall                 | [`see_through.py`](src/see_through.py) | `CLEAR`, `STAR`, `TWINKLE`   | `see`    |
+| Light of the hologram on her face     | [`face_light.py`](src/face_light.py) | `FACE_LIGHT`                   | `final`  |
+| Eyes                                  | [`eyes.py`](src/eyes.py)             | `new_eyes`, `INSIDE`           | `final`  |
+| Stars behind the wall                 | [`see_wall.py`](src/see_wall.py)     | `CLEAR`, `STAR`, `TWINKLE`     | homepage |
+| Right side of the wide picture        | [`wide_wall.py`](src/wide_wall.py)   | `RIGHT`, `RX`, `RY`            | homepage |
+| Fourth string in the wide picture     | [`long_string.py`](src/long_string.py) | `ROOT`, `TIP`                | homepage |
 | Strings left out                      | [`strings.py`](src/strings.py)       | `OFF`                          | `parts`  |
 | Small head movements between the bops | [`gpu_final.py`](src/gpu_final.py)   | `MV`                           | `final`  |
 
+- `homepage` in the last column means step 4 of [`make.sh`](homepage/make.sh).
 - The logos are read from the userscripts in this repo, so a changed icon changes the video. A new logo has to be drawn in [`logos.py`](src/logos.py) first.
 - The picture repeats every 16 seconds and the logos every 48 (64 with `LOOP=64`). Keep both, or the loop will show a jump.
 - Keep the names and the numbers of the layers: the code finds them by both.
@@ -105,10 +106,11 @@ To look at single frames of the last stage instead of the whole video, run `pyth
 
 | File                                                                   | What it is                                                       |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [`layers/`](art/layers)                                                | the painting, 28 lossless layers of 3555×2358, the top one first |
+| [`layers/`](art/layers)                                                | the painting, 28 lossless layers of 3700×2358, the top one first |
 | [`lineart.webp`](art/lineart.webp)                                     | the original line art                                            |
+| [`eyes_open.webp`](art/eyes_open.webp)                                 | the open eyes                                                    |
 | [`eyes_closed.webp`](art/eyes_closed.webp)                             | the face with closed eyes                                        |
 | [`mouth_a.webp`](art/mouth_a.webp), [`mouth_b.webp`](art/mouth_b.webp) | the mouths for the words                                         |
 | [`sky.webp`](art/sky.webp)                                             | the stars outside the rim, a tile that repeats sideways          |
-| [`rim_right.webp`](art/rim_right.webp)                                 | the rim on the right, the left one mirrors it                    |
+| [`rim_right.webp`](art/rim_right.webp)                                 | the hull right of the painting                                   |
 | [`clothes_behind_hologram.npz`](art/clothes_behind_hologram.npz)       | the clothes the big hologram covers                              |

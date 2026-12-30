@@ -1,12 +1,12 @@
 # step 14: the head as a 3D shape that turns round the ears (a nod), not one that slides down. gpu_bop.py f 440,450 | full
 import sys,time; AR=sys.argv[1:]; sys.argv=['x']
-import numpy as np,cupy as cp,subprocess,gpu_clean as Q,eyes as Y,smile as SM,talk as TK,hands as HD,back_light as HO
+import numpy as np,cupy as cp,subprocess,gpu_clean as Q,eyes as Y,smile as SM,talk as TK,hands as HD,back_light as HO,face_light as FLT
 from PIL import Image,ImageDraw
 from scipy import ndimage as ndi
 from scipy.interpolate import PchipInterpolator as PC
 from cupyx.scipy import ndimage as cnd
 from concurrent.futures import ThreadPoolExecutor as E
-F,G,T=Q.F,Q.G,Q.T; LB=(0,60,1400,1760); HW=HD.Win(LB); BB=T.box(HW); PD=14; P=20; s=HD.sx
+F,G,T=Q.F,Q.G,Q.T; LB=(0,60,1400,1760); HW=HD.Win(LB); BB=T.box(HW); BB=(*BB[:2],max(BB[2],HW.x0-T.ox+4),BB[3]); PD=14; P=20; s=HD.sx
 # ---- eyes: 48 s; the third blink stays closed
 OPEN=6.98; LONG=[(0,.27,0),(.08,.55,0),(.16,1,0),(OPEN,1,-.12),(OPEN+.10,.2,0),(OPEN+.16,.07,0),(OPEN+.22,0,0)]
 LOOP=float(__import__('os').environ.get('LOOP','48')); MUSIC=LOOP==64      # 64 s: the version with music, 32 bars of 2 s. She nods once a second and is lowest on the beat
@@ -89,13 +89,18 @@ def turn(F,t):                                     # where every point of a laye
     a=GX*cs-zz*sn; w=GX*sn+zz*cs; w2=w*c-GY*q; y2=GY*c+w*q; x2=a*cs+w2*sn; z2=-a*sn+w2*cs; k=(CAM-zz)/(CAM-z2); nn=n0+(n1-n0)*lag/.09; return ((y2*k-GY)*s+EDY*nn)*f,((x2*k-GX)*s+EDX*nn)*f
 def smp(h,a,b,o=3):
     z=cp.pad(h,((PD,PD),(PD,PD),(0,0)),mode='edge'); c=cp.stack([a+PD,b+PD]); return cp.clip(cp.stack([cnd.map_coordinates(cnd.spline_filter(z[...,k],3,output=cp.float32) if o==3 else z[...,k],c,order=o,prefilter=False,mode='nearest') for k in range(z.shape[-1])],-1),0,1)
+SKIN=[(806,451),(853,483),(893,538),(906,573),(910,602),(944,612),(940,632),(933,659),(926,695),(915,734),(901,773),(881,816),(857,851),(838,877),(806,899),(759,910),(712,906),(665,883),(587,773),(571,655),(634,475),(728,447)]      # her face without the hair
+FLM=G(FLT.mask(Z1,fx,fy,cnd.gaussian_filter(shp(SKIN)[...,0],2.5).get()*(1-ss(fy,800.,868.)*(1-ss(fx,700.,760.))),s))[...,None]; FLS=FLT.signal(); FLC=G(FLT.TINT)
+_e={}
+def eye_change(K,l):
+    if (K,l) not in _e: _e[K,l]=Y.face([(K,l)])-Y.F0
+    return _e[K,l]
+def changed(H,j):                                  # her head with everything that changes on it: eyes, mouth, the hologram's light
+    t=j/30; H1=H.copy(); f=eye_change(*lid(t)); y,x=Y.EW.y0-HW.y0,Y.EW.x0-HW.x0; H1[y:y+f.shape[0],x:x+f.shape[1]]+=f; v=lips(t)
+    if v: f=mouth(v)-SM.F0; y,x=SM.SW.y0-HW.y0,SM.SW.x0-HW.x0; H1[y:y+f.shape[0],x:x+f.shape[1]]+=f
+    c=H1[...,:3]; e=FLM*float(FLS[j%len(FLS)]); q=c.mean(-1,keepdims=True); H1[...,:3]=c+(H1[...,3:]-c)*e*(FLC*(.75*q+.05)-(1-FLC)*c*.35); return H1
 def bop(g,j,H,m,scr):
-    t=j/30; K,l=lid(t); H=G(H); H1=H
-    if K>0:
-        f=Y.face([(K,l)])-Y.F0; y,x=Y.EW.y0-HW.y0,Y.EW.x0-HW.x0; H1=H.copy(); H1[y:y+f.shape[0],x:x+f.shape[1]]+=f
-    v=lips(t)
-    if v:
-        f=mouth(v)-SM.F0; y,x=SM.SW.y0-HW.y0,SM.SW.x0-HW.x0; H1=H1.copy(); H1[y:y+f.shape[0],x:x+f.shape[1]]+=f
+    t=j/30; H=G(H); H1=changed(H,j)
     y0,y1,x0,x1=BB; M,off=G(m[:,:2]),m[:,2]; gy,gx=cp.mgrid[y0:y1,x0:x1].astype('f4'); o=off-np.array([HW.y0+P,HW.x0+P]); cy=M[0,0]*gy+M[0,1]*gx+float(o[0]); cx=M[1,0]*gy+M[1,1]*gx+float(o[1])
     b,h0=smp(BODY,cy,cx),smp(H,cy,cx); pic=G(g[y0:y1,x0:x1])/255; pr=smp(PRI,cy,cx,1)
     q=np.array(T.BGV[:max(y1,HO.BH),:max(x1,HO.BW)]); q[:HO.BH,:HO.BW]=scr; bg=G(q[y0:y1,x0:x1]); a_=(h0+b*(1-h0[...,3:]))[...,3:]; bg=bg+(pic-bg)*HD.ss(1-a_,.9,1.)

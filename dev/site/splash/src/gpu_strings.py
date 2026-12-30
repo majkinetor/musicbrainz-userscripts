@@ -26,7 +26,7 @@ def light(t,var):
 VB=True
 def load(i,w): return np.load(f'preb/{i:03d}_{w}.npy')
 def put(f,l): q=cp.asarray(f[:wy,wx:]).astype('f4')/255+FIX; return (cp.clip(q*(1-l[...,3:])+l[...,:3],0,1)*255+.5).astype(cp.uint8).get()
-enc=lambda name,w,h,th:subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r','30','-i','-','-c:v','libx264','-crf','17','-preset','medium','-threads',str(th),'-pix_fmt','yuv420p','-movflags','+faststart',name],stdin=subprocess.PIPE)
+enc=lambda name,w,h,th:subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r','30','-i','-','-c:v','libx264','-crf',__import__('os').environ.get('CRF','17'),'-preset','medium','-threads',str(th),'-pix_fmt','yuv420p','-movflags','+faststart',name],stdin=subprocess.PIPE)
 def ahead(e,F,it,n=10):                         # pictures read in advance, in order
     q=[]
     for a in it:

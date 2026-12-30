@@ -3,7 +3,7 @@ import sys,zipfile,re,numpy as np
 from pathlib import Path
 from multiprocessing import Pool
 from PIL import Image
-W,H=3555,2358; OUT=Path(__file__).resolve().parent.parent/'art'/'layers'
+W,H=3700,2358; OUT=Path(__file__).resolve().parent.parent/'art'/'layers'
 def lzf(s,n):
     o=bytearray(); i=0; L=len(s)
     while i<L:

@@ -4,8 +4,9 @@ import numpy as np,cupy as cp,gpu_strings as F,hands as HD,back_light as HO
 from PIL import Image
 from cupyx.scipy import ndimage as cnd
 from concurrent.futures import ThreadPoolExecutor as E
-G=F.G; OW,OH,ox,oy=F.OW,F.OH,18,12; P=20; PD=14; MG=16
-b=np.load('bg.npy',mmap_mode='r'); BGV=np.clip(np.stack([np.asarray(Image.fromarray(b[...,c].astype(np.float32)).resize((HD.nw,HD.nh),Image.LANCZOS)) for c in range(3)],-1),0,1)[oy:oy+OH,ox:ox+OW]
+G=F.G
+from canvas import OW,OH,ox,oy,LX,scaled; P=20; PD=14; MG=16
+BGV=np.clip(scaled(np.load('bgw.npy')),0,1)[oy:oy+OH,LX+ox:LX+ox+OW]
 def box(w): y0,x0=max(w.y0-oy-MG,0),max(w.x0-ox-MG,0); return y0,min(w.y0+w.h-oy+MG,OH),x0,min(w.x0+w.w-ox+MG,OW)
 BL,BR=box(HD.LW),box(HD.RW)
 def place(h0,h1,w,b,m,bgd,pic):                # pic: that part of the finished frame, 0-1

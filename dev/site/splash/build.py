@@ -3,6 +3,7 @@
 python build.py                 every stage that has not run yet
 python build.py --from hair     that stage and all after it, again
 python build.py parts final     only these stages, again
+python build.py --half          the same with the wall at half its brightness, in half64/: the see-through wall is made from the difference (see_wall.py)
 python build.py --list          the stages
 
 Everything is written to work/ (about 20 GB), the finished video to work/splash.mp4 and work/splash.webm.
@@ -13,17 +14,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LOOP = int(os.environ.get('LOOP', 48))              # seconds: 48, or 64 for the version with music (its nods are on the beat)
-SRC, WORK = HERE / 'src', HERE / ('work' if LOOP == 48 else f'work{LOOP}')
+HALF = '--half' in sys.argv
+SRC, WORK = HERE / 'src', HERE / os.environ.get('WORKDIR', f'half{LOOP}' if HALF else 'work' if LOOP == 48 else f'work{LOOP}')
 FRAMES, FPS = LOOP * 30, 30
 CPUS = max(1, min(11, (os.cpu_count() or 4) - 5))   # each frame process takes about 1 GB of memory
-SIDES = max(k for k in (1, 2, 3, 4, 5, 6, 8, 9, 10) if k <= CPUS)   # processes that paint the side: has to divide FRAMES
 PARTS = 2                                           # processes on the graphics card at once: 6 GB holds two
 
 ENV = dict(os.environ, HV='b', SHADE='.25', OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1')
 
 
 def py(script, *args):
-    return [sys.executable, str(SRC / f'{script}.py'), *map(str, args)]
+    return [sys.executable, *([str(SRC / 'half_wall.py')] if HALF else []), str(SRC / f'{script}.py'), *map(str, args)]
 
 
 def split(script, *args, n=CPUS):
@@ -62,9 +63,6 @@ STAGES = [
     ('frames', ['base', 'preb'], lambda: [split('frames', 'rob')]),
     ('clean', [], lambda: [gpu('gpu_clean', 'seg'), join(clean, 'clean.mkv')]),
     ('final', [], lambda: [gpu('gpu_final', 'seg', '5'), join(final, 'splash.mp4', '-movflags', '+faststart')]),
-    ('wide', [], lambda: [[py('side', 'seg', k * FRAMES // SIDES, FRAMES // SIDES) for k in range(SIDES)], join([f'side_{k * FRAMES // SIDES}.mkv' for k in range(SIDES)], 'side.mkv'),
-                          [ffmpeg('-i', 'side.mkv', '-i', 'splash.mp4', '-filter_complex', f'[0]setpts=N/{FPS}/TB[l];[1]setpts=N/{FPS}/TB[r];[l][r]hstack', '-frames:v', FRAMES, '-r', FPS, '-an', '-c:v', 'libx264', '-crf', 14, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'wide.mp4')]]),
-    ('see', [], lambda: [[py('see_through', 'f', 0)], [py('see_through', 'seg', k * FRAMES // SIDES, FRAMES // SIDES) for k in range(SIDES)], join([f'wide_{k * FRAMES // SIDES}.mkv' for k in range(SIDES)], 'see.mkv')]),
     ('web', [], lambda: [[webm(k) for k in range(4)], join([f'web_{k}.webm' for k in range(4)], 'splash.webm')]),
 ]
 NAMES = [s[0] for s in STAGES]
@@ -76,8 +74,9 @@ def run(stage):
     log.mkdir(exist_ok=True)
     (WORK / f'{name}.done').unlink(missing_ok=True)
     for f in folders:
-        shutil.rmtree(WORK / f, ignore_errors=True)
-        (WORK / f).mkdir()
+        if not (f == 'base' and os.environ.get('KEEP')):  # KEEP=1 goes on with the pictures that are done
+            shutil.rmtree(WORK / f, ignore_errors=True)
+        (WORK / f).mkdir(exist_ok=True)
     start = time.time()
     print(f'{name} ...', flush=True)
     for g, group in enumerate(groups()):
@@ -97,6 +96,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('stage', nargs='*', choices=[[], *NAMES], help='run only these')
     a.add_argument('--from', dest='start', choices=NAMES, help='run this stage and all after it')
+    a.add_argument('--half', action='store_true', help='with the wall at half its brightness')
     a.add_argument('--list', action='store_true', help='show the stages')
     a = a.parse_args()
     if a.list:
