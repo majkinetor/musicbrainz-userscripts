@@ -305,6 +305,8 @@
   @media (max-width:900px),(max-aspect-ratio:7/5){
     .deep{--k:.7px}
     .splash,.splash .tag{color:#f1f4f8} .splash .hero .mgr{color:var(--dim)} .splash .hero .mgr a,.splash .hero .sub a{color:#dbe3ee} .splash .hero .mgr a:hover,.splash .hero .sub a:hover{color:#ffb45e}
+    /* one line on every phone, also with the browser's text made larger */
+    .splash .hero .go{white-space:nowrap;font-size:min(4.7vw,clamp(16px,calc(17.5 * var(--u)),26px))}
     .splash .hero .go{background:#f1f4f8;color:#14243f} .splash .hero .go:hover{background:#fff}
     .splash .hero .mgr img.tm{filter:invert(1)!important}
     .splash .gh,.splash .gh:hover{color:#fff}
