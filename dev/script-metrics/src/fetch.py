@@ -19,8 +19,10 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 BASE = 'https://data.metabrainz.org/pub/musicbrainz/data/fullexport'
@@ -38,6 +40,13 @@ STALL_MIN_BYTES = int(os.environ.get('METRICS_STALL_MIN_BYTES', '1024'))
 DOWNLOAD_ATTEMPTS = int(os.environ.get('METRICS_DOWNLOAD_ATTEMPTS', '10'))
 RETRY_PAUSE_SECONDS = int(os.environ.get('METRICS_RETRY_PAUSE_SECONDS', '30'))
 RETRY_PAUSE_MAX = 300
+
+# MetaBrainz serves about 1.1 MB/s per connection (measured 2026-12-30), so the 16 GB
+# dump took 4 h over one. Four connections got 3.8-4.0 MB/s. Keep the number small: it
+# is their bandwidth. 1 turns it off.
+CONNECTIONS = int(os.environ.get('METRICS_CONNECTIONS', '4'))
+CHUNK_BYTES = int(os.environ.get('METRICS_CHUNK_BYTES', str(256 * 2**20)))
+PROGRESS_SECONDS = 60
 
 
 def _get(url: str) -> str:
@@ -114,6 +123,110 @@ def fetch_with_retries(url: str, target: Path, name: str) -> None:
     raise SystemExit(f'download of {name} failed after {DOWNLOAD_ATTEMPTS} attempts')
 
 
+def ranged_size(url: str) -> int | None:
+    """The file's size when the server honours Range requests, else None."""
+    request = urllib.request.Request(url, headers={
+        'User-Agent': 'mb-userscripts-script-metrics/1.0', 'Range': 'bytes=0-0'})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            if response.status == 206:
+                return int(response.headers['Content-Range'].rsplit('/', 1)[1])
+    except (OSError, TypeError, ValueError) as error:
+        print(f'  range check failed ({error})', file=sys.stderr, flush=True)
+    return None
+
+
+def fetch_chunk(url: str, part: Path, start: int, size: int, label: str, stop: threading.Event) -> None:
+    """curl bytes [start, start + size) into `part`, resuming like fetch_with_retries.
+
+    curl's --continue-at does not combine with --range, so the range starts after what
+    is on disk and curl's output is appended. Success is the exact size, not only curl's
+    exit code: a server that ignores the range sends the whole file with exit 0.
+    """
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        if stop.is_set():
+            return
+        have = part.stat().st_size if part.exists() else 0
+        if have > size:
+            part.unlink()
+            have = 0
+        code = 0
+        if have < size:
+            with part.open('ab') as out:
+                code = subprocess.run([
+                    'curl', '--fail', '--location', '--silent', '--show-error',
+                    '--speed-limit', str(STALL_MIN_BYTES), '--speed-time', str(STALL_SECONDS),
+                    '--range', f'{start + have}-{start + size - 1}', url,
+                ], stdout=out).returncode
+        got = part.stat().st_size
+        if got == size:
+            return
+        why = f'stalled: under {STALL_MIN_BYTES} B/s for {STALL_SECONDS}s' if code == 28 else f'curl exit {code}'
+        print(f'  {label}: attempt {attempt}/{DOWNLOAD_ATTEMPTS} left it at {got:,} of {size:,} bytes - {why}',
+              file=sys.stderr, flush=True)
+        if attempt < DOWNLOAD_ATTEMPTS:
+            stop.wait(min(RETRY_PAUSE_SECONDS * attempt, RETRY_PAUSE_MAX))
+    raise RuntimeError(f'download of {label} failed after {DOWNLOAD_ATTEMPTS} attempts')
+
+
+def fetch_parallel(url: str, target: Path, name: str, total: int) -> None:
+    """Download `url` in chunks over CONNECTIONS connections.
+
+    Small chunks rather than one big range per connection, so a slow connection holds up
+    one chunk and not a quarter of the file. Finished chunks are appended to `target` in
+    order and deleted: `target` is always a prefix of the file, which is what makes an
+    interrupted run resumable, and the disk never holds the dump twice.
+    """
+    done = (target.stat().st_size if target.exists() else 0) // CHUNK_BYTES
+    if target.exists() and target.stat().st_size == total:
+        return
+    with target.open('ab') as out:
+        out.truncate(done * CHUNK_BYTES)
+    count = -(-total // CHUNK_BYTES)
+
+    def part(index: int) -> Path:
+        return target.with_name(f'{target.name}.part{index:04d}')
+
+    note = f' (resuming at {done * CHUNK_BYTES / 2**20:,.0f} MiB)' if done else ''
+    print(f'  {name}: downloading from {url}{note} - {total / 2**20:,.0f} MiB over {CONNECTIONS} connections',
+          file=sys.stderr, flush=True)
+    stop = threading.Event()
+    started = time.monotonic()
+    base = done * CHUNK_BYTES + sum(p.stat().st_size for p in target.parent.glob(f'{target.name}.part*'))
+
+    def report() -> None:
+        while not stop.wait(PROGRESS_SECONDS):
+            try:
+                have = target.stat().st_size + sum(
+                    p.stat().st_size for p in target.parent.glob(f'{target.name}.part*'))
+            except FileNotFoundError:   # a chunk was joined and deleted while we looked
+                continue
+            rate = max(have - base, 1) / (time.monotonic() - started)
+            print(f'  {name}: {min(100, 100 * have // total)}% of {total / 2**20:,.0f} MiB, '
+                  f'{rate / 1e6:.1f} MB/s, {max(total - have, 0) / rate / 60:,.0f} min left',
+                  file=sys.stderr, flush=True)
+
+    threading.Thread(target=report, daemon=True).start()
+    pool = ThreadPoolExecutor(CONNECTIONS)
+    try:
+        jobs = [(i, pool.submit(fetch_chunk, url, part(i), i * CHUNK_BYTES,
+                                min(CHUNK_BYTES, total - i * CHUNK_BYTES), f'{name} chunk {i + 1}/{count}', stop))
+                for i in range(done, count)]
+        for index, job in jobs:
+            job.result()
+            with part(index).open('rb') as chunk, target.open('ab') as out:
+                shutil.copyfileobj(chunk, out, 1 << 24)
+            part(index).unlink()
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from error
+    finally:
+        stop.set()
+        pool.shutdown(wait=True, cancel_futures=True)
+    took = time.monotonic() - started
+    print(f'  {name}: downloaded in {took / 60:,.1f} min, {(total - base) / max(took, 0.001) / 1e6:.1f} MB/s',
+          file=sys.stderr, flush=True)
+
+
 def download(dump_id: str, name: str, dest_dir: Path, expected: str | None) -> Path:
     """Fetch `name` into `dest_dir`, resuming a partial file, then verify it.
 
@@ -130,7 +243,11 @@ def download(dump_id: str, name: str, dest_dir: Path, expected: str | None) -> P
             return target
 
     url = f'{BASE}/{dump_id}/{name}'
-    fetch_with_retries(url, target, name)
+    total = ranged_size(url) if CONNECTIONS > 1 else None
+    if total and total > CHUNK_BYTES:
+        fetch_parallel(url, target, name, total)
+    else:
+        fetch_with_retries(url, target, name)
 
     if expected:
         actual = sha256_of(target, name)

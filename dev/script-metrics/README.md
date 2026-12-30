@@ -159,11 +159,17 @@ twice and is why the image ships `lbzip2` — unlike `pbzip2` it parallelises
 decompression of *any* bzip2 stream, which on a multi-core machine is the
 difference between minutes and most of an hour.
 
+MetaBrainz serves about 1.1 MB/s per connection, and one connection took 4 h on
+2026-12-29, enough for the workflow to hit its time limit. The dump is therefore
+fetched in 256 MiB chunks over 4 connections (3.8–4.0 MB/s measured).
+`METRICS_CONNECTIONS` and `METRICS_CHUNK_BYTES` change that; `1` connection is
+the old single download, which is also used when the server ignores ranges.
+
 A stalled download no longer hangs the run. On 2026-09-23 the connection stayed
 open but stopped moving data 10% in, and the job sat there until the task's 8 h
 limit killed it. curl now gives up when it gets under 1 KB/s for 2 minutes, and
 `fetch.py` resumes the partial file after a growing pause (30 s, 60 s, ...,
-capped at 5 min), up to 10 attempts. The limits can be overridden with
+capped at 5 min), up to 10 attempts per chunk. The limits can be overridden with
 `METRICS_STALL_SECONDS`, `METRICS_STALL_MIN_BYTES`, `METRICS_DOWNLOAD_ATTEMPTS`
 and `METRICS_RETRY_PAUSE_SECONDS`.
 
@@ -218,6 +224,7 @@ templates/dashboard.html
 tools/gen_mbmeta.py     regenerate mbmeta.py from MusicBrainz Constants.pm
 tools/selftest.py       full pipeline against a synthetic dump
 tools/test_fetch_stall.py  download stall -> resume, against a local server
+tools/test_fetch_parallel.py  chunked download, resume, fallback, against a local server
 tools/test_prune.py        only the current dump stays cached
 ```
 
