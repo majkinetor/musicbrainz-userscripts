@@ -1,12 +1,12 @@
 # Script metrics
 
-MusicBrainz edits made with these userscripts, counted from the `20261216-002810` database snapshot.
+MusicBrainz edits made with these userscripts, counted from the `20261230-002619` database snapshot.
 
 [Download HTML Dashboard](./dashboard.html)
 
 - **Window:** 2026-05-01 onwards
-- **Generated:** 2026-12-24T21:29:14+00:00
-- **Attributed edits (all time):** 13,454,384 per script, 12,046,032 distinct
+- **Generated:** 2026-12-30T13:28:48+00:00
+- **Attributed edits (all time):** 13,957,033 per script, 12,414,849 distinct
 
 Attribution is by edit-note text — see `config/sources.json`. Counts are per *script*, and one edit can count for two scripts when a note carries both signatures. **Shared** counts exactly those, so a per-script total reads for what it is: Mission Control's edits are nearly all shared, while ISRC Scout's are mostly its own. **Distinct edits** counts each edit once.
 
@@ -14,27 +14,27 @@ Attribution is by edit-note text — see `config/sources.json`. Counts are per *
 
 | Metric | Value |
 |---|---:|
-| Edits (per script, summed) | 6,457,867 |
-| Distinct edits | 5,181,801 |
-| Distinct editors | 295 |
+| Edits (per script, summed) | 6,960,514 |
+| Distinct edits | 5,550,616 |
+| Distinct editors | 322 |
 | Scripts with at least one edit | 12 |
 
 ## Per script
 
 | Script | Owner | Edits | Shared | Editors | Applied |
 |---|---|---:|---:|---:|---:|
-| Harmony | external | 2,601,753 | 202,768 | — | 2,595,401 |
-| ISRC Scout | majkinetor | 1,014,473 | 632,148 | 146 | 1,002,459 |
-| Mission Control | majkinetor | 870,371 | 866,085 | 91 | 851,891 |
-| Credit Hoarder | majkinetor | 505,831 | 72,973 | 147 | 504,993 |
-| Falcon | majkinetor | 461,796 | 107,492 | 124 | 460,003 |
-| Apollo Editor | majkinetor | 326,867 | 270,503 | 189 | 320,797 |
-| Enhanced Cover Art Uploads | external | 308,383 | 73,525 | — | 299,850 |
-| Group Therapy | majkinetor | 175,873 | 50,147 | 73 | 175,828 |
-| Platform Check | majkinetor | 118,325 | 109,279 | 114 | 117,559 |
-| Art Station | majkinetor | 50,616 | 29,382 | 146 | 45,583 |
-| First Contact | majkinetor | 17,257 | 15,169 | 87 | 17,126 |
-| Fusion | majkinetor | 6,322 | 898 | 55 | 5,680 |
+| Harmony | external | 2,731,439 | 208,420 | — | 2,724,845 |
+| ISRC Scout | majkinetor | 1,137,226 | 712,330 | 171 | 1,132,264 |
+| Mission Control | majkinetor | 984,499 | 978,342 | 107 | 980,452 |
+| Credit Hoarder | majkinetor | 527,317 | 76,077 | 153 | 526,835 |
+| Falcon | majkinetor | 496,519 | 118,958 | 139 | 495,596 |
+| Apollo Editor | majkinetor | 359,824 | 296,178 | 207 | 358,474 |
+| Enhanced Cover Art Uploads | external | 318,738 | 75,403 | — | 312,080 |
+| Group Therapy | majkinetor | 189,419 | 52,804 | 83 | 189,380 |
+| Platform Check | majkinetor | 128,096 | 118,679 | 128 | 127,805 |
+| Art Station | majkinetor | 58,779 | 31,621 | 164 | 54,583 |
+| First Contact | majkinetor | 21,313 | 18,783 | 99 | 21,261 |
+| Fusion | majkinetor | 7,345 | 1,059 | 62 | 6,826 |
 
 Scripts with no attributed edits in this window: Bandcamp Player Enhanced (Bandcamp-side player; does not submit MusicBrainz edits), Mammoth (mostly annotates edit notes; may submit few edits of its own), String Theory (bundle loader; edits are normally attributed to the member script that made them)
 
@@ -42,63 +42,63 @@ Scripts with no attributed edits in this window: Bandcamp Player Enhanced (Bandc
 
 | Editor | Edits | Usage per script |
 |---|---:|---|
-| [X90Brainz](https://musicbrainz.org/user/X90Brainz) | 485,745 | Mission Control 223,022, ISRC Scout 144,795, Apollo Editor 45,153, Falcon 35,504, Platform Check 30,803, Art Station 6,455, First Contact 11, Credit Hoarder 2 |
-| [plunder.dis.cutie](https://musicbrainz.org/user/plunder.dis.cutie) | 295,485 | Mission Control 93,225, ISRC Scout 67,499, Falcon 67,183, Apollo Editor 50,765, Platform Check 13,640, Art Station 3,004, First Contact 160, Credit Hoarder 6, Fusion 3 |
-| [Tiske Tisja](https://musicbrainz.org/user/Tiske%20Tisja) | 266,648 | ISRC Scout 117,053, Group Therapy 88,018, Credit Hoarder 51,003, Art Station 6,299, Apollo Editor 4,150, First Contact 125 |
-| [majkinetor](https://musicbrainz.org/user/majkinetor) | 194,597 | ISRC Scout 59,976, Credit Hoarder 36,893, Mission Control 35,164, Falcon 27,550, Apollo Editor 14,387, Art Station 6,549, Group Therapy 6,469, Platform Check 5,565, First Contact 1,481, Fusion 563 |
-| [neau](https://musicbrainz.org/user/neau) | 145,202 | Mission Control 45,305, ISRC Scout 31,901, Credit Hoarder 30,499, Apollo Editor 14,892, Falcon 11,160, Platform Check 5,745, Group Therapy 3,233, Art Station 1,799, Fusion 432, First Contact 236 |
-| [iHolby](https://musicbrainz.org/user/iHolby) | 112,532 | Mission Control 47,729, ISRC Scout 37,747, Apollo Editor 14,497, Falcon 6,174, Platform Check 5,022, Art Station 1,110, First Contact 253 |
-| [lingawakad](https://musicbrainz.org/user/lingawakad) | 88,297 | Mission Control 28,427, ISRC Scout 22,968, Credit Hoarder 10,215, Falcon 9,700, Platform Check 6,889, Apollo Editor 5,240, First Contact 3,164, Art Station 1,584, Group Therapy 110 |
-| [hasezoey](https://musicbrainz.org/user/hasezoey) | 84,931 | Mission Control 31,594, ISRC Scout 21,813, Credit Hoarder 8,420, Group Therapy 7,690, Apollo Editor 5,969, Falcon 4,504, Platform Check 3,978, Art Station 735, Fusion 217, First Contact 11 |
-| [Biipo](https://musicbrainz.org/user/Biipo) | 83,572 | Mission Control 39,448, ISRC Scout 30,059, Apollo Editor 7,396, Falcon 2,321, Platform Check 1,700, Credit Hoarder 1,689, Art Station 907, First Contact 28, Fusion 24 |
-| [Dechrome](https://musicbrainz.org/user/Dechrome) | 72,679 | Mission Control 31,151, ISRC Scout 26,971, Apollo Editor 6,049, Falcon 3,422, Platform Check 3,085, Group Therapy 892, Art Station 461, Credit Hoarder 329, First Contact 250, Fusion 69 |
-| [error911](https://musicbrainz.org/user/error911) | 70,621 | ISRC Scout 49,198, Mission Control 7,448, Falcon 5,576, Apollo Editor 5,327, Platform Check 1,883, Art Station 532, Credit Hoarder 507, First Contact 150 |
-| [oblomovx](https://musicbrainz.org/user/oblomovx) | 66,776 | Falcon 58,477, Apollo Editor 7,846, Platform Check 242, ISRC Scout 107, Fusion 104 |
-| [kamiquase7](https://musicbrainz.org/user/kamiquase7) | 65,710 | Credit Hoarder 21,674, ISRC Scout 18,026, Mission Control 7,453, Falcon 5,915, Apollo Editor 4,769, Group Therapy 3,275, Art Station 1,827, Platform Check 1,649, First Contact 919, Fusion 203 |
-| [dnL](https://musicbrainz.org/user/dnL) | 65,690 | Mission Control 25,270, ISRC Scout 20,945, Credit Hoarder 9,920, Falcon 4,293, Platform Check 2,529, Group Therapy 2,343, Art Station 321, First Contact 38, Apollo Editor 27, Fusion 4 |
-| [voidflare1](https://musicbrainz.org/user/voidflare1) | 53,309 | ISRC Scout 18,075, Credit Hoarder 12,474, Mission Control 9,075, Apollo Editor 8,038, Platform Check 2,468, Falcon 1,490, Art Station 959, Group Therapy 409, First Contact 226, Fusion 95 |
-| [maggielou](https://musicbrainz.org/user/maggielou) | 51,633 | ISRC Scout 21,375, Mission Control 20,135, Falcon 5,314, Apollo Editor 1,978, Platform Check 1,577, Credit Hoarder 901, Art Station 193, Fusion 133, First Contact 27 |
-| [futureaeons](https://musicbrainz.org/user/futureaeons) | 51,120 | Mission Control 20,496, ISRC Scout 17,539, Credit Hoarder 3,320, Falcon 3,037, Apollo Editor 2,835, Platform Check 2,154, Group Therapy 1,447, Fusion 149, Art Station 113, First Contact 30 |
-| [little_loli](https://musicbrainz.org/user/little_loli) | 44,039 | Falcon 40,846, Apollo Editor 2,327, Platform Check 839, ISRC Scout 19, Art Station 8 |
-| [Cryoclaste](https://musicbrainz.org/user/Cryoclaste) | 43,155 | Mission Control 17,197, ISRC Scout 14,224, Apollo Editor 4,466, Group Therapy 1,871, Art Station 1,340, Credit Hoarder 1,333, Falcon 1,306, Platform Check 1,051, Fusion 294, First Contact 73 |
-| [Jormangeud](https://musicbrainz.org/user/Jormangeud) | 42,389 | Falcon 34,336, Mission Control 3,279, ISRC Scout 2,666, Apollo Editor 946, Platform Check 547, First Contact 266, Group Therapy 205, Art Station 129, Credit Hoarder 15 |
-| [rODbegbie](https://musicbrainz.org/user/rODbegbie) | 40,302 | Mission Control 12,468, ISRC Scout 11,012, Credit Hoarder 8,656, Group Therapy 3,425, Falcon 2,017, Platform Check 1,129, Apollo Editor 936, Art Station 376, Fusion 162, First Contact 121 |
-| [ariarocks](https://musicbrainz.org/user/ariarocks) | 40,102 | ISRC Scout 19,546, Mission Control 13,400, Falcon 3,985, Apollo Editor 1,579, Platform Check 1,268, Art Station 136, First Contact 104, Fusion 84 |
-| [Ciwe](https://musicbrainz.org/user/Ciwe) | 34,659 | Mission Control 15,678, ISRC Scout 10,668, Apollo Editor 4,746, Credit Hoarder 1,098, Platform Check 1,043, Falcon 792, Art Station 606, First Contact 15, Fusion 13 |
-| [Schwarzwalder](https://musicbrainz.org/user/Schwarzwalder) | 33,168 | Falcon 20,246, Credit Hoarder 12,916, Group Therapy 3, Apollo Editor 2, Mission Control 1 |
-| [oblaka](https://musicbrainz.org/user/oblaka) | 31,629 | ISRC Scout 15,982, Mission Control 11,583, Platform Check 1,552, Apollo Editor 1,235, Falcon 884, First Contact 375, Credit Hoarder 18 |
-| [tigerman325](https://musicbrainz.org/user/tigerman325) | 30,920 | Credit Hoarder 9,590, Apollo Editor 8,558, Falcon 7,045, Group Therapy 1,941, Mission Control 1,773, ISRC Scout 1,582, Fusion 179, Platform Check 118, Art Station 115, First Contact 19 |
-| [chaban](https://musicbrainz.org/user/chaban) | 29,924 | ISRC Scout 11,092, Falcon 8,469, Apollo Editor 5,916, Platform Check 2,116, Mission Control 1,753, Art Station 225, Credit Hoarder 189, Fusion 112, Group Therapy 31, First Contact 21 |
-| [CurtVanGrinsven](https://musicbrainz.org/user/CurtVanGrinsven) | 28,235 | Mission Control 9,169, Apollo Editor 7,293, Falcon 5,357, ISRC Scout 5,046, Art Station 792, Platform Check 566, Fusion 8, First Contact 4 |
-| [inaneswine](https://musicbrainz.org/user/inaneswine) | 28,119 | ISRC Scout 10,077, Mission Control 7,049, Credit Hoarder 5,663, Group Therapy 1,837, Apollo Editor 1,830, Platform Check 921, Falcon 617, Art Station 110, First Contact 11, Fusion 4 |
-| [krnr](https://musicbrainz.org/user/krnr) | 27,328 | ISRC Scout 9,782, Mission Control 8,833, Credit Hoarder 3,050, Group Therapy 2,348, Apollo Editor 1,258, Fusion 659, Falcon 541, Platform Check 464, Art Station 237, First Contact 156 |
-| [Abreast1999](https://musicbrainz.org/user/Abreast1999) | 26,963 | Mission Control 9,976, ISRC Scout 9,063, Falcon 4,227, Apollo Editor 1,785, Platform Check 1,159, Group Therapy 295, Credit Hoarder 183, Art Station 135, First Contact 114, Fusion 26 |
-| [jpennycook](https://musicbrainz.org/user/jpennycook) | 26,148 | Credit Hoarder 7,257, Mission Control 5,941, Falcon 5,620, ISRC Scout 4,706, Group Therapy 1,123, Platform Check 790, First Contact 329, Art Station 301, Apollo Editor 81 |
-| [Death Star Darth](https://musicbrainz.org/user/Death%20Star%20Darth) | 26,054 | Mission Control 12,018, ISRC Scout 9,192, Apollo Editor 1,456, Falcon 1,319, Platform Check 1,005, Art Station 994, Fusion 70 |
-| [radar3097](https://musicbrainz.org/user/radar3097) | 25,998 | Credit Hoarder 25,998 |
-| [eelgi](https://musicbrainz.org/user/eelgi) | 22,481 | Credit Hoarder 12,216, Group Therapy 7,897, Apollo Editor 2,242, Falcon 125, Fusion 1 |
-| [LPAs](https://musicbrainz.org/user/LPAs) | 22,145 | Credit Hoarder 10,216, ISRC Scout 6,524, Mission Control 3,078, Apollo Editor 1,299, Group Therapy 505, Platform Check 272, Falcon 144, Art Station 98, First Contact 9 |
-| [YoGo](https://musicbrainz.org/user/YoGo) | 22,080 | ISRC Scout 16,648, Credit Hoarder 3,491, Platform Check 1,790, Group Therapy 60, Art Station 46, Falcon 28, Apollo Editor 12, First Contact 5 |
-| [crysso0BR](https://musicbrainz.org/user/crysso0BR) | 19,971 | ISRC Scout 14,748, Apollo Editor 3,156, Platform Check 2,055, Fusion 12 |
-| [thevanburenboys](https://musicbrainz.org/user/thevanburenboys) | 19,860 | Credit Hoarder 19,860 |
+| [X90Brainz](https://musicbrainz.org/user/X90Brainz) | 573,775 | Mission Control 264,775, ISRC Scout 170,147, Apollo Editor 58,945, Falcon 39,189, Platform Check 33,271, Art Station 7,435, First Contact 11, Credit Hoarder 2 |
+| [plunder.dis.cutie](https://musicbrainz.org/user/plunder.dis.cutie) | 296,001 | Mission Control 93,481, ISRC Scout 67,684, Falcon 67,185, Apollo Editor 50,832, Platform Check 13,640, Art Station 3,010, First Contact 160, Credit Hoarder 6, Fusion 3 |
+| [Tiske Tisja](https://musicbrainz.org/user/Tiske%20Tisja) | 285,100 | ISRC Scout 125,344, Group Therapy 95,729, Credit Hoarder 51,169, Art Station 7,740, Apollo Editor 4,987, First Contact 131 |
+| [majkinetor](https://musicbrainz.org/user/majkinetor) | 208,118 | ISRC Scout 64,698, Mission Control 40,579, Credit Hoarder 37,329, Falcon 28,161, Apollo Editor 15,370, Art Station 7,078, Group Therapy 6,598, Platform Check 6,050, First Contact 1,671, Fusion 584 |
+| [neau](https://musicbrainz.org/user/neau) | 148,276 | Mission Control 46,218, ISRC Scout 32,412, Credit Hoarder 30,926, Apollo Editor 15,369, Falcon 11,403, Platform Check 5,836, Group Therapy 3,556, Art Station 1,878, Fusion 432, First Contact 246 |
+| [iHolby](https://musicbrainz.org/user/iHolby) | 127,853 | Mission Control 54,447, ISRC Scout 43,590, Apollo Editor 16,417, Falcon 6,691, Platform Check 5,226, Art Station 1,229, First Contact 253 |
+| [lingawakad](https://musicbrainz.org/user/lingawakad) | 120,194 | Mission Control 41,057, ISRC Scout 32,584, Falcon 12,039, Credit Hoarder 10,215, Platform Check 9,172, Apollo Editor 7,469, First Contact 5,152, Art Station 2,396, Group Therapy 110 |
+| [hasezoey](https://musicbrainz.org/user/hasezoey) | 86,079 | Mission Control 31,984, ISRC Scout 21,999, Credit Hoarder 8,572, Group Therapy 7,846, Apollo Editor 6,119, Falcon 4,544, Platform Check 4,009, Art Station 777, Fusion 218, First Contact 11 |
+| [Biipo](https://musicbrainz.org/user/Biipo) | 84,150 | Mission Control 39,714, ISRC Scout 30,304, Apollo Editor 7,415, Falcon 2,331, Platform Check 1,710, Credit Hoarder 1,689, Art Station 918, First Contact 45, Fusion 24 |
+| [kamiquase7](https://musicbrainz.org/user/kamiquase7) | 75,525 | Credit Hoarder 22,543, ISRC Scout 21,242, Mission Control 11,117, Falcon 6,256, Apollo Editor 5,130, Group Therapy 3,680, Art Station 2,069, Platform Check 1,986, First Contact 1,178, Fusion 324 |
+| [error911](https://musicbrainz.org/user/error911) | 73,976 | ISRC Scout 52,172, Mission Control 7,448, Apollo Editor 5,577, Falcon 5,576, Platform Check 1,977, Art Station 548, Credit Hoarder 507, First Contact 171 |
+| [Dechrome](https://musicbrainz.org/user/Dechrome) | 72,896 | Mission Control 31,250, ISRC Scout 27,051, Apollo Editor 6,067, Falcon 3,429, Platform Check 3,090, Group Therapy 892, Art Station 466, Credit Hoarder 329, First Contact 250, Fusion 72 |
+| [dnL](https://musicbrainz.org/user/dnL) | 68,752 | Mission Control 26,749, ISRC Scout 22,127, Credit Hoarder 10,127, Falcon 4,395, Platform Check 2,582, Group Therapy 2,343, Art Station 341, First Contact 57, Apollo Editor 27, Fusion 4 |
+| [oblomovx](https://musicbrainz.org/user/oblomovx) | 68,101 | Falcon 59,664, Apollo Editor 7,970, Platform Check 249, ISRC Scout 112, Fusion 105, Art Station 1 |
+| [voidflare1](https://musicbrainz.org/user/voidflare1) | 56,922 | ISRC Scout 19,297, Credit Hoarder 12,559, Mission Control 10,593, Apollo Editor 8,250, Platform Check 2,640, Falcon 1,687, Art Station 1,027, Group Therapy 491, First Contact 278, Fusion 100 |
+| [little_loli](https://musicbrainz.org/user/little_loli) | 56,392 | Falcon 51,978, Apollo Editor 2,327, ISRC Scout 1,175, Platform Check 904, Art Station 8 |
+| [futureaeons](https://musicbrainz.org/user/futureaeons) | 54,058 | Mission Control 21,807, ISRC Scout 18,617, Credit Hoarder 3,400, Falcon 3,163, Apollo Editor 2,996, Platform Check 2,275, Group Therapy 1,470, Fusion 157, Art Station 137, First Contact 36 |
+| [maggielou](https://musicbrainz.org/user/maggielou) | 51,721 | ISRC Scout 21,404, Mission Control 20,174, Falcon 5,324, Apollo Editor 1,978, Platform Check 1,587, Credit Hoarder 901, Art Station 193, Fusion 133, First Contact 27 |
+| [Cryoclaste](https://musicbrainz.org/user/Cryoclaste) | 51,184 | Mission Control 20,870, ISRC Scout 17,367, Apollo Editor 4,942, Group Therapy 2,012, Falcon 1,555, Art Station 1,416, Credit Hoarder 1,333, Platform Check 1,300, Fusion 316, First Contact 73 |
+| [Jormangeud](https://musicbrainz.org/user/Jormangeud) | 50,383 | Falcon 37,624, Mission Control 5,312, ISRC Scout 4,238, Apollo Editor 1,601, Platform Check 878, First Contact 266, Art Station 244, Group Therapy 205, Credit Hoarder 15 |
+| [rODbegbie](https://musicbrainz.org/user/rODbegbie) | 44,726 | Mission Control 14,404, ISRC Scout 12,696, Credit Hoarder 8,879, Group Therapy 3,505, Falcon 2,187, Platform Check 1,276, Apollo Editor 1,014, Art Station 450, Fusion 194, First Contact 121 |
+| [ariarocks](https://musicbrainz.org/user/ariarocks) | 44,633 | ISRC Scout 22,005, Mission Control 14,790, Falcon 4,217, Apollo Editor 1,802, Platform Check 1,395, Art Station 191, First Contact 135, Fusion 98 |
+| [Ciwe](https://musicbrainz.org/user/Ciwe) | 37,082 | Mission Control 16,695, ISRC Scout 11,382, Apollo Editor 5,049, Platform Check 1,138, Credit Hoarder 1,098, Falcon 915, Art Station 634, Group Therapy 132, Fusion 24, First Contact 15 |
+| [Schwarzwalder](https://musicbrainz.org/user/Schwarzwalder) | 35,537 | Falcon 22,443, Credit Hoarder 12,939, ISRC Scout 149, Group Therapy 3, Apollo Editor 2, Mission Control 1 |
+| [tigerman325](https://musicbrainz.org/user/tigerman325) | 32,714 | Credit Hoarder 9,644, Apollo Editor 8,756, Falcon 7,207, Mission Control 2,439, ISRC Scout 2,176, Group Therapy 1,953, Fusion 222, Platform Check 155, Art Station 133, First Contact 29 |
+| [jpennycook](https://musicbrainz.org/user/jpennycook) | 32,407 | Credit Hoarder 8,525, Mission Control 8,093, ISRC Scout 6,514, Falcon 5,825, Group Therapy 1,514, Platform Check 930, Art Station 406, First Contact 345, Apollo Editor 214, Fusion 41 |
+| [oblaka](https://musicbrainz.org/user/oblaka) | 31,791 | ISRC Scout 16,116, Mission Control 11,583, Platform Check 1,566, Apollo Editor 1,242, Falcon 884, First Contact 382, Credit Hoarder 18 |
+| [thevanburenboys](https://musicbrainz.org/user/thevanburenboys) | 30,722 | Credit Hoarder 29,623, Group Therapy 1,099 |
+| [chaban](https://musicbrainz.org/user/chaban) | 30,590 | ISRC Scout 11,109, Falcon 8,909, Apollo Editor 6,089, Platform Check 2,123, Mission Control 1,778, Art Station 229, Credit Hoarder 189, Fusion 112, Group Therapy 31, First Contact 21 |
+| [CurtVanGrinsven](https://musicbrainz.org/user/CurtVanGrinsven) | 28,908 | Mission Control 9,495, Apollo Editor 7,427, Falcon 5,382, ISRC Scout 5,210, Art Station 805, Platform Check 577, Fusion 8, First Contact 4 |
+| [krnr](https://musicbrainz.org/user/krnr) | 28,424 | ISRC Scout 10,276, Mission Control 9,368, Credit Hoarder 3,050, Group Therapy 2,369, Apollo Editor 1,291, Fusion 659, Falcon 548, Platform Check 468, Art Station 239, First Contact 156 |
+| [inaneswine](https://musicbrainz.org/user/inaneswine) | 28,402 | ISRC Scout 10,209, Mission Control 7,188, Credit Hoarder 5,663, Group Therapy 1,837, Apollo Editor 1,830, Platform Check 926, Falcon 622, Art Station 112, First Contact 11, Fusion 4 |
+| [Abreast1999](https://musicbrainz.org/user/Abreast1999) | 27,104 | Mission Control 10,019, ISRC Scout 9,101, Falcon 4,229, Apollo Editor 1,822, Platform Check 1,160, Group Therapy 295, Credit Hoarder 183, Art Station 138, First Contact 119, Fusion 38 |
+| [Death Star Darth](https://musicbrainz.org/user/Death%20Star%20Darth) | 26,725 | Mission Control 12,332, ISRC Scout 9,305, Apollo Editor 1,589, Falcon 1,343, Art Station 1,077, Platform Check 1,008, Fusion 71 |
+| [radar3097](https://musicbrainz.org/user/radar3097) | 26,383 | Credit Hoarder 26,383 |
+| [musicorchestra34](https://musicbrainz.org/user/musicorchestra34) | 24,273 | Mission Control 13,594, ISRC Scout 8,436, Credit Hoarder 537, Apollo Editor 535, Falcon 508, Art Station 379, Platform Check 284 |
+| [YoGo](https://musicbrainz.org/user/YoGo) | 22,515 | ISRC Scout 16,980, Credit Hoarder 3,567, Platform Check 1,800, Art Station 63, Group Therapy 60, Falcon 28, Apollo Editor 12, First Contact 5 |
+| [eelgi](https://musicbrainz.org/user/eelgi) | 22,498 | Credit Hoarder 12,216, Group Therapy 7,914, Apollo Editor 2,242, Falcon 125, Fusion 1 |
+| [atj](https://musicbrainz.org/user/atj) | 22,419 | Mission Control 9,284, ISRC Scout 7,290, Apollo Editor 2,879, Falcon 1,096, Platform Check 756, First Contact 496, Art Station 298, Credit Hoarder 190, Fusion 77, Group Therapy 53 |
+| [LPAs](https://musicbrainz.org/user/LPAs) | 22,349 | Credit Hoarder 10,216, ISRC Scout 6,610, Mission Control 3,179, Apollo Editor 1,310, Group Therapy 505, Platform Check 274, Falcon 147, Art Station 99, First Contact 9 |
+| [NicolasPL](https://musicbrainz.org/user/NicolasPL) | 21,982 | ISRC Scout 11,525, Mission Control 4,328, Apollo Editor 2,441, Credit Hoarder 1,585, Platform Check 715, Group Therapy 569, Falcon 456, Art Station 212, Fusion 151 |
+| [DarkAdonis](https://musicbrainz.org/user/DarkAdonis) | 20,178 | ISRC Scout 20,178 |
+| [crysso0BR](https://musicbrainz.org/user/crysso0BR) | 20,146 | ISRC Scout 14,850, Apollo Editor 3,186, Platform Check 2,088, Fusion 22 |
+| [UG7](https://musicbrainz.org/user/UG7) | 20,010 | ISRC Scout 9,342, Mission Control 7,565, Falcon 1,002, Platform Check 922, Art Station 525, First Contact 503, Apollo Editor 151 |
+| [Gandrushka](https://musicbrainz.org/user/Gandrushka) | 19,969 | Apollo Editor 8,951, Credit Hoarder 7,437, ISRC Scout 3,581 |
 | [felipefontes](https://musicbrainz.org/user/felipefontes) | 19,750 | Credit Hoarder 14,480, Mission Control 1,505, Apollo Editor 1,364, ISRC Scout 1,207, First Contact 431, Platform Check 343, Falcon 167, Art Station 133, Group Therapy 118, Fusion 2 |
-| [Gandrushka](https://musicbrainz.org/user/Gandrushka) | 19,260 | Apollo Editor 8,536, Credit Hoarder 7,437, ISRC Scout 3,287 |
-| [Llamabuster22](https://musicbrainz.org/user/Llamabuster22) | 19,243 | Credit Hoarder 18,433, Falcon 759, ISRC Scout 22, Apollo Editor 14, First Contact 12, Art Station 3 |
-| [atj](https://musicbrainz.org/user/atj) | 18,915 | Mission Control 7,744, ISRC Scout 6,033, Apollo Editor 2,495, Falcon 978, Platform Check 647, First Contact 465, Art Station 267, Credit Hoarder 190, Fusion 51, Group Therapy 45 |
-| [UG7](https://musicbrainz.org/user/UG7) | 18,748 | ISRC Scout 8,890, Mission Control 6,972, Falcon 902, Platform Check 827, Art Station 511, First Contact 495, Apollo Editor 151 |
+| [Llamabuster22](https://musicbrainz.org/user/Llamabuster22) | 19,576 | Credit Hoarder 18,466, Falcon 1,038, ISRC Scout 31, Apollo Editor 14, First Contact 12, Mission Control 7, Art Station 5, Platform Check 3 |
 | [iAmOpus](https://musicbrainz.org/user/iAmOpus) | 18,478 | Falcon 14,058, Apollo Editor 4,419, Platform Check 1 |
 | [jorfer32](https://musicbrainz.org/user/jorfer32) | 18,222 | Credit Hoarder 18,103, Platform Check 119 |
-| [NicolasPL](https://musicbrainz.org/user/NicolasPL) | 17,416 | ISRC Scout 9,279, Mission Control 2,624, Apollo Editor 2,053, Credit Hoarder 1,585, Platform Check 665, Group Therapy 569, Falcon 340, Art Station 174, Fusion 127 |
-| [b0nk](https://musicbrainz.org/user/b0nk) | 16,829 | Mission Control 7,308, ISRC Scout 5,689, Falcon 890, Apollo Editor 821, Art Station 744, Platform Check 740, First Contact 617, Fusion 10, Credit Hoarder 6, Group Therapy 4 |
-| [magnus-sh](https://musicbrainz.org/user/magnus-sh) | 16,153 | Mission Control 7,984, ISRC Scout 7,703, Falcon 208, Platform Check 185, Art Station 66, Apollo Editor 7 |
-| [Eincrou](https://musicbrainz.org/user/Eincrou) | 16,049 | Credit Hoarder 8,094, Group Therapy 4,696, Apollo Editor 3,257, Art Station 2 |
+| [magnus-sh](https://musicbrainz.org/user/magnus-sh) | 17,895 | Mission Control 8,836, ISRC Scout 8,527, Falcon 233, Platform Check 208, Art Station 69, Apollo Editor 15, First Contact 7 |
 
-_Showing the top 50 of 295 editors._
+_Showing the top 50 of 322 editors._
 
 ## Runs
 
 | Dump | Ran at | Notes matched | Edits | Minutes |
 |---|---|---:|---:|---:|
-| 20261216-002810 | 2026-12-24T21:23:33+00:00 | 12,046,600 | 12,046,032 | 164.9 |
+| 20261230-002619 | 2026-12-30T13:23:58+00:00 | 12,415,462 | 12,414,849 | 109.1 |
 
 _Generated by `dev/script-metrics`. Do not edit by hand._
