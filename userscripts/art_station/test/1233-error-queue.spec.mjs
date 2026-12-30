@@ -183,6 +183,34 @@ test('#1233: a release whose commit window is open in another tab is in the queu
   await wipe(page);
 });
 
+test('#1233: the queue opens over a release with changes staged in Event Horizon\'s page, and they are there after', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await hooks(page); await blockPosts(page);
+  await page.goto(`${SANDBOX}/release/${RELEASE}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await inject('art_station');
+  await until(() => page.evaluate(() => !!(window.__asTest && window.__asTest.eq)), Boolean);
+  await wipe(page);
+  await page.evaluate(async id => {
+    await window.__asTest.eq.put({ id, title: 'kept', at: Date.now(), tries: 1, base: [], failed: true, note: '', set: '', votable: false, removes: [], edits: [], moved: false, order: ['+k'],
+      adds: [{ k: 'k', fid: 'f', types: ['Tray'], comment: '', p: { bytes: 1000, w: 9, h: 9 }, replaces: '', sent: '', err: 'x' }] }, [['f', new File(['x'], 'x.png', { type: 'image/png' })]]);
+    // what Event Horizon does to show the art in its page
+    const slot = document.createElement('div'); slot.id = 'as-slot'; document.querySelector('#content').prepend(slot);
+    window.__mount = () => document.dispatchEvent(new CustomEvent('mbu-art-mount', { cancelable: true, detail: JSON.stringify({ release: id }) }));
+    window.__mount();
+  }, RELEASE);
+  const cards = sel => page.evaluate(s => document.querySelectorAll(s).length, sel);
+  await until(() => cards('#as-slot .as-card'), n => n > 0, { timeout: 60000 });
+  await drop(page, ['back.png', 'medium.png']);
+  check(await until(() => cards('#as-slot .as-card.new'), n => n === 2) === 2, 'two covers are staged on the release');
+  await page.click('[data-eq="menu"]');
+  await page.click('.as-eqm [data-eq="open"]');
+  check(await until(() => cards('#as-set .as-card.new'), n => n === 1, { timeout: 60000 }) === 1, 'the queue shows what it keeps');
+  check(await page.evaluate(() => window.__mount()) === false && await cards('#as-set .as-card.new') === 1, 'asked for the release again meanwhile, it stays');
+  await page.click('#as-set .as-set-back');
+  check(await until(() => cards('#as-slot .as-card.new'), n => n === 2) === 2, 'back on the release, its own two are still staged');
+  check((await queue(page)).length === 1, 'and the queue still has its entry');
+  await wipe(page);
+});
+
 test('#1233: Clear in the settings empties the queue, all but what another tab is committing', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
   await hooks(page); await blockPosts(page);
   await openArtStation(page, inject); await wipe(page);
