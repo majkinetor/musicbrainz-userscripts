@@ -211,6 +211,23 @@ test('#1233: the queue opens over a release with changes staged in Event Horizon
   await wipe(page);
 });
 
+test('#1233: a release whose covers went in after all is taken off the queue', { tag: ['@sandbox', '@login'] }, async ({ page, inject }) => {
+  await hooks(page); await blockPosts(page);
+  await openArtStation(page, inject); await wipe(page);
+  await page.evaluate(async id => {
+    const doc = new DOMParser().parseFromString(await (await fetch(`/release/${id}/cover-art`)).text(), 'text/html');
+    const ids = [...new Set([...doc.querySelectorAll('.artwork-cont a[href]')].map(a => (/\/(\d{6,})[^/]*$/.exec(a.getAttribute('href')) || [])[1]).filter(Boolean))];
+    if (!ids.length) throw new Error('no covers on the release');
+    await window.__asTest.eq.put({ id, title: 'went in', at: Date.now(), tries: 1, base: [], failed: true, note: '', set: '', votable: false, removes: [], edits: [], moved: false, order: [...ids.slice(0, -1), '+k'],
+      adds: [{ k: 'k', fid: 'f', types: ['Front'], comment: '', p: { bytes: 1000 }, replaces: '', sent: ids[ids.length - 1], err: 'add 503' }] }, [['f', new File(['x'], 'x.png')]]);
+    window.__asTest.eq.open();
+  }, RELEASE);
+  const none = await until(() => page.evaluate(() => (document.querySelector('#as-set .as-rr-none') || {}).textContent), t => /Nothing waits/.test(t), { timeout: 60000 });
+  check(/Nothing waits/.test(none || ''), `the queue doesn't list it (${none})`);
+  const left = await until(() => queue(page), x => !x.length); check(!left.length, 'nor keeps it');
+  await wipe(page);
+});
+
 test('#1233: Clear in the settings empties the queue, all but what another tab is committing', { tag: ['@sandbox', '@login'] }, async ({ page, inject }, testInfo) => {
   await hooks(page); await blockPosts(page);
   await openArtStation(page, inject); await wipe(page);
@@ -259,7 +276,7 @@ test('#1233: what someone changed since is told from what doesn\'t matter', { ta
   const r = await page.evaluate(() => {
     const { compare, order } = window.__asTest.eq, c = (id, types, comment = '') => ({ id, types, comment });
     const E = o => Object.assign({ id: 'r', base: [c('1', ['Front']), c('2', ['Back']), c('3', ['Medium'])], adds: [], removes: [], edits: [], moved: false, order: ['1', '2', '3'] }, o);
-    const run = (e, now) => { const x = compare(e, now); return { kinds: x.clash.map(y => y.kind), done: x.done, gone: x.gone, left: [e.adds.length, e.removes.length, e.edits.length], order: order(e, now.map(y => y.id)) }; };
+    const run = (e, now) => { const x = compare(e, now); return { kinds: x.clash.map(y => y.kind), done: x.done, gone: x.gone, moved: e.moved, left: [e.adds.length, e.removes.length, e.edits.length], order: order(e, now.map(y => y.id)) }; };
     const now = [c('1', ['Front']), c('2', ['Back']), c('3', ['Medium'])], add = (k, types, sent = '') => ({ k, types, comment: '', sent, replaces: '' });
     const edit = (id, f, t) => ({ id, from: f, to: t }), X = (types, comment = '') => ({ types, comment });
     return {
@@ -267,6 +284,7 @@ test('#1233: what someone changed since is told from what doesn\'t matter', { ta
       other: run(E({ adds: [add('a', ['Front'])], order: ['1', '+a', '2', '3'] }), [...now, c('9', ['Sticker'])]),
       added: run(E({ adds: [add('a', ['Front'])], order: ['1', '2', '3', '+a'] }), [...now, c('9', ['Front'])]),
       sent: run(E({ adds: [add('a', ['Front'], '9')], order: ['+a', '1', '2', '3'] }), [...now, c('9', ['Front'])]),
+      sentAlone: run({ ...E({}), base: [], adds: [add('a', ['Front'], '9')], order: ['+a'] }, [c('9', ['Front'])]),
       removed: run(E({ removes: [{ id: '2', types: ['Back'] }] }), [now[0], now[2]]),
       editGone: run(E({ edits: [edit('2', X(['Back']), X(['Back'], 'x'))] }), [now[0], now[2]]),
       editSame: run(E({ edits: [edit('2', X(['Back']), X(['Back'], 'x'))] }), [now[0], c('2', ['Back'], 'x'), now[2]]),
@@ -281,6 +299,7 @@ test('#1233: what someone changed since is told from what doesn\'t matter', { ta
   is('other', [], { order: ['1', '+a', '2', '3', '9'] });
   is('added', ['added']);
   is('sent', [], { done: 1, left: [0, 0, 0], order: ['9', '1', '2', '3'] });
+  is('sentAlone', [], { done: 1, left: [0, 0, 0] }); check(r.sentAlone.moved === false && r.sent.moved === true, 'its place is left to enter only when it isn\'t there already');
   is('removed', [], { done: 1, left: [0, 0, 0] });
   is('editGone', [], { gone: 1, left: [0, 0, 0] });
   is('editSame', [], { done: 1, left: [0, 0, 0] });
