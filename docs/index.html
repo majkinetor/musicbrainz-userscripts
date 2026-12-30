@@ -39,7 +39,7 @@
   .splash h1{font:700 clamp(38px,calc(84 * var(--u)),128px)/1 var(--f);letter-spacing:-.035em;margin:0;white-space:nowrap}
   .splash .tag{font-size:clamp(16px,calc(27 * var(--u)),38px);line-height:1.35;margin:.65em 0 0;color:#3a4a66;text-wrap:balance}
   .splash .hero{margin:clamp(20px,calc(34 * var(--u)),48px) 0 0}
-  .splash .hero .go{background:var(--navy);box-shadow:none}
+  .splash .hero .go{background:color-mix(in srgb,var(--navy) 80%,transparent);box-shadow:none}
   .splash .hero .go:hover{filter:none;background:#22395f}
   .splash .hero .mgr,.splash .hero .sub{justify-content:flex-start}
   .splash .hero .go{font-size:clamp(16px,calc(17.5 * var(--u)),26px);padding:.55em 1.6em .55em .65em;gap:.65em}
@@ -307,7 +307,7 @@
     .splash,.splash .tag{color:#f1f4f8} .splash .hero .mgr{color:var(--dim)} .splash .hero .mgr a,.splash .hero .sub a{color:#dbe3ee} .splash .hero .mgr a:hover,.splash .hero .sub a:hover{color:#ffb45e}
     /* one line on every phone, also with the browser's text made larger */
     .splash .hero .go{white-space:nowrap;font-size:min(4.7vw,clamp(16px,calc(17.5 * var(--u)),26px))}
-    .splash .hero .go{background:#f1f4f8;color:#14243f} .splash .hero .go:hover{background:#fff}
+    .splash .hero .go{background:rgba(241,244,248,.78);color:#14243f} .splash .hero .go:hover{background:#fff}
     .splash .hero .mgr img.tm{filter:invert(1)!important}
     .splash .gh,.splash .gh:hover{color:#fff}
     .splash video{-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
