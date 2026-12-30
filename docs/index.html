@@ -296,7 +296,7 @@
   @media (min-width:901px) and (min-aspect-ratio:1401/1000){
     /* the video stays whole; below it its bottom is mirrored into a short shadow that dissolves into the stars (edge.py) */
     .deep .plain{display:none}
-    .deep .edge{display:block;top:calc(1178 * var(--k) - 1px);bottom:auto;height:calc(100 * var(--k));left:var(--x);right:auto;width:calc(2216 * var(--k));background:url(assets/video/edge-wide.webp) 0 0/100% 100%;-webkit-mask:var(--side);mask:var(--side)}
+    .deep .edge{display:block;top:calc(1178 * var(--k) - 1px);bottom:auto;height:calc(100 * var(--k));left:var(--x);right:auto;width:calc(2216 * var(--k));background:url(assets/video/edge-wide.webp?v=2) 0 0/100% 100%;-webkit-mask:var(--side);mask:var(--side)}
     .deep{--at:calc(var(--x) + 1818 * var(--k)) 0/auto calc(1178 * var(--k))}      /* the same stars at the same places as in the video */
     /* scrolled, the wall, the rim and the sky all pass behind the corner icons: white on a navy disc shows on each */
     html:not(.over) .gh{color:#fff;background:rgba(16,30,54,.82)} html:not(.over) .gh:hover{color:#ffb45e}
@@ -337,14 +337,14 @@
 
   <div class="deep" aria-hidden="true"><div class="space"></div><div class="stars"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="plain"></div><div class="edge"></div><div class="veil"></div></div>
   <header class="splash" id="splash">
-    <video id="vid" muted loop playsinline autoplay poster="assets/video/poster-music.webp" aria-label="An alien with headphones, looking at a hologram of the String Theory scripts">
-      <source media="(max-width:900px)" src="assets/video/music-small.webm" type='video/webm; codecs="av01.0.08M.08"'>
-      <source media="(max-aspect-ratio:7/5)" src="assets/video/music.webm" type='video/webm; codecs="av01.0.08M.08"'>
-      <source src="assets/video/music-wide.webm" type='video/webm; codecs="av01.0.12M.08"'>
+    <video id="vid" muted loop playsinline autoplay poster="assets/video/poster-music.webp?v=2" aria-label="An alien with headphones, looking at a hologram of the String Theory scripts">
+      <source media="(max-width:900px)" src="assets/video/music-small.webm?v=2" type='video/webm; codecs="av01.0.08M.08"'>
+      <source media="(max-aspect-ratio:7/5)" src="assets/video/music.webm?v=2" type='video/webm; codecs="av01.0.08M.08"'>
+      <source src="assets/video/music-wide.webm?v=2" type='video/webm; codecs="av01.0.12M.08"'>
     </video>
     <script>
     { // the stacked layout has the video cut at the artwork's edge: take the other one when the window changes to it or back
-      const v=document.getElementById('vid'), m=matchMedia('(max-width:900px),(max-aspect-ratio:7/5)'), poster=()=>{ v.poster='assets/video/'+(m.matches?'poster-music':'poster-music-wide')+'.webp'; };
+      const v=document.getElementById('vid'), m=matchMedia('(max-width:900px),(max-aspect-ratio:7/5)'), poster=()=>{ v.poster='assets/video/'+(m.matches?'poster-music':'poster-music-wide')+'.webp?v=2'; };
       { const st=document.documentElement.style, o=new ResizeObserver(()=>{ st.setProperty('--hero',v.parentElement.offsetHeight+'px'); st.setProperty('--vid',v.offsetHeight+'px'); }); o.observe(v.parentElement); o.observe(v); }
       poster(); m.addEventListener('change',()=>{ const p=v.paused; poster(); v.load(); if(!p) v.play().catch(()=>{}); });
     }
