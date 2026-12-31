@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.31.163349
+// @version      2026.12.31.194820
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -6289,6 +6289,7 @@ const SRCH_T = ['artist', 'event', 'recording', 'release', 'release_group', 'ser
 const LENS = '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>';
 const SRCH = () => `<form class="srch" action="${MB}/search" method="get"><span class="sf">${SVG(LENS)}<input name="query" placeholder="Search" required><select name="type" hidden>${SRCH_T.map(t => `<option value="${t}">${srchName(t)}</option>`).join('')}</select><button type="button" class="hm-ty" aria-haspopup="listbox" aria-expanded="false" aria-label="Entity type"><span>Artist</span></button><div class="hm-td" role="listbox" aria-label="Entity type" hidden>${SRCH_T.map(t => `<button type="button" role="option" data-v="${t}" aria-selected="${t === 'artist'}"><span>${srchName(t)}</span>${SRCH_K[t] ? `<kbd>${SRCH_K[t]}</kbd>` : ''}</button>`).join('')}</div><input type="hidden" name="method" value="indexed"><button class="x" type="button" data-srch aria-label="Close search">${SVG('<path d="M6 6l12 12M18 6 6 18"/>')}</button></span><button class="ab" type="button" data-srch data-tip="Search MusicBrainz" aria-label="Search MusicBrainz">${SVG(LENS)}</button></form>${ME ? `<a class="ab eh-home" href="${MB}/" data-tip="Event Horizon's home page&#10;Right-click: Your profile" aria-label="Home">${LOGO}</a>` : `<a class="ab eh-home eh-out" href="${MB}/login?returnto=${encodeURIComponent(location.pathname + location.search)}" data-tip="Logged out&#10;Click to log in" aria-label="Log in">${LOGO}</a>`}`;
 const DISC_IC = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M16.5 7.5a6 6 0 0 1 1.5 3"/>';
+const FP_IC = '<path d="M5 8a8 8 0 0 1 14 0"/><path d="M4 13a8 8 0 0 1 16 0v2"/><path d="M7.5 18v-5a4.5 4.5 0 0 1 9 0v3a9 9 0 0 1-.8 4"/><path d="M12 13v3a8 8 0 0 1-1 5"/>';
 const ACTS = [
     ['edit', 'Edit', 'Edit release', '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'],
     ['cover-art', 'Art', 'Cover art', '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>'],
@@ -6311,9 +6312,9 @@ function menuKey(p) {
     if (p === '/release/add?release-group=') return 'add-release';
     return p;
 }
-const MENU_MORE = ['details', 'aliases', 'tags', 'recordings', 'works', 'events', 'discids', 'edit_annotation', 'import-export'];
+const MENU_MORE = ['details', 'fingerprints', 'aliases', 'tags', 'recordings', 'works', 'events', 'discids', 'edit_annotation', 'import-export'];
 function menuCatalog() {
-    const labels = [['edit', 'Edit'], ['artwork', 'Artwork'], ['cover-art', 'Art'], ['artists', 'Artists'], ['labels', 'Labels'], ['releases', 'Releases'], ['relationships', 'Relationships'], ['add-release', 'Add release'], ['edits', 'History'], ['details', 'Details'], ['aliases', 'Aliases'], ['tags', 'Tags'], ['recordings', 'Recordings'], ['works', 'Works'], ['events', 'Events'], ['discids', 'Disc IDs'], ['edit_annotation', 'Annotation'], ['import-export', 'Import/Export']];
+    const labels = [['edit', 'Edit'], ['artwork', 'Artwork'], ['cover-art', 'Art'], ['artists', 'Artists'], ['labels', 'Labels'], ['releases', 'Releases'], ['relationships', 'Relationships'], ['add-release', 'Add release'], ['edits', 'History'], ['details', 'Details'], ['fingerprints', 'Fingerprints'], ['aliases', 'Aliases'], ['tags', 'Tags'], ['recordings', 'Recordings'], ['works', 'Works'], ['events', 'Events'], ['discids', 'Disc IDs'], ['edit_annotation', 'Annotation'], ['import-export', 'Import/Export']];
     const seen = new Set(labels.map(x => x[0]));
     document.querySelectorAll('button[data-mbu-menu-item]').forEach(b => {
         const id = 'external:' + b.dataset.mbuMenuItem, name = b.dataset.mbuMenuTitle?.trim();
@@ -6403,8 +6404,9 @@ function actionRow(actions, type, id, active = '') {
     if (RECS_TYPES.includes(type) && !actions.some(a => a[0] === 'recordings')) actions = [...actions, ['recordings', 'Recordings', 'Recordings', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>']];
     if (RELS_TYPES.includes(type) && !actions.some(a => a[0] === 'relationships')) actions = [...actions, ['relationships', 'Relationships', 'Relationships', '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 6h6M8.1 8.1l7.8 7.8"/>']];
     if (ALIASES_TYPES.includes(type) && !actions.some(a => a[0] === 'aliases')) actions = [...actions, ['aliases', 'Aliases', 'Aliases', '<path d="M4 7h16M4 12h11M4 17h7"/>']];
+    if (type === 'recording' && !actions.some(a => a[0] === 'fingerprints')) actions = [...actions, ['fingerprints', 'Fingerprints', 'Fingerprints', FP_IC]];
     const link = ([p, n, tip, ic]) => { const inMore = MENU_MORE.includes(p), title = tip.replace('artist', type.replace('-', ' ')); return `<a class="ab${p === active ? ' on' : ''}" data-menu-key="${menuKey(p)}" data-menu-tip="${esc(title)}" href="${MB}${p[0] === '/' ? p + id : `/${type}/${id}/${p}`}"${p === active ? ' aria-current="page"' : ''}${inMore ? '' : ` data-tip="${esc(title)}"`}>${SVG(ic)}<span class="${inMore ? '' : 'abt'}">${n}</span></a>`; };
-    const less = actions.filter(a => ['details', 'aliases', 'tags', 'recordings', 'works', 'events', 'discids'].includes(a[0]));
+    const less = actions.filter(a => ['details', 'fingerprints', 'aliases', 'tags', 'recordings', 'works', 'events', 'discids'].includes(a[0]));
     if (less.length) less.push(['edit_annotation', 'Annotation', 'Edit annotation', '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>']);
     const main = actions.filter(a => !less.includes(a));
     // the Releases tab sits in the row itself, before History
@@ -19681,7 +19683,10 @@ const histName = id => { const s = histSrc(id), pa = s.split('?')[0]; return his
 const histRid = id => histOne(id) ? (data && data.kind === 'hist' && data.id === id && data.rid) || '' : (histSrc(id).match(new RegExp('^/release/(' + MBID.source + ')/', 'i')) || [])[1];
 // a release group's Set cover art, or an entity's Edit annotation → "form/<type>/<mbid>/<form>". Dressed as the
 // relationship editor is: MusicBrainz's form stays, so what other scripts mount on it (Apollo's annotation editor) keeps working
-const FORMS = { releases: 'Releases', details: 'Details', 'set-cover-art': 'Set cover art', edit_annotation: 'Annotation', edit: 'Edit profile', preferences: 'Preferences', donation: 'Donation check', applications: 'Applications', subscriptions: 'Subscriptions', subscribers: 'Subscribers' };
+// the subpages only one kind of entity has
+const SUB_ONLY = { 'set-cover-art': 'release-group', fingerprints: 'recording' };
+const subOk = (type, sub) => { const t = SUB_ONLY[sub.toLowerCase()]; return !t || t === type.toLowerCase(); };
+const FORMS = { releases: 'Releases', details: 'Details', fingerprints: 'Fingerprints', 'set-cover-art': 'Set cover art', edit_annotation: 'Annotation', edit: 'Edit profile', preferences: 'Preferences', donation: 'Donation check', applications: 'Applications', subscriptions: 'Subscriptions', subscribers: 'Subscribers' };
 // an editor's subscriptions and subscribers, and your own profile and preferences (/account/…) → "form/user/<name, or - for yours>/<form>"
 const formKey = href => {
     const u = new URL(href, location.href);
@@ -19690,8 +19695,8 @@ const formKey = href => {
     // attaching, moving or removing a disc ID → "form/cdtoc/-/<step>": MusicBrainz's form, under the release's header
     const ct = u.origin === location.origin && u.pathname.match(/^\/cdtoc\/(attach|move|remove)\/?$/);
     if (ct) return 'form/cdtoc/-/' + ct[1];
-    const m = u.origin === location.origin && u.pathname.match(new RegExp('^/(release|release-group|artist|label|recording|work|area|instrument|place|series|event)/(' + MBID.source + ')/(releases|details|edit_annotation|set-cover-art)/?$', 'i'));
-    return m && (m[3] !== 'set-cover-art' || m[1].toLowerCase() === 'release-group') ? ['form', m[1], m[2], m[3]].join('/').toLowerCase() : null;
+    const m = u.origin === location.origin && u.pathname.match(new RegExp('^/(release|release-group|artist|label|recording|work|area|instrument|place|series|event)/(' + MBID.source + ')/(releases|details|edit_annotation|set-cover-art|fingerprints)/?$', 'i'));
+    return m && subOk(m[1], m[3]) ? ['form', m[1], m[2], m[3]].join('/').toLowerCase() : null;
 };
 // a release's Disc IDs → "discs/<mbid>"; one disc ID → "toc/<id>". Only as the page the tab loaded, as the art page is:
 // Apollo's rip-log drop runs on the disc IDs page alone, and MusicBrainz's Remove and Move links are read off it
@@ -19710,11 +19715,11 @@ const detKey = href => { const u = new URL(href, location.href), m = u.origin ==
 const annKey = href => { const u = new URL(href, location.href), m = u.origin === location.origin && u.pathname.match(new RegExp('^/release/(' + MBID.source + ')/edit_annotation/?$', 'i')); return m ? 'ann/' + m[1].toLowerCase() : null; };
 // an editor's subscriptions and subscribers, and your account's pages, clicked → "upg/<path and query>": fetched into the tab
 const upgKey = href => { const u = new URL(href, location.href), ok = u.origin === location.origin && (/^\/user\/[^/]+\/(subscriptions|subscribers)(\/[a-z_-]+)?\/?$/.test(u.pathname) || /^\/account\/(edit|preferences|donation|applications)\/?$/.test(u.pathname)); return ok ? 'upg/' + encodeURIComponent(u.pathname + u.search) : null; };
-// an entity's Details, Annotation or Set cover art → "esub/<path>": fetched in place of a page load, so the player
+// an entity's Details, Annotation, Set cover art or Fingerprints → "esub/<path>": fetched in place of a page load, so the player
 // plays on (a release's own Details and Annotation keep detKey and annKey). Releases has rlzKey
 const subKey = href => {
-    const u = new URL(href, location.href), m = u.origin === location.origin && u.pathname.match(new RegExp('^/(release-group|artist|label|recording|work|area|instrument|place|series|event)/(' + MBID.source + ')/(details|edit_annotation|set-cover-art)/?$', 'i'));
-    return m && (m[3] !== 'set-cover-art' || m[1].toLowerCase() === 'release-group') ? 'esub/' + encodeURIComponent(u.pathname.replace(/\/$/, '') + u.search) : null;
+    const u = new URL(href, location.href), m = u.origin === location.origin && u.pathname.match(new RegExp('^/(release-group|artist|label|recording|work|area|instrument|place|series|event)/(' + MBID.source + ')/(details|edit_annotation|set-cover-art|fingerprints)/?$', 'i'));
+    return m && subOk(m[1], m[3]) ? 'esub/' + encodeURIComponent(u.pathname.replace(/\/$/, '') + u.search) : null;
 };
 // an artist's, label's, release group's or recording's Releases → "erlz/<type>:<mbid>": drawn from ws/2 in the tab, on a
 // click (the player plays on) and on a load alike
@@ -20044,7 +20049,7 @@ function upgPage(app, d) {
         body.querySelectorAll('script[src]').forEach(s => { const e = document.createElement('script'); e.src = s.src; s.replaceWith(e); });
     }
 }
-const SUB_NAMES = { releases: 'Releases', details: 'Details', edit_annotation: 'Annotation', 'set-cover-art': 'Set cover art' };
+const SUB_NAMES = { releases: 'Releases', details: 'Details', fingerprints: 'Fingerprints', edit_annotation: 'Annotation', 'set-cover-art': 'Set cover art' };
 // The release group's Artwork tab (#1116): its releases, then every listing read and the look-alikes hashed at once.
 // Art Station draws the gallery from the snapshot (mbu-art-group); without it, the Artwork card stands in.
 async function rgartLoad(n, d) {
@@ -20176,6 +20181,7 @@ async function subLoad(n, d) {
         while (el) { const nx = el.nextElementSibling; if (!el.matches('.tabs, script')) box.append(el); el = nx; }
         box.querySelectorAll('form').forEach(f => { f.action = new URL(f.getAttribute('action') || d.path, MB + d.path).href; });
         if (d.page === 'details') detailsDress(box);
+        if (d.page === 'fingerprints') { fpDress(box, await fpHtml(d.eid)); }
         d.html = box.innerHTML;
         LOG.info(`${SUB_NAMES[d.page]} of ${d.ty} ${d.eid} in the tab`);
     } catch (e) { LOG.err('Loading ' + d.path + ' failed: ' + e.message); d.err = e.message; }
@@ -20446,7 +20452,7 @@ function formHeader(key) {
     const { t, by } = mbHead(), hd = hdSect();
     // the entity header the tags page wears: its picture, else its kind's mark, and the kind beside the form's name
     const img = visitImg({ key: type + '/' + id });
-    const acts = ['details', 'releases'].includes(form) ? actionRow((type === 'release' ? ACTS : type === 'release-group' ? RG_ACTS : AR_ACTS), type, id, form) : '';
+    const acts = ['details', 'releases', 'fingerprints'].includes(form) ? actionRow((type === 'release' ? ACTS : type === 'release-group' ? RG_ACTS : AR_ACTS), type, id, form) : '';
     hd.innerHTML = entHead({ type, id, img, acts, kick: FORMS[form] + ' · ' + (HM_KIND[type] || [type])[0], title: t ? t.textContent : document.title });
     if (by) hd.querySelector('.rhtx').insertAdjacentHTML('beforeend', `<div class="by">by ${by}</div>`);
     entHeadWire(hd);
@@ -20462,6 +20468,31 @@ function detailsDress(c) {
     const heading = card.previousElementSibling;
     if (heading && heading.matches('h2')) card.append(heading);
     card.append(table);
+}
+// A recording's Fingerprints: the heading and the AcoustIDs in a card. MusicBrainz's own script fills the list on a loaded
+// page; in the tab it doesn't run, so `html` is the list drawn here
+function fpDress(c, html) {
+    const list = c.querySelector('.acoustid-fingerprints'), h2 = c.querySelector('#acoustids');
+    if (!list) { LOG.warn('Fingerprints: no AcoustID list on the page'); if (!html) return; }
+    const card = document.createElement('section'); card.className = 'eh-details';
+    if (list) list.before(card); else c.append(card);
+    if (h2) card.append(h2);
+    if (list && !html) card.append(list);
+    else { if (list) list.remove(); card.insertAdjacentHTML('beforeend', html); }
+}
+// The AcoustIDs linked to a recording, from AcoustID as MusicBrainz's page reads them: linked first, then the unlinked, struck out
+async function fpHtml(id) {
+    let ts;
+    try {
+        const r = await fetch(`https://api.acoustid.org/v2/track/list_by_mbid?format=json&disabled=1&mbid=${id}`, { credentials: 'omit' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        ts = (await r.json()).tracks;
+        if (!Array.isArray(ts)) throw new Error('unexpected answer');
+    } catch (e) { LOG.err('AcoustID: ' + e.message); return stErr('AcoustID: ' + e.message); }
+    LOG.info(`Fingerprints: ${ts.length} AcoustID(s), ${ts.filter(t => t.disabled).length} unlinked`);
+    if (!ts.length) return '<p class="hm-none">No AcoustIDs.</p>';
+    ts.sort((a, b) => !!a.disabled - !!b.disabled || (a.id < b.id ? -1 : 1));
+    return `<table class="tbl"><thead><tr><th>AcoustID</th><th class="actions">Actions</th></tr></thead><tbody>${ts.map((t, i) => `<tr class="${i % 2 ? 'even' : 'odd'}"><td><code><a class="external${t.disabled ? ' disabled-acoustid' : ''}" href="https://acoustid.org/track/${esc(t.id)}">${esc(t.id)}</a></code></td><td class="actions"><a class="external" href="https://acoustid.org/edit/toggle-track-mbid?track_gid=${esc(t.id)}&amp;mbid=${id}&amp;state=${t.disabled ? 0 : 1}">${t.disabled ? 'Link' : 'Unlink'}</a></td></tr>`).join('')}</tbody></table>`;
 }
 // Keep the native release lists and their forms intact: paging, filters and selection
 // still belong to MusicBrainz, its list drawn as Event Horizon's releases.
@@ -20801,9 +20832,10 @@ function relSet(on) {
         if (c && !EH_EMBED) c.prepend(rel ? relHeader(PAGE_ID.split('/')[1]) : formHeader(PAGE_ID));
         if (EH_EMBED) relEmbed();
         if (c && PAGE_ID.endsWith('/details')) detailsDress(c);
+        if (c && PAGE_ID.endsWith('/fingerprints')) fpDress(c);
         if (c && PAGE_ID.endsWith('/releases')) releasesDress(c);
         // a releases or details page pins its header's bar once it scrolls away, as EH's own pages do
-        if (c && /\/(details|releases)$/.test(PAGE_ID) && c.querySelector('#eh-relhd .kicker .acts')) {
+        if (c && /\/(details|releases|fingerprints)$/.test(PAGE_ID) && c.querySelector('#eh-relhd .kicker .acts')) {
             pinBar(c);
             document.getElementById('eh-pin')?.addEventListener('click', hdSrch);
             addEventListener('scroll', railSpy, { passive: true });
@@ -20820,7 +20852,7 @@ function relSet(on) {
     }
     const theme = on && mbuTheme();
     ehOn = on;
-    de.toggleAttribute('data-eh-details', on && PAGE_ID.endsWith('/details'));
+    de.toggleAttribute('data-eh-details', on && /\/(details|fingerprints)$/.test(PAGE_ID));
     de.toggleAttribute('data-eh-releases', on && PAGE_ID.endsWith('/releases'));
     hexApply();
     if (on) { de.setAttribute('data-eh-rel', ''); de.setAttribute('data-eh-theme', theme); de.setAttribute('data-eh-bg', bgShown()); ehWidth(); }
