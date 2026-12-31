@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Apollo Editor
 // @namespace    https://musicbrainz.org/
-// @version      2026.12.25
+// @version      2026.12.31.091746
 // @description  Speed up per-track artist-credit resolution in the MusicBrainz release editor — bulk-match each track's artist text to an MB artist (sibling releases in the release group first, then search), one-click apply, multi-artist aware, create-on-the-fly. Same table whether floating or replacing the integrated tracklist.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5BcG9sbG8gRWRpdG9yPC90aXRsZT4KPG1hc2sgaWQ9ImFwLW0iIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij48Zz48ZyBmaWxsPSIjZmZmIj48cGF0aCBkPSJNNDIgNjQgQzI4IDcyIDIyIDkwIDI0IDExMCBMNDIgOTggWiIvPjxwYXRoIGQ9Ik04NiA2NCBDMTAwIDcyIDEwNiA5MCAxMDQgMTEwIEw4NiA5OCBaIi8+PC9nPjxnIGZpbGw9IiNmZmYiPjxwYXRoIGQ9Ik02NCA4IEM4NCAyNCA5MCA1MiA4OCA5MCBMNDAgOTAgQzM4IDUyIDQ0IDI0IDY0IDggWiIvPjxwYXRoIGQ9Ik00OCA5MCBMODAgOTAgTDc2IDEwMCBMNTIgMTAwIFoiLz48L2c+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuNSI+PHBhdGggZD0iTTM2IDkwLjUgTDkyIDkwLjUiLz48L2c+PGNpcmNsZSBjeD0iNjQiIGN5PSI1MCIgcj0iOCIgZmlsbD0iIzAwMCIvPjwvZz48L21hc2s+PGc+PHBhdGggZD0iTTUyIDEwMCBDNTQgMTEyIDYwIDExOCA2NCAxMjYgQzY4IDExOCA3NCAxMTIgNzYgMTAwIFoiIGZpbGw9IiNlYjc0M2IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMykiLz48L2c+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIGZpbGw9IiNiYTQ3OGYiIG1hc2s9InVybCgjYXAtbSkiLz4KPC9zdmc+Cg==
@@ -11851,26 +11851,52 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
     }
     return m;
   }
-  // The tracklist's shape. Each line of a medium gets a track: the one its "→ [Recording]" link names,
+  // Which of the release's mediums each medium of the text is: first the one whose tracks it has (its
+  // recordings, or its titles where there is no recording to go by), so a renumbered medium is moved, not
+  // rewritten; then the one with its number. Never by its place in the text: a medium put in between, or a
+  // release with gaps in its numbers, would shift every one after it onto another's tracks.
+  // Returns, for each medium of the text, { lm, n }: the release's medium (null: a new one) and its number.
+  function sbPairMedia(parsed, live, recGid) {
+    const key = x => sbCi(x || ''), pos = lm => +u(lm.position), text = parsed.media;
+    const has = live.map(lm => { const g = new Set(), all = new Set(), bare = new Set(); (u(lm.tracks) || []).forEach(t => { const id = sbGid(u(t.recording)), nm = key(u(t.name)); if (id) g.add(id); else if (nm) bare.add(nm); if (nm) all.add(nm); }); return { g, all, bare, n: (u(lm.tracks) || []).length }; });
+    const cand = [];
+    text.forEach((pm, k) => { const ts = pm.tracks.map(t => [recGid(t), key(t.title)]);
+      live.forEach((lm, i) => {
+        const shared = ts.filter(([g, nm]) => (g && has[i].g.has(g)) || (nm && (g ? has[i].bare : has[i].all).has(nm))).length, same = pos(lm) === pm.position;
+        if (shared && (same || shared * 2 >= Math.max(ts.length, has[i].n))) cand.push({ k, i, score: shared * 2 + (same ? 1 : 0) });
+      }); });
+    const out = text.map(() => ({ lm: null, n: 0 })), used = new Set();
+    const pair = (k, i) => { if (!out[k].lm && !used.has(i)) { out[k].lm = live[i]; used.add(i); } };
+    cand.sort((a, b) => b.score - a.score || a.k - b.k || a.i - b.i).forEach(c => pair(c.k, c.i));
+    text.forEach((pm, k) => { if (!out[k].lm) { const i = live.findIndex((lm, j) => !used.has(j) && pos(lm) === pm.position); if (i >= 0) pair(k, i); } });
+    // the numbers: a number the text has twice goes to the medium that has it already, the other gets the next free one
+    const taken = new Set();
+    out.forEach((o, k) => { if (o.lm && pos(o.lm) === text[k].position) { o.n = text[k].position; taken.add(o.n); } });
+    out.forEach((o, k) => { if (o.n) return; let n = text[k].position || 1; while (taken.has(n)) n++; o.n = n; taken.add(n); });
+    return out;
+  }
+  // The tracklist's shape. The text's mediums are paired with the release's by sbPairMedia. Each line of a medium gets a track: the one its "→ [Recording]" link names,
   // else the track in its place (unless another line names that one, or the line names a recording and
   // that track has another one: it is a different track), else a new track. Tracks no line
-  // takes are removed; mediums past the text's last are removed. A disc ID or a medium MusicBrainz did
+  // takes are removed; mediums the text does not have are removed. A disc ID or a medium MusicBrainz did
   // not load keeps its tracks, and its lines go to the tracks in their places.
   function sbPlan(parsed, skip) {
     skip = skip || new Set();
     const live = mediums(), changes = [], problems = [], meds = [];
-    let addOff = false;   // an unticked new medium: it and the ones after it are not added
     if (!parsed.media.length) return { meds: null, changes, problems };   // no tracklist in the text: the shape stays
     const recGid = t => { const r = t.recording && parsed.refs.get(t.recording); return r ? sbMbid(r.url) : null; };
+    const pairs = sbPairMedia(parsed, live, recGid);
     parsed.media.forEach((pm, k) => {
-      const lm = live[k] || null;
+      const { lm, n } = pairs[k];
+      if (n !== pm.position) problems.push({ field: `medium ${pm.position}`, value: `is in the text twice: ${lm ? 'one' : 'the new one'} goes to ${n}, the next free number` });
       if (!lm) {
-        const label = `medium ${k + 1} (add)`; if (skip.has(label)) addOff = true;
+        const label = `medium ${n} (add)`, off = skip.has(label);
         changes.push({ label, from: '(none)', to: `${pm.tracks.length} track${pm.tracks.length !== 1 ? 's' : ''}`, shape: true });
-        meds.push(addOff ? { lm: null, off: true, picks: [], drop: [], changed: false } : { lm: null, picks: pm.tracks.map(() => null), drop: [], changed: true }); return;
+        meds.push(off ? { lm: null, off: true, picks: [], drop: [], changed: false } : { lm: null, picks: pm.tracks.map(() => null), drop: [], changed: true }); return;
       }
+      if (+u(lm.position) !== n) changes.push({ label: `medium ${n} position`, from: String(u(lm.position)), to: String(n), shape: true });
       const lts = u(lm.tracks) || [];
-      const fixed = why => { if (pm.tracks.length !== lts.length) problems.push({ field: `medium ${k + 1}`, value: `${why}: its ${lts.length} track${lts.length !== 1 ? 's' : ''} stay, lines past them are left out` }); meds.push({ lm, picks: pm.tracks.map((_, j) => lts[j]), drop: [], changed: false }); };
+      const fixed = why => { if (pm.tracks.length !== lts.length) problems.push({ field: `medium ${n}`, value: `${why}: its ${lts.length} track${lts.length !== 1 ? 's' : ''} stay, lines past them are left out` }); meds.push({ lm, picks: pm.tracks.map((_, j) => lts[j]), drop: [], changed: false }); };
       if (!medLoaded(lm)) return fixed('did not load');
       const byRec = new Map(); lts.forEach(t => { const g = sbGid(u(t.recording)); if (g && !byRec.has(g)) byRec.set(g, t); });
       const claimed = new Set(pm.tracks.map(recGid).filter(g => g && byRec.has(g)).map(g => byRec.get(g)));
@@ -11888,27 +11914,31 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
       const what = [added.length && `${added.length} new: ${picks.map((t, j) => t ? null : pm.tracks[j].title || '(no title)').filter(x => x != null).join(', ')}`,
         drop.length && `${drop.length} removed: ${drop.map(t => u(t.name) || '(no title)').join(', ')}`,
         keptOrder.some((t, j) => t !== liveOrder[j]) && 'moved as in the text'].filter(Boolean).join(' · ');
-      const label = `medium ${k + 1} tracklist`;
+      const label = `medium ${n} tracklist`;
       changes.push({ label, from: `${lts.length} track${lts.length !== 1 ? 's' : ''}`, to: `${picks.length} track${picks.length !== 1 ? 's' : ''}: ${what}`, shape: true });
       meds.push(skip.has(label) ? { lm, picks: pm.tracks.map((_, j) => lts[j]), drop: [], changed: false } : { lm, picks, drop, changed });
     });
-    const drop = [];
-    for (let k = parsed.media.length; k < live.length; k++) { const label = `medium ${k + 1} (remove)`; changes.push({ label, from: `${(u(live[k].tracks) || []).length} track(s)`, to: '(removed)', shape: true }); if (!skip.has(label)) drop.push(live[k]); }
+    const drop = [], paired = new Set(pairs.map(p => p.lm).filter(Boolean)), taken = new Set();
+    live.forEach(lm => { if (paired.has(lm)) return; const label = `medium ${u(lm.position)} (remove)`; changes.push({ label, from: `${(u(lm.tracks) || []).length} track(s)`, to: '(removed)', shape: true }); if (skip.has(label)) taken.add(+u(lm.position)); else drop.push(lm); });
+    // where each one lands (at): its number, unless a medium that stays put (an unticked move or removal) has it
+    meds.forEach((m, k) => { m.n = pairs[k].n; const cur = m.lm && +u(m.lm.position); if (m.lm && (cur === m.n || skip.has(`medium ${m.n} position`))) { m.at = cur; taken.add(cur); } });
+    meds.forEach(m => { if (m.off || m.at != null) return; m.at = m.n; while (taken.has(m.at)) m.at++; taken.add(m.at); });
     return { meds, changes, problems, drop };
   }
   function sbApplyStructure(plan, parsed) {
     if (!plan.meds) return;
     const ed = getEditor(), rel = release(), F = W.MB.releaseEditor.fields;
-    const live = mediums().slice();
+    const at = new Map(mediums().map(m => [m, +u(m.position)]));   // MusicBrainz renumbers the rest when one is removed: put back below
     for (const m of plan.drop.slice().reverse()) { Log.cat('Tool').info('scribe: removed medium', u(m.position)); ed.removeMedium(m); }
     plan.meds.forEach((pm, k) => {
       if (pm.off) return;
       let lm = pm.lm;
       if (!lm) {
-        lm = new F.Medium({ position: k + 1, name: '', tracks: [] }, rel); rel.mediums.push(lm);
+        lm = pm.lm = new F.Medium({ position: pm.at, name: '', tracks: [] }, rel); rel.mediums.push(lm);
         try { if (typeof lm.loaded === 'function') lm.loaded(true); if (typeof lm.collapsed === 'function') lm.collapsed(false); } catch (e) {}
-        Log.cat('Tool').info('scribe: added medium', k + 1);
-      }
+        Log.cat('Tool').info('scribe: added medium', pm.at);
+      } else if (at.get(lm) !== pm.at) Log.cat('Tool').info('scribe: medium', at.get(lm), 'moves to', pm.at);
+      at.set(lm, pm.at);
       if (!pm.changed) return;
       const lines = parsed.media[k].tracks;
       const arr = pm.picks.map((t, j) => t || new F.Track({ name: lines[j].title || '', position: j + 1, number: String(j + 1), artistCredit: { names: [] } }, lm));
@@ -11916,8 +11946,11 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
       lm.tracks(arr);
       arr.forEach((t, j) => { try { t.position(j + 1); if (!keepNums) t.number(String(j + 1)); } catch (e) {} });
       try { lm.toc(null); } catch (e) {}
-      Log.cat('Tool').info('scribe: medium', k + 1, '→', arr.length, 'track(s):', pm.picks.filter(x => !x).length, 'new ·', pm.drop.length, 'removed');
+      Log.cat('Tool').info('scribe: medium', pm.at, '→', arr.length, 'track(s):', pm.picks.filter(x => !x).length, 'new ·', pm.drop.length, 'removed');
     });
+    const list = mediums(); list.forEach(m => { if (at.has(m) && +u(m.position) !== at.get(m)) m.position(at.get(m)); });
+    const sorted = list.slice().sort((a, b) => u(a.position) - u(b.position));
+    if (sorted.some((m, i) => m !== list[i])) rel.mediums(sorted);   // MusicBrainz lists them in this order
   }
   // A new linked artist must be a whole entity (with MusicBrainz's numeric id), or the credit drops it
   // An artist that does not load (not on this server: a production link on test) stays unlinked, by its name:
@@ -11992,20 +12025,20 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
     const fsel = sbSel('formatID');
     parsed.media.forEach((med, k) => {
       const pm = plan.meds && plan.meds[k];
-      if (pm && pm.off) return;
-      const lm = dryAll ? (pm ? pm.lm : mediums()[k]) : mediums()[k]; if (!lm) return;
+      const lm = pm && !pm.off && pm.lm; if (!lm) return;
+      const n = pm.n;   // its number in the text
       let medTitle = med.title;
       if (med.format && typeof lm.formatID === 'function') {
         const opt = fsel && [...fsel.options].find(o => sbCi(o.textContent) === sbCi(med.format));
-        if (opt) { const cur = String(u(lm.formatID) == null ? '' : u(lm.formatID)); if (cur !== String(opt.value)) { const co = [...fsel.options].find(o => String(o.value) === cur); changes.push({ label: `medium ${k + 1} format`, from: (co ? co.textContent.trim() : '') || '(none)', to: opt.textContent.trim() }); if (wr(`medium ${k + 1} format`)) try { lm.formatID(opt.value); } catch (e) {} } }
+        if (opt) { const cur = String(u(lm.formatID) == null ? '' : u(lm.formatID)); if (cur !== String(opt.value)) { const co = [...fsel.options].find(o => String(o.value) === cur); changes.push({ label: `medium ${n} format`, from: (co ? co.textContent.trim() : '') || '(none)', to: opt.textContent.trim() }); if (wr(`medium ${n} format`)) try { lm.formatID(opt.value); } catch (e) {} } }
         else if (fsel && !med.title) medTitle = med.format;   // one part, not a known format: it is the title
-        else if (fsel) problems.push({ field: `medium ${k + 1} format`, value: med.format });
+        else if (fsel) problems.push({ field: `medium ${n} format`, value: med.format });
       }
-      setObs(`medium ${k + 1} title`, lm.name, medTitle || '');
+      setObs(`medium ${n} title`, lm.name, medTitle || '');
       const lts = u(lm.tracks) || [];
       med.tracks.forEach((t, j) => {
         const lt = dryAll && pm ? pm.picks[j] : lts[j]; if (!lt) return;   // a new track: in its medium's tracklist row
-        const tag = `track ${k + 1}.${j + 1}`;
+        const tag = `track ${n}.${j + 1}`;
         setObs(`${tag} title`, lt.name, t.title);
         if (t.length != null) setObs(`${tag} length`, lt.formattedLength, t.length);
         sbApplyCredit(lt.artistCredit, t.credit, parsed.refs, changes, `${tag} artist`, !wr(`${tag} artist`), problems);
@@ -12602,7 +12635,7 @@ In Event Horizon, right-click a link icon for the same menu."><input type="check
         // the text is the user's: Apollo does not match the tracklist or the recordings over it
         const noRecMatch = () => { try { _recAutoKey = recAutoKey(); } catch (e) {} };
         noRecMatch();
-        if (pl.meds && pl.meds.some(m => m.changed || !m.lm) || pl.changes.length) await loadAndRender(null, true); else rebuild(true);
+        if (pl.meds && pl.meds.some(m => m.changed || m.off) || pl.changes.length) await loadAndRender(null, true); else rebuild(true);
         noRecMatch();
         // after the artist credits are written again (see sbApplyCredit): rebuild, then match what the text
         // left unlinked in Release information (a name with no reference), as Apollo does on load

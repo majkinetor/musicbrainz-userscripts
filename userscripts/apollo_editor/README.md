@@ -365,6 +365,7 @@ Opens the whole release as one Markdown text, in [Scribe's format](../scribe/REL
 - The changes are listed beside the text, each with a tick box; an unticked one is left as it is. A value MusicBrainz doesn't know is listed as left as it is.
 - The undo arrow on a change takes it back in the text, and only that change.
 - A track line more or less adds or removes a track, and a medium more or less adds or removes it. A line moved with its `→ [Recording]` link moves its track. A medium with a disc ID keeps its tracks.
+- The number in a medium's heading is its place on the release: paste `### Medium 13` to add medium 13, change the number to move a medium. Gaps are kept. A number used twice: the added medium gets the next free one.
 - A link the text adds is added; one it leaves out stays.
 - **Preview** shows the text rendered, the changed lines marked. **Delimiters ▾** inserts ` — ` (before the artists) or ` → ` (before the recording) at the cursor; `--` and `->` read the same.
 - The search box in the header is [Search and Replace](#search-and-replace) over the text, with the same saved patterns, chains and history. It highlights the matches as you type, and **Replace** (or Enter) replaces them all.
