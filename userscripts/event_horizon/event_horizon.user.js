@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.27.182243
+// @version      2026.12.31.125057
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -19980,6 +19980,9 @@ async function upgLoad(n, d) {
 }
 // MB's sheets are off in the viewer, so the fetched page takes MB's own CSS and the loaded page's dress, both scoped to it
 let upgCssOn;
+// a selector list's parts, split at its own commas only: one cut inside nested parentheses, as in :is(a:not(b),c), leaves
+// them open, and the browser then drops every rule after it
+const selParts = s => { const out = ['']; let d = 0; for (const c of s) { if (c === '(') d++; else if (c === ')') d--; if (c === ',' && !d) out.push(''); else out[out.length - 1] += c; } return out.map(x => x.trim()); };
 function upgCss() {
     if (upgCssOn) return; upgCssOn = 1;
     const st = document.createElement('style'); st.id = 'eh-upg-css'; (document.head || document.documentElement).append(st);
@@ -19988,13 +19991,13 @@ function upgCss() {
         if (r.type === CSSRule.MEDIA_RULE) { const s = keep(r.cssRules); return s ? '@media ' + r.conditionText + '{' + s + '}' : ''; }
         if (r.type !== CSSRule.STYLE_RULE) return '';
         // only the selector parts on the page, moved onto #eh-upg: the rest would reach the viewer itself
-        const sel = r.selectorText.split(/,(?![^(]*\))/).filter(s => s.includes(':root[data-eh-rel] #page')).map(s => s.replaceAll(':root[data-eh-rel] #page', '#eh-upg'));
+        const sel = selParts(r.selectorText).filter(s => /:root\[data-eh-rel\] #(page|set-cover-art-images)/.test(s)).map(s => s.replaceAll(':root[data-eh-rel] #page', '#eh-upg').replaceAll(':root[data-eh-rel] #set-cover-art-images', '#eh-upg #set-cover-art-images'));
         return sel.length ? sel.join(',') + '{' + r.style.cssText + '}' : '';
     }).join('');
     // the viewer's header starts at the left edge, so the page under it does too, not centred in its own width
     // (its own sheet: parsed beside MB's fetched one, it went unmatched)
     st.textContent = keep(sheet.cssRules);
-    const lay = document.createElement('style'); lay.id = 'eh-upg-lay'; lay.textContent = '#app>#eh-upg{margin:0;max-width:none;padding:0 0 64px}#app>#eh-upg>:first-child{margin-top:0!important}'; st.after(lay);
+    const lay = document.createElement('style'); lay.id = 'eh-upg-lay'; lay.textContent = '#app>#eh-upg{margin:0;max-width:none;padding:0 0 64px}#app>#eh-upg>:first-child{margin-top:0!important}#eh-upg span.mp{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;border-radius:3px}'; st.after(lay);
     const l = [...document.querySelectorAll('link[rel~="stylesheet"]')].find(n => /static\.metabrainz\.org\/MB\/common-/.test(n.href));
     if (l) mbnLog(l.href).then(r => r.text()).then(s => { st.textContent = '@scope (#eh-upg){' + s + '}' + st.textContent; }).catch(e => LOG.warn('MB stylesheet: ' + e.message));
 }
@@ -20164,6 +20167,7 @@ function subPage(app, d) {
             document.dispatchEvent(ask);
             LOG.info(`Annotation: ${d.ty} ${d.eid} in the tab, Apollo ${ask.defaultPrevented ? 'answered' : 'did not answer'}`);
         }
+        if (d.page === 'set-cover-art' && d.html) { coverDims(); coverPick(body); }
     }
 }
 async function detLoad(n, id) {
@@ -20304,12 +20308,13 @@ const REL_CSS = () => (CSS.match(/:root\{\s*--bg:[\s\S]*?\}\n:root\[data-eh-them
 :root[data-eh-rel] #set-cover-art-images .editimage.selected{border:2px solid var(--accent)!important;padding:9px!important;box-shadow:none!important;outline:none!important}
 :root[data-eh-rel] #set-cover-art-images .editimage>*{float:none!important;margin:0!important;width:auto!important}
 :root[data-eh-rel] #set-cover-art-images .cover-image{position:relative}:root[data-eh-rel] #set-cover-art-images .cover-image a{display:block}
-:root[data-eh-rel] #set-cover-art-images .cover-image img{width:100%;aspect-ratio:1;height:auto;object-fit:cover;border-radius:9px;display:block;background:var(--chip)}:root[data-eh-rel] #set-cover-art-images .cover-image img:not(.eh-ok){background:color-mix(in srgb,var(--chip) 40%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent)}
+:root[data-eh-rel] #set-cover-art-images .cover-image img{width:100%;max-width:none!important;max-height:none!important;aspect-ratio:1;height:auto;object-fit:cover;border-radius:9px;display:block;background:var(--chip)}:root[data-eh-rel] #set-cover-art-images .cover-image img:not(.eh-ok){background:color-mix(in srgb,var(--chip) 40%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent)}
 :root[data-eh-rel] #set-cover-art-images .eh-dim{position:absolute;right:6px;bottom:6px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.7);color:#fff;font:600 11px/1.5 'JetBrains Mono',monospace}
 :root[data-eh-rel] #set-cover-art-images .release-description{color:var(--muted)}
 :root[data-eh-rel] #set-cover-art-images .release-description p{margin:0}
 :root[data-eh-rel] #set-cover-art-images .release-description p:first-child{color:var(--text);margin-bottom:4px}
 :root[data-eh-rel] #set-cover-art-images .release-description p:first-child>.mp:first-child a{font-weight:700;font-size:14px;color:var(--text)}
+:root[data-eh-rel] #set-cover-art-images span.mp{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;border-radius:3px}
 :root[data-eh-rel] #set-cover-art-images .release-description ul{display:inline;margin:0;padding:0;list-style:none}
 :root[data-eh-rel] #set-cover-art-images .release-description li{display:inline;margin-left:4px}
 :root[data-eh-rel] #set-cover-art-images .release-description strong{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:11.5px}
@@ -20678,6 +20683,18 @@ function coverDims() {
         im.onload = () => a.parentNode.insertAdjacentHTML('beforeend', `<span class="eh-dim">${im.naturalWidth}×${im.naturalHeight}</span>`);
         im.src = a.href.replace(/^http:/, 'https:');
     }
+}
+// Set cover art in the tab: MusicBrainz's script doesn't run there, so a click picks the cover here, as its form does
+function coverPick(body) {
+    const box = body.querySelector('#set-cover-art-images'), val = body.querySelector('#set-cover-art input[type=hidden][name$="release"]');
+    if (!box || !val) { LOG.warn('Set cover art: no covers or no release field in the form'); return; }
+    box.addEventListener('click', ev => {
+        const it = ev.target.closest('.editimage');
+        if (!it || it.dataset.selectable !== 'true' || ev.target.closest('a,img')) return;
+        box.querySelectorAll('.editimage.selected').forEach(x => x.classList.remove('selected'));
+        it.classList.add('selected'); val.value = it.dataset.gid;
+        LOG.info('Set cover art: picked release ' + it.dataset.gid);
+    });
 }
 // In Event Horizon's frame (EH_EMBED): the page outside draws the header, the background and the player; the frame
 // shows only the editor, tells the page outside its height, and hands it the links and the shortcut keys
