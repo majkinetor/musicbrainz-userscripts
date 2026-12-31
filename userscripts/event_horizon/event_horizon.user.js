@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Event Horizon
 // @namespace    https://github.com/majkinetor/musicbrainz-userscripts
-// @version      2026.12.31.125057
+// @version      2026.12.31.163349
 // @description  An alternative MusicBrainz viewer.
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+Cjx0aXRsZT5FdmVudCBIb3Jpem9uPC90aXRsZT4KPHBhdGggZD0iTTQgNjQgQTYwIDE2IDAgMCAxIDEyNCA2NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDY0IDY0KSIvPgo8cG9seWdvbiBwb2ludHM9IjYyLjMsMTYuNCAyMS41LDQwLjIgMjEuNSw4Ny44IDYyLjMsMTExLjYiIGZpbGw9IiNiYTQ3OGYiLz48cG9seWdvbiBwb2ludHM9IjY1LjcsMTYuNCAxMDYuNSw0MC4yIDEwNi41LDg3LjggNjUuNywxMTEuNiIgZmlsbD0iI2ViNzQzYiIvPgo8cGF0aCBkPSJNNCA2NCBBNjAgMTYgMCAwIDAgMTI0IDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmM5NGEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTUgNjQgNjQpIi8+Cjwvc3ZnPgo=
@@ -3226,6 +3226,37 @@ function mbuVisibleRect() {
     return { top: vt, left: vl, width: w, height: h };
 }
 
+// Where a launcher is drawn, in this window's coordinates. One handed to the page outside (mbuCornerHandOff) shows as its
+// stand-in there, at a height of that dock's own, while the launcher itself sits unseen elsewhere in the frame.
+function mbuLauncherRect(el) {
+    try {
+        var fe = el.hasAttribute('data-mbu-framed') && window.frameElement, s = fe && fe.ownerDocument.getElementById('mbu-stand-' + el.id);
+        if (s) {
+            var r = s.getBoundingClientRect(), f = fe.getBoundingClientRect();
+            if (r.width) return new window.DOMRect(r.left - f.left - fe.clientLeft, r.top - f.top - fe.clientTop, r.width, r.height);
+        }
+    } catch (e) { /* the outer page is out of reach */ }
+    return el.getBoundingClientRect();
+}
+// Puts a launcher's position:fixed panel above it, right edge on its right edge, within what is on screen; for one shown
+// by the page outside, beside it, as that page's dock is drawn over this frame and would cover the panel. Keeps it there as the window, or the page around this frame, scrolls and resizes. Returns a function that stops that.
+function mbuPlaceByLauncher(panel, launcher) {
+    var pw = null, place = function () {
+        if (!panel.isConnected) { off(); return; }
+        var r = mbuLauncherRect(launcher), v = mbuVisibleRect();
+        var W = document.documentElement.clientWidth, H = window.innerHeight;   // right/bottom count from this window's edges, off screen in a page-tall frame
+        var beside = launcher.hasAttribute('data-mbu-framed');
+        var right = Math.min(Math.max(W - v.left - v.width + 8, beside ? W - r.left + 8 : W - r.right), W - v.left - panel.offsetWidth - 8);
+        panel.style.right = Math.round(right) + 'px';
+        panel.style.bottom = Math.round(Math.max(H - v.top - v.height + 8, beside ? H - r.bottom : H - r.top + 8)) + 'px';
+    };
+    var each = function (fn) { [window, pw].forEach(function (w) { if (w) try { w[fn]('scroll', place, { passive: true }); w[fn]('resize', place); } catch (e) { /* the page is gone */ } }); };
+    var off = function () { each('removeEventListener'); };
+    try { pw = window.frameElement ? window.frameElement.ownerDocument.defaultView : null; } catch (e) { /* cross-origin parent */ }
+    place(); each('addEventListener');
+    return off;
+}
+
 function mbuPinOverlay(ov) {
     if (!ov || ov._mbuPin) return;
     var pw = null;
@@ -3856,7 +3887,7 @@ function mbuTipRender() {
 }
 function mbuTipPlace(t, a, place) {
     var _mbuTip = mbuTipS();
-    var r = a.getBoundingClientRect();
+    var r = typeof mbuLauncherRect === 'function' ? mbuLauncherRect(a) : a.getBoundingClientRect();   // eslint-disable-line no-undef -- only the ST-UI block has it
     if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
     t.style.left = '0px'; t.style.top = '0px';
     var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;

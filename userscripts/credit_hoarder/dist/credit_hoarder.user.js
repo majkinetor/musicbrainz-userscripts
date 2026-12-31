@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Hoarder
 // @namespace    majkinetor
-// @version      2026.12.25
+// @version      2026.12.31.163852
 // @description  Import per-track release credits from streaming/database providers (Discogs, Tidal, Qobuz, Deezer) into MusicBrainz relationships, with a review phase
 // @author       majkinetor
 // @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xNS41IC0xLjUgMTM2LjUgMTM2LjUiIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4Ij4KPHRpdGxlPkNyZWRpdCBIb2FyZGVyPC90aXRsZT4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJjaGMwNC1nIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjlhODI2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iI2YzNzIyYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwMDA3MCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxnIG9wYWNpdHk9Ii43Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2NiA3MCkgcm90YXRlKDApIHNjYWxlKDEuNTUpIHRyYW5zbGF0ZSgtNjYgLTcwKSI+PGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTM1NDgzODcwOTY3NzQxOCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjE2MTI5MDMyMjU4MDY0NSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY2IDcwKSByb3RhdGUoMCkgc2NhbGUoMS41NSkgdHJhbnNsYXRlKC02NiAtNzApIj48ZyBmaWxsPSIjMjIyMjNiIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMCI+PGVsbGlwc2UgY3g9IjMwIiBjeT0iODAiIHJ4PSIxNCIgcnk9IjEwIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI3NiIgcj0iOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNzAiIHI9IjEwIi8+PC9nPjxnIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzLjIyNTgwNjQ1MTYxMjkwMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjYgODYgbC02IDEyIE0zNCA4OCBsMiAxMiBNNDYgODIgbC00IDE2IE01MiA4NCBsOCAxNCIvPjwvZz48L2c+PGcgc3Ryb2tlPSIjMjIyMjNiIiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNNzIgNjIgQzc4IDUyIDg2IDQ4IDkyIDQ4IE03MCA2MiBDNzIgNTIgNzAgNDQgNjQgNDAiLz48L2c+PHBhdGggZD0iTTExMy42IDQ1LjAgTDk4LjAgNTQuMCBMODIuNCA0NS4wIEw4Mi40IDI3LjAgTDk4LjAgMTguMCBMMTEzLjYgMjcuMFoiIGZpbGw9InVybCgjY2hjMDQtZykiIHN0cm9rZT0iIzIyMjIzYiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiB0cmFuc2Zvcm09InJvdGF0ZSgtMTAgOTggMzYpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTggMzcpIHNjYWxlKDAuOSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjAiIGN5PSItNSIgcj0iNSIvPjxwYXRoIGQ9Ik0tOSA5IEMtOSAwIDkgMCA5IDlaIi8+PC9nPgo8L3N2Zz4K
@@ -13229,6 +13229,50 @@ Its \u{1F517} chip adds the link.`;
       }
       return { top: vt, left: vl, width: w, height: h };
     }
+    function mbuLauncherRect(el) {
+      try {
+        var fe = el.hasAttribute("data-mbu-framed") && window.frameElement, s = fe && fe.ownerDocument.getElementById("mbu-stand-" + el.id);
+        if (s) {
+          var r = s.getBoundingClientRect(), f = fe.getBoundingClientRect();
+          if (r.width) return new window.DOMRect(r.left - f.left - fe.clientLeft, r.top - f.top - fe.clientTop, r.width, r.height);
+        }
+      } catch (e) {
+      }
+      return el.getBoundingClientRect();
+    }
+    function mbuPlaceByLauncher(panel, launcher) {
+      var pw = null, place = function() {
+        if (!panel.isConnected) {
+          off();
+          return;
+        }
+        var r = mbuLauncherRect(launcher), v = mbuVisibleRect();
+        var W = document.documentElement.clientWidth, H = window.innerHeight;
+        var beside = launcher.hasAttribute("data-mbu-framed");
+        var right = Math.min(Math.max(W - v.left - v.width + 8, beside ? W - r.left + 8 : W - r.right), W - v.left - panel.offsetWidth - 8);
+        panel.style.right = Math.round(right) + "px";
+        panel.style.bottom = Math.round(Math.max(H - v.top - v.height + 8, beside ? H - r.bottom : H - r.top + 8)) + "px";
+      };
+      var each = function(fn) {
+        [window, pw].forEach(function(w) {
+          if (w) try {
+            w[fn]("scroll", place, { passive: true });
+            w[fn]("resize", place);
+          } catch (e) {
+          }
+        });
+      };
+      var off = function() {
+        each("removeEventListener");
+      };
+      try {
+        pw = window.frameElement ? window.frameElement.ownerDocument.defaultView : null;
+      } catch (e) {
+      }
+      place();
+      each("addEventListener");
+      return off;
+    }
     function mbuPinOverlay(ov) {
       if (!ov || ov._mbuPin) return;
       var pw = null;
@@ -13830,7 +13874,7 @@ Its \u{1F517} chip adds the link.`;
     }
     function mbuTipPlace(t, a, place) {
       var _mbuTip = mbuTipS();
-      var r = a.getBoundingClientRect();
+      var r = typeof mbuLauncherRect === "function" ? mbuLauncherRect(a) : a.getBoundingClientRect();
       if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
       t.style.left = "0px";
       t.style.top = "0px";
@@ -15153,11 +15197,11 @@ Back to the sources`;
         pop.querySelector(".ch-dock-pop-src").appendChild(srcIcons);
         pop.querySelector(".ch-dock-pop-opts").appendChild(optsWrap);
         document.body.appendChild(pop);
-        const r = dock.getBoundingClientRect(), v = mbuVisibleRect();
-        const W = document.documentElement.clientWidth, H = window.innerHeight;
-        pop.style.right = Math.round(Math.max(W - v.left - v.width + 8, W - r.right)) + "px";
-        pop.style.bottom = Math.round(Math.max(H - v.top - v.height + 8, H - r.top + 8)) + "px";
-        dockPopOff = mbuDismissOn(pop, closeDockPop, { ignore: "#ch-dock" });
+        const unplace = mbuPlaceByLauncher(pop, dock), undismiss = mbuDismissOn(pop, closeDockPop, { ignore: "#ch-dock" });
+        dockPopOff = () => {
+          unplace();
+          undismiss();
+        };
         log.info("Dock: import and options opened");
       }
       srcIcons.addEventListener("click", () => {

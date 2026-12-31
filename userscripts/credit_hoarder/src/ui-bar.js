@@ -2054,6 +2054,37 @@ function chUiScope() {
         return { top: vt, left: vl, width: w, height: h };
     }
 
+    // Where a launcher is drawn, in this window's coordinates. One handed to the page outside (mbuCornerHandOff) shows as its
+    // stand-in there, at a height of that dock's own, while the launcher itself sits unseen elsewhere in the frame.
+    function mbuLauncherRect(el) {
+        try {
+            var fe = el.hasAttribute('data-mbu-framed') && window.frameElement, s = fe && fe.ownerDocument.getElementById('mbu-stand-' + el.id);
+            if (s) {
+                var r = s.getBoundingClientRect(), f = fe.getBoundingClientRect();
+                if (r.width) return new window.DOMRect(r.left - f.left - fe.clientLeft, r.top - f.top - fe.clientTop, r.width, r.height);
+            }
+        } catch (e) { /* the outer page is out of reach */ }
+        return el.getBoundingClientRect();
+    }
+    // Puts a launcher's position:fixed panel above it, right edge on its right edge, within what is on screen; for one shown
+    // by the page outside, beside it, as that page's dock is drawn over this frame and would cover the panel. Keeps it there as the window, or the page around this frame, scrolls and resizes. Returns a function that stops that.
+    function mbuPlaceByLauncher(panel, launcher) {
+        var pw = null, place = function () {
+            if (!panel.isConnected) { off(); return; }
+            var r = mbuLauncherRect(launcher), v = mbuVisibleRect();
+            var W = document.documentElement.clientWidth, H = window.innerHeight;   // right/bottom count from this window's edges, off screen in a page-tall frame
+            var beside = launcher.hasAttribute('data-mbu-framed');
+            var right = Math.min(Math.max(W - v.left - v.width + 8, beside ? W - r.left + 8 : W - r.right), W - v.left - panel.offsetWidth - 8);
+            panel.style.right = Math.round(right) + 'px';
+            panel.style.bottom = Math.round(Math.max(H - v.top - v.height + 8, beside ? H - r.bottom : H - r.top + 8)) + 'px';
+        };
+        var each = function (fn) { [window, pw].forEach(function (w) { if (w) try { w[fn]('scroll', place, { passive: true }); w[fn]('resize', place); } catch (e) { /* the page is gone */ } }); };
+        var off = function () { each('removeEventListener'); };
+        try { pw = window.frameElement ? window.frameElement.ownerDocument.defaultView : null; } catch (e) { /* cross-origin parent */ }
+        place(); each('addEventListener');
+        return off;
+    }
+
     function mbuPinOverlay(ov) {
         if (!ov || ov._mbuPin) return;
         var pw = null;
@@ -2684,7 +2715,7 @@ function chUiScope() {
     }
     function mbuTipPlace(t, a, place) {
         var _mbuTip = mbuTipS();
-        var r = a.getBoundingClientRect();
+        var r = typeof mbuLauncherRect === 'function' ? mbuLauncherRect(a) : a.getBoundingClientRect();   // eslint-disable-line no-undef -- only the ST-UI block has it
         if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
         t.style.left = '0px'; t.style.top = '0px';
         var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
@@ -3997,12 +4028,8 @@ function chUiScope() {
         pop.querySelector('.ch-dock-pop-src').appendChild(srcIcons);
         pop.querySelector('.ch-dock-pop-opts').appendChild(optsWrap);
         document.body.appendChild(pop);
-        // above the launcher, its right edge on the launcher's
-        const r = dock.getBoundingClientRect(), v = mbuVisibleRect();
-        const W = document.documentElement.clientWidth, H = window.innerHeight;   // right/bottom count from this window's edges, off screen in a page-tall frame
-        pop.style.right = Math.round(Math.max(W - v.left - v.width + 8, W - r.right)) + 'px';
-        pop.style.bottom = Math.round(Math.max(H - v.top - v.height + 8, H - r.top + 8)) + 'px';
-        dockPopOff = mbuDismissOn(pop, closeDockPop, { ignore: '#ch-dock' });
+        const unplace = mbuPlaceByLauncher(pop, dock), undismiss = mbuDismissOn(pop, closeDockPop, { ignore: '#ch-dock' });
+        dockPopOff = () => { unplace(); undismiss(); };
         log.info('Dock: import and options opened');
     }
     // a source picked in the popover starts the run: the popover goes, the toolbar shows it

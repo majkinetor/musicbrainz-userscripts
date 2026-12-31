@@ -440,7 +440,7 @@ function mbuTipRender() {
 
 function mbuTipPlace(t, a, place) {
     var _mbuTip = mbuTipS();
-    var r = a.getBoundingClientRect();
+    var r = typeof mbuLauncherRect === 'function' ? mbuLauncherRect(a) : a.getBoundingClientRect();   // eslint-disable-line no-undef -- only the ST-UI block has it
     if (!r.width && !r.height && a.firstElementChild) r = a.firstElementChild.getBoundingClientRect();
     t.style.left = '0px'; t.style.top = '0px';
     var w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth || window.innerWidth, vh = window.innerHeight, gap = 8, m = 6;
