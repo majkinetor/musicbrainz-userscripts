@@ -167,6 +167,17 @@ test('downloads: a failing candidate falls through; nothing found is an error; s
   check((await m.fetchImages('https://shop.example/logo.png'))[0].width === 64, 'without minSize the small image is kept');
 });
 
+test('a PDF URL is the file itself, not a page (#1238)', { tag: ['@unit'] }, async () => {
+  const pdf = new Blob(['%PDF-1.7\n'], { type: 'application/pdf' });
+  const seen = [];
+  const m = new ImageMaximizer({ request: async (url, o) => { seen.push(o.type + ' ' + url); return { status: 200, url, contentType: 'application/pdf', blob: pdf, text: '%PDF-1.7' }; }, log: () => {} });
+  for (const url of ['https://media.example/lt/322573.pdf', 'https://media.example/booklet?id=1']) {
+    let r; try { r = await m.fetchImages(url, { minSize: 250 }); } catch (e) { check(false, `${url}: ${e.message}`); continue; }
+    check(r.length === 1 && r[0].url === url && r[0].blob === pdf, `${url}: the PDF is downloaded`);
+  }
+  check(!seen.includes('text https://media.example/lt/322573.pdf'), 'a .pdf address is downloaded once, never read as a page first');
+});
+
 test('helpers: platform names, og:image reading, image sizes', { tag: ['@unit'] }, async () => {
   const m = new ImageMaximizer();
   const names = { 'https://music.apple.com/us/album/x/1': 'Apple Music', 'https://analogafrica.bandcamp.com/album/x': 'Bandcamp', 'https://listen.tidal.com/album/1': 'Tidal',

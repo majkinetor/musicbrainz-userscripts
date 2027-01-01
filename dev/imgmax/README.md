@@ -46,7 +46,7 @@ const images = await max.fetchImages(
 
 ## Stores
 
-A store page goes to its resolver; any other page to its `og:image`; an image URL is downloaded as it is, after its bigger versions.
+A store page goes to its resolver; any other page to its `og:image`; an image URL is downloaded as it is, after its bigger versions, and so is a PDF's.
 
 | Store          | Read from                                                         | Largest version                         |
 | -------------- | ----------------------------------------------------------------- | --------------------------------------- |

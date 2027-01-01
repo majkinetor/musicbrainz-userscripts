@@ -1,6 +1,6 @@
 # String Theory — Unified Documentation
 
-*Built 2026-12-31 19:48 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
+*Built 2027-01-01 13:34 · [String Theory README ↗](https://github.com/majkinetor/musicbrainz-userscripts/blob/main/userscripts/string_theory/README.md)*
 
 ## Table of contents
 
@@ -616,7 +616,7 @@ The **URL (N)** panel has an import for each source the release links, plus any 
 
 Each other link the release has, such as a label's or a blog's page, gets **All images from &lt;site&gt;**: every image that page shows, each at its largest, leaving out those under 250 px and banners. These stay out of the import from all; the **URL** button counts them in a second, outlined marker.
 
-A URL can be a store's release page or an image. Art Station takes the store's largest version; the edit note names the page, the image and the smaller one offered:
+A URL can be a store's release page, an image or a PDF. Art Station takes the store's largest version; the edit note names the page, the image and the smaller one offered:
 
 | Store pages                                      |                                                           |
 | ------------------------------------------------ | --------------------------------------------------------- |

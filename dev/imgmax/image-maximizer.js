@@ -426,13 +426,14 @@ class ImageMaximizer {
 
     /** Images behind a URL, unmaximised: [{ url, types, comment, page }]. A store page goes to its
      *  resolver; any other page to its og:image, or with opts.all to every image it shows; an
-     *  image URL is itself. */
+     *  image or PDF URL is itself. */
     async find(url, opts) {
         opts = opts || {};
         const u = new URL(url);
         const p = ImageMaximizer.PLATFORMS.find(x => x.host.test(u.hostname));
         // an image URL is an image even on a store's host (Beatport's geo-media, say), not a page
-        if (ImageMaximizer.looksLikeImage(u.href)) {
+        // and so is a PDF (a booklet): read as a page it would give nothing (#1238)
+        if (ImageMaximizer.looksLikeImage(u.href) || /\.pdf$/i.test(u.pathname)) {
             return [{ url: u.href, types: [], comment: '', page: '' }];
         }
         let list;
@@ -440,9 +441,9 @@ class ImageMaximizer {
             this._log('debug', `${p.name}: reading ${u.href}`);
             list = await p.find.call(this, u);
         } else {
-            // unknown host: an image answers as one, a page by its og:image
+            // unknown host: an image or a PDF answers as one, a page by its og:image
             const r = await this._get(u.href, 'text');
-            if (/^image\//i.test(r.contentType || '')) return [{ url: u.href, types: [], comment: '', page: '' }];
+            if (/^(image\/|application\/pdf)/i.test(r.contentType || '')) return [{ url: u.href, types: [], comment: '', page: '' }];
             const og = ImageMaximizer.metaImage(r.text || '', u.href);
             list = opts.all ? ImageMaximizer.pageImages(r.text || '', r.url || u.href, og) : (og ? [{ url: og }] : []);
         }
